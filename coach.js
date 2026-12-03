@@ -20,6 +20,7 @@ var LIVE = /^https:\/\//.test(CONFIG.supabaseUrl) && CONFIG.supabaseKey.length >
   if(i > 1){ var j = h.lastIndexOf("#", i); if(j > 0) history.replaceState(null, "", location.pathname + location.search + h.slice(j)); }
 })();
 var LINK_ERR = /error_code=otp_expired|error=access_denied/.test(location.hash);
+var SIGNUP_LINK = /type=signup/.test(location.hash); // the link in the confirmation email, read before the auth library clears the address
 var RECOVERY_TOKENS = (function(){
   var q = new URLSearchParams(location.hash.replace(/^#/, ""));
   return q.get("access_token") && q.get("refresh_token") ? { access_token:q.get("access_token"), refresh_token:q.get("refresh_token") } : null;
@@ -342,6 +343,21 @@ function syncLangLink(){ var a = $("langToggle2"); if(!a || a.tagName !== "A") r
 if(lt) lt.addEventListener("click", flipLang);
 if($("langToggle2")) $("langToggle2").addEventListener("click", flipLang);
 
+/* ---------- measurement (am-analytics.js): event name, view and page language only ---------- */
+var TRACKED = {}, LAST_PV = "";
+function track(ev, view){
+  try{
+    var v = view || STATE.view || "";
+    if(window.amTrack) window.amTrack(ev, v); else (window.amQ = window.amQ || []).push([ev, v]);
+  }catch(e){}
+}
+function trackOnce(ev, view){ if(TRACKED[ev]) return; TRACKED[ev] = 1; track(ev, view); }
+function pageView(hash){
+  var v = {privacy:"legal", terms:"legal"}[hash] || hash;
+  if(["overview","register","signin","week","coach","raceplan","connect","profile","membership","app","legal"].indexOf(v) < 0 || v === LAST_PV) return;
+  LAST_PV = v; track("page_view", v);
+}
+
 /* ---------- state and routing ---------- */
 var STATE = { view:null, user:null, profile:null, admin:false };
 var VIEWS = ["overview","register","signin","week","raceplan","coach","connect","profile","membership","sponsor","admin","privacy","terms","app"];
@@ -361,7 +377,7 @@ function go(v, push){
   if(VIEWS.indexOf(hash) < 0) hash = "overview";
   if(NEEDS_IN[hash] && !STATE.user && LIVE) hash = "signin";
   if(LIVE && STATE.profile && STATE.profile.status === "pending_consent" && ["register","privacy","terms"].indexOf(hash) < 0) hash = "register";
-  STATE.view = hash;
+  STATE.view = hash; pageView(hash);
   VIEWS.forEach(function(x){ $("v-" + x).classList.toggle("on", x === hash); });
   document.querySelectorAll("#tabs a, #apptabs a").forEach(function(a){ if(a.dataset.go === hash) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   if(window.__closeMenu) window.__closeMenu();
@@ -419,6 +435,7 @@ function showReset(){ go("signin"); $("signForm").hidden = true; $("resetForm").
 if(sb) sb.auth.onAuthStateChange(function(ev){
   if(ev === "PASSWORD_RECOVERY"){ RECOVERY = true; showReset(); }
   if(ev === "SIGNED_IN" || ev === "SIGNED_OUT") loadUser().then(function(){
+    if(ev === "SIGNED_IN" && SIGNUP_LINK && STATE.user) trackOnce("email_confirmed");
     if(STATE.profile && STATE.profile.status === "pending_consent") return go("register");
     if(ev === "SIGNED_IN" && (STATE.view === "signin" || STATE.view === "register")) return go(STATE.admin ? "admin" : "week");
     if(STATE.view) render(STATE.view);
@@ -455,6 +472,7 @@ $("regForm").addEventListener("submit", async function(e){
     var cr = await sb.rpc("complete_registration", { p_name:n, p_country:$("r-country").value, p_birth_year:y, p_lang:LANG, p_version:CONFIG.consentVersion,
       p_consents:{ age:true, terms:true, medical:true, health_data:true, transfer:true, ai_processing:true } });
     if(cr.error) return err("regErr", /Adults only/.test(cr.error.message) ? t("eAge") : t("eNet") + " " + cr.error.message);
+    trackOnce("register_submitted", "register");
     await loadUser(); return go("week");
   }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) return err("regErr", t("eEmail"));
@@ -469,8 +487,11 @@ $("regForm").addEventListener("submit", async function(e){
     data:{ full_name:n, country:$("r-country").value, birth_year:String(y), lang:LANG, consent_version:CONFIG.consentVersion,
       consents:{ age:true, terms:true, medical:true, health_data:true, transfer:true, ai_processing:true } } } });
   if(r.error) return err("regErr", t("eNet") + " " + r.error.message);
+  trackOnce("register_submitted", "register");
   window.__regEmail = m; $("regForm").reset(); $("regOk").textContent = t("regOk"); ok("regOk"); $("regResendBox").hidden = false;
 });
+
+["input","change"].forEach(function(evn){ $("regForm").addEventListener(evn, function(){ trackOnce("register_started", "register"); }); });
 
 /* sign in, reset */
 $("signForm").addEventListener("submit", async function(e){
@@ -627,6 +648,7 @@ async function renderWeek(){
     weeks.push({week_start:hist[i].week_start, minutes:s2.reduce(function(a,b){ return a + b.minutes; },0), recovery:hist[i].is_recovery});
   }
   drawChart(weeks);
+  if(plan && hist.length <= 1) trackOnce("first_plan_shown", "week"); // the athlete's first plan, once per page load
   drawPrediction(); drawRacePlanCard();
   var wk = (await sb.from("workouts").select("id,started_at,sport,duration_s,distance_m,device_name").eq("user_id", STATE.user.id).order("started_at",{ascending:false}).limit(8)).data || [];
   var notes = wk.length ? ((await sb.from("workout_notes").select("workout_id,text_en,text_ar").in("workout_id", wk.map(function(x){ return x.id; }))).data || []) : [];
@@ -924,7 +946,7 @@ $("chatIn").addEventListener("keydown", function(e){ if(e.key === "Enter" && (e.
 /* ---------- check-in, watch, uploads, clearance ---------- */
 async function renderConnect(){
   var q = location.hash.split("?")[1] || "";
-  if(/intervals=ok/.test(q)) banner(t("gDone")); else if(/intervals=/.test(q)) banner(t("gFail"), true);
+  if(/intervals=ok/.test(q)){ banner(t("gDone")); trackOnce("watch_connected", "connect"); } else if(/intervals=/.test(q)) banner(t("gFail"), true);
   if(!sb) return;
   var p = STATE.profile || {};
   var gs = $("g-status"); gs.textContent = p.intervals_connected_at ? t("gOk") : t("gNot"); gs.className = "badge" + (p.intervals_connected_at ? " ok" : "");
@@ -946,6 +968,7 @@ $("ciForm").addEventListener("submit", async function(e){
     row.user_id = STATE.user.id;
     var r = await sb.from("checkins").upsert(row, { onConflict:"user_id,day,source" });
     if(r.error) return err("ciErr", t("eNet"));
+    track("checkin_sent", "connect");
     await loadUser();
   }
   var cs = $("c-status"); cs.textContent = stop ? t("ciPausedBadge") : t("ciSent"); cs.className = "badge " + (stop ? "no" : "ok");
@@ -1061,6 +1084,7 @@ $("profForm").addEventListener("submit", async function(e){
   }
   var r = await sb.from("profiles").update(row).eq("user_id", STATE.user.id);
   if(r.error) return err("profErr", t("eNet"));
+  track("profile_saved", "profile");
   await loadUser(); $("profOk").textContent = t("profOk"); ok("profOk");
 });
 $("dlBtn").addEventListener("click", async function(){
@@ -1203,6 +1227,7 @@ applyI18n();
 loadUser().then(function(){
   if(LINK_ERR){ go("signin", true); banner(t("eLinkOld"), true); history.replaceState(null, "", location.pathname + "#signin"); return; }
   if(RECOVERY){ showReset(); return; }
+  if(SIGNUP_LINK && STATE.user) trackOnce("email_confirmed");
   var h = (location.hash || "#overview").slice(1).split(/[#&]/)[0];
   go(h || "overview", /access_token|error=/.test(location.hash) ? true : false);
 });
@@ -1505,7 +1530,7 @@ document.addEventListener("visibilitychange", function(){
     if(card) card.hidden = standalone || dismissed() || !phone;
   }
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferred = e; draw(); });
-  window.addEventListener("appinstalled", function(){ deferred = null; try{ localStorage.setItem(KEY, "1"); }catch(e){} draw(); });
+  window.addEventListener("appinstalled", function(){ try{ if(window.amTrack) window.amTrack("app_installed", "app"); }catch(e){} deferred = null; try{ localStorage.setItem(KEY, "1"); }catch(e){} draw(); });
   document.addEventListener("click", function(e){
     if(e.target.closest("#installClose")){ try{ localStorage.setItem(KEY, "1"); }catch(err){} draw(); return; }
     if(e.target.closest("#installBtn, #appInstall") && deferred){

@@ -1117,12 +1117,12 @@ ol.appsteps[lang="ar"]{list-style-type:arabic-indic;}
       <div class="field"><label for="p-dist" data-t="pDist"></label><select class="sel" id="p-dist" data-opts="dist"></select></div>
       <div class="field"><label for="p-role"><span data-lang="en">Role of this race</span><span data-lang="ar">دور هذا السباق</span></label><select class="sel" id="p-role" data-opts="role"></select></div>
     </div>
-    <p class="hint" id="roleHint"><span data-lang="en">Your coach plans the season from these roles. Only an A race gets a full taper. A controlled day is planned as a long training day with a fixed cap, and the days around it are kept easy.</span><span data-lang="ar">يخطط مدربك موسمك بناء على هذه الأدوار. السباق الرئيسي وحده يحصل على فترة تخفيف كاملة. ويُخطط اليوم المضبوط كيوم تدريب طويل بسقف جهد ثابت، وتبقى الأيام المحيطة به سهلة.</span></p>
+    <div class="field" id="roleHint"><span class="hint"><span data-lang="en">Your coach plans the season from these roles. Only an A race gets a full taper. A controlled day is planned as a long training day with a fixed cap, and the days around it are kept easy.</span><span data-lang="ar">يخطط مدربك موسمك بناء على هذه الأدوار. السباق الرئيسي وحده يحصل على فترة تخفيف كاملة. ويُخطط اليوم المضبوط كيوم تدريب طويل بسقف جهد ثابت، وتبقى الأيام المحيطة به سهلة.</span></span></div>
     <div class="field" id="raceFinder"><label for="p-racepick"><span data-lang="en">Upcoming races</span><span data-lang="ar">السباقات القادمة</span></label>
       <span class="hint"><span data-lang="en">Races in your country come first, then the region. Pick one to fill in your target race, or add it to your races as an extra race. You can also choose any distance above and set your own date.</span><span data-lang="ar">تظهر سباقات بلدك أولا، ثم سباقات المنطقة. اختر سباقا لتعبئة سباقك المستهدف، أو أضفه إلى سباقاتك كسباق إضافي. ويمكنك أيضا اختيار أي مسافة أعلاه وتحديد تاريخك الخاص.</span></span>
       <select class="sel" id="p-racepick"></select>
       <div class="row2"><button class="btn ghost small" type="button" id="raceUse"><span data-lang="en">Use as my target race</span><span data-lang="ar">اجعله سباقي المستهدف</span></button><button class="btn ghost small" type="button" id="raceAdd"><span data-lang="en">Add to my races</span><span data-lang="ar">أضفه إلى سباقاتي</span></button></div>
-      <p class="micro" id="ownRaceH"><span data-lang="en">A race that is not in the list</span><span data-lang="ar">سباق غير موجود في القائمة</span></p>
+      <p class="micro mt24" id="ownRaceH"><span data-lang="en">A race that is not in the list</span><span data-lang="ar">سباق غير موجود في القائمة</span></p>
       <div class="row2">
         <div class="field"><label for="or-name"><span data-lang="en">Race name</span><span data-lang="ar">اسم السباق</span></label><input class="in" id="or-name" maxlength="120"></div>
         <div class="field"><label for="or-date"><span data-lang="en">Race date</span><span data-lang="ar">تاريخ السباق</span></label><input class="in" id="or-date" type="date" dir="ltr"></div>
@@ -1520,7 +1520,9 @@ ol.appsteps[lang="ar"]{list-style-type:arabic-indic;}
   <p class="copy"><span data-lang="en">© 2026 Arabian Method</span><span data-lang="ar">© ٢٠٢٦ المنهج العربي</span></p>
 </div></footer>
 
+<script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
+<script defer src="/am-analytics.js?v=20261203"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261126a"></script>
+<script src="coach.js?v=20261203a"></script>
 </body>
 </html>
