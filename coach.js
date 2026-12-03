@@ -922,6 +922,7 @@ async function renderConnect(){
   var p = STATE.profile || {};
   var gs = $("g-status"); gs.textContent = p.intervals_connected_at ? t("gOk") : t("gNot"); gs.className = "badge" + (p.intervals_connected_at ? " ok" : "");
   $("g-btn").textContent = p.intervals_connected_at ? t("gAgain") : t("gBtn");
+  $("g-off").hidden = !(p.intervals_connected_at || p.intervals_athlete_id);
   $("clearCard").hidden = !(p.status === "paused" && /pain|illness|warning|resting_hr/.test(p.pause_reason || ""));
   var c = (await sb.from("checkins").select("*").eq("user_id", STATE.user.id).eq("day", todayStr()).eq("source","checkin").maybeSingle()).data;
   if(c){ var cs = $("c-status"); cs.textContent = t("ciSent"); cs.className = "badge ok"; }
@@ -952,6 +953,19 @@ $("g-btn").addEventListener("click", async function(){
   var redirect = CONFIG.supabaseUrl + "/functions/v1/intervals-oauth";
   location.href = "https://intervals.icu/oauth/authorize?client_id=" + encodeURIComponent(CONFIG.intervalsClientId) +
     "&redirect_uri=" + encodeURIComponent(redirect) + "&scope=" + encodeURIComponent("ACTIVITY:READ,WELLNESS:READ,CALENDAR:WRITE") + "&state=" + encodeURIComponent(state);
+});
+$("g-off").addEventListener("click", async function(){
+  if(!sb){ banner(t("ePreview")); return; }
+  if(!confirm(L("Disconnect Intervals.icu? New sessions will no longer reach your watch, and your workouts and sleep will no longer reach your coach.", "هل تريد قطع الاتصال بـ Intervals.icu؟ لن تصل الحصص الجديدة إلى ساعتك، ولن تصل تمارينك ونومك إلى مدربك."))) return;
+  var b = $("g-off"); b.disabled = true;
+  try{
+    var r = await callFn("account", { action:"disconnect" });
+    if(!r){ banner(t("eSession"), true); return; }
+    if(!r.ok){ banner(t("eNet"), true); return; }
+    await loadUser(); await renderConnect();
+    banner(L("Intervals.icu is disconnected.", "تم قطع الاتصال بـ Intervals.icu."));
+  }catch(e){ banner(t("eNet"), true); }
+  finally{ b.disabled = false; }
 });
 var fileList = $("files"), drop = $("drop"), fin = $("fileIn");
 async function addFiles(fs){
