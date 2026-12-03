@@ -20,6 +20,7 @@ var LIVE = /^https:\/\//.test(CONFIG.supabaseUrl) && CONFIG.supabaseKey.length >
   if(i > 1){ var j = h.lastIndexOf("#", i); if(j > 0) history.replaceState(null, "", location.pathname + location.search + h.slice(j)); }
 })();
 var LINK_ERR = /error_code=otp_expired|error=access_denied/.test(location.hash);
+var SIGNUP_LINK = /type=signup/.test(location.hash); // the link in the confirmation email, read before the auth library clears the address
 var RECOVERY_TOKENS = (function(){
   var q = new URLSearchParams(location.hash.replace(/^#/, ""));
   return q.get("access_token") && q.get("refresh_token") ? { access_token:q.get("access_token"), refresh_token:q.get("refresh_token") } : null;
@@ -142,7 +143,7 @@ en:{
   ruleNotes:"Rule checks", fixed:"fixed automatically", unresolved:"needs your decision",
   footer:'Arabian Method AI Coaching, <a href="https://arabianmethod.com/">arabianmethod.com</a>, <a href="guide.html?lang=en">How to use your coaching</a>, <a href="#privacy" data-go="privacy">Privacy notice</a>, <a href="#terms" data-go="terms">Terms and medical disclaimer</a>',
   opts:{
-    countries:[["Bahrain","Bahrain"],["Saudi Arabia","Saudi Arabia"],["United Arab Emirates","United Arab Emirates"],["Kuwait","Kuwait"],["Qatar","Qatar"],["Oman","Oman"],["Other","Other"]],
+    countries:[["#","Middle East and North Africa"],["Bahrain","Bahrain"],["Saudi Arabia","Saudi Arabia"],["United Arab Emirates","United Arab Emirates"],["Kuwait","Kuwait"],["Qatar","Qatar"],["Oman","Oman"],["Algeria","Algeria"],["Egypt","Egypt"],["Iran","Iran"],["Iraq","Iraq"],["Jordan","Jordan"],["Lebanon","Lebanon"],["Libya","Libya"],["Mauritania","Mauritania"],["Morocco","Morocco"],["Palestine","Palestine"],["Sudan","Sudan"],["Syria","Syria"],["Tunisia","Tunisia"],["Turkey","Turkey"],["Yemen","Yemen"],["#","Europe, Asia and the Americas"],["Afghanistan","Afghanistan"],["Albania","Albania"],["Andorra","Andorra"],["Antigua and Barbuda","Antigua and Barbuda"],["Argentina","Argentina"],["Armenia","Armenia"],["Austria","Austria"],["Azerbaijan","Azerbaijan"],["Bahamas","Bahamas"],["Bangladesh","Bangladesh"],["Barbados","Barbados"],["Belarus","Belarus"],["Belgium","Belgium"],["Belize","Belize"],["Bhutan","Bhutan"],["Bolivia","Bolivia"],["Bosnia and Herzegovina","Bosnia and Herzegovina"],["Brazil","Brazil"],["Brunei","Brunei"],["Bulgaria","Bulgaria"],["Cambodia","Cambodia"],["Canada","Canada"],["Chile","Chile"],["China","China"],["Colombia","Colombia"],["Costa Rica","Costa Rica"],["Croatia","Croatia"],["Cuba","Cuba"],["Cyprus","Cyprus"],["Czech Republic","Czech Republic"],["Denmark","Denmark"],["Dominica","Dominica"],["Dominican Republic","Dominican Republic"],["Ecuador","Ecuador"],["El Salvador","El Salvador"],["Estonia","Estonia"],["Finland","Finland"],["France","France"],["Georgia","Georgia"],["Germany","Germany"],["Greece","Greece"],["Grenada","Grenada"],["Guatemala","Guatemala"],["Guyana","Guyana"],["Haiti","Haiti"],["Honduras","Honduras"],["Hungary","Hungary"],["Iceland","Iceland"],["India","India"],["Indonesia","Indonesia"],["Ireland","Ireland"],["Italy","Italy"],["Jamaica","Jamaica"],["Japan","Japan"],["Kazakhstan","Kazakhstan"],["Kosovo","Kosovo"],["Kyrgyzstan","Kyrgyzstan"],["Laos","Laos"],["Latvia","Latvia"],["Liechtenstein","Liechtenstein"],["Lithuania","Lithuania"],["Luxembourg","Luxembourg"],["Malaysia","Malaysia"],["Maldives","Maldives"],["Malta","Malta"],["Mexico","Mexico"],["Moldova","Moldova"],["Monaco","Monaco"],["Mongolia","Mongolia"],["Montenegro","Montenegro"],["Myanmar","Myanmar"],["Nepal","Nepal"],["Netherlands","Netherlands"],["Nicaragua","Nicaragua"],["North Korea","North Korea"],["North Macedonia","North Macedonia"],["Norway","Norway"],["Pakistan","Pakistan"],["Panama","Panama"],["Paraguay","Paraguay"],["Peru","Peru"],["Philippines","Philippines"],["Poland","Poland"],["Portugal","Portugal"],["Romania","Romania"],["Russia","Russia"],["Saint Kitts and Nevis","Saint Kitts and Nevis"],["Saint Lucia","Saint Lucia"],["Saint Vincent and the Grenadines","Saint Vincent and the Grenadines"],["San Marino","San Marino"],["Serbia","Serbia"],["Singapore","Singapore"],["Slovakia","Slovakia"],["Slovenia","Slovenia"],["South Korea","South Korea"],["Spain","Spain"],["Sri Lanka","Sri Lanka"],["Suriname","Suriname"],["Sweden","Sweden"],["Switzerland","Switzerland"],["Tajikistan","Tajikistan"],["Thailand","Thailand"],["Timor-Leste","Timor-Leste"],["Trinidad and Tobago","Trinidad and Tobago"],["Turkmenistan","Turkmenistan"],["Ukraine","Ukraine"],["United Kingdom","United Kingdom"],["United States","United States"],["Uruguay","Uruguay"],["Uzbekistan","Uzbekistan"],["Vatican City","Vatican City"],["Venezuela","Venezuela"],["Vietnam","Vietnam"],["#",""],["Other","Other"]],
     feel:[["","Choose one"],["fresh","Fresh"],["normal","Normal"],["tired","Tired"],["very_tired","Very tired"]],
     dist:[["","Choose a distance"],["sprint","Triathlon, sprint"],["olympic","Triathlon, Olympic"],["70.3","Triathlon, half distance (70.3)"],["ironman","Triathlon, full distance (Ironman)"],["3k","Running, 3 km"],["5k","Running, 5 km"],["10k","Running, 10 km"],["15k","Running, 15 km"],["half_marathon","Running, half marathon"],["marathon","Running, marathon"]],
     years:[["","Choose one"],["lt1","Less than 1"],["1to2","1 to 2"],["3to5","3 to 5"],["gt5","More than 5"]],
@@ -154,6 +155,8 @@ en:{
     strength:[["none","No strength sessions"],["gym","Gym"],["home","At home, no equipment"]],
     recovery:[["standard","Standard"],["extra","Extra recovery"]],
     summer:[["auto","Automatic, from the heat forecast"],["always","Always on"],["never","Never"]],
+    role:[["A","A race: peak and taper for it"],["B","B race: race it well inside training"],["controlled","Controlled day: a long supported training day at a fixed cap"],["rehearsal","Rehearsal: a short race to practice pacing, fueling and transitions"]],
+    roleShort:[["A","A race"],["B","B race"],["controlled","Controlled day"],["rehearsal","Rehearsal"]],
     racecond:[["","Not sure"],["hot","Hot"],["mild","Mild"],["cool","Cool"],["altitude","At altitude (above 1,500 m)"]],
     fitkind:[["run_test","Running 30 minute test"],["race","Race result"],["bike_power_test","Cycling 20 minute power test"],["bike_hr_test","Cycling 30 minute heart rate test"],["swim_css","Swim 400 m and 200 m test"]]
   },
@@ -261,7 +264,7 @@ ar:{
   ruleNotes:"فحوص القواعد", fixed:"صُححت آليا", unresolved:"تحتاج إلى قرارك",
   footer:'المنهج العربي للتدريب بالذكاء الاصطناعي، <a href="https://arabianmethod.com/">arabianmethod.com</a>، <a href="guide.html?lang=ar">كيف تستخدم تدريبك</a>، <a href="#privacy" data-go="privacy">إشعار الخصوصية</a>، <a href="#terms" data-go="terms">الشروط وإخلاء المسؤولية الطبية</a>',
   opts:{
-    countries:[["Bahrain","البحرين"],["Saudi Arabia","السعودية"],["United Arab Emirates","الإمارات"],["Kuwait","الكويت"],["Qatar","قطر"],["Oman","عُمان"],["Other","بلد آخر"]],
+    countries:[["#","الشرق الأوسط وشمال أفريقيا"],["Bahrain","البحرين"],["Saudi Arabia","السعودية"],["United Arab Emirates","الإمارات"],["Kuwait","الكويت"],["Qatar","قطر"],["Oman","عُمان"],["Jordan","الأردن"],["Iran","إيران"],["Turkey","تركيا"],["Tunisia","تونس"],["Algeria","الجزائر"],["Sudan","السودان"],["Syria","سوريا"],["Iraq","العراق"],["Palestine","فلسطين"],["Lebanon","لبنان"],["Libya","ليبيا"],["Egypt","مصر"],["Morocco","المغرب"],["Mauritania","موريتانيا"],["Yemen","اليمن"],["#","أوروبا وآسيا والأمريكتان"],["Iceland","آيسلندا"],["Azerbaijan","أذربيجان"],["Argentina","الأرجنتين"],["Armenia","أرمينيا"],["Spain","إسبانيا"],["Estonia","إستونيا"],["Afghanistan","أفغانستان"],["Ecuador","الإكوادور"],["Albania","ألبانيا"],["Germany","ألمانيا"],["Antigua and Barbuda","أنتيغوا وبربودا"],["Andorra","أندورا"],["Indonesia","إندونيسيا"],["Uruguay","الأوروغواي"],["Uzbekistan","أوزبكستان"],["Ukraine","أوكرانيا"],["Ireland","أيرلندا"],["Italy","إيطاليا"],["Paraguay","باراغواي"],["Barbados","باربادوس"],["Pakistan","باكستان"],["Brazil","البرازيل"],["Portugal","البرتغال"],["Brunei","بروناي"],["Belgium","بلجيكا"],["Bulgaria","بلغاريا"],["Belize","بليز"],["Bangladesh","بنغلاديش"],["Panama","بنما"],["Bhutan","بوتان"],["Bosnia and Herzegovina","البوسنة والهرسك"],["Poland","بولندا"],["Bolivia","بوليفيا"],["Peru","بيرو"],["Belarus","بيلاروس"],["Thailand","تايلاند"],["Turkmenistan","تركمانستان"],["Trinidad and Tobago","ترينيداد وتوباغو"],["Czech Republic","التشيك"],["Chile","تشيلي"],["Timor-Leste","تيمور الشرقية"],["Jamaica","جامايكا"],["Montenegro","الجبل الأسود"],["Bahamas","جزر البهاما"],["Maldives","جزر المالديف"],["Dominican Republic","جمهورية الدومينيكان"],["Georgia","جورجيا"],["Denmark","الدنمارك"],["Dominica","دومينيكا"],["Russia","روسيا"],["Romania","رومانيا"],["San Marino","سان مارينو"],["Saint Vincent and the Grenadines","سانت فنسنت والغرينادين"],["Saint Kitts and Nevis","سانت كيتس ونيفيس"],["Saint Lucia","سانت لوسيا"],["Sri Lanka","سريلانكا"],["El Salvador","السلفادور"],["Slovakia","سلوفاكيا"],["Slovenia","سلوفينيا"],["Singapore","سنغافورة"],["Suriname","سورينام"],["Sweden","السويد"],["Switzerland","سويسرا"],["Serbia","صربيا"],["China","الصين"],["Tajikistan","طاجيكستان"],["Grenada","غرينادا"],["Guatemala","غواتيمالا"],["Guyana","غيانا"],["Vatican City","الفاتيكان"],["France","فرنسا"],["Philippines","الفلبين"],["Venezuela","فنزويلا"],["Finland","فنلندا"],["Vietnam","فيتنام"],["Cyprus","قبرص"],["Kyrgyzstan","قيرغيزستان"],["Kazakhstan","كازاخستان"],["Croatia","كرواتيا"],["Cambodia","كمبوديا"],["Canada","كندا"],["Cuba","كوبا"],["South Korea","كوريا الجنوبية"],["North Korea","كوريا الشمالية"],["Costa Rica","كوستاريكا"],["Kosovo","كوسوفو"],["Colombia","كولومبيا"],["Latvia","لاتفيا"],["Laos","لاوس"],["Luxembourg","لوكسمبورغ"],["Lithuania","ليتوانيا"],["Liechtenstein","ليختنشتاين"],["Malta","مالطا"],["Malaysia","ماليزيا"],["Hungary","المجر"],["North Macedonia","مقدونيا الشمالية"],["Mexico","المكسيك"],["United Kingdom","المملكة المتحدة"],["Mongolia","منغوليا"],["Moldova","مولدوفا"],["Monaco","موناكو"],["Myanmar","ميانمار"],["Norway","النرويج"],["Austria","النمسا"],["Nepal","نيبال"],["Nicaragua","نيكاراغوا"],["Haiti","هايتي"],["India","الهند"],["Honduras","هندوراس"],["Netherlands","هولندا"],["United States","الولايات المتحدة"],["Japan","اليابان"],["Greece","اليونان"],["#",""],["Other","أخرى"]],
     feel:[["","اختر"],["fresh","نشيط"],["normal","طبيعي"],["tired","متعب"],["very_tired","متعب جدا"]],
     dist:[["","اختر المسافة"],["sprint","ترايثلون، سبرنت"],["olympic","ترايثلون، أولمبي"],["70.3","ترايثلون، نصف المسافة (70.3)"],["ironman","ترايثلون، المسافة الكاملة (آيرونمان)"],["3k","جري، 3 كم"],["5k","جري، 5 كم"],["10k","جري، 10 كم"],["15k","جري، 15 كم"],["half_marathon","جري، نصف ماراثون"],["marathon","جري، ماراثون"]],
     years:[["","اختر"],["lt1","أقل من سنة"],["1to2","من سنة إلى سنتين"],["3to5","من 3 إلى 5 سنوات"],["gt5","أكثر من 5 سنوات"]],
@@ -273,6 +276,8 @@ ar:{
     strength:[["none","بدون تمارين قوة"],["gym","في النادي الرياضي"],["home","في المنزل بدون معدات"]],
     recovery:[["standard","عادي"],["extra","استشفاء إضافي"]],
     summer:[["auto","تلقائي حسب توقعات الحرارة"],["always","مفعل دائما"],["never","غير مفعل"]],
+    role:[["A","سباق رئيسي: ذروة وتخفيف قبله"],["B","سباق ثانوي: تسابق فيه جيدا ضمن التدريب"],["controlled","يوم مضبوط: يوم تدريب طويل بسقف جهد ثابت"],["rehearsal","تجربة: سباق قصير لتجربة الإيقاع والتغذية والانتقالات"]],
+    roleShort:[["A","سباق رئيسي"],["B","سباق ثانوي"],["controlled","يوم مضبوط"],["rehearsal","تجربة"]],
     racecond:[["","غير متأكد"],["hot","حار"],["mild","معتدل"],["cool","بارد"],["altitude","على ارتفاع (أكثر من 1500 م)"]],
     fitkind:[["run_test","اختبار الجري 30 دقيقة"],["race","نتيجة سباق"],["bike_power_test","اختبار القدرة على الدراجة 20 دقيقة"],["bike_hr_test","اختبار النبض على الدراجة 30 دقيقة"],["swim_css","اختبار السباحة 400 م و200 م"]]
   },
@@ -299,7 +304,14 @@ function dowKey(s){ return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(
 function fmtDate(s){ try{ return new Intl.DateTimeFormat(LANG === "ar" ? "ar-BH-u-nu-latn" : "en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(s + "T00:00:00Z")); }catch(e){ return s; } }
 function hm(min){
   var h = Math.floor(min/60), m = Math.round(min%60), mm = (m < 10 ? "0" : "") + m;
-  if(LANG === "ar") return h ? (h + " س " + mm + " د") : (m + " دقيقة");
+  if(LANG === "ar"){
+    // Arabic durations in words with number agreement: ساعة، ساعتان، ٣ ساعات، ١١ ساعة, and the same for minutes; a zero part is left out.
+    var tot = Math.round(min), ah = Math.floor(tot / 60), am = tot % 60, parts = [];
+    var cnt = function(n, one, two, few, many){ if(n === 1) return one; if(n === 2) return two; return String(n).replace(/\d/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; }) + " " + (n >= 3 && n <= 10 ? few : many); };
+    if(ah) parts.push(cnt(ah, "ساعة", "ساعتان", "ساعات", "ساعة"));
+    if(am || !ah) parts.push(cnt(am, "دقيقة", "دقيقتان", "دقائق", "دقيقة"));
+    return parts.join(" و");
+  }
   return h ? (h + " h " + mm) : (m + " " + t("min"));
 }
 function sep(){ return LANG === "ar" ? "، " : ", "; }
@@ -311,7 +323,8 @@ function applyI18n(){
   document.querySelectorAll("[data-th]").forEach(function(n){ var v = t(n.dataset.th); if(typeof v === "string") n.innerHTML = v; });
   document.querySelectorAll("select[data-opts]").forEach(function(s){
     var cur = s.value, list = t("opts")[s.dataset.opts]; s.innerHTML = "";
-    list.forEach(function(o){ s.appendChild(el("option", {value:o[0], text:o[1]})); });
+    var box = s; // an entry ["#", label] starts an option group, and ["#", ""] ends it
+    list.forEach(function(o){ if(o[0] === "#"){ box = o[1] ? s.appendChild(el("optgroup", {label:o[1]})) : s; return; } box.appendChild(el("option", {value:o[0], text:o[1]})); });
     if(cur) s.value = cur;
   });
   ["p-days","p-swim","p-ram-days"].forEach(function(id){
@@ -329,6 +342,21 @@ function flipLang(e){ if(e && e.preventDefault) e.preventDefault(); LANG = LANG 
 function syncLangLink(){ var a = $("langToggle2"); if(!a || a.tagName !== "A") return; var o = LANG === "ar" ? "en" : "ar"; a.setAttribute("href", "?lang=" + o + "#" + (STATE.view || "overview")); a.setAttribute("hreflang", o); }
 if(lt) lt.addEventListener("click", flipLang);
 if($("langToggle2")) $("langToggle2").addEventListener("click", flipLang);
+
+/* ---------- measurement (am-analytics.js): event name, view and page language only ---------- */
+var TRACKED = {}, LAST_PV = "";
+function track(ev, view){
+  try{
+    var v = view || STATE.view || "";
+    if(window.amTrack) window.amTrack(ev, v); else (window.amQ = window.amQ || []).push([ev, v]);
+  }catch(e){}
+}
+function trackOnce(ev, view){ if(TRACKED[ev]) return; TRACKED[ev] = 1; track(ev, view); }
+function pageView(hash){
+  var v = {privacy:"legal", terms:"legal"}[hash] || hash;
+  if(["overview","register","signin","week","coach","raceplan","connect","profile","membership","app","legal"].indexOf(v) < 0 || v === LAST_PV) return;
+  LAST_PV = v; track("page_view", v);
+}
 
 /* ---------- state and routing ---------- */
 var STATE = { view:null, user:null, profile:null, admin:false };
@@ -349,7 +377,7 @@ function go(v, push){
   if(VIEWS.indexOf(hash) < 0) hash = "overview";
   if(NEEDS_IN[hash] && !STATE.user && LIVE) hash = "signin";
   if(LIVE && STATE.profile && STATE.profile.status === "pending_consent" && ["register","privacy","terms"].indexOf(hash) < 0) hash = "register";
-  STATE.view = hash;
+  STATE.view = hash; pageView(hash);
   VIEWS.forEach(function(x){ $("v-" + x).classList.toggle("on", x === hash); });
   document.querySelectorAll("#tabs a, #apptabs a").forEach(function(a){ if(a.dataset.go === hash) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   if(window.__closeMenu) window.__closeMenu();
@@ -407,6 +435,7 @@ function showReset(){ go("signin"); $("signForm").hidden = true; $("resetForm").
 if(sb) sb.auth.onAuthStateChange(function(ev){
   if(ev === "PASSWORD_RECOVERY"){ RECOVERY = true; showReset(); }
   if(ev === "SIGNED_IN" || ev === "SIGNED_OUT") loadUser().then(function(){
+    if(ev === "SIGNED_IN" && SIGNUP_LINK && STATE.user) trackOnce("email_confirmed");
     if(STATE.profile && STATE.profile.status === "pending_consent") return go("register");
     if(ev === "SIGNED_IN" && (STATE.view === "signin" || STATE.view === "register")) return go(STATE.admin ? "admin" : "week");
     if(STATE.view) render(STATE.view);
@@ -443,6 +472,7 @@ $("regForm").addEventListener("submit", async function(e){
     var cr = await sb.rpc("complete_registration", { p_name:n, p_country:$("r-country").value, p_birth_year:y, p_lang:LANG, p_version:CONFIG.consentVersion,
       p_consents:{ age:true, terms:true, medical:true, health_data:true, transfer:true, ai_processing:true } });
     if(cr.error) return err("regErr", /Adults only/.test(cr.error.message) ? t("eAge") : t("eNet") + " " + cr.error.message);
+    trackOnce("register_submitted", "register");
     await loadUser(); return go("week");
   }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) return err("regErr", t("eEmail"));
@@ -457,8 +487,11 @@ $("regForm").addEventListener("submit", async function(e){
     data:{ full_name:n, country:$("r-country").value, birth_year:String(y), lang:LANG, consent_version:CONFIG.consentVersion,
       consents:{ age:true, terms:true, medical:true, health_data:true, transfer:true, ai_processing:true } } } });
   if(r.error) return err("regErr", t("eNet") + " " + r.error.message);
+  trackOnce("register_submitted", "register");
   window.__regEmail = m; $("regForm").reset(); $("regOk").textContent = t("regOk"); ok("regOk"); $("regResendBox").hidden = false;
 });
+
+["input","change"].forEach(function(evn){ $("regForm").addEventListener(evn, function(){ trackOnce("register_started", "register"); }); });
 
 /* sign in, reset */
 $("signForm").addEventListener("submit", async function(e){
@@ -630,6 +663,7 @@ async function renderWeek(){
     weeks.push({week_start:hist[i].week_start, minutes:s2.reduce(function(a,b){ return a + b.minutes; },0), recovery:hist[i].is_recovery});
   }
   drawChart(weeks);
+  if(plan && hist.length <= 1) trackOnce("first_plan_shown", "week"); // the athlete's first plan, once per page load
   drawPrediction(); drawRacePlanCard();
   var wk = (await sb.from("workouts").select("id,started_at,sport,duration_s,distance_m,device_name").eq("user_id", STATE.user.id).order("started_at",{ascending:false}).limit(8)).data || [];
   var notes = wk.length ? ((await sb.from("workout_notes").select("workout_id,text_en,text_ar").in("workout_id", wk.map(function(x){ return x.id; }))).data || []) : [];
@@ -696,6 +730,14 @@ async function drawRaces(){
   });
   drawMyRaces();
 }
+/* Season planning (build step 2): each extra race has a role. A missing role reads as B, unless the name says controlled or rehearsal. */
+function raceRole(r){ if(r.role && ["A","B","controlled","rehearsal"].indexOf(r.role) > -1) return r.role; var n = String(r.name || "").toLowerCase(); return /controlled/.test(n) ? "controlled" : /rehearsal/.test(n) ? "rehearsal" : "B"; }
+function roleSelect(cur){ var s = el("select",{cls:"sel mini", "aria-label":L("Role of this race", "دور هذا السباق")}); t("opts").roleShort.forEach(function(o){ s.appendChild(el("option",{value:o[0], text:o[1]})); }); s.value = cur; return s; }
+async function saveOtherRaces(list){
+  var res = await sb.from("profiles").update({ other_races:list }).eq("user_id", STATE.user.id);
+  if(res.error){ banner(t("eNet"), true); return false; }
+  await loadUser(); drawMyRaces(); return true;
+}
 function pickedRace(){ var id = Number($("p-racepick").value); return RACE_EVENTS.filter(function(r){ return r.id === id; })[0]; }
 function drawMyRaces(){
   var ul = $("myRaces"); if(!ul) return; ul.innerHTML = "";
@@ -709,7 +751,14 @@ function drawMyRaces(){
       if(res.error){ banner(t("eNet"), true); return; }
       await loadUser(); drawMyRaces();
     });
-    ul.appendChild(el("li",{},[el("span",{text:fmtDate(r.day) + sep() + (r.name || distName(r.distance)) + sep() + distName(r.distance)}), del]));
+    var rs = roleSelect(raceRole(r));
+    rs.addEventListener("change", async function(){
+      if(!sb){ banner(t("ePreview")); return; }
+      var all = (STATE.profile.other_races || []).map(function(x){ if(x.day === r.day && x.distance === r.distance){ var y = Object.assign({}, x); y.role = rs.value; return y; } return x; });
+      rs.disabled = true;
+      if(!(await saveOtherRaces(all))) rs.disabled = false;
+    });
+    ul.appendChild(el("li",{},[el("span",{text:fmtDate(r.day) + sep() + (r.name || distName(r.distance)) + sep() + distName(r.distance)}), el("span",{cls:"racectl"},[rs, del])]));
   });
 }
 $("raceUse").addEventListener("click", function(){
@@ -724,11 +773,26 @@ $("raceAdd").addEventListener("click", async function(){
   if(p.race_date === r.day){ banner(L("This race is already your target race.", "هذا السباق هو سباقك المستهدف بالفعل.")); return; }
   var list = (p.other_races || []).filter(function(x){ return x.day >= todayStr() && !(x.day === r.day && x.distance === r.distance); });
   if(list.length >= 12){ banner(L("You can keep up to 12 extra races.", "يمكنك الاحتفاظ بما يصل إلى 12 سباقا إضافيا."), true); return; }
-  list.push({ day:r.day, distance:r.distance, name:(LANG === "ar" && r.name_ar) || r.name, event_id:r.id });
+  list.push({ day:r.day, distance:r.distance, name:(LANG === "ar" && r.name_ar) || r.name, event_id:r.id, role:"B" });
   var res = await sb.from("profiles").update({ other_races:list }).eq("user_id", STATE.user.id);
   if(res.error){ banner(t("eNet"), true); return; }
   await loadUser(); drawMyRaces();
   banner(L("Added to your races. Your coach keeps the days around it easier, and it appears on your calendar and watch.", "أضيف إلى سباقاتك. سيخفف مدربك الأيام المحيطة به، وسيظهر في تقويمك وساعتك."));
+});
+$("ownRaceAdd").addEventListener("click", async function(){
+  var name = $("or-name").value.trim(), day = $("or-date").value, dist = $("or-dist").value, role = $("or-role").value || "B";
+  if(name.length < 2){ banner(L("Enter the name of the race, at least two characters.", "اكتب اسم السباق، حرفين على الأقل."), true); return; }
+  if(!day || day <= todayStr()){ banner(t("eDate"), true); return; }
+  if(!dist){ banner(t("eDist"), true); return; }
+  if(!sb){ banner(t("ePreview")); return; }
+  var p = STATE.profile || {};
+  if(p.race_date === day){ banner(L("This date is already your target race.", "هذا التاريخ هو تاريخ سباقك المستهدف بالفعل.")); return; }
+  var list = (p.other_races || []).filter(function(x){ return x.day >= todayStr() && !(x.day === day && x.distance === dist); });
+  if(list.length >= 12){ banner(L("You can keep up to 12 extra races.", "يمكنك الاحتفاظ بما يصل إلى 12 سباقا إضافيا."), true); return; }
+  list.push({ day:day, distance:dist, name:name, role:role });
+  if(!(await saveOtherRaces(list))) return;
+  $("or-name").value = ""; $("or-date").value = ""; $("or-dist").value = ""; $("or-role").value = "B";
+  banner(L("Added to your races. Your coach plans the weeks around it from the role you chose, and it appears on your calendar and watch.", "أضيف إلى سباقاتك. سيخطط مدربك الأسابيع المحيطة به حسب الدور الذي اخترته، وسيظهر في تقويمك وساعتك."));
 });
 /* ---------- calendar subscription ---------- */
 function calFeed(){ var p = STATE.profile || {}; return p.calendar_token ? CONFIG.supabaseUrl + "/functions/v1/calendar-feed?t=" + p.calendar_token : ""; }
@@ -897,11 +961,12 @@ $("chatIn").addEventListener("keydown", function(e){ if(e.key === "Enter" && (e.
 /* ---------- check-in, watch, uploads, clearance ---------- */
 async function renderConnect(){
   var q = location.hash.split("?")[1] || "";
-  if(/intervals=ok/.test(q)) banner(t("gDone")); else if(/intervals=/.test(q)) banner(t("gFail"), true);
+  if(/intervals=ok/.test(q)){ banner(t("gDone")); trackOnce("watch_connected", "connect"); } else if(/intervals=/.test(q)) banner(t("gFail"), true);
   if(!sb) return;
   var p = STATE.profile || {};
   var gs = $("g-status"); gs.textContent = p.intervals_connected_at ? t("gOk") : t("gNot"); gs.className = "badge" + (p.intervals_connected_at ? " ok" : "");
   $("g-btn").textContent = p.intervals_connected_at ? t("gAgain") : t("gBtn");
+  $("g-off").hidden = !(p.intervals_connected_at || p.intervals_athlete_id);
   $("clearCard").hidden = !(p.status === "paused" && /pain|illness|warning|resting_hr/.test(p.pause_reason || ""));
   var c = (await sb.from("checkins").select("*").eq("user_id", STATE.user.id).eq("day", todayStr()).eq("source","checkin").maybeSingle()).data;
   if(c){ var cs = $("c-status"); cs.textContent = t("ciSent"); cs.className = "badge ok"; }
@@ -918,6 +983,7 @@ $("ciForm").addEventListener("submit", async function(e){
     row.user_id = STATE.user.id;
     var r = await sb.from("checkins").upsert(row, { onConflict:"user_id,day,source" });
     if(r.error) return err("ciErr", t("eNet"));
+    track("checkin_sent", "connect");
     await loadUser();
   }
   var cs = $("c-status"); cs.textContent = stop ? t("ciPausedBadge") : t("ciSent"); cs.className = "badge " + (stop ? "no" : "ok");
@@ -932,6 +998,19 @@ $("g-btn").addEventListener("click", async function(){
   var redirect = CONFIG.supabaseUrl + "/functions/v1/intervals-oauth";
   location.href = "https://intervals.icu/oauth/authorize?client_id=" + encodeURIComponent(CONFIG.intervalsClientId) +
     "&redirect_uri=" + encodeURIComponent(redirect) + "&scope=" + encodeURIComponent("ACTIVITY:READ,WELLNESS:READ,CALENDAR:WRITE") + "&state=" + encodeURIComponent(state);
+});
+$("g-off").addEventListener("click", async function(){
+  if(!sb){ banner(t("ePreview")); return; }
+  if(!confirm(L("Disconnect Intervals.icu? New sessions will no longer reach your watch, and your workouts and sleep will no longer reach your coach.", "هل تريد قطع الاتصال بـ Intervals.icu؟ لن تصل الحصص الجديدة إلى ساعتك، ولن تصل تمارينك ونومك إلى مدربك."))) return;
+  var b = $("g-off"); b.disabled = true;
+  try{
+    var r = await callFn("account", { action:"disconnect" });
+    if(!r){ banner(t("eSession"), true); return; }
+    if(!r.ok){ banner(t("eNet"), true); return; }
+    await loadUser(); await renderConnect();
+    banner(L("Intervals.icu is disconnected.", "تم قطع الاتصال بـ Intervals.icu."));
+  }catch(e){ banner(t("eNet"), true); }
+  finally{ b.disabled = false; }
 });
 var fileList = $("files"), drop = $("drop"), fin = $("fileIn");
 async function addFiles(fs){
@@ -966,7 +1045,7 @@ function getChecks(id){ return Array.prototype.map.call($(id).querySelectorAll("
 async function renderProfile(){
   var p = STATE.profile;
   if(p){
-    $("p-race").value = p.race_name || ""; $("p-date").value = p.race_date || ""; $("p-dist").value = p.race_distance || "";
+    $("p-race").value = p.race_name || ""; $("p-date").value = p.race_date || ""; $("p-dist").value = p.race_distance || ""; $("p-role").value = p.race_role || "A";
     $("p-years").value = p.years_training || ""; $("p-hours").value = p.weekly_hours || "";
     if(p.train_days && p.train_days.length) setChecks("p-days", p.train_days); if(p.swim_days && p.swim_days.length) setChecks("p-swim", p.swim_days);
     $("p-long").value = p.long_day || "Fri"; $("p-time").value = p.train_time || "early";
@@ -978,6 +1057,7 @@ async function renderProfile(){
     if(!p.ramadan_start && sb) sb.from("ramadan_dates").select("starts").in("country", [p.country, "Other"]).gte("ends", todayStr()).order("starts").limit(1).then(function(r){ if(r.data && r.data[0] && !$("p-ram-start").value) $("p-ram-start").value = r.data[0].starts; });
     ramToggle();
   }
+  $("or-date").min = addDays(todayStr(), 1); if(!$("or-role").dataset.init){ $("or-role").value = "B"; $("or-role").dataset.init = "1"; }
   drawDiary(); drawFitness(); drawSweat(); drawRaces();
   var list = $("consList"); list.innerHTML = "";
   if(!sb) return;
@@ -1001,7 +1081,7 @@ $("profForm").addEventListener("submit", async function(e){
   if(!$("p-dist").value) return err("profErr", t("eDist"));
   if(!$("p-years").value) return err("profErr", t("eYears"));
   if(days.length < 3) return err("profErr", t("eDays"));
-  var row = { race_name:$("p-race").value.trim() || null, race_date:date, race_distance:$("p-dist").value, years_training:$("p-years").value,
+  var row = { race_name:$("p-race").value.trim() || null, race_date:date, race_distance:$("p-dist").value, race_role:$("p-role").value || "A", years_training:$("p-years").value,
     weekly_hours:$("p-hours").value ? Number($("p-hours").value) : 0, train_days:days, swim_days:getChecks("p-swim"), long_day:$("p-long").value,
     train_time:$("p-time").value, has_hr:$("p-hr").checked, has_power:$("p-power").checked, has_trainer:$("p-trainer").checked,
     injuries:$("p-inj").value.trim() || null, nudges_enabled:$("p-nudge").checked, lang:LANG,
@@ -1019,6 +1099,7 @@ $("profForm").addEventListener("submit", async function(e){
   }
   var r = await sb.from("profiles").update(row).eq("user_id", STATE.user.id);
   if(r.error) return err("profErr", t("eNet"));
+  track("profile_saved", "profile");
   await loadUser(); $("profOk").textContent = t("profOk"); ok("profOk");
 });
 $("dlBtn").addEventListener("click", async function(){
@@ -1161,6 +1242,7 @@ applyI18n();
 loadUser().then(function(){
   if(LINK_ERR){ go("signin", true); banner(t("eLinkOld"), true); history.replaceState(null, "", location.pathname + "#signin"); return; }
   if(RECOVERY){ showReset(); return; }
+  if(SIGNUP_LINK && STATE.user) trackOnce("email_confirmed");
   var h = (location.hash || "#overview").slice(1).split(/[#&]/)[0];
   go(h || "overview", /access_token|error=/.test(location.hash) ? true : false);
 });
@@ -1463,7 +1545,7 @@ document.addEventListener("visibilitychange", function(){
     if(card) card.hidden = standalone || dismissed() || !phone;
   }
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferred = e; draw(); });
-  window.addEventListener("appinstalled", function(){ deferred = null; try{ localStorage.setItem(KEY, "1"); }catch(e){} draw(); });
+  window.addEventListener("appinstalled", function(){ try{ if(window.amTrack) window.amTrack("app_installed", "app"); }catch(e){} deferred = null; try{ localStorage.setItem(KEY, "1"); }catch(e){} draw(); });
   document.addEventListener("click", function(e){
     if(e.target.closest("#installClose")){ try{ localStorage.setItem(KEY, "1"); }catch(err){} draw(); return; }
     if(e.target.closest("#installBtn, #appInstall") && deferred){
