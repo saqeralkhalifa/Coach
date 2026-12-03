@@ -303,7 +303,14 @@ function dowKey(s){ return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(
 function fmtDate(s){ try{ return new Intl.DateTimeFormat(LANG === "ar" ? "ar-BH-u-nu-latn" : "en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(s + "T00:00:00Z")); }catch(e){ return s; } }
 function hm(min){
   var h = Math.floor(min/60), m = Math.round(min%60), mm = (m < 10 ? "0" : "") + m;
-  if(LANG === "ar") return h ? (h + " س " + mm + " د") : (m + " دقيقة");
+  if(LANG === "ar"){
+    // Arabic durations in words with number agreement: ساعة، ساعتان، ٣ ساعات، ١١ ساعة, and the same for minutes; a zero part is left out.
+    var tot = Math.round(min), ah = Math.floor(tot / 60), am = tot % 60, parts = [];
+    var cnt = function(n, one, two, few, many){ if(n === 1) return one; if(n === 2) return two; return String(n).replace(/\d/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; }) + " " + (n >= 3 && n <= 10 ? few : many); };
+    if(ah) parts.push(cnt(ah, "ساعة", "ساعتان", "ساعات", "ساعة"));
+    if(am || !ah) parts.push(cnt(am, "دقيقة", "دقيقتان", "دقائق", "دقيقة"));
+    return parts.join(" و");
+  }
   return h ? (h + " h " + mm) : (m + " " + t("min"));
 }
 function sep(){ return LANG === "ar" ? "، " : ", "; }
