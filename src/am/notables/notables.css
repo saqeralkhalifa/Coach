@@ -307,6 +307,8 @@ fieldset{border:0;}
 .files{margin-top:12px;list-style:none;font-size:15px;padding:0 !important;}
 .files li{border-top:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--ink);}
 .files li.wnote{display:block;color:var(--text);border-top:0;padding-top:0;}
+.racectl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.racectl .sel.mini{width:auto;max-width:100%;}
 
 /* ---------- my week ---------- */
 .week{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px;}
