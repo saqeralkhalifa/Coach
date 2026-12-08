@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261208i", // must match /version.json; a different published build shows the reload prompt
+  build: "20261208j", // must match /version.json; a different published build shows the reload prompt
   googleSignIn: true, // Google provider saved in Supabase on 13 Nov 2026
   benefitPay: { name: "[NAME ON BENEFITPAY]", number: "[BENEFITPAY NUMBER OR IBAN]" },
   bank: { holder: "[ACCOUNT HOLDER]", bank: "[BANK NAME]", iban: "[IBAN]", swift: "[SWIFT CODE]" },
@@ -1382,7 +1382,7 @@ async function drawPrediction(){
     var h = (pr.history || []).slice(-8);
     if(h.length > 1) c.appendChild(el("p",{cls:"note", dir:"ltr", text:h.map(function(x){ return x.day.slice(5) + " " + mmss(x.mid_s); }).join("   ")}));
   } else {
-    var why = {triathlon:L("There is no finish time estimate for triathlon, because no tested method predicts it well. Your race plan gives targets for each discipline instead.", "لا نقدم زمنا متوقعا للترايثلون لعدم وجود طريقة مجربة تتنبأ به بدقة، وتعطيك خطة السباق أهدافا لكل رياضة بدلا من ذلك."), result:L("Add a race from the last eight weeks or a 30 minute running test in your profile to see an estimate.", "أضف سباقا من الأسابيع الثمانية الأخيرة أو اختبار جري لمدة 30 دقيقة في ملفك لترى التقدير."), four_weeks:L("A marathon estimate needs four weeks of training data. It will appear once that is in.", "يحتاج تقدير الماراثون إلى أربعة أسابيع من بيانات التدريب، وسيظهر عند توفرها.")}[pr.missing];
+    var why = {triathlon:L("There is no finish time estimate for triathlon, because no tested method predicts it well. Your race plan gives targets for each discipline instead.", "لا نقدم زمنا متوقعا للترايثلون لعدم وجود طريقة مجربة تتنبأ به بدقة، وتعطيك خطة السباق أهدافا لكل رياضة بدلا من ذلك."), result:L("Add a race from the last eight weeks or a 30 minute running test in your profile to see an estimate.", "أضف سباقا من الأسابيع الثمانية الأخيرة أو اختبار جري لمدة 30 دقيقة في ملفك لترى التقدير."), four_weeks:L("A marathon estimate needs four weeks of training data. It will appear once that is in.", "يحتاج تقدير الماراثون إلى أربعة أسابيع من بيانات التدريب، وسيظهر عند توفرها."), ultra:L("There is no finish time estimate for ultramarathons, because no tested method predicts one well from training data. Your race plan gives effort, fuel and fluid targets instead.", "لا نقدم زمنا متوقعا لسباقات الألترا ماراثون لعدم وجود طريقة مجربة تتنبأ به بدقة من بيانات التدريب، وتعطيك خطة السباق أهدافا للجهد والوقود والسوائل بدلا من ذلك.")}[pr.missing];
     if(!why) return;
     c.appendChild(el("p",{text:why}));
   }
