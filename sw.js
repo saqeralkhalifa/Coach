@@ -1,6 +1,6 @@
 // Arabian Method service worker: keeps a copy of the pages so the Home Screen app opens without a connection,
 // always asking the network first, and shows coach notifications, opening the Coach page when one is tapped.
-var CACHE = "am-shell-20261208h";
+var CACHE = "am-shell-20261208i";
 self.addEventListener("install", function(e){
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(["/", "/manifest.webmanifest", "/icon-192.png"]); }).catch(function(){}));
@@ -15,6 +15,8 @@ self.addEventListener("fetch", function(e){
   if(r.method !== "GET") return;
   var u = new URL(r.url);
   if(u.origin !== self.location.origin || u.pathname === "/sw.js") return;
+  // The version check must always reach the network and is never stored, so the cache does not fill with copies of it.
+  if(u.pathname === "/version.json") return;
   e.respondWith(fetch(r).then(function(res){
     if(res && res.ok && res.type === "basic"){ var copy = res.clone(); caches.open(CACHE).then(function(c){ c.put(r, copy); }); }
     return res;

@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261208h", // must match /version.json; a different published build shows the reload prompt
+  build: "20261208i", // must match /version.json; a different published build shows the reload prompt
   googleSignIn: true, // Google provider saved in Supabase on 13 Nov 2026
   benefitPay: { name: "[NAME ON BENEFITPAY]", number: "[BENEFITPAY NUMBER OR IBAN]" },
   bank: { holder: "[ACCOUNT HOLDER]", bank: "[BANK NAME]", iban: "[IBAN]", swift: "[SWIFT CODE]" },
@@ -1055,6 +1055,7 @@ document.addEventListener("click", async function(e){
     }catch(e){}
   }
   var rb = $("updateReload"); if(rb) rb.addEventListener("click", function(){ location.reload(); });
+  var tag = $("buildTag"); if(tag) tag.textContent = CONFIG.build;
   setTimeout(check, 8000);
   setInterval(check, 30 * 60 * 1000);
   document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") check(); });

@@ -75,6 +75,11 @@ a{color:var(--acc);text-decoration:underline;text-decoration-thickness:1px;text-
 a:hover{color:var(--ink);}
 :focus-visible{outline:2px solid var(--night);outline-offset:3px;border-radius:4px;}
 .ck-wrap{max-width:1280px;margin:0 auto;padding:0 20px;}
+/* The new version prompt floats above the page so it is seen wherever the athlete has scrolled (8 Dec 2026). */
+.updatebar{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));z-index:300;}
+.updatebar .card{box-shadow:0 6px 24px rgba(15,27,45,.28);}
+html.standalone .updatebar{bottom:calc(80px + env(safe-area-inset-bottom));}
+.buildtag{margin-inline-start:12px;opacity:.75;}
 @media (min-width:768px){.ck-wrap{padding:0 32px;}}
 @media (min-width:1280px){.ck-wrap{padding:0 48px;}}
 img,svg{max-width:100%;}
@@ -1572,12 +1577,12 @@ ol.appsteps[lang="ar"]{list-style-type:arabic-indic;}
       <a href="#terms" data-go="terms"><span data-lang="en">Terms and medical disclaimer</span><span data-lang="ar">الشروط وإخلاء المسؤولية الطبية</span></a>
     </nav>
   </div>
-  <p class="copy"><span data-lang="en">© 2026 Arabian Method</span><span data-lang="ar">© ٢٠٢٦ المنهج العربي</span></p>
+  <p class="copy"><span data-lang="en">© 2026 Arabian Method</span><span data-lang="ar">© ٢٠٢٦ المنهج العربي</span> <span class="buildtag"><span data-lang="en">Version</span><span data-lang="ar">الإصدار</span> <span id="buildTag" dir="ltr"></span></span></p>
 </div></footer>
 
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261203"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261208h"></script>
+<script src="coach.js?v=20261208i"></script>
 </body>
 </html>
