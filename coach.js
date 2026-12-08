@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261208a", // must match /version.json; a different published build shows the reload prompt
+  build: "20261208b", // must match /version.json; a different published build shows the reload prompt
   googleSignIn: true, // Google provider saved in Supabase on 13 Nov 2026
   benefitPay: { name: "[NAME ON BENEFITPAY]", number: "[BENEFITPAY NUMBER OR IBAN]" },
   bank: { holder: "[ACCOUNT HOLDER]", bank: "[BANK NAME]", iban: "[IBAN]", swift: "[SWIFT CODE]" },
@@ -367,7 +367,8 @@ var NEEDS_IN = {setup:1, week:1, raceplan:1, coach:1, connect:1, profile:1, admi
 function setTabs(){
   var signed = !!STATE.user || !sb; // the preview shows every athlete page
   document.querySelectorAll("#tabs a, #apptabs a").forEach(function(a){
-    var w = a.dataset.when; a.hidden = (w === "out" && !!STATE.user) || (w === "in" && !signed) || (w === "admin" && !STATE.admin);
+    var w = a.dataset.when; a.hidden = (w === "out" && !!STATE.user) || (w === "in" && !signed) || (w === "admin" && !STATE.admin) ||
+      (w === "new" && !!STATE.user && (STATE.admin || !isBasicProfile())); // Start here: hidden once the setup is done (8 December 2026)
   });
   if($("apptabs")) $("apptabs").hidden = !signed;
   $("heroCta").hidden = !!STATE.user;
@@ -912,9 +913,15 @@ function setupMic(){
 setupMic();
 
 /* ---------- coach chat ---------- */
+var WATCH_TALK = /Intervals\.icu|Check-in and watch page|connect (your |a )?(watch|Garmin|Apple Watch)|صفحة التسجيل اليومي والساعة|ربط (ساعتك|الساعة)|اربط ساعتك/i;
 function chatBubble(m){
   var who = m.role === "athlete" ? t("chYou") : m.role === "admin" ? t("chDr") : t("chCoach");
   var b = el("div",{cls:"msg " + (m.role === "athlete" ? "me" : "them")},[el("p",{cls:"micro", text:who}), el("p",{text:m.body, dir:"auto"})]);
+  // Coach replies about connecting a watch carry a button to the connection page while no watch is connected (8 December 2026).
+  if(m.role !== "athlete" && WATCH_TALK.test(m.body || "") && STATE.profile && !STATE.profile.intervals_connected_at){
+    var cw = el("a",{cls:"btn small", href:"#connect", "data-go":"connect", text:L("Connect your watch", "اربط ساعتك")});
+    b.appendChild(el("p",{style:"margin-top:8px"},[cw]));
+  }
   if(m.role !== "athlete" && "speechSynthesis" in window){
     var lb = el("button",{cls:"linkbtn listen", type:"button", text:t("chListen")});
     lb.addEventListener("click", function(){ speak(m.body); });
