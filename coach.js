@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261208f", // must match /version.json; a different published build shows the reload prompt
+  build: "20261208g", // must match /version.json; a different published build shows the reload prompt
   googleSignIn: true, // Google provider saved in Supabase on 13 Nov 2026
   benefitPay: { name: "[NAME ON BENEFITPAY]", number: "[BENEFITPAY NUMBER OR IBAN]" },
   bank: { holder: "[ACCOUNT HOLDER]", bank: "[BANK NAME]", iban: "[IBAN]", swift: "[SWIFT CODE]" },
@@ -720,14 +720,14 @@ async function drawRaces(){
   sel.innerHTML = ""; sel.appendChild(el("option",{value:"", text:L("Choose an upcoming race", "اختر سباقا قادما")}));
   if(!sb){ drawMyRaces(); return; }
   var home = (STATE.profile && STATE.profile.country) || "Bahrain";
-  RACE_EVENTS = (await sb.from("race_events").select("id,name,name_ar,day,country,city,distance").gte("day", addDays(todayStr(), 1)).order("day").limit(300)).data || [];
+  RACE_EVENTS = (await sb.from("race_events").select("id,name,name_ar,day,country,city,distance,km").gte("day", addDays(todayStr(), 1)).order("day").limit(300)).data || [];
   var groups = [[L("In your country", "في بلدك"), RACE_EVENTS.filter(function(r){ return r.country === home; })],
     [L("Nearby in the region", "في المنطقة القريبة"), RACE_EVENTS.filter(function(r){ return r.country !== home && GCC.indexOf(r.country) >= 0; })],
     [L("Elsewhere", "في أماكن أخرى"), RACE_EVENTS.filter(function(r){ return r.country !== home && GCC.indexOf(r.country) < 0; })]];
   groups.forEach(function(g){
     if(!g[1].length) return;
     var og = el("optgroup",{label:g[0]});
-    g[1].forEach(function(r){ og.appendChild(el("option",{value:String(r.id), text:fmtDate(r.day) + sep() + ((LANG === "ar" && r.name_ar) || r.name) + sep() + distName(r.distance) + (r.city ? sep() + r.city : "")})); });
+    g[1].forEach(function(r){ og.appendChild(el("option",{value:String(r.id), text:fmtDate(r.day) + sep() + ((LANG === "ar" && r.name_ar) || r.name) + sep() + distName(r.distance) + (r.distance === "ultra" && r.km ? " " + r.km + L(" km", " كم") : "") + (r.city ? sep() + r.city : "")})); });
     sel.appendChild(og);
   });
   drawMyRaces();
@@ -766,6 +766,7 @@ function drawMyRaces(){
 $("raceUse").addEventListener("click", function(){
   var r = pickedRace(); if(!r){ banner(L("Choose a race from the list first.", "اختر سباقا من القائمة أولا."), true); return; }
   $("p-race").value = (LANG === "ar" && r.name_ar) || r.name; $("p-date").value = r.day; $("p-dist").value = r.distance;
+  $("p-km").value = r.distance === "ultra" && r.km ? r.km : ""; $("p-kmRow").hidden = r.distance !== "ultra";
   banner(L("Race filled in. Press Save at the bottom of the form to make it your target race.", "تمت تعبئة السباق. اضغط حفظ في أسفل النموذج ليصبح سباقك المستهدف."));
 });
 $("raceAdd").addEventListener("click", async function(){
@@ -775,7 +776,9 @@ $("raceAdd").addEventListener("click", async function(){
   if(p.race_date === r.day){ banner(L("This race is already your target race.", "هذا السباق هو سباقك المستهدف بالفعل.")); return; }
   var list = (p.other_races || []).filter(function(x){ return x.day >= todayStr() && !(x.day === r.day && x.distance === r.distance); });
   if(list.length >= 12){ banner(L("You can keep up to 12 extra races.", "يمكنك الاحتفاظ بما يصل إلى 12 سباقا إضافيا."), true); return; }
-  list.push({ day:r.day, distance:r.distance, name:(LANG === "ar" && r.name_ar) || r.name, event_id:r.id, role:"B" });
+  var entry = { day:r.day, distance:r.distance, name:(LANG === "ar" && r.name_ar) || r.name, event_id:r.id, role:"B" };
+  if(r.distance === "ultra" && r.km) entry.km = Number(r.km);
+  list.push(entry);
   var res = await sb.from("profiles").update({ other_races:list }).eq("user_id", STATE.user.id);
   if(res.error){ banner(t("eNet"), true); return; }
   await loadUser(); drawMyRaces();
@@ -978,7 +981,7 @@ function setupDays(){
   box.innerHTML = "";
   DAYS.forEach(function(d){ var inp = el("input",{type:"checkbox",value:d}); inp.checked = checked.indexOf(d) > -1; box.appendChild(el("label",{cls:"day"},[inp, el("span",{text:t("dayShort")[d]})])); });
 }
-function setupKm(){ var row = $("su-kmRow"); if(row) row.hidden = $("su-dist").value !== "ultra"; }
+function setupKm(){ var row = $("su-kmRow"); if(row) row.hidden = $("su-dist").value !== "ultra"; var lr = $("su-lastkmRow"); if(lr) lr.hidden = $("su-lastdist").value !== "ultra"; }
 function renderSetup(){
   var p = STATE.profile || {};
   STATE.setupSeen = true;
@@ -986,18 +989,19 @@ function renderSetup(){
   if(!$("setupForm").dataset.filled){
     $("su-dist").value = p.race_distance || ""; $("su-race").value = p.race_name || ""; $("su-date").value = p.race_date && p.race_date > todayStr() ? p.race_date : "";
     $("su-km").value = p.race_km || ""; $("su-years").value = p.years_training || ""; $("su-hours").value = p.weekly_hours || "";
-    $("su-lastdist").value = p.last_race_distance || ""; $("su-lastdate").value = p.last_race_date || "";
+    $("su-lastdist").value = p.last_race_distance || ""; $("su-lastdate").value = p.last_race_date || ""; $("su-lastkm").value = p.last_race_km || "";
     $("setupForm").dataset.filled = "1";
   }
   $("su-date").min = addDays(todayStr(), 1); $("su-lastdate").max = todayStr(); $("su-lastdate").min = addDays(todayStr(), -60);
   setupKm(); ok("setupOk", false);
 }
 $("su-dist").addEventListener("change", setupKm);
+$("su-lastdist").addEventListener("change", setupKm);
 $("setupForm").addEventListener("submit", async function(e){
   e.preventDefault(); err("setupErr"); ok("setupOk", false);
   var dist = $("su-dist").value, date = $("su-date").value, km = Number($("su-km").value), years = $("su-years").value,
       hours = Number($("su-hours").value), days = Array.prototype.map.call($("su-days").querySelectorAll("input:checked"), function(i){ return i.value; }),
-      lastDist = $("su-lastdist").value, lastDate = $("su-lastdate").value;
+      lastDist = $("su-lastdist").value, lastDate = $("su-lastdate").value, lastKm = Number($("su-lastkm").value);
   if(!dist) return err("setupErr", L("Please choose the distance you are training for.", "يرجى اختيار المسافة التي تتدرب لها."));
   if(dist === "ultra" && !(km > 42.2 && km <= 400)) return err("setupErr", L("Please enter the ultramarathon distance in km, over 42.2.", "يرجى إدخال مسافة الألترا ماراثون بالكيلومتر، على أن تزيد على ٤٢٫٢."));
   if(date && date <= todayStr()) return err("setupErr", L("The race date must be in the future. Leave it empty if you have no date yet.", "يجب أن يكون تاريخ السباق في المستقبل. اتركه فارغا إن لم يكن لديك تاريخ بعد."));
@@ -1006,9 +1010,10 @@ $("setupForm").addEventListener("submit", async function(e){
   if(!(hours >= 1 && hours <= 30)) return err("setupErr", L("Please enter your weekly hours, between 1 and 30.", "يرجى إدخال ساعاتك الأسبوعية، بين ١ و٣٠."));
   if(!!lastDist !== !!lastDate) return err("setupErr", L("For a recent race, please give both the distance and the date, or leave both empty.", "للسباق الأخير، يرجى إدخال المسافة والتاريخ معا، أو ترك الحقلين فارغين."));
   if(lastDate && (lastDate > todayStr() || lastDate < addDays(todayStr(), -60))) return err("setupErr", L("The recent race date must be within the last 60 days.", "يجب أن يكون تاريخ السباق الأخير خلال الستين يوما الماضية."));
+  if(lastDist === "ultra" && !(lastKm > 42.2 && lastKm <= 400)) return err("setupErr", L("Please enter the distance of your recent ultramarathon in km, over 42.2.", "يرجى إدخال مسافة الألترا ماراثون الأخير بالكيلومتر، على أن تزيد على ٤٢٫٢."));
   var p = STATE.profile || {}, longDay = days.indexOf(p.long_day) > -1 ? p.long_day : (days.indexOf("Fri") > -1 ? "Fri" : days.indexOf("Sat") > -1 ? "Sat" : days[days.length - 1]);
   var row = { race_distance:dist, race_km:dist === "ultra" ? km : null, race_name:$("su-race").value.trim() || null, race_date:date || null, years_training:years,
-    weekly_hours:Math.round(hours * 2) / 2, train_days:days, long_day:longDay, last_race_distance:lastDist || null, last_race_date:lastDate || null };
+    weekly_hours:Math.round(hours * 2) / 2, train_days:days, long_day:longDay, last_race_distance:lastDist || null, last_race_date:lastDate || null, last_race_km:lastDist === "ultra" ? Math.round(lastKm * 10) / 10 : null };
   if(!sb){ ok("setupOk"); return; }
   var btn = $("setupForm").querySelector("button[type=submit]"); btn.disabled = true;
   try{
