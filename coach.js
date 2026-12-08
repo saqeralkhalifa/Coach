@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261208d", // must match /version.json; a different published build shows the reload prompt
+  build: "20261208e", // must match /version.json; a different published build shows the reload prompt
   googleSignIn: true, // Google provider saved in Supabase on 13 Nov 2026
   benefitPay: { name: "[NAME ON BENEFITPAY]", number: "[BENEFITPAY NUMBER OR IBAN]" },
   bank: { holder: "[ACCOUNT HOLDER]", bank: "[BANK NAME]", iban: "[IBAN]", swift: "[SWIFT CODE]" },
@@ -916,7 +916,9 @@ setupMic();
 var WATCH_TALK = /Intervals\.icu|Check-in and watch page|connect (your |a )?(watch|Garmin|Apple Watch)|صفحة التسجيل اليومي والساعة|ربط (ساعتك|الساعة)|اربط ساعتك/i;
 function chatBubble(m){
   var who = m.role === "athlete" ? t("chYou") : m.role === "admin" ? t("chDr") : t("chCoach");
-  var b = el("div",{cls:"msg " + (m.role === "athlete" ? "me" : "them")},[el("p",{cls:"micro", text:who}), el("p",{text:m.body, dir:"auto"})]);
+  // Coach replies are plain text; markdown marks such as **bold** are removed so they never show as symbols (8 December 2026).
+  var body = m.role === "athlete" ? m.body : String(m.body || "").replace(/\*\*([^*\n]+)\*\*/g, "$1").replace(/__([^_\n]+)__/g, "$1").replace(/(^|\n)#{1,3} +/g, "$1");
+  var b = el("div",{cls:"msg " + (m.role === "athlete" ? "me" : "them")},[el("p",{cls:"micro", text:who}), el("p",{text:body, dir:"auto"})]);
   // Coach replies about connecting a watch carry a button to the connection page while no watch is connected (8 December 2026).
   if(m.role !== "athlete" && WATCH_TALK.test(m.body || "") && STATE.profile && !STATE.profile.intervals_connected_at){
     var cw = el("a",{cls:"btn small", href:"#connect", "data-go":"connect", text:L("Connect your watch", "اربط ساعتك")});
@@ -924,7 +926,7 @@ function chatBubble(m){
   }
   if(m.role !== "athlete" && "speechSynthesis" in window){
     var lb = el("button",{cls:"linkbtn listen", type:"button", text:t("chListen")});
-    lb.addEventListener("click", function(){ speak(m.body); });
+    lb.addEventListener("click", function(){ speak(body); });
     b.appendChild(lb);
   }
   return b;
