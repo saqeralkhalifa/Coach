@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261210g", // must match /version.json; a different published build shows the reload prompt
+  build: "20261210h", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -945,7 +945,7 @@ async function drawProgressData(){
   wk.forEach(function(w){
     var left = shortDate(bahrainDay(w.started_at)) + sep() + sportWord(w.sport) + sep() + hm(w.duration_s/60) + (w.distance_m ? sep() + (w.distance_m/1000).toFixed(1) + L(" km", " كم") : "");
     var right = w.device_name && /garmin/i.test(w.device_name) ? t("garminAttr") + " " + w.device_name.replace(/^garmin\s*/i, "") : (w.device_name || "");
-    rl.appendChild(el("li",{},[el("span",{},[sportDot(w.sport), document.createTextNode(" " + left)]), el("span",{cls:"attrib", text:right})]));
+    rl.appendChild(el("li",{},[el("span",{},[sportDot(w.sport), document.createTextNode(" " + left)]), el("span",{cls:"attrib", dir:"ltr", text:right})]));
     var nt = notes.filter(function(n){ return n.workout_id === w.id; })[0];
     if(nt) rl.appendChild(el("li",{cls:"wnote"},[el("span",{text: LANG === "ar" ? nt.text_ar : nt.text_en})]));
   });

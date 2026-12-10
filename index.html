@@ -721,7 +721,9 @@ html[lang="ar"] .mcell .mt{line-height:1.6;}
 @media (max-width:420px){html[lang="ar"] .stat .v.dur{font-size:18px;}}
 #recentList li{flex-wrap:nowrap;}
 #recentList li > span:first-child{min-width:0;}
-#recentList li .attrib{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%;flex:0 1 auto;}
+#recentList li .attrib{font-size:12px;line-height:1.4;white-space:normal;overflow:visible;word-break:keep-all;overflow-wrap:normal;hyphens:none;min-width:min-content;max-width:42%;flex:0 0 auto;text-align:right;unicode-bidi:isolate;}
+html[lang="ar"] #recentList li .attrib{text-align:left;}
+/* Audit of build 20261210g: a device name is never cut; it wraps only between whole words and keeps at least its longest word on the first line. */
 #recentList li.wnote{display:block;}
 /* Step G3 (10 December 2026): setup steps, the road to the race */
 .sustep{margin:0 0 14px;}
@@ -1813,6 +1815,6 @@ html.citylive .capv{display:none;}
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261210g"></script>
+<script src="coach.js?v=20261210h"></script>
 </body>
 </html>
