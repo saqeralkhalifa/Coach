@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261210k", // must match /version.json; a different published build shows the reload prompt
+  build: "20261210l", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -275,7 +275,7 @@ ar:{
     countries:[["#","الشرق الأوسط وشمال أفريقيا"],["Bahrain","البحرين"],["Saudi Arabia","السعودية"],["United Arab Emirates","الإمارات"],["Kuwait","الكويت"],["Qatar","قطر"],["Oman","عُمان"],["Jordan","الأردن"],["Iran","إيران"],["Turkey","تركيا"],["Tunisia","تونس"],["Algeria","الجزائر"],["Sudan","السودان"],["Syria","سوريا"],["Iraq","العراق"],["Palestine","فلسطين"],["Lebanon","لبنان"],["Libya","ليبيا"],["Egypt","مصر"],["Morocco","المغرب"],["Mauritania","موريتانيا"],["Yemen","اليمن"],["#","أوروبا وآسيا والأمريكتان"],["Iceland","آيسلندا"],["Azerbaijan","أذربيجان"],["Argentina","الأرجنتين"],["Armenia","أرمينيا"],["Spain","إسبانيا"],["Estonia","إستونيا"],["Afghanistan","أفغانستان"],["Ecuador","الإكوادور"],["Albania","ألبانيا"],["Germany","ألمانيا"],["Antigua and Barbuda","أنتيغوا وبربودا"],["Andorra","أندورا"],["Indonesia","إندونيسيا"],["Uruguay","الأوروغواي"],["Uzbekistan","أوزبكستان"],["Ukraine","أوكرانيا"],["Ireland","أيرلندا"],["Italy","إيطاليا"],["Paraguay","باراغواي"],["Barbados","باربادوس"],["Pakistan","باكستان"],["Brazil","البرازيل"],["Portugal","البرتغال"],["Brunei","بروناي"],["Belgium","بلجيكا"],["Bulgaria","بلغاريا"],["Belize","بليز"],["Bangladesh","بنغلاديش"],["Panama","بنما"],["Bhutan","بوتان"],["Bosnia and Herzegovina","البوسنة والهرسك"],["Poland","بولندا"],["Bolivia","بوليفيا"],["Peru","بيرو"],["Belarus","بيلاروس"],["Thailand","تايلاند"],["Turkmenistan","تركمانستان"],["Trinidad and Tobago","ترينيداد وتوباغو"],["Czech Republic","التشيك"],["Chile","تشيلي"],["Timor-Leste","تيمور الشرقية"],["Jamaica","جامايكا"],["Montenegro","الجبل الأسود"],["Bahamas","جزر البهاما"],["Maldives","جزر المالديف"],["Dominican Republic","جمهورية الدومينيكان"],["Georgia","جورجيا"],["Denmark","الدنمارك"],["Dominica","دومينيكا"],["Russia","روسيا"],["Romania","رومانيا"],["San Marino","سان مارينو"],["Saint Vincent and the Grenadines","سانت فنسنت والغرينادين"],["Saint Kitts and Nevis","سانت كيتس ونيفيس"],["Saint Lucia","سانت لوسيا"],["Sri Lanka","سريلانكا"],["El Salvador","السلفادور"],["Slovakia","سلوفاكيا"],["Slovenia","سلوفينيا"],["Singapore","سنغافورة"],["Suriname","سورينام"],["Sweden","السويد"],["Switzerland","سويسرا"],["Serbia","صربيا"],["China","الصين"],["Tajikistan","طاجيكستان"],["Grenada","غرينادا"],["Guatemala","غواتيمالا"],["Guyana","غيانا"],["Vatican City","الفاتيكان"],["France","فرنسا"],["Philippines","الفلبين"],["Venezuela","فنزويلا"],["Finland","فنلندا"],["Vietnam","فيتنام"],["Cyprus","قبرص"],["Kyrgyzstan","قيرغيزستان"],["Kazakhstan","كازاخستان"],["Croatia","كرواتيا"],["Cambodia","كمبوديا"],["Canada","كندا"],["Cuba","كوبا"],["South Korea","كوريا الجنوبية"],["North Korea","كوريا الشمالية"],["Costa Rica","كوستاريكا"],["Kosovo","كوسوفو"],["Colombia","كولومبيا"],["Latvia","لاتفيا"],["Laos","لاوس"],["Luxembourg","لوكسمبورغ"],["Lithuania","ليتوانيا"],["Liechtenstein","ليختنشتاين"],["Malta","مالطا"],["Malaysia","ماليزيا"],["Hungary","المجر"],["North Macedonia","مقدونيا الشمالية"],["Mexico","المكسيك"],["United Kingdom","المملكة المتحدة"],["Mongolia","منغوليا"],["Moldova","مولدوفا"],["Monaco","موناكو"],["Myanmar","ميانمار"],["Norway","النرويج"],["Austria","النمسا"],["Nepal","نيبال"],["Nicaragua","نيكاراغوا"],["Haiti","هايتي"],["India","الهند"],["Honduras","هندوراس"],["Netherlands","هولندا"],["United States","الولايات المتحدة"],["Japan","اليابان"],["Greece","اليونان"],["#",""],["Other","أخرى"]],
     feel:[["","اختر"],["fresh","نشيط"],["normal","طبيعي"],["tired","متعب"],["very_tired","متعب جدا"]],
     dist:[["","اختر المسافة"],["sprint","ترايثلون، سبرنت"],["olympic","ترايثلون، أولمبي"],["70.3","ترايثلون، نصف المسافة (70.3)"],["ironman","ترايثلون، المسافة الكاملة (آيرونمان)"],["3k","جري، 3 كم"],["5k","جري، 5 كم"],["10k","جري، 10 كم"],["15k","جري، 15 كم"],["half_marathon","جري، نصف ماراثون"],["marathon","جري، ماراثون"],["ultra","جري، ألترا ماراثون"]],
-    years:[["","اختر"],["lt1","أقل من سنة"],["1to2","من سنة إلى سنتين"],["3to5","من 3 إلى 5 سنوات"],["gt5","أكثر من 5 سنوات"]],
+    years:[["","اختر"],["lt1","أقل من سنة"],["1to2","من سنة إلى سنتين"],["3to5","من ٣ إلى ٥ سنوات"],["gt5","أكثر من ٥ سنوات"]],
     days:[["Fri","الجمعة"],["Sat","السبت"],["Sun","الأحد"],["Mon","الاثنين"],["Tue","الثلاثاء"],["Wed","الأربعاء"],["Thu","الخميس"]],
     time:[["early","الصباح الباكر"],["midday","منتصف النهار"],["evening","المساء"],["varies","يختلف"]],
     paymethod:[["benefitpay","BenefitPay"],["bank_transfer","تحويل بنكي"]],
@@ -878,7 +878,7 @@ function drawWeek(sessions, meta){
       tc.hidden = false;
     }
   }
-  var note = LANG === "ar" ? meta.note_ar : meta.note_en;
+  var note = LANG === "ar" ? (meta.note_ar ? arD(meta.note_ar) : meta.note_ar) : meta.note_en;
   $("coachNote").hidden = !note; $("coachNoteText").textContent = note || "";
   dotKey();
 }
@@ -956,7 +956,13 @@ async function renderWeek(){
   // plans from before the change to Friday weeks, which started on a Saturday.
   var plans = (await sb.from("plans").select("*").eq("user_id", STATE.user.id).gte("week_start", addDays(ws, -6)).lte("week_start", addDays(ws, 7)).in("status",["approved","sent"]).order("week_start",{ascending:true}).order("created_at",{ascending:false})).data || [];
   var plan = plans.filter(function(x){ return x.week_start <= today && addDays(x.week_start, 6) >= today; })[0] || plans.filter(function(x){ return x.week_start > today; })[0];
-  if(!plan){ $("wkH").textContent = t("wkNone"); lead.textContent = t("wkNoneP"); clearWeek(); }
+  if(!plan){
+    // T1 fixes (10 December 2026): a first week waiting for Dr. Saqer's approval says so, in place of "being prepared".
+    var held = null; try{ held = (await sb.rpc("my_plan_waiting")).data; }catch(e){}
+    if(held){ $("wkH").textContent = L("Your first week is with Dr. Saqer AlKhalifa", "أسبوعك الأول لدى د. صقر بن سلمان آل خليفة"); lead.textContent = L(HELD_EN, HELD_AR); }
+    else { $("wkH").textContent = t("wkNone"); lead.textContent = t("wkNoneP"); }
+    clearWeek();
+  }
   else{
     var sessions = (await sb.from("sessions").select("*").eq("plan_id", plan.id).order("day")).data || [];
     FEEDBACK = {}; DONE = {};
@@ -1380,6 +1386,9 @@ async function suChatSend(text){
   }catch(e){ wait.remove(); err("suChatErr", t("eNet")); return false; }
   finally{ $("suChatSend").disabled = false; }
 }
+// T1 fixes (10 December 2026): the honest words for a first week that waits for approval, used on the setup screen and on My week.
+var HELD_EN = "Dr. Saqer AlKhalifa checks some first weeks himself. Your first week appears here once he has approved it.";
+var HELD_AR = "يراجع د. صقر بن سلمان آل خليفة بعض الأسابيع الأولى بنفسه، وسيظهر أسبوعك الأول هنا بعد أن يعتمده.";
 // Once the profile is finished, look every 15 seconds for the first approved week and open My week when it is there (at most 10 minutes).
 async function suWaitPlan(){
   if(SUC.waiting) return;
@@ -1392,7 +1401,9 @@ async function suWaitPlan(){
       var r = await sb.from("plans").select("id").eq("user_id", STATE.user.id).in("status", ["approved","sent"]).gte("week_start", from).gte("created_at", new Date(SUC.waiting - 60000).toISOString()).limit(1);
       found = !!(r.data && r.data.length);
     }catch(e){}
-    if(found || Date.now() - SUC.waiting > 600000){ SUC.waiting = 0; go("week"); if(!found) banner(L("Your coach is still writing your first week. It appears here shortly.", "ما زال مدربك يكتب أسبوعك الأول، وسيظهر هنا قريبا.")); return; }
+    // A first week held for Dr. Saqer's approval: stop waiting and say so on My week (T1 fixes, 10 December 2026).
+    if(!found){ var held = null; try{ held = (await sb.rpc("my_plan_waiting")).data; }catch(e){} if(held){ SUC.waiting = 0; go("week"); banner(L(HELD_EN, HELD_AR)); return; } }
+    if(found || Date.now() - SUC.waiting > 600000){ SUC.waiting = 0; go("week"); if(!found) banner(L(HELD_EN, HELD_AR)); return; }
     setTimeout(look, 15000);
   }
   setTimeout(look, 15000);
@@ -1463,7 +1474,7 @@ $("setupForm").addEventListener("submit", async function(e){
     track("setup_done", "setup");
     await loadUser();
     ok("setupOk");
-    setTimeout(function(){ if(STATE.view === "setup"){ go("week"); banner(L("Thank you. Your coach is writing your first week now, and it appears here in a few minutes.", "شكرا لك. يكتب مدربك أسبوعك الأول الآن، ويظهر هنا خلال دقائق.")); } }, 1800);
+    setTimeout(function(){ if(STATE.view === "setup"){ go("week"); banner(L("Thank you. Your coach is writing your first week now, and it usually appears here in a few minutes.", "شكرا لك. يكتب مدربك أسبوعك الأول الآن، وعادة ما يظهر هنا خلال دقائق.")); } }, 1800);
   } finally { btn.disabled = false; }
 });
 
