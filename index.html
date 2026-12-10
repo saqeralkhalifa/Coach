@@ -644,10 +644,12 @@ details[open] > summary.wline::after{transform:translateY(2px) rotate(-135deg);}
 .wline:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px;}
 .wdn{color:var(--muted);font-size:14px;}
 .wday.today .wdn{color:var(--acc);font-weight:600;}
-.wtt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;}
+.wtt{min-width:0;overflow-wrap:break-word;font-weight:500;line-height:1.35;} /* the title stays whole and wraps (audit 4) */
 .wst{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--muted);white-space:nowrap;}
 .wst.done{color:var(--acc);font-weight:600;}
 .wst svg{width:15px;height:15px;flex:0 0 auto;}
+.wst .wwatch{display:inline-flex;color:var(--muted);}
+.wst .wwatch svg{width:14px;height:14px;}
 .wbody{padding:0 0 14px;padding-inline-start:66px;}
 html[lang="ar"] .wbody{padding-inline-start:92px;}
 @media (max-width:420px){.wbody,html[lang="ar"] .wbody{padding-inline-start:22px;}}
@@ -729,6 +731,27 @@ html[lang="ar"] .mcell .mt{line-height:1.6;}
 .subar span.lit{background:#8A5A00;}
 #setupForm.stepped [data-step]:not(.on){display:none !important;}
 .sunav{justify-content:space-between;}
+/* Step G4: groups on Progress (behind feature_flags g4). Rows on sand with thin lines, gold only for nothing here. */
+.pggroups h4{margin:18px 0 6px;font-size:17px;}
+.glist{list-style:none;margin:0;padding:0;}
+.glist li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #E5DED2;min-height:44px;}
+.glist .gwho{flex:1 1 auto;min-width:0;text-align:start;}
+.glist .gname{font-weight:600;overflow-wrap:break-word;}
+.glist .gmeta{font-size:13px;color:var(--muted);margin-top:2px;}
+.glist .gkept{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--acc);font-weight:600;white-space:nowrap;}
+.glist .gkept svg{width:15px;height:15px;}
+.glist button{font-size:13px;padding:6px 12px;min-height:32px;}
+.glink{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;font-size:14px;}
+.glink code{background:#FFFFFF;border:1px solid #E5DED2;border-radius:8px;padding:6px 8px;font-size:13px;overflow-wrap:anywhere;direction:ltr;}
+.gconsent{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.6;margin:10px 0;}
+.gconsent input{margin-top:4px;flex:0 0 auto;}
+.gchal li .gshare{font-weight:700;white-space:nowrap;}
+.pggroups .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.pggroups input[type=text]{flex:1 1 200px;min-width:0;min-height:40px;padding:8px 10px;border:1px solid #E5DED2;border-radius:10px;font:inherit;background:#FFFFFF;}
+.pggroups details{margin-top:18px;}
+.pggroups details summary{cursor:pointer;font-weight:600;min-height:32px;}
+.pggroups details input[type=text]{width:100%;margin-top:8px;}
+html[lang="ar"] .gconsent{line-height:1.8;}
 .road{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;}
 .road::before{content:"";position:absolute;top:7px;inset-inline:10%;height:2px;background:var(--line);}
 .road li{display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;min-width:0;}
@@ -1260,6 +1283,7 @@ html.citylive .capv{display:none;}
   </div>
   <div class="pggroup" id="recent" hidden><p class="micro" data-t="recentH"></p><ul class="files" id="recentList"></ul></div>
   <div class="pggroup" id="pgShare" hidden></div>
+  <div class="pggroup pggroups" id="pgGroups" hidden></div>
 </div></div></section>
 
 <!-- CHECK-IN AND CONNECTIONS -->
@@ -1789,6 +1813,6 @@ html.citylive .capv{display:none;}
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261210e"></script>
+<script src="coach.js?v=20261210f"></script>
 </body>
 </html>

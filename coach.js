@@ -8,8 +8,9 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261210e", // must match /version.json; a different published build shows the reload prompt
+  build: "20261210f", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
+  g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
   g1: true, // step G1 of the game layer (10 December 2026): the week star, Done, the coach's line, founding numbers. false hides it all.
   googleSignIn: true, // Google provider saved in Supabase on 13 Nov 2026
@@ -30,7 +31,7 @@ var RECOVERY_TOKENS = (function(){
   return q.get("access_token") && q.get("refresh_token") ? { access_token:q.get("access_token"), refresh_token:q.get("refresh_token") } : null;
 })();
 var sb = LIVE && window.supabase ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey) : null;
-var FLAGS = { city:false, g2:false, g3:false }; // read from the table feature_flags at start (step G2, 10 December 2026)
+var FLAGS = { city:false, g2:false, g3:false, g4:false }; // read from the table feature_flags at start (step G2, 10 December 2026)
 var PROG = null;       // progress_summary of the signed in athlete while G2 is on
 
 /* ---------- language ---------- */
@@ -635,6 +636,7 @@ function coachLine(s, weekNowKept, firstBadge){
   var pur = LANG === "ar" ? s.purpose_ar : s.purpose_en;
   return pur ? base + " " + String(pur).trim() : base;
 }
+var WATCH = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 5V2.5h5V5M7.5 15v2.5h5V15M10 7.6V10l1.6 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var TICK = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M5.8 10.4l2.7 2.7 5.7-6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* The week star: the site's eight pointed star. Seven points are the days Friday to Thursday, the eighth is the week. */
 function starSvg(lit, count, total, flash){
@@ -740,7 +742,7 @@ function dotKey(){
 function rowState(s, day, today){
   if(!isWork(s)) return {cls:"rest", text:t("rest")};
   var d = DONE[s.id], dev = !d && deviceWorkout(s);
-  if(dev || (d && d.source === "device")) return {cls:"done", text:L("Done, from your watch", "تم، من ساعتك")};
+  if(dev || (d && d.source === "device")) return {cls:"done", text:L("Done", "تم"), watch:true}; // the full words stay inside the opened row
   if(d) return {cls:"done", text:L("Done", "تم")};
   if(day === today) return {cls:"", text:t("todayL")};
   if(day === addDays(today, 1)) return {cls:"", text:L("Tomorrow", "غدا")};
@@ -764,6 +766,7 @@ function drawWeek(sessions, meta){
       var stEl = el("span",{cls:"wst " + st.cls});
       if(st.cls === "done"){ stEl.innerHTML = TICK; }
       if(!rest || st.cls !== "rest") stEl.appendChild(el("span",{text:st.text}));
+      if(st.watch){ var wi = el("span",{cls:"wwatch", role:"img", "aria-label":L("from your watch", "من ساعتك"), title:L("From your watch", "من ساعتك")}); wi.innerHTML = WATCH; stEl.appendChild(wi); }
       if(!rest) line.appendChild(stEl);
       if(rest){ dayBox.appendChild(el("div",{cls:"wrow rest"},[line])); return; }
       var row = el("details",{cls:"wrow"}); row.appendChild(line);
@@ -839,7 +842,7 @@ async function renderWeek(){
   var today = todayStr();
   if(!sb){
     $("wkH").textContent = t("wkH")(SAMPLE.week_index, t("phases")[SAMPLE.phase]);
-    lead.textContent = t("wkLead")("⁨" + SAMPLE.race_name + "⁩", fmtDate(SAMPLE.race_date), SAMPLE.weeks_to_race);
+    lead.textContent = t("wkLead")("⁨" + SAMPLE.race_name + "⁩", fmtDate(SAMPLE.race_date), weeksToRace(SAMPLE.race_date));
     var ss = sampleSessions(), ws0 = weekStartOf(today);
     if(!WEEKCTX || WEEKCTX.sample !== true){ DONE = {}; }
     WEEKCTX = { sample:true, sessions:ss, workouts:[{id:1, day:ws0, sport:"bike"}], notes:{}, ws:ws0, today:today, meta:SAMPLE };
@@ -888,7 +891,7 @@ async function renderWeek(){
     var meta = {note_en:plan.coach_note_en, note_ar:plan.coach_note_ar, week_start:plan.week_start};
     WEEKCTX = { sessions:sessions, workouts:wks, notes:notes, ws:pws, today:today, meta:meta };
     $("wkH").textContent = t("wkH")(plan.week_index || 1, t("phases")[plan.phase] || plan.phase || "");
-    lead.textContent = p.race_name || p.race_date ? t("wkLead")("⁨" + (p.race_name || "") + "⁩", p.race_date ? fmtDate(p.race_date) : "", plan.weeks_to_race || "") : "";
+    lead.textContent = p.race_name || p.race_date ? t("wkLead")("⁨" + (p.race_name || "") + "⁩", p.race_date ? fmtDate(p.race_date) : "", (p.race_date ? weeksToRace(p.race_date) : plan.weeks_to_race) || "") : "";
     drawWeek(sessions, meta); drawStar(null);
     var cond = (await sb.from("session_conditions").select("session_id,wbgt,action").in("session_id", ids)).data || [];
     cond.forEach(function(c){ var b = document.querySelector('#weekGrid [data-sid="' + c.session_id + '"]'); if(b && c.wbgt != null) b.appendChild(el("p",{cls:"note cond", text:t("condL")(c.wbgt, (t("condA") || {})[c.action] || "")})); });
@@ -1700,7 +1703,7 @@ async function drawRacePlanCard(){
    Thursday has ended). Badges are a small fixed set and are never taken away; a race medal follows a yes to "did you finish".
    The city field and the city notice appear once the table feature_flags exists, which the same migration creates. */
 async function loadFlags(){
-  if(!sb){ FLAGS = { city:true, g2:!!CONFIG.g2, g3:!!CONFIG.g3 }; }
+  if(!sb){ FLAGS = { city:true, g2:!!CONFIG.g2, g3:!!CONFIG.g3, g4:!!CONFIG.g4 }; }
   else {
     try{ var r = await sb.from("feature_flags").select("name,enabled"); if(!r.error){ FLAGS.city = true; (r.data || []).forEach(function(f){ FLAGS[f.name] = !!f.enabled; }); } }catch(e){}
   }
@@ -1869,6 +1872,9 @@ async function shareImage(it, W, H){
 /* ---------- Step G3, the paths (10 December 2026) ---------- */
 function weeksAr(n){ return n === 1 ? "أسبوع واحد" : n === 2 ? "أسبوعان" : n <= 10 ? arD(n) + " أسابيع" : arD(n) + " أسبوعا"; }
 function daysTo(a, b){ return Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5); }
+// Weeks to the race, the way weekly-plans sets weeks_to_race: whole weeks from the Friday that starts the current training week to
+// the race day, rounded up and never below zero. My week and the road on Progress both use it, so they always show the same number.
+function weeksToRace(rd){ return rd ? Math.max(0, Math.ceil(daysTo(weekStartOf(todayStr()), rd) / 7)) : ""; }
 /* c. The road to the race at the top of Progress: the phases as stages on one line, following the calendar the way weekly-plans
    sets the phase (race week, taper by distance, peak in the last 4 weeks, build in the last 12, base before), so a missed session
    never moves the athlete back. The list runs right to left in Arabic because the page does. */
@@ -1877,7 +1883,7 @@ function drawRoad(){
   if(!g3On()) return;
   var p = STATE.profile || {}, t0 = todayStr(), rd = sb ? p.race_date : addDays(t0, 56), dist = sb ? p.race_distance : "70.3";
   if(!rd || rd < t0) return;
-  var days = daysTo(t0, rd), weeks = Math.ceil(days / 7);
+  var days = daysTo(t0, rd), weeks = weeksToRace(rd);
   var tmax = dist === "marathon" || dist === "ironman" || dist === "ultra" ? 21 : dist === "half_marathon" || dist === "70.3" ? 14 : 10;
   var cur = days <= 6 ? 4 : days - 3 <= tmax ? 3 : weeks <= 4 ? 2 : weeks <= 12 ? 1 : 0;
   var names = [["Base", "الأساس"], ["Build", "البناء"], ["Peak", "الذروة"], ["Taper", "التخفيف"], ["Race", "السباق"]];
@@ -1890,6 +1896,127 @@ function drawRoad(){
   });
   c.appendChild(ol);
   c.appendChild(el("p",{cls:"rfig", text: days <= 6 ? L("Race week", "أسبوع السباق") : L(weeks + " weeks to your race", "على سباقك " + weeksAr(weeks))}));
+  c.hidden = false;
+}
+/* Step G4 (groups, kudos and challenges), behind the database row feature_flags g4, which stays off until Dr. Saqer approves the
+   privacy wording. CONFIG.g4 is a kill switch. A coach or club captain creates a group and shares one link; an athlete who opens
+   it chooses to join with its own consent. Members see each other's first name, level, founding number and whether each kept the
+   current week, and nothing else; the database function group_view returns only those fields and only for groups the caller
+   joined. A week not kept shows nothing, never a mark. One kudos a week goes to a member who kept their week. Challenges compare
+   groups only on the share of members who kept every week. */
+var G4_CONSENT = "g4-draft-2026-12-10";
+function g4On(){ return !!CONFIG.g4 && !!FLAGS.g4; }
+function g4Code(){
+  try{ var q = new URLSearchParams(location.search).get("group"); if(q && /^[a-z0-9]{10}$/i.test(q)){ localStorage.setItem("am-group", q.toLowerCase()); return q.toLowerCase(); } }catch(e){}
+  try{ return localStorage.getItem("am-group") || ""; }catch(e){ return ""; }
+}
+function g4Forget(){ try{ localStorage.removeItem("am-group"); }catch(e){} }
+var SAMPLE_GROUPS = [{ id:"s1", name:"Manama Tri Club", coach:true, join_code:"k7m2p9x4qa", kudos_sent:false, kudos_received:1, members:[
+  { me:true, coach:true, first_name:null, level:1, founding_no:7, kept_week:false },
+  { uid:"a", first_name:"Mariam", level:2, founding_no:3, kept_week:true },
+  { uid:"b", first_name:"Omar", level:1, founding_no:12, kept_week:true },
+  { uid:"c", first_name:"Fatima", level:null, founding_no:null, kept_week:null },
+  { uid:"d", first_name:"Yousif", level:0, founding_no:null, kept_week:false } ] }];
+var SAMPLE_CHAL = [{ id:1, kind:"duel", name_en:"Four week challenge", name_ar:"تحدي الأسابيع الأربعة", starts:"2026-12-11", ends:"2027-01-07",
+  groups:[{ name:"Manama Tri Club", mine:true, share:60 }, { name:"Riffa Runners", mine:false, share:50 }] }];
+function g4Err(m){
+  var map = { not_signed_in:L("Please sign in again, then try once more.", "يرجى تسجيل الدخول مرة أخرى ثم المحاولة من جديد."),
+    groups_off:L("Groups are not open yet.", "المجموعات غير متاحة بعد."), no_such_group:L("We could not find that group. Check the link.", "لم نجد هذه المجموعة. تحقق من الرابط."),
+    kudos_used:L("You have already sent this week's kudos.", "أرسلت تحية هذا الأسبوع من قبل."), week_not_kept:L("Kudos go to a member whose week is kept.", "تُرسل التحية لعضو أسبوعه مكتمل."),
+    group_full:L("This group is full.", "هذه المجموعة ممتلئة."), too_many_groups:L("You can coach up to five groups.", "يمكنك تدريب خمس مجموعات على الأكثر."),
+    coach_only:L("Only the group's coach can do this.", "هذا متاح لمدرب المجموعة فقط.") };
+  var k = Object.keys(map).find(function(x){ return String(m || "").indexOf(x) >= 0; });
+  return k ? map[k] : t("eNet");
+}
+async function g4Rpc(name, args){
+  if(!sb){ banner(t("ePreview")); return { error:true }; }
+  var r = await sb.rpc(name, args || {});
+  if(r.error){ banner(g4Err(r.error.message)); return { error:true }; }
+  return { data:r.data };
+}
+function g4ConsentBox(id){
+  var cb = el("input",{type:"checkbox", id:id});
+  return el("label",{cls:"gconsent", "for":id},[cb, el("span",{text:L(
+    "I agree to join this group. Its members and its coach will see my first name, my level, my founding member number and whether I kept the current week. They will not see my health data, sleep, check-ins, injuries, pace or any other training detail. I can leave the group at any time on my Progress page.",
+    "أوافق على الانضمام إلى هذه المجموعة. سيرى أعضاؤها ومدربها اسمي الأول ومستواي ورقم عضويتي المؤسسة وما إذا كان أسبوعي الحالي مكتملا. ولن يروا بياناتي الصحية أو نومي أو تسجيلاتي اليومية أو إصاباتي أو سرعتي أو أي تفصيل آخر من تدريبي. ويمكنني مغادرة المجموعة في أي وقت من صفحة التقدم.")})]);
+}
+async function drawGroups(){
+  var c = $("pgGroups"); if(!c) return; c.hidden = true; c.innerHTML = "";
+  if(!g4On()) return;
+  var code = g4Code(), groups = SAMPLE_GROUPS, chal = SAMPLE_CHAL, open = [];
+  if(sb){
+    var a = await sb.rpc("group_view"), b = await sb.rpc("challenge_view"), o = await sb.rpc("challenge_open");
+    groups = a.error ? [] : (a.data || []); chal = b.error ? [] : (b.data || []); open = o.error ? [] : (o.data || []);
+  }
+  c.appendChild(el("h3",{text:L("Groups", "المجموعات")}));
+  // An invitation link opened earlier: show the group's name and the consent choice before anything is shared.
+  if(code){
+    var pv = sb ? (await sb.rpc("group_preview", { p_code:code })).data : { name:"Riffa Runners", members:9, joined:false };
+    if(pv && pv.joined) g4Forget();
+    else if(pv){
+      var jc = el("div",{cls:"card"});
+      jc.appendChild(el("p",{text:L("You were invited to join " , "دُعيت للانضمام إلى ") + "⁨" + pv.name + "⁩" + L(", a group of " + pv.members + " members.", "، وهي مجموعة من " + arD(pv.members) + " أعضاء.")}));
+      jc.appendChild(g4ConsentBox("gJoinOk"));
+      var jb = el("button",{cls:"btn", type:"button", text:L("Join the group", "انضم إلى المجموعة")}), nb = el("button",{cls:"btn ghost", type:"button", text:L("Not now", "ليس الآن")});
+      jb.addEventListener("click", async function(){ if(!$("gJoinOk").checked){ banner(L("Please tick the box to agree first.", "يرجى وضع علامة في المربع للموافقة أولا.")); return; } var r = await g4Rpc("group_join", { p_code:code, p_consent:G4_CONSENT }); if(!r.error){ g4Forget(); drawGroups(); } });
+      nb.addEventListener("click", function(){ g4Forget(); jc.remove(); });
+      jc.appendChild(el("div",{cls:"row"},[jb, nb])); c.appendChild(jc);
+    } else g4Forget();
+  }
+  if(!groups.length) c.appendChild(el("p",{cls:"lead", text:L("A coach or club captain can create a group and share its link. Members see each other's first name, level and kept week, and nothing about health or pace.", "يمكن للمدرب أو قائد النادي إنشاء مجموعة ومشاركة رابطها. يرى الأعضاء الاسم الأول والمستوى والأسبوع المكتمل لبعضهم، ولا شيء عن الصحة أو السرعة.")}));
+  groups.forEach(function(g){
+    c.appendChild(el("h4",{text:g.name}));
+    if(g.coach && g.join_code){
+      var link = "https://arabianmethod.com/?group=" + g.join_code + "#progress", cp = el("button",{cls:"btn ghost", type:"button", text:L("Copy link", "انسخ الرابط")});
+      cp.addEventListener("click", function(){ try{ navigator.clipboard.writeText(link); banner(L("Link copied.", "نُسخ الرابط.")); }catch(e){} });
+      c.appendChild(el("div",{cls:"glink"},[el("span",{text:L("You coach this group. Its link:", "أنت مدرب هذه المجموعة. رابطها:")}), el("code",{text:link}), cp]));
+    }
+    if(g.kudos_received > 0) c.appendChild(el("p",{cls:"note", text:L("You received kudos this week.", "وصلتك تحية هذا الأسبوع.")}));
+    var ul = el("ul",{cls:"glist"});
+    (g.members || []).forEach(function(m){
+      var nm = m.me ? L("You", "أنت") : (m.first_name || L("Member", "عضو"));
+      var meta = [];
+      if(m.level) meta.push(L("Level " + m.level, "المستوى " + arD(m.level)));
+      if(m.founding_no) meta.push(L("Founding member No. " + m.founding_no, "عضو مؤسس رقم " + arD(m.founding_no)));
+      var who = el("div",{cls:"gwho"},[el("div",{cls:"gname"},[el("bdi",{text:nm}), m.coach ? L(", coach", "، المدرب") : ""])]);
+      if(meta.length) who.appendChild(el("div",{cls:"gmeta", text:meta.join(sep())}));
+      var li = el("li",{},[who]);
+      if(m.kept_week){ var k = el("span",{cls:"gkept"}); k.innerHTML = TICK; k.appendChild(el("span",{text:L("Week kept", "أسبوع مكتمل")})); li.appendChild(k); }
+      if(!m.me && m.kept_week && m.uid){
+        if(g.kudos_sent_to === m.uid) li.appendChild(el("span",{cls:"gmeta", text:L("Kudos sent", "أُرسلت التحية")}));
+        else if(!g.kudos_sent){ var kb = el("button",{cls:"btn ghost", type:"button", text:L("Send kudos", "أرسل تحية")}); kb.addEventListener("click", async function(){ var r = await g4Rpc("send_kudos", { p_group:g.id, p_to:m.uid }); if(!r.error) drawGroups(); }); li.appendChild(kb); }
+      }
+      ul.appendChild(li);
+    });
+    c.appendChild(ul);
+    var acts = el("div",{cls:"row"});
+    if(g.coach){
+      var di = el("input",{type:"text", maxlength:"80", placeholder:L("Link of the other group", "رابط المجموعة الأخرى"), "aria-label":L("Link of the other group", "رابط المجموعة الأخرى")});
+      var db = el("button",{cls:"btn ghost", type:"button", text:L("Start a four week challenge", "ابدأ تحدي أربعة أسابيع")});
+      db.addEventListener("click", async function(){ var m = String(di.value).match(/([a-z0-9]{10})(?![a-z0-9])/i); if(!m){ banner(g4Err("no_such_group")); return; } var r = await g4Rpc("challenge_duel", { p_group:g.id, p_other_code:m[1] }); if(!r.error) drawGroups(); });
+      c.appendChild(el("div",{cls:"glink"},[di, db]));
+      open.forEach(function(ch){ var eb = el("button",{cls:"btn ghost", type:"button", text:L("Enter ", "شارك في ") + L(ch.name_en, ch.name_ar)}); eb.addEventListener("click", async function(){ var r = await g4Rpc("challenge_enter", { p_challenge:ch.id, p_group:g.id }); if(!r.error) drawGroups(); }); acts.appendChild(eb); });
+    }
+    var lb = el("button",{cls:"btn ghost", type:"button", text: g.coach ? L("Close the group", "أغلق المجموعة") : L("Leave the group", "غادر المجموعة")});
+    lb.addEventListener("click", async function(){ if(!confirm(g.coach ? L("Close this group for everyone?", "إغلاق هذه المجموعة للجميع؟") : L("Leave this group?", "مغادرة هذه المجموعة؟"))) return; var r = await g4Rpc("group_leave", { p_group:g.id }); if(!r.error) drawGroups(); });
+    acts.appendChild(lb); c.appendChild(acts);
+  });
+  if(chal.length){
+    c.appendChild(el("h4",{text:L("Challenges", "التحديات")}));
+    chal.forEach(function(ch){
+      c.appendChild(el("p",{cls:"note", text:L(ch.name_en, ch.name_ar) + sep() + fmtDate(ch.starts) + L(" to ", " إلى ") + fmtDate(ch.ends) + L(". The share of members who kept every week.", ". نسبة الأعضاء الذين أكملوا كل أسبوع.")}));
+      var ul = el("ul",{cls:"glist gchal"});
+      (ch.groups || []).forEach(function(gr){ ul.appendChild(el("li",{},[el("div",{cls:"gwho"},[el("div",{cls:"gname"},[el("bdi",{text:gr.name})])]), el("span",{cls:"gshare", text: LANG === "ar" ? "٪" + arD(gr.share) : gr.share + "%"})])); });
+      c.appendChild(ul);
+    });
+  }
+  // Create a group: for a coach or a club captain. The creator joins as its coach, with the same consent.
+  var det = el("details",{}), sum = el("summary",{text:L("Create a group", "أنشئ مجموعة")}); det.appendChild(sum);
+  var ni = el("input",{type:"text", maxlength:"60", placeholder:L("Group name", "اسم المجموعة"), "aria-label":L("Group name", "اسم المجموعة")});
+  det.appendChild(ni); det.appendChild(g4ConsentBox("gNewOk"));
+  var cb2 = el("button",{cls:"btn", type:"button", text:L("Create the group", "أنشئ المجموعة")});
+  cb2.addEventListener("click", async function(){ if(String(ni.value).trim().length < 2){ banner(L("Please give the group a name.", "يرجى إعطاء المجموعة اسما.")); return; } if(!$("gNewOk").checked){ banner(L("Please tick the box to agree first.", "يرجى وضع علامة في المربع للموافقة أولا.")); return; } var r = await g4Rpc("group_create", { p_name:ni.value, p_consent:G4_CONSENT }); if(!r.error) drawGroups(); });
+  det.appendChild(cb2); c.appendChild(det);
   c.hidden = false;
 }
 /* b. The fitness test challenge in the notice slot, for an athlete with no test recorded. Tests stay optional (20 November 2026). */
@@ -2014,7 +2141,7 @@ async function renderRacePlan(){
   $("pgName").textContent = sb ? (p.full_name || "") : L("Sample athlete", "رياضي تجريبي");
   drawFounding(sb ? p.founding_no : 7);
   drawPrediction(); drawProgressData();
-  drawRoad(); drawG2(); loadProg().then(drawG2);
+  drawRoad(); drawG2(); loadProg().then(drawG2); drawGroups();
   var b = $("rpBody");
   var rp = await latestRacePlan();
   b.innerHTML = "";
