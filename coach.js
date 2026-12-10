@@ -8,7 +8,8 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261208j", // must match /version.json; a different published build shows the reload prompt
+  build: "20261210a", // must match /version.json; a different published build shows the reload prompt
+  g1: true, // step G1 of the game layer (10 December 2026): the week star, Done, the coach's line, founding numbers. false hides it all.
   googleSignIn: true, // Google provider saved in Supabase on 13 Nov 2026
   benefitPay: { name: "[NAME ON BENEFITPAY]", number: "[BENEFITPAY NUMBER OR IBAN]" },
   bank: { holder: "[ACCOUNT HOLDER]", bank: "[BANK NAME]", iban: "[IBAN]", swift: "[SWIFT CODE]" },
@@ -371,11 +372,13 @@ function setTabs(){
       (w === "new" && !!STATE.user && (STATE.admin || !isBasicProfile())); // Start here: hidden once the setup is done (8 December 2026)
   });
   if($("apptabs")) $("apptabs").hidden = !signed;
+  document.documentElement.classList.toggle("tabsbar", signed); // phones: the four tabs sit at the bottom of the screen (step G1)
   $("heroCta").hidden = !!STATE.user;
   ["navCta","memCta"].forEach(function(id){ var x = $(id); if(x) x.hidden = !!STATE.user; });
 }
 function go(v, push){
   var hash = v.split("?")[0];
+  if(hash === "progress") hash = "raceplan"; // the Progress page keeps the #raceplan address (step G1)
   if(VIEWS.indexOf(hash) < 0) hash = "overview";
   if(NEEDS_IN[hash] && !STATE.user && LIVE) hash = "signin";
   if(LIVE && STATE.profile && STATE.profile.status === "pending_consent" && ["register","privacy","terms"].indexOf(hash) < 0) hash = "register";
@@ -539,13 +542,13 @@ var SAMPLE = { week_index:6, phase:"build", weeks_to_race:8, race_name:"Ironman 
 function sampleSessions(){
   var ws = weekStartOf(todayStr());
   return [
-    {day:ws, sport:"brick", intensity:"easy", title_en:"Long ride and short run", title_ar:"دراجة طويلة وجري قصير", minutes:215, steps:[{min:195,zone:2,label_en:"bike, easy",label_ar:"دراجة، سهل"},{min:20,zone:2,label_en:"run off the bike",label_ar:"جري بعد الدراجة"}]},
-    {day:addDays(ws,1), sport:"swim", intensity:"moderate", title_en:"Swim, race pace set", title_ar:"سباحة بإيقاع السباق", minutes:60, steps:[{min:15,zone:2,label_en:"warm up",label_ar:"إحماء"},{min:3,zone:3,repeat:8,label_en:"100 m at race pace",label_ar:"100 م بإيقاع السباق"},{min:15,zone:1,label_en:"easy",label_ar:"سهل"}]},
-    {day:addDays(ws,2), sport:"rest", intensity:"rest", title_en:"Rest", title_ar:"راحة", minutes:0, steps:[]},
-    {day:addDays(ws,3), sport:"rest", intensity:"rest", title_en:"Rest", title_ar:"راحة", minutes:0, steps:[]},
-    {day:addDays(ws,4), sport:"run", intensity:"hard", title_en:"Threshold intervals", title_ar:"فترات عند العتبة", minutes:55, steps:[{min:15,zone:2,label_en:"easy with strides",label_ar:"جري سهل مع تسارعات قصيرة"},{min:6,zone:4,repeat:4,label_en:"threshold, 2 min easy between",label_ar:"عند العتبة، دقيقتان سهلتان بينها"},{min:10,zone:1,label_en:"easy",label_ar:"سهل"}]},
-    {day:addDays(ws,5), sport:"bike", intensity:"easy", title_en:"Easy ride", title_ar:"دراجة بإيقاع سهل", minutes:60, steps:[{min:60,zone:2,label_en:"easy",label_ar:"سهل"}], downgraded_reason:"sleep_floor"},
-    {day:addDays(ws,6), sport:"run", intensity:"easy", title_en:"Easy run", title_ar:"جري سهل", minutes:45, steps:[{min:45,zone:2,label_en:"easy",label_ar:"سهل"}]}
+    {id:9001, day:ws, sport:"brick", intensity:"easy", title_en:"Long ride and short run", title_ar:"دراجة طويلة وجري قصير", minutes:215, steps:[{min:195,zone:2,label_en:"bike, easy",label_ar:"دراجة، سهل"},{min:20,zone:2,label_en:"run off the bike",label_ar:"جري بعد الدراجة"}]},
+    {id:9002, day:addDays(ws,1), sport:"swim", intensity:"moderate", title_en:"Swim, race pace set", title_ar:"سباحة بإيقاع السباق", minutes:60, steps:[{min:15,zone:2,label_en:"warm up",label_ar:"إحماء"},{min:3,zone:3,repeat:8,label_en:"100 m at race pace",label_ar:"100 م بإيقاع السباق"},{min:15,zone:1,label_en:"easy",label_ar:"سهل"}]},
+    {id:9003, day:addDays(ws,2), sport:"rest", intensity:"rest", title_en:"Rest", title_ar:"راحة", minutes:0, steps:[]},
+    {id:9004, day:addDays(ws,3), sport:"rest", intensity:"rest", title_en:"Rest", title_ar:"راحة", minutes:0, steps:[]},
+    {id:9005, day:addDays(ws,4), sport:"run", intensity:"hard", title_en:"Threshold intervals", title_ar:"فترات عند العتبة", minutes:55, steps:[{min:15,zone:2,label_en:"easy with strides",label_ar:"جري سهل مع تسارعات قصيرة"},{min:6,zone:4,repeat:4,label_en:"threshold, 2 min easy between",label_ar:"عند العتبة، دقيقتان سهلتان بينها"},{min:10,zone:1,label_en:"easy",label_ar:"سهل"}]},
+    {id:9006, day:addDays(ws,5), sport:"bike", intensity:"easy", title_en:"Easy ride", title_ar:"دراجة بإيقاع سهل", minutes:60, steps:[{min:60,zone:2,label_en:"easy",label_ar:"سهل"}], downgraded_reason:"sleep_floor"},
+    {id:9007, day:addDays(ws,6), sport:"run", intensity:"easy", title_en:"Easy run", title_ar:"جري سهل", minutes:45, steps:[{min:45,zone:2,label_en:"easy",label_ar:"سهل"}]}
   ];
 }
 function stepText(s){
@@ -555,6 +558,159 @@ function sessionBlurb(s){
   if(s.sport === "rest" || !s.minutes) return t("rest");
   return hm(s.minutes);
 }
+/* ---------- the game layer, step G1 (10 December 2026) ----------
+   Rules approved by Dr. Saqer AlKhalifa on 9 December 2026: following the plan is rewarded and exceeding it never is; weeks run
+   Friday to Thursday with no daily streak; nothing is taken away and no message is sent about a missed session; the whole layer
+   hides with one switch on the Profile page. A session is kept when the athlete tapped Done or a workout of the same sport arrived
+   from a device that day; a rest day is kept once it has passed; a week is kept at four in five planned sessions, rounded down
+   and never below one. */
+var DONE = {};          // session id -> {source, created_at} from session_done
+var WEEKCTX = null;     // {sessions, workouts:[{day, sport, id}], notes:{workout id: note}, ws, today}
+var COACH_LINES = {
+  en: [
+    "That session added another steady layer to your aerobic base.",
+    "Your heart and muscles adapt in the hours after a session like this one.",
+    "That session moved your plan forward exactly as it was written.",
+    "Doing the session as planned is what lets next week build on this one.",
+    "That work now becomes fitness while you rest and sleep tonight.",
+    "Your body has a little more practice at the effort your race will ask for.",
+    "That session kept your training consistent, which matters more than any single day.",
+    "You gave your body the stimulus it needed today and nothing more.",
+    "Sessions like this one are how endurance is built over the weeks of a plan.",
+    "That session counts in full, whether it felt easy or hard.",
+    "Your plan can now set the coming days using what you did today.",
+    "That session strengthened the habits your race preparation depends on."
+  ],
+  ar: [
+    "أضافت هذه الحصة طبقة ثابتة أخرى إلى قاعدتك الهوائية.",
+    "يتكيف قلبك وعضلاتك في الساعات التي تلي حصة كهذه.",
+    "تقدمت خطتك بهذه الحصة كما كُتبت تماما.",
+    "أداء الحصة كما خُطط لها هو ما يتيح للأسبوع القادم أن يبني على هذا الأسبوع.",
+    "يتحول هذا الجهد إلى لياقة وأنت ترتاح وتنام الليلة.",
+    "صار لجسمك قدر أكبر من التمرس على الجهد الذي سيطلبه منك سباقك.",
+    "حافظت هذه الحصة على انتظام تدريبك، وهو أهم من أي يوم بمفرده.",
+    "منحت جسمك اليوم الحافز الذي يحتاجه دون زيادة.",
+    "بحصص كهذه تُبنى قدرة التحمل على مدى أسابيع الخطة.",
+    "تُحسب هذه الحصة كاملة، سواء بدت سهلة أو صعبة.",
+    "يمكن لخطتك الآن أن تضبط الأيام القادمة بناء على ما أنجزته اليوم.",
+    "عززت هذه الحصة العادات التي يعتمد عليها استعدادك للسباق."
+  ]
+};
+function marksOn(){ return !!CONFIG.g1 && (!STATE.profile || STATE.profile.progress_marks !== false); }
+function trackLang(ev){ try{ if(window.amTrack) window.amTrack(ev, ""); else (window.amQ = window.amQ || []).push([ev, ""]); }catch(e){} } // language is the only property
+function bahrainDay(isoTs){ return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bahrain",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(isoTs)); }
+function sportKey(sp){ return sp === "swim" || sp === "bike" || sp === "run" ? sp : sp === "rest" ? "rest" : "other"; }
+function sportDot(sp){ return el("span",{cls:"dot " + sportKey(sp), "aria-hidden":"true"}); }
+function sportWord(sp){ var w = {swim:L("Swim","سباحة"), bike:L("Bike","دراجة"), run:L("Run","جري"), brick:L("Bike and run","دراجة وجري"), strength:L("Strength","قوة"), rest:t("rest")}; return w[sp] || L("Other","رياضة أخرى"); }
+function sportMatch(ss, ws){ return ss === "brick" ? (ws === "bike" || ws === "run") : ss === ws; }
+function isWork(s){ return s.sport !== "rest" && (s.minutes || 0) > 0; }
+function deviceWorkout(s){ return WEEKCTX ? WEEKCTX.workouts.filter(function(w){ return w.day === s.day && sportMatch(s.sport, w.sport); })[0] : null; }
+function isKept(s){ return !!DONE[s.id] || !!deviceWorkout(s); }
+function weekTally(sessions){
+  var work = sessions.filter(isWork), kept = work.filter(isKept).length, need = Math.max(1, Math.floor(work.length * 4 / 5));
+  return { total:work.length, kept:kept, need:need, weekKept: work.length > 0 && kept >= need };
+}
+function dayKept(sessions, day, today){
+  var work = sessions.filter(function(s){ return s.day === day && isWork(s); });
+  return work.length ? work.every(isKept) : day < today; // a rest day is kept once the day has passed
+}
+function coachLine(s, weekNowKept){
+  var base = COACH_LINES[LANG === "ar" ? "ar" : "en"][Number(s.id) % 12];
+  if(weekNowKept) return base + " " + L("With this session, this week is kept.", "بهذه الحصة صار هذا الأسبوع مكتملا.");
+  var pur = LANG === "ar" ? s.purpose_ar : s.purpose_en;
+  return pur ? base + " " + String(pur).trim() : base;
+}
+var TICK = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M5.8 10.4l2.7 2.7 5.7-6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* The week star: the site's eight pointed star. Seven points are the days Friday to Thursday, the eighth is the week. */
+function starSvg(lit, count, total, flash){
+  var R = 76, r = 58, dir = LANG === "ar" ? -1 : 1;
+  function P(rad, deg){ var a = deg * Math.PI / 180; return (rad * Math.cos(a)).toFixed(1) + "," + (rad * Math.sin(a)).toFixed(1); }
+  var cnt = L(count + " of " + total, count + " من " + total);
+  var s = '<svg viewBox="-80 -80 160 160" role="img" aria-label="' + L(count + " of " + total + " sessions kept this week", count + " من " + total + " حصص مكتملة هذا الأسبوع") + '">';
+  for(var k = 0; k < 8; k++){
+    var a = dir * k * 45 - 90;
+    var on = !!lit[k], start = on && flash === k;
+    s += '<polygon class="pt" data-k="' + k + '" points="0,0 ' + P(r, a - 22.5) + ' ' + P(R, a) + ' ' + P(r, a + 22.5) + '" fill="' + (on && !start ? "#E2A93B" : "#1C2C45") + '" stroke="#E2A93B" stroke-width="1.6" stroke-linejoin="round"/>';
+  }
+  s += '<circle r="45" fill="#0F1B2D" stroke="#E2A93B" stroke-width="1.6"/>';
+  s += '<text x="0" y="9" text-anchor="middle" font-family="Readex Pro, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF">' + cnt + '</text></svg>';
+  return s;
+}
+function drawStar(flashDay){
+  var box = $("wkStar"); if(!box) return;
+  if(!marksOn() || !WEEKCTX || !WEEKCTX.sessions.length){ box.hidden = true; box.innerHTML = ""; return; }
+  var ss = WEEKCTX.sessions, tally = weekTally(ss), lit = [];
+  for(var i = 0; i < 7; i++) lit.push(dayKept(ss, addDays(WEEKCTX.ws, i), WEEKCTX.today));
+  lit.push(tally.weekKept);
+  var flash = flashDay == null ? null : flashDay;
+  box.innerHTML = starSvg(lit, tally.kept, tally.total, flash);
+  box.appendChild(el("p",{cls:"wsline", text: !tally.total ? L("This week has no planned sessions to keep.", "لا توجد في هذا الأسبوع حصص مخطط لها.") : tally.weekKept ? L("This week is kept.", "هذا الأسبوع مكتمل.") : L("A week is kept when four in five of its planned sessions are done.", "يكتمل الأسبوع عندما تُنجز أربع من كل خمس حصص مخطط لها.")}));
+  box.hidden = false;
+  if(flash != null){ // the one animation of the layer: the point lights; skipped when the device asks for reduced motion
+    var pt = box.querySelector('.pt[data-k="' + flash + '"]');
+    if(pt) requestAnimationFrame(function(){ requestAnimationFrame(function(){ pt.setAttribute("fill", "#E2A93B"); }); });
+  }
+}
+/* Done, with an optional effort rating, an undo on the same day, and a plain tick when the marks are switched off. */
+function doneControl(s, onDark){
+  var wrap = el("div",{cls:"donerow"}), today = todayStr();
+  if(!isWork(s) || s.day > today || !s.id) return wrap;
+  var d = DONE[s.id], dev = !d && deviceWorkout(s);
+  if(d || dev){
+    var tk = el("span",{cls:"donetick"}); tk.innerHTML = TICK; tk.appendChild(el("span",{text: dev || (d && d.source === "device") ? L("Done, from your watch", "تم، من ساعتك") : L("Done", "تم")})); wrap.appendChild(tk);
+    if(d && d.source === "tap" && bahrainDay(d.created_at) === today){
+      var u = el("button",{cls:"linkbtn undo", type:"button", text:L("Undo", "تراجع")});
+      u.addEventListener("click", function(){ undoDone(s); }); wrap.appendChild(u);
+    }
+    if(sb && STATE.user){
+      var r = el("select",{cls:"sel mini", "aria-label":L("How hard it felt", "مدى صعوبة الحصة")});
+      r.appendChild(el("option",{value:"", text:L("Effort, 1 to 10 (optional)", "الجهد من 1 إلى 10 (اختياري)")}));
+      for(var i = 1; i <= 10; i++) r.appendChild(el("option",{value:String(i), text:String(i) + (i === 1 ? L(", very easy", "، سهلة جدا") : i === 5 ? L(", moderate", "، متوسطة") : i === 10 ? L(", maximal", "، أقصى جهد") : "")}));
+      if(FEEDBACK[s.id]) r.value = String(FEEDBACK[s.id]);
+      r.addEventListener("change", async function(){
+        if(!r.value) return;
+        var res = await sb.from("session_feedback").insert({ user_id:STATE.user.id, session_id:s.id, day:s.day, rpe:Number(r.value) });
+        if(res.error){ banner(t("eNet"), true); return; }
+        FEEDBACK[s.id] = Number(r.value);
+      });
+      wrap.appendChild(r);
+    }
+    if(s._line && marksOn()) wrap.appendChild(el("p",{cls:"coachline", text:s._line}));
+    return wrap;
+  }
+  var b = el("button",{cls:"btn small donebtn" + (onDark ? " gold" : ""), type:"button", text:L("Done", "تم")});
+  b.addEventListener("click", function(){ markDone(s, b); });
+  wrap.appendChild(b);
+  return wrap;
+}
+async function markDone(s, btn){
+  if(btn) btn.disabled = true;
+  var before = WEEKCTX ? weekTally(WEEKCTX.sessions).weekKept : false;
+  if(sb && STATE.user){
+    var res = await sb.from("session_done").insert({ user_id:STATE.user.id, session_id:s.id, day:s.day, source:"tap" }).select("created_at").maybeSingle();
+    if(res.error){ if(btn) btn.disabled = false; banner(t("eNet"), true); return; }
+    DONE[s.id] = { source:"tap", created_at:(res.data && res.data.created_at) || new Date().toISOString() };
+  } else DONE[s.id] = { source:"tap", created_at:new Date().toISOString() }; // the preview keeps the tap in memory only
+  var after = WEEKCTX ? weekTally(WEEKCTX.sessions).weekKept : false;
+  s._line = coachLine(s, after && !before); if(!sb) SAMPLE_LINES[s.id] = s._line;
+  trackLang("session_done"); if(after && !before) trackLang("week_kept");
+  var dayIdx = WEEKCTX ? Math.round((Date.parse(s.day) - Date.parse(WEEKCTX.ws)) / 864e5) : null;
+  var lightDay = WEEKCTX && dayKept(WEEKCTX.sessions, s.day, WEEKCTX.today) ? dayIdx : null;
+  redrawWeek(after && !before ? 7 : lightDay);
+}
+async function undoDone(s){
+  if(sb && STATE.user){
+    var res = await sb.from("session_done").delete().eq("user_id", STATE.user.id).eq("session_id", s.id).eq("source", "tap");
+    if(res.error){ banner(t("eNet"), true); return; }
+  }
+  delete DONE[s.id]; delete SAMPLE_LINES[s.id]; s._line = null; redrawWeek(null);
+}
+function redrawWeek(flash){ if(!WEEKCTX) return; drawWeek(WEEKCTX.sessions, WEEKCTX.meta); drawStar(flash); }
+function dotKey(){
+  var k = $("dotKey"); if(!k) return; k.innerHTML = "";
+  [["swim",L("Swim","سباحة")],["bike",L("Bike","دراجة")],["run",L("Run","جري")],["other",L("Strength and other","قوة وغيرها")],["rest",L("Rest","راحة")]].forEach(function(x){ k.appendChild(el("span",{},[sportDot(x[0]), document.createTextNode(x[1])])); });
+  k.hidden = false;
+}
 function drawWeek(sessions, meta){
   var today = todayStr(), grid = $("weekGrid"); grid.innerHTML = "";
   var tc = $("todayCard"); tc.hidden = true; tc.innerHTML = "";
@@ -562,28 +718,40 @@ function drawWeek(sessions, meta){
   for(var i = 0; i < 7; i++){
     var day = addDays(ws, i), list = sessions.filter(function(s){ return s.day === day; });
     var box = el("div", {cls:"wd" + (day === today ? " today" : "")}, [el("p",{cls:"micro", text:t("dayShort")[dowKey(day)] + (day === today ? sep() + t("todayL") : "")})]);
-    if(!list.length) list = [{sport:"rest", minutes:0, title_en:"Rest", title_ar:"راحة", intensity:"rest", steps:[]}];
+    if(!list.length) list = [{sport:"rest", minutes:0, title_en:"Rest", title_ar:"راحة", intensity:"rest", steps:[], day:day}];
+    var col = el("div",{cls:"wdcol"});
     list.forEach(function(s){
-      box.appendChild(el("b",{text: s.sport === "rest" ? t("rest") : (LANG === "ar" ? s.title_ar : s.title_en)}));
-      if(s.sport !== "rest") box.appendChild(el("p",{text:sessionBlurb(s)}));
-      var pur = LANG === "ar" ? s.purpose_ar : s.purpose_en; if(pur && s.sport !== "rest") box.appendChild(el("p",{cls:"note", text:pur}));
-      if(s.intensity && s.intensity !== "rest") box.appendChild(el("span",{cls:"badge z" + (s.downgraded_reason ? " wait" : ""), text: s.downgraded_reason ? t("made_easier") : t(s.intensity)}));
-      if(s.id) box.appendChild(el("div",{"data-sid":String(s.id)}));
-      if(s.id && s.sport !== "rest") box.appendChild(sessionActions(s, day, today));
+      var row = el("div",{cls:"wdl"});
+      var rest = s.sport === "rest" || !s.minutes;
+      row.appendChild(el("b",{},[sportDot(rest ? "rest" : s.sport), document.createTextNode(rest ? t("rest") : (LANG === "ar" ? s.title_ar : s.title_en))]));
+      if(!rest) row.appendChild(el("p",{text:sportWord(s.sport) + sep() + sessionBlurb(s)})); // the sport in words as well as by its dot
+      var pur = LANG === "ar" ? s.purpose_ar : s.purpose_en; if(pur && !rest) row.appendChild(el("p",{cls:"note", text:pur}));
+      if(s.intensity && s.intensity !== "rest" && !rest) row.appendChild(el("span",{cls:"badge z" + (s.downgraded_reason ? " wait" : ""), text: s.downgraded_reason ? t("made_easier") : t(s.intensity)}));
+      if(s.id) row.appendChild(el("div",{"data-sid":String(s.id)}));
+      if(!rest && s.id && day !== today) row.appendChild(doneControl(s, false));
+      if(s.id && !rest) row.appendChild(sessionActions(s, day, today));
+      col.appendChild(row);
     });
+    box.appendChild(col);
     grid.appendChild(box);
-    if(day === today && list[0].sport !== "rest"){
-      var s0 = list[0];
+    var work0 = list.filter(isWork);
+    if(day === today && work0.length){
       tc.appendChild(el("p",{cls:"eyebrow", text:t("todayL")}));
-      tc.appendChild(el("h3",{text:(LANG === "ar" ? s0.title_ar : s0.title_en) + sep() + hm(s0.minutes)}));
-      var pur0 = LANG === "ar" ? s0.purpose_ar : s0.purpose_en; if(pur0) tc.appendChild(el("p",{text:pur0}));
-      var ol = el("ol"); (s0.steps || []).forEach(function(st){ ol.appendChild(el("li",{text:stepText(st) + zoneHint(s0.sport, st.zone)})); }); tc.appendChild(ol);
-      tc.appendChild(el("p",{cls:"sent", text: s0.sent_at ? t("sentGarmin") : t("notSent")}));
+      work0.forEach(function(s0, n){
+        tc.appendChild(el("h3",{},[sportDot(s0.sport), document.createTextNode(" " + (LANG === "ar" ? s0.title_ar : s0.title_en) + sep() + hm(s0.minutes))]));
+        var pur0 = LANG === "ar" ? s0.purpose_ar : s0.purpose_en; if(pur0) tc.appendChild(el("p",{text:pur0}));
+        var ol = el("ol"); (s0.steps || []).forEach(function(st){ ol.appendChild(el("li",{text:stepText(st) + zoneHint(s0.sport, st.zone)})); }); tc.appendChild(ol);
+        if(n === 0) tc.appendChild(el("p",{cls:"sent", text: s0.sent_at ? t("sentGarmin") : t("notSent")}));
+        tc.appendChild(doneControl(s0, true));
+        var w = deviceWorkout(s0), wn = w && WEEKCTX.notes[w.id];
+        if(wn) tc.appendChild(el("p",{cls:"wnote", text: LANG === "ar" ? wn.text_ar : wn.text_en}));
+      });
       tc.hidden = false;
     }
   }
   var note = LANG === "ar" ? meta.note_ar : meta.note_en;
   $("coachNote").hidden = !note; $("coachNoteText").textContent = note || "";
+  dotKey();
 }
 function drawStats(sessions, checkins){
   var total = 0, low = 0, all = 0;
@@ -600,7 +768,7 @@ function drawChart(weeks){
   var max = Math.max.apply(null, weeks.map(function(w){ return w.minutes; }).concat([1]));
   var svg = '<svg viewBox="0 0 640 200" role="img" aria-label="' + t("chartH") + '"><line x1="40" y1="170" x2="630" y2="170" stroke="#D9D0C2" stroke-width="1"/>';
   weeks.forEach(function(w, i){
-    var h = Math.round(w.minutes / max * 140), x = 60 + i * 72;
+    var h = Math.round(w.minutes / max * 140), x = 60 + (LANG === "ar" ? weeks.length - 1 - i : i) * 72; // Arabic runs right to left
     svg += '<rect x="' + x + '" y="' + (170 - h) + '" rx="6" width="44" height="' + h + '" fill="' + (w.recovery ? "#858E9B" : "#0F1B2D") + '"/>';
     svg += '<text x="' + (x + 22) + '" y="190" font-family="Readex Pro, sans-serif" font-size="13" fill="#5B6472" text-anchor="middle">' + w.week_start.slice(5) + '</text>';
   });
@@ -609,24 +777,35 @@ function drawChart(weeks){
 $("termsAccept").addEventListener("click", async function(){
   err("termsErr");
   if(!sb || !STATE.user){ $("termsCard").hidden = true; return; }
+  // 10 December 2026: refresh the sign-in before saving. On 8 December one athlete's phone sent the save without his sign-in
+  // and the database refused it twice; now a missing sign-in asks the athlete to sign in again instead of a network error.
+  var ses = null;
+  try{ ses = (await sb.auth.getSession()).data.session; if(!ses || (ses.expires_at && ses.expires_at * 1000 < Date.now() + 60000)) ses = (await sb.auth.refreshSession()).data.session; }catch(e){ ses = null; }
+  if(!ses) return err("termsErr", L("Your sign-in has ended on this device. Please sign in again, then press Accept.", "انتهى تسجيل دخولك على هذا الجهاز. يرجى تسجيل الدخول من جديد ثم الضغط على أوافق."));
   var r = await sb.from("consents").insert({ user_id:STATE.user.id, kind:"terms", version:CONFIG.consentVersion, lang:LANG });
+  if(r.error && /jwt|auth|permission|row-level|401|403/i.test((r.error.message || "") + " " + (r.error.code || ""))) return err("termsErr", L("Your sign-in has ended on this device. Please sign in again, then press Accept.", "انتهى تسجيل دخولك على هذا الجهاز. يرجى تسجيل الدخول من جديد ثم الضغط على أوافق."));
   if(r.error) return err("termsErr", t("eNet"));
   $("termsCard").hidden = true;
 });
+var SLOT_DISMISSED = {}; // a notice dismissed in the notice slot stays away for the rest of the visit
 async function renderWeek(){
-  var lead = $("wkLead"), st = $("wkStatus"); st.innerHTML = ""; $("calCard").hidden = true;
-  $("wkEyebrow").textContent = t("wkEyebrow");
+  var lead = $("wkLead"), st = $("wkStatus"); st.innerHTML = "";
+  $("wkEyebrow").textContent = fmtDate(todayStr());
+  var today = todayStr();
   if(!sb){
     $("wkH").textContent = t("wkH")(SAMPLE.week_index, t("phases")[SAMPLE.phase]);
-    lead.textContent = t("wkLead")("\u2068" + SAMPLE.race_name + "\u2069", fmtDate(SAMPLE.race_date), SAMPLE.weeks_to_race);
-    var ss = sampleSessions(), sc = [6.1,5.8,7.2,6.9,7.4,6.6,7.0].map(function(h,i){ return {day:addDays(todayStr(), -i), sleep_hours:h, resting_hr:[53,52,51,52,52,51,53][i]}; });
-    drawWeek(ss, SAMPLE); drawStats(ss, sc);
-    drawChart([["10-03",300,0],["10-10",340,0],["10-17",380,0],["10-24",230,1],["10-31",400,0],["11-07",440,0],["11-14",470,0],["11-21",490,0]].map(function(x){ return {week_start:"2026-" + x[0], minutes:x[1], recovery:!!x[2]}; }));
+    lead.textContent = t("wkLead")("⁨" + SAMPLE.race_name + "⁩", fmtDate(SAMPLE.race_date), SAMPLE.weeks_to_race);
+    var ss = sampleSessions(), ws0 = weekStartOf(today);
+    if(!WEEKCTX || WEEKCTX.sample !== true){ DONE = {}; }
+    WEEKCTX = { sample:true, sessions:ss, workouts:[{id:1, day:ws0, sport:"bike"}], notes:{}, ws:ws0, today:today, meta:SAMPLE };
+    WEEKCTX.sessions.forEach(function(s){ if(SAMPLE_LINES[s.id]) s._line = SAMPLE_LINES[s.id]; });
+    drawWeek(ss, SAMPLE); drawStar(null);
+    if($("unwellBox")) $("unwellBox").hidden = false;
     return;
   }
   var p = STATE.profile || {};
-  // Setup card (8 December 2026, replacing the Start here card): shown only while the five setup questions are not answered.
-  if($("startCard")) $("startCard").hidden = !isBasicProfile(p);
+  // The notice slot shows at most one notice (CSS shows the first visible one): updated terms, finish setup, race plan ready, install.
+  if($("startCard")) $("startCard").hidden = !isBasicProfile(p) || !!SLOT_DISMISSED.startCard;
   if($("unwellBox")) $("unwellBox").hidden = p.status !== "active";
   // Updated terms notice (3 December 2026): shown when the latest terms consent is older than CONFIG.consentVersion, or missing. It never blocks the page.
   (async function(){
@@ -636,28 +815,64 @@ async function renderWeek(){
     var v = tr.data && tr.data[0] ? String(tr.data[0].version || "") : "";
     card.hidden = !!v && v >= CONFIG.consentVersion;
   })();
+  WEEKCTX = null;
   if(p.status === "pending_payment"){ $("wkH").textContent = t("wkPending"); lead.textContent = t("wkPendingP"); clearWeek(); return; }
   if(p.status === "paused"){ $("wkH").textContent = t("wkPaused"); lead.textContent = t("wkPausedP"); clearWeek(); return; }
-  drawCal();
-  var ws = weekStartOf(todayStr());
+  var ws = weekStartOf(today);
   // Show the plan that covers today; if there is none yet (plans are written on Wednesday night for the week
   // starting Friday), show the coming week so athletes can see tomorrow's session. The range also finds
   // plans from before the change to Friday weeks, which started on a Saturday.
-  var td = todayStr();
   var plans = (await sb.from("plans").select("*").eq("user_id", STATE.user.id).gte("week_start", addDays(ws, -6)).lte("week_start", addDays(ws, 7)).in("status",["approved","sent"]).order("week_start",{ascending:true}).order("created_at",{ascending:false})).data || [];
-  var plan = plans.filter(function(x){ return x.week_start <= td && addDays(x.week_start, 6) >= td; })[0] || plans.filter(function(x){ return x.week_start > td; })[0];
-  var cks = (await sb.from("checkins").select("day,sleep_hours,resting_hr").eq("user_id", STATE.user.id).gte("day", addDays(todayStr(), -7))).data || [];
-  if(!plan){ $("wkH").textContent = t("wkNone"); lead.textContent = t("wkNoneP"); clearWeek(); drawStats([], cks); }
+  var plan = plans.filter(function(x){ return x.week_start <= today && addDays(x.week_start, 6) >= today; })[0] || plans.filter(function(x){ return x.week_start > today; })[0];
+  if(!plan){ $("wkH").textContent = t("wkNone"); lead.textContent = t("wkNoneP"); clearWeek(); }
   else{
     var sessions = (await sb.from("sessions").select("*").eq("plan_id", plan.id).order("day")).data || [];
-    FEEDBACK = {};
-    if(sessions.length){ var fbr = (await sb.from("session_feedback").select("session_id,rpe,created_at").in("session_id", sessions.map(function(s){ return s.id; })).order("created_at")).data || []; fbr.forEach(function(f){ if(f.rpe) FEEDBACK[f.session_id] = f.rpe; }); }
+    FEEDBACK = {}; DONE = {};
+    var ids = sessions.map(function(s){ return s.id; });
+    if(ids.length){
+      var fbr = (await sb.from("session_feedback").select("session_id,rpe,created_at").in("session_id", ids).order("created_at")).data || []; fbr.forEach(function(f){ if(f.rpe) FEEDBACK[f.session_id] = f.rpe; });
+      var dn = (await sb.from("session_done").select("session_id,source,created_at").in("session_id", ids)).data || []; dn.forEach(function(d){ DONE[d.session_id] = { source:d.source, created_at:d.created_at }; });
+    }
+    var pws = plan.week_start;
+    var wk = (await sb.from("workouts").select("id,started_at,sport").eq("user_id", STATE.user.id).gte("started_at", addDays(pws, -1) + "T00:00:00Z").lte("started_at", addDays(pws, 8) + "T00:00:00Z")).data || [];
+    var wks = wk.map(function(w){ return { id:w.id, sport:w.sport, day:bahrainDay(w.started_at) }; });
+    var notes = {};
+    var todays = wks.filter(function(w){ return w.day === today; });
+    if(todays.length){ ((await sb.from("workout_notes").select("workout_id,text_en,text_ar").in("workout_id", todays.map(function(w){ return w.id; }))).data || []).forEach(function(n){ notes[n.workout_id] = n; }); }
+    var meta = {note_en:plan.coach_note_en, note_ar:plan.coach_note_ar, week_start:plan.week_start};
+    WEEKCTX = { sessions:sessions, workouts:wks, notes:notes, ws:pws, today:today, meta:meta };
     $("wkH").textContent = t("wkH")(plan.week_index || 1, t("phases")[plan.phase] || plan.phase || "");
-    lead.textContent = p.race_name || p.race_date ? t("wkLead")("\u2068" + (p.race_name || "") + "\u2069", p.race_date ? fmtDate(p.race_date) : "", plan.weeks_to_race || "") : "";
-    drawWeek(sessions, {note_en:plan.coach_note_en, note_ar:plan.coach_note_ar, week_start:plan.week_start}); drawStats(sessions, cks);
-    var cond = (await sb.from("session_conditions").select("session_id,wbgt,action").in("session_id", sessions.map(function(s){ return s.id; }))).data || [];
-    cond.forEach(function(c){ var b = document.querySelector('[data-sid="' + c.session_id + '"]'); if(b && c.wbgt != null) b.appendChild(el("p",{cls:"note cond", text:t("condL")(c.wbgt, (t("condA") || {})[c.action] || "")})); });
+    lead.textContent = p.race_name || p.race_date ? t("wkLead")("⁨" + (p.race_name || "") + "⁩", p.race_date ? fmtDate(p.race_date) : "", plan.weeks_to_race || "") : "";
+    drawWeek(sessions, meta); drawStar(null);
+    var cond = (await sb.from("session_conditions").select("session_id,wbgt,action").in("session_id", ids)).data || [];
+    cond.forEach(function(c){ var b = document.querySelector('#weekGrid [data-sid="' + c.session_id + '"]'); if(b && c.wbgt != null) b.appendChild(el("p",{cls:"note cond", text:t("condL")(c.wbgt, (t("condA") || {})[c.action] || "")})); });
+    var hist = (await sb.from("plans").select("id").eq("user_id", STATE.user.id).in("status",["approved","sent"]).limit(2)).data || [];
+    if(hist.length <= 1) trackOnce("first_plan_shown", "week"); // the athlete's first plan, once per page load
   }
+  drawRacePlanCard();
+}
+var SAMPLE_LINES = {};
+function clearWeek(){ $("weekGrid").innerHTML = ""; $("todayCard").hidden = true; $("coachNote").hidden = true; $("wkStar").hidden = true; $("dotKey").hidden = true; }
+/* ---------- Progress (the Race plan tab until 10 December 2026) ---------- */
+function drawFounding(no){
+  var f = $("pgFound"); f.innerHTML = "";
+  if(!marksOn() || !no){ f.hidden = true; return; }
+  f.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><g transform="translate(16 16)" fill="#E2A93B" stroke="#E2A93B" stroke-width="2" stroke-linejoin="round"><rect x="-10" y="-10" width="20" height="20"/><rect x="-10" y="-10" width="20" height="20" transform="rotate(45)"/></g></svg>';
+  f.appendChild(el("span",{text:L("Founding member No. " + no, "عضو مؤسس رقم " + no)}));
+  f.hidden = false;
+}
+async function drawProgressData(){
+  if(!sb){
+    var ss = sampleSessions(), sc = [6.1,5.8,7.2,6.9,7.4,6.6,7.0].map(function(h,i){ return {day:addDays(todayStr(), -i), sleep_hours:h, resting_hr:[53,52,51,52,52,51,53][i]}; });
+    drawStats(ss, sc);
+    drawChart([["10-03",300,0],["10-10",340,0],["10-17",380,0],["10-24",230,1],["10-31",400,0],["11-07",440,0],["11-14",470,0],["11-21",490,0]].map(function(x){ return {week_start:"2026-" + x[0], minutes:x[1], recovery:!!x[2]}; }));
+    return;
+  }
+  var ws = weekStartOf(todayStr());
+  var cur = (await sb.from("plans").select("id,week_start").eq("user_id", STATE.user.id).in("status",["approved","sent"]).lte("week_start", todayStr()).order("week_start",{ascending:false}).limit(1)).data || [];
+  var ses = cur[0] && cur[0].week_start >= addDays(ws, -6) ? ((await sb.from("sessions").select("minutes,steps,intensity").eq("plan_id", cur[0].id)).data || []) : [];
+  var cks = (await sb.from("checkins").select("day,sleep_hours,resting_hr").eq("user_id", STATE.user.id).gte("day", addDays(todayStr(), -7))).data || [];
+  drawStats(ses, cks);
   var hist = (await sb.from("plans").select("id,week_start,is_recovery").eq("user_id", STATE.user.id).in("status",["approved","sent"]).order("week_start",{ascending:false}).limit(8)).data || [];
   var weeks = [];
   for(var i = hist.length - 1; i >= 0; i--){
@@ -665,15 +880,13 @@ async function renderWeek(){
     weeks.push({week_start:hist[i].week_start, minutes:s2.reduce(function(a,b){ return a + b.minutes; },0), recovery:hist[i].is_recovery});
   }
   drawChart(weeks);
-  if(plan && hist.length <= 1) trackOnce("first_plan_shown", "week"); // the athlete's first plan, once per page load
-  drawPrediction(); drawRacePlanCard();
   var wk = (await sb.from("workouts").select("id,started_at,sport,duration_s,distance_m,device_name").eq("user_id", STATE.user.id).order("started_at",{ascending:false}).limit(8)).data || [];
   var notes = wk.length ? ((await sb.from("workout_notes").select("workout_id,text_en,text_ar").in("workout_id", wk.map(function(x){ return x.id; }))).data || []) : [];
   var rl = $("recentList"); rl.innerHTML = ""; $("recent").hidden = !wk.length;
   wk.forEach(function(w){
-    var left = w.started_at.slice(0,10) + ", " + w.sport + ", " + hm(w.duration_s/60) + (w.distance_m ? ", " + (w.distance_m/1000).toFixed(1) + " km" : "");
+    var left = w.started_at.slice(0,10) + ", " + sportWord(w.sport) + ", " + hm(w.duration_s/60) + (w.distance_m ? ", " + (w.distance_m/1000).toFixed(1) + " km" : "");
     var right = w.device_name && /garmin/i.test(w.device_name) ? t("garminAttr") + " " + w.device_name.replace(/^garmin\s*/i, "") : (w.device_name || "");
-    rl.appendChild(el("li",{},[el("span",{text:left, dir:"ltr"}), el("span",{cls:"attrib", text:right})]));
+    rl.appendChild(el("li",{},[el("span",{},[sportDot(w.sport), document.createTextNode(" " + left)]), el("span",{cls:"attrib", text:right})]));
     var nt = notes.filter(function(n){ return n.workout_id === w.id; })[0];
     if(nt) rl.appendChild(el("li",{cls:"wnote"},[el("span",{text: LANG === "ar" ? nt.text_ar : nt.text_en})]));
   });
@@ -696,20 +909,7 @@ function sessionActions(s, day, today){
     sel.addEventListener("change", function(){ if(!sel.value) return; quickAsk(L("I only have " + sel.value + " minutes for my session on " + s.day + " (session id " + s.id + ", " + s.title_en + "). Please shorten it and keep its purpose.", "لدي " + sel.value + " دقيقة فقط لحصتي بتاريخ " + s.day + " (رقم الحصة " + s.id + "، " + s.title_ar + "). أرجو تقصيرها مع الحفاظ على هدفها.")); });
     if(sel.options.length > 1) wrap.appendChild(sel);
   }
-  if(day <= today){
-    var r = el("select",{cls:"sel mini", "aria-label":L("How hard it felt", "مدى صعوبة الحصة")});
-    r.appendChild(el("option",{value:"", text:L("How hard was it? 1 to 10", "ما مدى صعوبتها؟ من 1 إلى 10")}));
-    for(var i = 1; i <= 10; i++) r.appendChild(el("option",{value:String(i), text:String(i) + (i === 1 ? L(", very easy", "، سهلة جدا") : i === 5 ? L(", moderate", "، متوسطة") : i === 10 ? L(", maximal", "، أقصى جهد") : "")}));
-    if(FEEDBACK[s.id]) r.value = String(FEEDBACK[s.id]);
-    r.addEventListener("change", async function(){
-      if(!r.value) return;
-      var res = await sb.from("session_feedback").insert({ user_id:STATE.user.id, session_id:s.id, day:s.day, rpe:Number(r.value) });
-      if(res.error){ banner(t("eNet"), true); return; }
-      FEEDBACK[s.id] = Number(r.value);
-      banner(L("Effort saved. Your coach uses it when writing next week.", "تم حفظ الجهد، وسيستخدمه مدربك عند كتابة الأسبوع القادم."));
-    });
-    wrap.appendChild(r);
-  }
+  // The effort rating moved into the Done control on 10 December 2026 (step G1).
   return wrap;
 }
 /* ---------- race list (rule 25) ---------- */
@@ -822,7 +1022,6 @@ $("calReset").addEventListener("click", async function(){
   if(r.error){ banner(t("eNet"), true); return; }
   STATE.profile.calendar_token = r.data; drawCal(); banner(t("calResetDone"));
 });
-function clearWeek(){ $("weekGrid").innerHTML = ""; $("todayCard").hidden = true; $("coachNote").hidden = true; $("stats").innerHTML = ""; $("loadChart").hidden = true; $("recent").hidden = true; }
 
 function ramToggle(){ var v = $("p-ram").value; $("p-ram-more").hidden = !(v === "fasting" || v === "partly"); $("p-ram-daysf").hidden = v !== "partly"; }
 $("p-ram").addEventListener("change", ramToggle);
@@ -994,6 +1193,7 @@ function renderSetup(){
   }
   $("su-date").min = addDays(todayStr(), 1); $("su-lastdate").max = todayStr(); $("su-lastdate").min = addDays(todayStr(), -60);
   setupKm(); ok("setupOk", false);
+  var sf = $("suFound"); if(sf){ sf.hidden = !CONFIG.g1; if(sb && CONFIG.g1) sb.rpc("founding_places_left").then(function(r){ sf.hidden = !(r && !r.error && r.data > 0); }, function(){ sf.hidden = true; }); }
 }
 $("su-dist").addEventListener("change", setupKm);
 $("su-lastdist").addEventListener("change", setupKm);
@@ -1030,7 +1230,7 @@ $("setupForm").addEventListener("submit", async function(e){
 document.addEventListener("click", async function(e){
   var b = e.target.closest("[data-unwell]"); if(!b) return;
   e.preventDefault();
-  if(b.dataset.unwell === "open"){ var pn = $("unwellPanel"); pn.hidden = !pn.hidden; return; }
+  if(b.dataset.unwell === "open"){ var pn = $("unwellPanel"); pn.hidden = !pn.hidden; b.setAttribute("aria-expanded", pn.hidden ? "false" : "true"); return; }
   var kind = b.dataset.unwell, msg = kind === "tired"
     ? L("I am not feeling 100% today. I am tired and my legs feel heavy. Please make today's and tomorrow's sessions easier.", "لست في أفضل حالاتي اليوم. أشعر بالتعب وبثقل في ساقيّ. أرجو أن تجعل حصص اليوم والغد أسهل.")
     : kind === "ill"
@@ -1065,6 +1265,7 @@ document.addEventListener("click", async function(e){
 async function renderConnect(){
   var q = location.hash.split("?")[1] || "";
   if(/intervals=ok/.test(q)){ banner(t("gDone")); trackOnce("watch_connected", "connect"); } else if(/intervals=/.test(q)) banner(t("gFail"), true);
+  drawCal(); // the calendar subscription moved here from My week on 10 December 2026
   if(!sb) return;
   var p = STATE.profile || {};
   var gs = $("g-status"); gs.textContent = p.intervals_connected_at ? t("gOk") : t("gNot"); gs.className = "badge" + (p.intervals_connected_at ? " ok" : "");
@@ -1153,7 +1354,7 @@ async function renderProfile(){
     $("p-years").value = p.years_training || ""; $("p-hours").value = p.weekly_hours || "";
     if(p.train_days && p.train_days.length) setChecks("p-days", p.train_days); if(p.swim_days && p.swim_days.length) setChecks("p-swim", p.swim_days);
     $("p-long").value = p.long_day || "Fri"; $("p-time").value = p.train_time || "early";
-    $("p-hr").checked = p.has_hr !== false; $("p-power").checked = !!p.has_power; $("p-trainer").checked = !!p.has_trainer; $("p-inj").value = p.injuries || ""; $("p-nudge").checked = p.nudges_enabled !== false;
+    $("p-hr").checked = p.has_hr !== false; $("p-power").checked = !!p.has_power; $("p-trainer").checked = !!p.has_trainer; $("p-inj").value = p.injuries || ""; $("p-nudge").checked = p.nudges_enabled !== false; $("p-marks").checked = p.progress_marks !== false;
     $("p-heat").checked = !!(p.heat_new_until && p.heat_new_until >= todayStr());
     $("p-strength").value = p.strength_pref || "none"; $("p-recovery").value = p.recovery_pref || "standard"; $("p-summer").value = p.summer_mode || "auto"; $("p-racecond").value = p.race_conditions || "";
     $("p-ram").value = p.ramadan_mode || ""; setChecks("p-ram-days", p.ramadan_days || []);
@@ -1178,6 +1379,12 @@ async function renderProfile(){
     list.appendChild(el("li",{},[el("span",{text:t(names[c.kind]) + ", " + t("given") + " " + c.given_at.slice(0,10) + ", " + c.version}), right]));
   });
 }
+/* Show my progress marks (step G1): saved as soon as it changes, on by default. */
+$("p-marks").addEventListener("change", async function(){
+  var on = $("p-marks").checked;
+  if(STATE.profile) STATE.profile.progress_marks = on;
+  if(sb && STATE.user){ var r = await sb.from("profiles").update({ progress_marks:on }).eq("user_id", STATE.user.id); if(r.error) banner(t("eNet"), true); }
+});
 $("profForm").addEventListener("submit", async function(e){
   e.preventDefault(); err("profErr"); ok("profOk", false);
   var date = $("p-date").value, days = getChecks("p-days");
@@ -1190,7 +1397,7 @@ $("profForm").addEventListener("submit", async function(e){
   var row = { race_name:$("p-race").value.trim() || null, race_date:date || null, race_distance:$("p-dist").value, race_km:$("p-dist").value === "ultra" ? kmv : null, race_role:$("p-role").value || "A", years_training:$("p-years").value,
     weekly_hours:$("p-hours").value ? Number($("p-hours").value) : 0, train_days:days, swim_days:getChecks("p-swim"), long_day:$("p-long").value,
     train_time:$("p-time").value, has_hr:$("p-hr").checked, has_power:$("p-power").checked, has_trainer:$("p-trainer").checked,
-    injuries:$("p-inj").value.trim() || null, nudges_enabled:$("p-nudge").checked, lang:LANG,
+    injuries:$("p-inj").value.trim() || null, nudges_enabled:$("p-nudge").checked, progress_marks:$("p-marks").checked, lang:LANG,
     ramadan_mode:$("p-ram").value || null, ramadan_start:$("p-ram").value && $("p-ram").value !== "not_fasting" ? ($("p-ram-start").value || null) : null, ramadan_days:$("p-ram").value === "partly" ? getChecks("p-ram-days") : [],
     strength_pref:$("p-strength").value || "none", recovery_pref:$("p-recovery").value || "standard", summer_mode:$("p-summer").value || "auto", race_conditions:$("p-racecond").value || null,
     heat_new_until:$("p-heat").checked ? ((STATE.profile && STATE.profile.heat_new_until && STATE.profile.heat_new_until >= todayStr()) ? STATE.profile.heat_new_until : addDays(todayStr(), 14)) : null };
@@ -1396,11 +1603,18 @@ async function latestRacePlan(){
 async function drawRacePlanCard(){
   var c = $("rpCard"); c.hidden = true; c.innerHTML = "";
   var rp = await latestRacePlan(); c.hidden = true; c.innerHTML = ""; if(!rp) return;
-  c.appendChild(el("p",{cls:"micro", text:L("Your race plan is ready", "خطة سباقك جاهزة")}));
+  if(SLOT_DISMISSED.rpCard) return;
+  c.appendChild(el("p",{text:L("Your race plan is ready on your Progress page, with pacing, fueling and the forecast for race day.", "خطة سباقك جاهزة في صفحة التقدم، مع الإيقاع والتغذية وتوقعات الطقس ليوم السباق.")}));
   var a = el("a",{href:"#raceplan", "data-go":"raceplan", cls:"btn small", text:L("Open the race plan", "افتح خطة السباق")});
-  c.appendChild(el("div",{cls:"ck-cta"},[a])); c.hidden = false;
+  var x = el("button",{type:"button", cls:"btn ghost small", text:L("Not now", "ليس الآن")});
+  x.addEventListener("click", function(){ SLOT_DISMISSED.rpCard = 1; c.hidden = true; });
+  c.appendChild(el("div",{cls:"ck-cta"},[a, x])); c.hidden = false;
 }
 async function renderRacePlan(){
+  var p = STATE.profile || {};
+  $("pgName").textContent = sb ? (p.full_name || "") : L("Sample athlete", "رياضي تجريبي");
+  drawFounding(sb ? p.founding_no : 7);
+  drawPrediction(); drawProgressData();
   var b = $("rpBody");
   var rp = await latestRacePlan();
   b.innerHTML = "";

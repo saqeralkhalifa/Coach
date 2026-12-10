@@ -1,12 +1,12 @@
 # Build in progress: do not change this code from another project
 
-From 26 November 2026 to 4 March 2027 the Arabian Method AI Coach is being rebuilt in weekly steps from Dr. Saqer AlKhalifa's claude.ai Training project, at his request.
+From 26 November 2026 to 1 April 2027 the Arabian Method AI Coach is being rebuilt in weekly steps from Dr. Saqer AlKhalifa's claude.ai Training project, at his request.
 
 During this period, do not change the website files in this repository or the edge functions in the Supabase project ai-coach (rptntnofsuozxnmtzulk) from any other project or session, including the AI Coach project. Two sessions editing the same code overwrite each other's work.
 
 If a change is needed, ask for it in the Training project. The method and the record of each step are in the Training project docs claude/arabian-method-coaching-spec.md and claude/ai-coach-build-log.md.
 
-This note is removed when the last step of the build, set for 4 March 2027, is done.
+This note is removed when the last step of the build, set for 1 April 2027, is done. On 10 December 2026 the game layer steps G1 to G4 were placed before the remaining steps, which moved the end of the build four weeks later.
 
 ## Changes made outside the build on 8 December 2026
 
@@ -22,3 +22,25 @@ At Dr. Saqer AlKhalifa's direct request, the quick fixes listed in the AI Coach 
 - Step T1 (first plan by conversation) overlaps the setup view and the coach's update_profile tool, so keep a single first screen after confirmation when T1 is built.
 - Output limits, from the re-audit later on 8 December 2026: claude-haiku-5-5 uses several hundred output tokens before it writes, so coach-chat and coach-nudge allow 2,000 output tokens with one retry at 4,000, the insights workout note allows 4,000 and the evening note in daily allows 2,000, and a reply that did not finish is never sent (the workout note falls back to the template, the evening note is left out, and a coach reply that cannot finish sends the message saying the request has gone to Dr. Saqer with the flag coach_chat_unfinished). Keep these limits when the functions change. The evening note now records its calls in ai_usage as daily_note.
 - coach-nudge (nudges and replies to held messages) is an older copy of the coach. It now has the output limits above, the Night and sand fallback email and Arabian Method on rest days, but it lacks the other coach-chat changes of 8 December 2026 (the update_profile tool, the rule 17.1 checks in the plan tools, which the sessions trigger still enforces, and the check for a plan replaced during a turn), so a build step should move both functions onto the same shared coach code. coach-nudge also has a follow-up mode for the service role (POST { followup: [{ user_id, note }], dry }), used once on 8 December 2026 to answer the three athletes whose replies had failed or been cut off; keep it or replace it when the two functions are merged.
+
+## Why it is called Arabian Method (10 December 2026)
+
+The Overview page has a section "Why it is called Arabian Method" directly before "How the plan treats each sport", and the same question opens the FAQ, in English and Arabic. The text was checked against the live functions: evening-check reads the forecast only for the capital of Bahrain, Saudi Arabia, the United Arab Emirates, Kuwait, Qatar and Oman (any other country falls back to Manama), so the section says that athletes elsewhere do not yet get their local forecast and should tell the coach about hot days. If evening-check gains forecasts for other places, update both languages of that sentence.
+
+## The game layer (steps G1 to G4, approved 9 December 2026)
+
+Layout rules in short, for every step that touches My week, Progress or Profile:
+1. Four tabs: My week, Coach, Progress, Profile, each with a line icon above its label on phones (the tab bar sits at the bottom of the screen on phones; html.tabsbar). Progress keeps the #raceplan address and view id v-raceplan; #progress also opens it.
+2. Progress is the only home of the game layer. Its dark blue heading holds the athlete's name and the founding member number (G2 adds the level and three large counts). Below it on sand: race estimate and race plan, then the stats, the load chart and recent workouts. Nothing locked beyond the next two goals; badges and medals never on Profile.
+3. My week holds only: the dark blue top block (date, heading, status lines, the week star, today's session with Done, the coach's line and the newest workout note), the notice slot, the week list with the Not feeling 100% button on its heading line, the weekly coach note. Any new card goes into the notice slot or onto another page.
+4. The notice slot (#noteSlot) shows at most one notice, the first visible child in this order: updated terms, finish setup, race plan ready, (G2) race finished, (G3) fitness test, (G3) push request, install. CSS shows only the first visible one. Paused plan and safety messages are outside the slot.
+5. One response per action: after Done only the coach's line, which also says when the week became kept. One animation only (the star point lighting), skipped for reduced motion.
+6. Vocabulary: Done, kept, week kept, weeks in a row, level, badge, medal, founding member, Progress. Arabic: تم، مكتمل، أسبوع مكتمل، أسابيع متتالية، المستوى، شارة، ميدالية، عضو مؤسس، التقدم.
+7. Each G step stays behind one setting until all of it passes (CONFIG.g1 in coach.js for G1).
+8. Look: dark blue #0F1B2D blocks continuing from the header with 24 px lower corners, today's session on #16253B, no card borders on sand, thin #E5DED2 lines between list rows, sport dots (swim #2F6F9F, bike #B5532F, run #2E6B47, other #5B6472, rest an empty ring) with the sport also in words, gold #E2A93B only on dark blue for what was earned. Arabic line height about 1.8, Arabic-Indic digits, and order right to left (the load chart runs right to left).
+9. Rules of the layer: reward following the plan, never exceeding it; weeks run Friday to Thursday with no daily streak; never show a broken count or message a missed session; comparison only inside a chosen group; one switch hides it all (profiles.progress_marks, default on); no new email; at most one push a day.
+
+Step G1, live 10 December 2026 (website build 20261210a):
+- Database: table session_done (one row per kept session, source tap or device, row level security: an athlete inserts a tap only for their own session of today or the six days before, and can delete a tap on the same day), profiles.progress_marks, profiles.founding_no with the trigger profiles_founding (numbers 1 to 100 by registration order for finished profiles, then to each athlete who finishes setup; the site cannot set or change it) and the function founding_places_left().
+- Edge function progress-marks v1 (new, hourly by the job coach-progress-marks): records device matched sessions in session_done and sends the coach's line as a push only for today's device matched session, push on and marks on, at most once a day. ?dry=1 lists what it would do. account v10 adds session_done to the data download.
+- coach.js: week star, Done with optional effort and same day undo, COACH_LINES (12 per language, the same set as in progress-marks), notice slot, Progress page, calendar card moved to the Check-in and watch page, the switch on Profile, analytics events session_done and week_kept (language only), and the Accept button of the terms notice refreshes the sign-in first.

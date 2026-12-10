@@ -44,7 +44,7 @@
     }
   }catch(e){ ready = false; }
   window.amTrack = function(event, view){
-    try{ if(ready) window.posthog.capture(String(event), { view: String(view || ""), lang: lang() }); }catch(e){}
+    try{ if(!ready) return; var props = { lang: lang() }; if(view) props.view = String(view); window.posthog.capture(String(event), props); /* session_done and week_kept carry the language only */ }catch(e){}
   };
   // Events from coach.js that came before this file loaded wait in window.amQ.
   try{ (window.amQ || []).forEach(function(x){ window.amTrack(x[0], x[1]); }); window.amQ = []; }catch(e){}
