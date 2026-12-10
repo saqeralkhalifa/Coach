@@ -624,6 +624,16 @@ ol.appsteps[lang="ar"]{list-style-type:arabic-indic;}
 .noteslot > :not([hidden]) ~ :not([hidden]){display:none !important;}
 .noteslot > .card,.noteslot > .install{margin:0 0 18px;}
 .noteslot .slotx{margin-inline-start:8px;}
+/* What is new page (extra item 6, 10 December 2026): Now, Next and Later on sand, then dated entries with thin lines between them. */
+.wn-plan{display:grid;gap:18px;margin:24px 0 30px;}
+@media (min-width:768px){.wn-plan{grid-template-columns:repeat(3,1fr);gap:24px;}}
+.wn-plan h3{font-size:17px;margin:0 0 6px;color:var(--night,#0F1B2D);}
+.wn-plan ul,.wn-entry ul{margin:0;padding-inline-start:20px;}
+.wn-plan li,.wn-entry li{margin:4px 0;}
+.wn-entry{padding:18px 0;border-top:1px solid #E5DED2;}
+.wn-entry h3{font-size:17px;margin:0 0 4px;}
+.wn-entry time{display:block;font-size:14px;color:#5B6472;margin:0 0 8px;}
+html[lang="ar"] .wn-plan li,html[lang="ar"] .wn-entry li,html[lang="ar"] .wn-entry h3{line-height:1.8;}
 .wkhd{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin:0;}
 .wkhd h3{margin:0;}
 #unwellPanel{margin:10px 0 0;}
@@ -1241,6 +1251,7 @@ html.citylive .capv{display:none;}
   <div class="card" id="raceDoneCard" hidden></div>
   <div class="card" id="testCard" hidden></div>
   <div class="card" id="pushAskCard" hidden></div>
+  <div class="card" id="newCard" hidden></div>
   <div class="install" id="installCard" hidden>
     <span class="install-ic"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><g transform="translate(16 16)" fill="none" stroke="#E2A93B" stroke-width="2" stroke-linejoin="round"><rect x="-10" y="-10" width="20" height="20"/><rect x="-10" y="-10" width="20" height="20" transform="rotate(45)"/></g></svg></span>
     <div>
@@ -1574,6 +1585,14 @@ html.citylive .capv{display:none;}
   </div>
   <p class="appnote"><span data-lang="en">Once it is on your Home Screen, you can turn on notifications for messages from your coach on the Coach page.</span><span data-lang="ar">بعد إضافته إلى الشاشة الرئيسية يمكنك تفعيل التنبيهات لرسائل مدربك من صفحة المدرب.</span></p>
 </div></div></section>
+<section class="view" id="v-new"><div class="section"><div class="ck-wrap">
+  <div data-lang="en"><p class="eyebrow">Updates</p><h2>What is new</h2>
+    <p class="lead">What changed in your coaching, newest first, and what the build is working on.</p></div>
+  <div data-lang="ar" dir="rtl" lang="ar"><p class="eyebrow">التحديثات</p><h2>ما الجديد</h2>
+    <p class="lead">ما تغيّر في تدريبك، الأحدث أولا، وما يجري العمل عليه.</p></div>
+  <div class="wn-plan" id="wnPlan"></div>
+  <div class="wn-list" id="wnList"></div>
+</div></div></section>
 <section class="view" id="v-sponsor"><div class="section"><div class="ck-wrap">
   <div class="split"><div class="intro">
     <div data-lang="en"><p class="eyebrow">Sponsored training</p><h2>Membership is free</h2>
@@ -1811,6 +1830,7 @@ html.citylive .capv{display:none;}
       <a href="#membership" data-go="membership" data-t="tabMembership"></a>
       <a href="/notables/" data-lang="en">Triathlon Notables</a><a href="/notables/ar" data-lang="ar">أعلام الترايثلون</a>
       <a href="guide.html?lang=en#start" data-lang="en">Start here</a><a href="guide.html?lang=ar#start" data-lang="ar">ابدأ من هنا</a>
+      <a href="#new" data-go="new"><span data-lang="en">What is new</span><span data-lang="ar">ما الجديد</span></a>
       <a href="#app" data-go="app"><span data-lang="en">Use it as an app</span><span data-lang="ar">استخدمه كتطبيق</span></a>
       <a href="#privacy" data-go="privacy"><span data-lang="en">Privacy notice</span><span data-lang="ar">إشعار الخصوصية</span></a>
       <a href="#terms" data-go="terms"><span data-lang="en">Terms and medical disclaimer</span><span data-lang="ar">الشروط وإخلاء المسؤولية الطبية</span></a>
@@ -1822,6 +1842,6 @@ html.citylive .capv{display:none;}
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261210i"></script>
+<script src="coach.js?v=20261210j"></script>
 </body>
 </html>

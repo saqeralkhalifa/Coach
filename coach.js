@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261210i", // must match /version.json; a different published build shows the reload prompt
+  build: "20261210j", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -375,13 +375,77 @@ function track(ev, view){
 function trackOnce(ev, view){ if(TRACKED[ev]) return; TRACKED[ev] = 1; track(ev, view); }
 function pageView(hash){
   var v = {privacy:"legal", terms:"legal"}[hash] || hash;
-  if(["overview","register","signin","setup","week","coach","raceplan","connect","profile","membership","app","legal"].indexOf(v) < 0 || v === LAST_PV) return;
+  if(["overview","register","signin","setup","week","coach","raceplan","connect","profile","membership","app","legal","new"].indexOf(v) < 0 || v === LAST_PV) return;
   LAST_PV = v; track("page_view", v);
+}
+
+/* ---------- What is new (extra item 6, 10 December 2026) ----------
+   WHATSNEW is the one list of updates, newest first. Every weekly build step adds its entry at the top and updates WN_PLAN.
+   Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
+   entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
+var WHATSNEW = /*WHATSNEW-START*/[
+  {"id":"2026-12-10","date":"2026-12-10",
+   "title_en":"Done, the week star, Progress and groups",
+   "title_ar":"زر تم ونجمة الأسبوع وصفحة التقدم والمجموعات",
+   "en":["You can mark each session on My week with Done, and a session from your watch counts on its own.",
+         "The star on My week lights a point for each day you keep, and your week is kept at four in five planned sessions. A rest day or an eased session counts the same as any other.",
+         "Your Progress page shows your weeks in a row, your level, your badges and medals and the road to your race, and you can join a group through its invitation link.",
+         "You can add your city on your Profile page so the plan reads the forecast where you live, and the Overview page now explains why it is called Arabian Method."],
+   "ar":["يمكنك تسجيل كل حصة في صفحة أسبوعي بزر تم، والحصة القادمة من ساعتك تُحسب وحدها.",
+         "تضيء نجمة أسبوعي نقطة عن كل يوم تكمله، ويكتمل أسبوعك عند أربع من كل خمس حصص مخططة. ويوم الراحة والحصة المخففة يُحسبان مثل أي حصة أخرى.",
+         "تعرض صفحة التقدم أسابيعك المتتالية ومستواك وشاراتك وميدالياتك والطريق إلى سباقك، ويمكنك الانضمام إلى مجموعة عبر رابط دعوتها.",
+         "يمكنك إضافة مدينتك في صفحة ملفك لتقرأ الخطة توقعات الطقس حيث تعيش، وتشرح صفحة نظرة عامة الآن سبب تسمية المنهج العربي."]},
+  {"id":"2026-12-08","date":"2026-12-08",
+   "title_en":"A quicker setup and an easier day when you are unwell",
+   "title_ar":"إعداد أسرع ويوم أخف عندما لا تكون بخير",
+   "en":["After you confirm your email, five short questions set up your plan, and you can answer them later from My week.",
+         "The Not feeling 100% button on My week tells your coach in one tap, so a tired day makes your next sessions easier.",
+         "You can choose an ultramarathon as your race and give its length, and the race date is now optional.",
+         "When a newer version of the site is ready, a prompt at the bottom of the screen asks you to reload."],
+   "ar":["بعد تأكيد بريدك الإلكتروني، تُعدّ خمسة أسئلة قصيرة خطتك، ويمكنك الإجابة عنها لاحقا من صفحة أسبوعي.",
+         "يُبلغ زر «لست في أفضل حالاتك؟» في صفحة أسبوعي مدربك بلمسة واحدة، فيجعل اليوم المتعب حصصك التالية أسهل.",
+         "يمكنك اختيار سباق ألترا ماراثون وتحديد طوله، وصار تاريخ السباق اختياريا.",
+         "عندما يصبح إصدار أحدث من الموقع جاهزا، تطلب منك رسالة أسفل الشاشة إعادة التحميل."]}
+]/*WHATSNEW-END*/;
+var WN_PLAN = {
+  now:{en:["My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation"],
+       ar:["صفحة أسبوعي مع زر تم ونجمة الأسبوع","صفحة التقدم مع الأسابيع المتتالية والمستويات والشارات والميداليات","الطريق إلى سباقك","مدينتك لتوقعات الطقس","المجموعات بالدعوة"]},
+  next:{en:["Your first plan built in a conversation with the coach","A shorter Profile page"],
+        ar:["خطتك الأولى تُبنى في محادثة مع المدرب","صفحة ملف شخصي أقصر"]},
+  later:{en:["Creating your own group","Seasonal group challenges"],
+         ar:["إنشاء مجموعتك الخاصة","تحديات موسمية للمجموعات"]}
+};
+var WN_FRESH_DAYS = 14; // the notice offers an entry only while it is this many days old or newer
+function wnSeen(){ try{ return localStorage.getItem("am-new-seen") || ""; }catch(e){ return ""; } }
+function wnMarkSeen(){ try{ localStorage.setItem("am-new-seen", WHATSNEW[0].id); }catch(e){} var c = $("newCard"); if(c) c.hidden = true; }
+function renderNew(){
+  var ar = LANG === "ar", plan = $("wnPlan"), list = $("wnList"); if(!plan || !list) return;
+  plan.innerHTML = ""; list.innerHTML = "";
+  [["now","Now","الآن"],["next","Next","التالي"],["later","Later","لاحقا"]].forEach(function(k){
+    plan.appendChild(el("div",{},[el("h3",{text: ar ? k[2] : k[1]}), el("ul",{}, WN_PLAN[k[0]][ar ? "ar" : "en"].map(function(x){ return el("li",{text:x}); }))]));
+  });
+  WHATSNEW.forEach(function(w){
+    list.appendChild(el("article",{cls:"wn-entry"},[
+      el("h3",{text: ar ? w.title_ar : w.title_en}),
+      el("time",{datetime:w.date, text: arD(fmtDate(w.date))}),
+      el("ul",{}, (ar ? w.ar : w.en).map(function(x){ return el("li",{text:x}); }))]));
+  });
+  wnMarkSeen();
+}
+function drawNewCard(){
+  var c = $("newCard"); if(!c) return; c.hidden = true; c.innerHTML = "";
+  var w = WHATSNEW[0]; if(!w || SLOT_DISMISSED.newCard || wnSeen() === w.id) return;
+  if(daysTo(w.date, todayStr()) > WN_FRESH_DAYS) return;
+  c.appendChild(el("p",{text: L("New this week: ", "جديد هذا الأسبوع: ") + L(w.title_en, w.title_ar) + L(".", ".")}));
+  var b1 = el("a",{cls:"btn small", href:"#new", text:L("See what is new", "اطّلع على الجديد")}), b2 = el("button",{cls:"btn ghost small slotx", type:"button", text:L("Close", "إغلاق")});
+  b1.setAttribute("data-go", "new");
+  b2.addEventListener("click", function(){ SLOT_DISMISSED.newCard = true; wnMarkSeen(); });
+  c.appendChild(el("div",{cls:"ck-cta", style:"margin-top:10px"},[b1, b2])); c.hidden = false;
 }
 
 /* ---------- state and routing ---------- */
 var STATE = { view:null, user:null, profile:null, admin:false };
-var VIEWS = ["overview","register","signin","setup","week","raceplan","coach","connect","profile","membership","sponsor","admin","privacy","terms","app"];
+var VIEWS = ["overview","register","signin","setup","week","raceplan","coach","connect","profile","membership","sponsor","admin","privacy","terms","app","new"];
 var NEEDS_IN = {setup:1, week:1, raceplan:1, coach:1, connect:1, profile:1, admin:1};
 
 function setTabs(){
@@ -435,6 +499,7 @@ function render(v){
   if(v === "profile") renderProfile();
   if(v === "membership") renderMembership();
   if(v === "admin") renderAdmin();
+  if(v === "new") renderNew();
 }
 
 /* ---------- auth ---------- */
@@ -857,7 +922,7 @@ async function renderWeek(){
     WEEKCTX.sessions.forEach(function(s){ if(SAMPLE_LINES[s.id]) s._line = SAMPLE_LINES[s.id]; });
     drawWeek(ss, SAMPLE); drawStar(null);
     if($("unwellBox")) $("unwellBox").hidden = false;
-    drawRaceDoneCard(); drawTestCard(); loadProg().then(function(){ drawStar(null); drawPushAsk(); });
+    drawRaceDoneCard(); drawTestCard(); drawNewCard(); loadProg().then(function(){ drawStar(null); drawPushAsk(); });
     return;
   }
   var p = STATE.profile || {};
@@ -906,7 +971,7 @@ async function renderWeek(){
     var hist = (await sb.from("plans").select("id").eq("user_id", STATE.user.id).in("status",["approved","sent"]).limit(2)).data || [];
     if(hist.length <= 1) trackOnce("first_plan_shown", "week"); // the athlete's first plan, once per page load
   }
-  drawRacePlanCard(); drawCityCard(); drawRaceDoneCard(); drawTestCard();
+  drawRacePlanCard(); drawCityCard(); drawRaceDoneCard(); drawTestCard(); drawNewCard();
   if(plan && g3On()) returnLine(WEEKCTX && WEEKCTX.sessions || [], plan, today, st);
   loadProg().then(function(){ if(WEEKCTX) drawStar(null); drawPushAsk(); });
 }
