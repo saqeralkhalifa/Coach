@@ -1,3 +1,6 @@
+-- Applied to production as the migration g4_groups by the AI Coach project on 10 December 2026 at about 13:17 Bahrain,
+-- which then set feature_flags g4 on and left g4_open off. Checked from the Training project at 13:35 Bahrain: every table
+-- has row level security, group_join holds the ten member limit and g4_can_create reads g4_open.
 -- Step G4 of the game layer: groups with one link, kudos and group challenges, 10 December 2026.
 -- Additive only: new tables, functions and one feature flag row (g4, off). No existing row of plans, payments, consents
 -- or memberships is changed. Safe to run twice.
