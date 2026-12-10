@@ -684,6 +684,32 @@ html[lang="ar"] .wbody{padding-inline-start:92px;}
 .pgbody .chart{margin-top:24px;}
 .pgbody #predCard h3{font-size:20px;}
 html[lang="ar"] .wkbody p,html[lang="ar"] .pgbody p,html[lang="ar"] .topblock p{line-height:1.8;}
+/* Step G2 (10 December 2026): the three counts, the next goals, badges and medals on one dark panel, the share control. */
+.pglevel{display:inline-block;margin:12px 0 0;margin-inline-end:14px;font-weight:600;color:var(--gold);font-size:16px;}
+.pgcounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px;}
+.pgc b{display:block;font-size:40px;line-height:1.1;font-weight:700;color:#FFFFFF;}
+.pgc.gold b{color:var(--gold);}
+.pgc span{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:var(--on-night-muted);}
+.goal{padding:12px 0;border-top:1px solid var(--line);}
+.goal:first-of-type{border-top:0;padding-top:0;}
+.goal .gt{margin:0;font-weight:600;color:var(--ink);font-size:17px;}
+.goal .gh{margin:4px 0 0;font-size:15px;color:var(--text);}
+.goal .gfig{margin:4px 0 0;font-size:20px;font-weight:600;color:var(--ink);}
+.gbar{height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden;}
+.gbar span{display:block;height:100%;background:var(--acc);border-radius:4px;}
+.pgmarks{background:var(--night);color:var(--on-night);border-radius:16px;padding:18px 20px;}
+.pgmarks h3{color:#FFFFFF;margin:0 0 6px;}
+.mlist{list-style:none;margin:0;padding:0;}
+.mlist li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:0 10px;padding:10px 0;border-top:1px solid var(--night-line);}
+.mlist li:first-child{border-top:0;}
+.mlist .mi svg{width:24px;height:24px;display:block;}
+.mlist .mt{font-weight:600;color:#FFFFFF;min-width:0;}
+.mlist .md{font-size:14px;color:var(--on-night-muted);white-space:nowrap;}
+@media (max-width:420px){.mlist li{grid-template-columns:28px minmax(0,1fr);}.mlist .md{grid-column:2;white-space:normal;}}
+#pgShare .sel{max-width:420px;margin-top:10px;}
+.cityv{display:none;}
+html.citylive .cityv{display:block;}
+html.citylive .capv{display:none;}
 </style>
 
 </head>
@@ -816,8 +842,8 @@ html[lang="ar"] .wkbody p,html[lang="ar"] .pgbody p,html[lang="ar"] .topblock p{
   </div>
 
   <div class="section tight" id="name"><div class="ck-wrap namesec">
-    <div data-lang="en"><p class="eyebrow">The name</p><h2>Why it is called Arabian Method</h2><p>Arabia means heat, humidity and desert at sea level. The well known Norwegian Method grew up in a cool climate with altitude camps, and it controls intensity through lactate testing and threshold sessions. Arabian Method begins with where you live and asks how to prepare well for your race in the conditions you have in hand.</p><p>So your plan knows your location. The evening before each outdoor session it reads the forecast for the capital city of your country, looks at the time of day you train, tells you when a session is better done indoors, and adjusts the session for heat and dust. It works the same way for an athlete in Bahrain, in the United States or in any other country on the registration list, because the conditions it plans for are yours. In a large country the weather where you live can differ from the capital, so on a day that will be hotter than the forecast, tell the coach in the chat and it will adjust the session with the same heat rules.</p></div>
-    <div data-lang="ar" dir="rtl" lang="ar"><p class="eyebrow">الاسم</p><h2>لماذا سُمّي المنهج العربي</h2><p>الجزيرة العربية تعني الحر والرطوبة والصحراء عند مستوى سطح البحر. أما المنهج النرويجي المعروف فقد نشأ في مناخ بارد ومعسكرات على المرتفعات، ويضبط شدة التدريب بقياس اللاكتات وحصص العتبة. والمنهج العربي يبدأ من المكان الذي تعيش فيه، ويسأل كيف تستعد لسباقك جيدا في الظروف المتاحة لك.</p><p>لذلك تعرف خطتك موقعك. ففي مساء اليوم الذي يسبق كل حصة في الخارج تقرأ توقعات الطقس في عاصمة بلدك، وتنظر إلى الوقت الذي تتدرب فيه من اليوم، وتخبرك متى يكون أداء الحصة في مكان مغلق أفضل، وتعدّل الحصة بحسب الحرارة والغبار. وهي تعمل بالطريقة نفسها لرياضي في البحرين أو في الولايات المتحدة أو في أي بلد آخر من قائمة التسجيل، لأن الظروف التي تخطط لها هي ظروفك أنت. وقد يختلف الطقس في مدينتك عن العاصمة في البلدان الكبيرة، فإذا كان يومك سيكون أشد حرا من التوقعات فأخبر المدرب في المحادثة، فيعدّل الحصة وفق قواعد الحرارة نفسها.</p></div>
+    <div data-lang="en"><p class="eyebrow">The name</p><h2>Why it is called Arabian Method</h2><p>Arabia means heat, humidity and desert at sea level. The well known Norwegian Method grew up in a cool climate with altitude camps, and it controls intensity through lactate testing and threshold sessions. Arabian Method begins with where you live and asks how to prepare well for your race in the conditions you have in hand.</p><p class="capv">So your plan knows your location. The evening before each outdoor session it reads the forecast for the capital city of your country, looks at the time of day you train, tells you when a session is better done indoors, and adjusts the session for heat and dust. It works the same way for an athlete in Bahrain, in the United States or in any other country on the registration list, because the conditions it plans for are yours. In a large country the weather where you live can differ from the capital, so on a day that will be hotter than the forecast, tell the coach in the chat and it will adjust the session with the same heat rules.</p><p class="cityv">So your plan knows your location. The evening before each outdoor session it reads the forecast for your city when you give one on your Profile page, and for the capital city of your country otherwise. It looks at the time of day you train, tells you when a session is better done indoors, and adjusts the session for heat and dust. It works the same way for an athlete in Bahrain, in the United States or in any other country on the registration list, because the conditions it plans for are yours. In a very large country the capital can be far from you, so there the plan makes no change for the weather until you add your city.</p></div>
+    <div data-lang="ar" dir="rtl" lang="ar"><p class="eyebrow">الاسم</p><h2>لماذا سُمّي المنهج العربي</h2><p>الجزيرة العربية تعني الحر والرطوبة والصحراء عند مستوى سطح البحر. أما المنهج النرويجي المعروف فقد نشأ في مناخ بارد ومعسكرات على المرتفعات، ويضبط شدة التدريب بقياس اللاكتات وحصص العتبة. والمنهج العربي يبدأ من المكان الذي تعيش فيه، ويسأل كيف تستعد لسباقك جيدا في الظروف المتاحة لك.</p><p class="capv">لذلك تعرف خطتك موقعك. ففي مساء اليوم الذي يسبق كل حصة في الخارج تقرأ توقعات الطقس في عاصمة بلدك، وتنظر إلى الوقت الذي تتدرب فيه من اليوم، وتخبرك متى يكون أداء الحصة في مكان مغلق أفضل، وتعدّل الحصة بحسب الحرارة والغبار. وهي تعمل بالطريقة نفسها لرياضي في البحرين أو في الولايات المتحدة أو في أي بلد آخر من قائمة التسجيل، لأن الظروف التي تخطط لها هي ظروفك أنت. وقد يختلف الطقس في مدينتك عن العاصمة في البلدان الكبيرة، فإذا كان يومك سيكون أشد حرا من التوقعات فأخبر المدرب في المحادثة، فيعدّل الحصة وفق قواعد الحرارة نفسها.</p><p class="cityv">لذلك تعرف خطتك موقعك. ففي مساء اليوم الذي يسبق كل حصة في الخارج تقرأ توقعات الطقس في مدينتك إذا أضفتها في صفحة ملفك، وفي عاصمة بلدك إن لم تضفها. وتنظر إلى الوقت الذي تتدرب فيه من اليوم، وتخبرك متى يكون أداء الحصة في مكان مغلق أفضل، وتعدّل الحصة بحسب الحرارة والغبار. وهي تعمل بالطريقة نفسها لرياضي في البحرين أو في الولايات المتحدة أو في أي بلد آخر من قائمة التسجيل، لأن الظروف التي تخطط لها هي ظروفك أنت. وفي البلدان الكبيرة جدا قد تكون العاصمة بعيدة عنك، لذلك لا تغيّر الخطة شيئا هناك بسبب الطقس حتى تضيف مدينتك.</p></div>
   </div></div>
 
   <div class="ck-wrap">
@@ -1079,6 +1105,7 @@ html[lang="ar"] .wkbody p,html[lang="ar"] .pgbody p,html[lang="ar"] .topblock p{
       </div>
       <div class="field" id="su-lastkmRow" hidden><label for="su-lastkm"><span data-lang="en">Ultramarathon distance in km</span><span data-lang="ar">مسافة الألترا ماراثون بالكيلومتر</span></label><span class="hint"><span data-lang="en">The coach uses it to set how long you recover.</span><span data-lang="ar">يستخدمها المدرب لتحديد مدة تعافيك.</span></span><input class="in" id="su-lastkm" type="number" inputmode="decimal" min="43" max="400" dir="ltr"></div>
     </fieldset>
+    <div class="field cityrow" hidden><label for="su-city"><span data-lang="en">Your city (optional)</span><span data-lang="ar">مدينتك (اختياري)</span></label><span class="hint"><span data-lang="en">The plan reads the weather forecast for this city. Without it, the plan uses your country's capital, and in a very large country it makes no change for the weather. English letters work best.</span><span data-lang="ar">تقرأ الخطة توقعات الطقس لهذه المدينة. ومن دونها تستخدم الخطة عاصمة بلدك، وفي البلدان الكبيرة جدا لا تغيّر شيئا بسبب الطقس. الحروف الإنجليزية أفضل.</span></span><input class="in" id="su-city" maxlength="80" autocomplete="address-level2"></div>
     <p class="err" id="setupErr" role="alert"></p>
     <div class="ck-cta"><button class="btn" type="submit"><span data-lang="en">Save and write my plan</span><span data-lang="ar">احفظ واكتب خطتي</span></button></div>
     <p class="ok-msg" id="setupOk"><span data-lang="en">Thank you. Your coach is writing your plan now, and it appears on My week within the hour.</span><span data-lang="ar">شكرا لك. يكتب مدربك خطتك الآن، وتظهر في صفحة أسبوعي خلال ساعة.</span></p>
@@ -1140,7 +1167,13 @@ html[lang="ar"] .wkbody p,html[lang="ar"] .pgbody p,html[lang="ar"] .topblock p{
     <p data-lang="ar" dir="rtl" lang="ar">لم يكتمل إعدادك بعد، لذلك فهذا الأسبوع خطة تمهيدية خفيفة. خمسة أسئلة سريعة تتيح للمدرب كتابة خطتك الفعلية.</p>
     <div class="ck-cta" style="margin-top:10px"><a class="btn small" href="#setup" data-go="setup"><span data-lang="en">Finish my setup</span><span data-lang="ar">أكمل الإعداد</span></a></div>
   </div>
+  <div class="card" id="cityCard" hidden>
+    <p data-lang="en">Your country is large, so the plan makes no change for the weather until it knows your city. Add your city on your Profile page, and the plan will read the forecast where you train.</p>
+    <p data-lang="ar" dir="rtl" lang="ar">بلدك كبير، لذلك لا تغيّر الخطة شيئا بسبب الطقس حتى تعرف مدينتك. أضف مدينتك في صفحة ملفك، فتقرأ الخطة توقعات الطقس حيث تتدرب.</p>
+    <div class="ck-cta" style="margin-top:10px"><a class="btn small" href="#profile" data-go="profile"><span data-lang="en">Add my city</span><span data-lang="ar">أضف مدينتي</span></a><button type="button" class="btn ghost small" id="cityLater"><span data-lang="en">Not now</span><span data-lang="ar">ليس الآن</span></button></div>
+  </div>
   <div class="card" id="rpCard" hidden></div>
+  <div class="card" id="raceDoneCard" hidden></div>
   <div class="install" id="installCard" hidden>
     <span class="install-ic"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><g transform="translate(16 16)" fill="none" stroke="#E2A93B" stroke-width="2" stroke-linejoin="round"><rect x="-10" y="-10" width="20" height="20"/><rect x="-10" y="-10" width="20" height="20" transform="rotate(45)"/></g></svg></span>
     <div>
@@ -1172,7 +1205,8 @@ html[lang="ar"] .wkbody p,html[lang="ar"] .pgbody p,html[lang="ar"] .topblock p{
 <div class="topblock pghead"><div class="ck-wrap">
   <p class="eyebrow"><span data-lang="en">Progress</span><span data-lang="ar">التقدم</span></p>
   <h2 id="pgName"></h2>
-  <p class="pgfound" id="pgFound" hidden></p>
+  <p><span class="pglevel" id="pgLevel" hidden></span><span class="pgfound" id="pgFound" hidden></span></p>
+  <div class="pgcounts" id="pgCounts" hidden></div>
 </div></div>
 <div class="pgbody"><div class="ck-wrap">
   <div class="pggroup">
@@ -1180,11 +1214,14 @@ html[lang="ar"] .wkbody p,html[lang="ar"] .pgbody p,html[lang="ar"] .topblock p{
     <div class="card" id="predCard" hidden></div>
     <div id="rpBody"></div>
   </div>
+  <div class="pggroup" id="pgGoals" hidden></div>
+  <div class="pggroup pgmarks" id="pgMarks" hidden></div>
   <div class="pggroup">
     <div class="stats" id="stats"></div>
     <div class="chart" id="loadChart" hidden><p class="eyebrow" data-t="chartH"></p><div id="chartSvg"></div><p class="note" data-t="chartNote"></p></div>
   </div>
   <div class="pggroup" id="recent" hidden><p class="micro" data-t="recentH"></p><ul class="files" id="recentList"></ul></div>
+  <div class="pggroup" id="pgShare" hidden></div>
 </div></div></section>
 
 <!-- CHECK-IN AND CONNECTIONS -->
@@ -1328,6 +1365,7 @@ html[lang="ar"] .wkbody p,html[lang="ar"] .pgbody p,html[lang="ar"] .topblock p{
     <div class="row2">
       <div class="field"><label for="p-long" data-t="pLong"></label><select class="sel" id="p-long" data-opts="days"></select></div>
       <div class="field"><label for="p-time" data-t="pTime"></label><select class="sel" id="p-time" data-opts="time"></select></div>
+      <div class="field cityrow" hidden><label for="p-city"><span data-lang="en">Your city (optional)</span><span data-lang="ar">مدينتك (اختياري)</span></label><span class="hint"><span data-lang="en">The plan reads the weather forecast for this city. Without it, the plan uses your country's capital, and in a very large country it makes no change for the weather. English letters work best.</span><span data-lang="ar">تقرأ الخطة توقعات الطقس لهذه المدينة. ومن دونها تستخدم الخطة عاصمة بلدك، وفي البلدان الكبيرة جدا لا تغيّر شيئا بسبب الطقس. الحروف الإنجليزية أفضل.</span></span><input class="in" id="p-city" maxlength="80" autocomplete="address-level2"></div>
     </div>
     <fieldset class="field"><legend data-t="pEquip"></legend>
       <label class="check"><input type="checkbox" id="p-hr"><span data-t="pHr"></span></label>
@@ -1523,7 +1561,7 @@ html[lang="ar"] .wkbody p,html[lang="ar"] .pgbody p,html[lang="ar"] .topblock p{
 <li><b>Training profile:</b> your target race and date, your training days and preferred swim days, your years of training and weekly hours, the equipment you use, and any injury or health condition you choose to describe.</li>
 <li><b>Health and training data:</b> completed workouts (time, distance, heart rate and heart rate zones), sleep duration, resting heart rate, how you feel each day, any report of pain, illness, fever or warning symptoms, and the sessions you mark as done, with an effort rating from 1 to 10 when you give one. This is sensitive personal data under the law.</li>
 <li><b>Connection data:</b> if you connect Intervals.icu, your Intervals.icu athlete number and an access token that lets Arabian Method read your activities and wellness data and write planned sessions to your calendar.</li>
-<li><b>Coach conversations:</b> the messages you write or dictate to your coach, the coach's replies and messages it starts, preferences you tell it, and how sessions felt. If you use voice, your own browser or phone turns your speech into text (Google for Chrome, Apple for Safari, under their own terms); Arabian Method receives only the text, never the recording.</li> <li><b>Calendar busy times (optional):</b> if you connect a calendar, the private address you paste and, from it, only the start and end of busy periods for the next three weeks and whether a period looks like travel. Titles, places, people and notes are never stored.</li> <li><b>Ramadan setting (optional):</b> whether you fast in Ramadan, the start date you confirm and, if you fast on some days, which days. Because this can indicate your religion, it is sensitive personal data and is used only with your explicit consent.</li> <li><b>Heat setting (optional):</b> whether you are new to hot weather, and the forecast heat and dust for each outdoor session, worked out for your country's capital city. Your precise location is never collected.</li> <li><b>Notification address:</b> if you turn on notifications, the technical address your browser or phone gives for delivering them.</li> <li><b>Payment records, if any:</b> membership is currently free, and no payments are collected. Where a payment record exists, it holds the payment method, amount, date and reference. Arabian Method does not receive or store card or bank account numbers.</li>
+<li><b>Coach conversations:</b> the messages you write or dictate to your coach, the coach's replies and messages it starts, preferences you tell it, and how sessions felt. If you use voice, your own browser or phone turns your speech into text (Google for Chrome, Apple for Safari, under their own terms); Arabian Method receives only the text, never the recording.</li> <li><b>Calendar busy times (optional):</b> if you connect a calendar, the private address you paste and, from it, only the start and end of busy periods for the next three weeks and whether a period looks like travel. Titles, places, people and notes are never stored.</li> <li><b>Ramadan setting (optional):</b> whether you fast in Ramadan, the start date you confirm and, if you fast on some days, which days. Because this can indicate your religion, it is sensitive personal data and is used only with your explicit consent.</li> <li><b>Heat setting (optional):</b> whether you are new to hot weather, the city you give for the forecast and its coordinates, and the forecast heat and dust for each outdoor session, worked out for that city or, if you give none, for your country's capital city. Your precise position, such as a GPS location, is never collected.</li> <li><b>Notification address:</b> if you turn on notifications, the technical address your browser or phone gives for delivering them.</li> <li><b>Payment records, if any:</b> membership is currently free, and no payments are collected. Where a payment record exists, it holds the payment method, amount, date and reference. Arabian Method does not receive or store card or bank account numbers.</li>
 <li><b>Fitness and race data:</b> test and race results you enter, the training zones and race time estimates calculated from them, your sweat rate test result (sweat rate, your weight at the test and its date), your strength, summer mode and race conditions settings, your race plans, and a short note written after each completed workout. Notes are written by the AI system from workout numbers only, never from your name or anything you write about your health.</li>
 <li><b>Consent records:</b> which consents you gave or withdrew, the version of the text, and the time.</li>
 </ul>
@@ -1544,7 +1582,7 @@ html[lang="ar"] .wkbody p,html[lang="ar"] .pgbody p,html[lang="ar"] .topblock p{
 <li><b>Supabase, Inc.:</b> database, logins and file storage, hosted in Frankfurt, Germany.</li>
 <li><b>Anthropic, PBC:</b> the AI system that proposes plans and daily notes, in the United States. Anthropic does not use data sent through its commercial API to train its models.</li>
 <li><b>Resend, Inc.:</b> email delivery, a United States company whose servers in Ireland send the emails. It receives your email address and the content of each email.</li>
-<li><b>Open-Meteo:</b> provides the weather, dust and sea temperature forecasts. It receives only the coordinates of your country's capital city or its coast, never any information about you.</li> <li><b>Push notification services (Apple, Google or Mozilla, depending on your device):</b> deliver notifications if you turn them on. Each notification is encrypted so that only your device can read it.</li> <li><b>Your calendar provider (Google, Microsoft or Apple):</b> only if you connect a calendar. Arabian Method reads the calendar from the address you give; the provider handles your calendar under its own terms.</li> <li><b>GitHub, Inc.:</b> hosts the website pages, in the United States. It does not receive your account or health data.</li>
+<li><b>Open-Meteo:</b> provides the weather, dust and sea temperature forecasts. When you add a city, your browser sends its name once to the Open-Meteo geocoding service to find its coordinates. Otherwise Open-Meteo receives only coordinates, those of your city or of your country's capital city or its coast, and never your name or any other information about you.</li> <li><b>Push notification services (Apple, Google or Mozilla, depending on your device):</b> deliver notifications if you turn them on. Each notification is encrypted so that only your device can read it.</li> <li><b>Your calendar provider (Google, Microsoft or Apple):</b> only if you connect a calendar. Arabian Method reads the calendar from the address you give; the provider handles your calendar under its own terms.</li> <li><b>GitHub, Inc.:</b> hosts the website pages, in the United States. It does not receive your account or health data.</li>
 <li><b>PostHog</b> (PostHog Inc., visit counting, data stored in the European Union, Frankfurt).</li>
 <li><b>Intervals.icu:</b> only if you connect it. Data passes between Arabian Method and your own Intervals.icu account at your request, and Intervals.icu handles it under its own terms and privacy policy. If your workouts come from a Garmin device, Garmin's own terms also apply.</li>
 </ul>
@@ -1579,7 +1617,7 @@ html[lang="ar"] .wkbody p,html[lang="ar"] .pgbody p,html[lang="ar"] .topblock p{
 <li><b>ملف التدريب:</b> السباق المستهدف وتاريخه، وأيام التدريب وأيام السباحة المفضلة، وسنوات التدريب وساعاته الأسبوعية، والمعدات المستخدمة، وأي إصابة أو حالة صحية تختار ذكرها.</li>
 <li><b>البيانات الصحية وبيانات التدريب:</b> التمارين المكتملة (المدة والمسافة ونبض القلب ومناطق النبض)، ومدة النوم، ونبض الراحة، وشعورك اليومي، وأي بلاغ عن ألم أو مرض أو حمى أو أعراض تحذيرية، والحصص التي تسجلها على أنها تمت مع تقييم الجهد من ١ إلى ١٠ إذا أدخلته. وتعد هذه البيانات بيانات شخصية حساسة بموجب القانون.</li>
 <li><b>بيانات الربط:</b> إذا ربطت حسابك في Intervals.icu، يُحفظ رقم الرياضي لديه ورمز وصول يتيح للمدرب الذكي قراءة تمارينك وبيانات العافية وكتابة الحصص المخططة في تقويمك.</li>
-<li><b>محادثاتك مع المدرب:</b> الرسائل التي تكتبها لمدربك أو تمليها صوتيا، وردود المدرب والرسائل التي يبدأها، والتفضيلات التي تخبره بها، وشعورك في الحصص. وإذا استخدمت الصوت فإن متصفحك أو هاتفك هو الذي يحول كلامك إلى نص (Google في Chrome وApple في Safari وفق شروطهما)، ولا يتلقى المنهج العربي إلا النص، ولا يتلقى التسجيل الصوتي أبدا.</li> <li><b>أوقات الانشغال في تقويمك (اختياري):</b> إذا ربطت تقويما، يُحفظ العنوان الخاص الذي تلصقه، ولا يُستخرج منه إلا وقت بداية ونهاية فترات الانشغال خلال الأسابيع الثلاثة القادمة وما إذا كانت الفترة تبدو سفرا. ولا تُحفظ العناوين أو الأماكن أو الأشخاص أو الملاحظات أبدا.</li> <li><b>إعداد رمضان (اختياري):</b> ما إذا كنت تصوم رمضان، وتاريخ البداية الذي تؤكده، والأيام التي تصومها إن كنت تصوم بعض الأيام. ولأن هذا قد يدل على ديانتك فهو بيانات شخصية حساسة، ولا يُستخدم إلا بموافقتك الصريحة.</li> <li><b>إعداد الحرارة (اختياري):</b> ما إذا كنت جديدا على الطقس الحار، والحرارة والغبار المتوقعان لكل حصة خارجية محسوبين لعاصمة بلدك. ولا يُجمع موقعك الدقيق أبدا.</li> <li><b>عنوان الإشعارات:</b> إذا فعّلت الإشعارات، العنوان التقني الذي يقدمه متصفحك أو هاتفك لإيصالها.</li> <li><b>سجلات المدفوعات إن وجدت:</b> الاشتراك مجاني حاليا، ولا تُحصَّل أي مدفوعات. وإن وُجد سجل لدفعة، فإنه يتضمن وسيلة الدفع والمبلغ والتاريخ والرقم المرجعي. لا يتلقى المنهج العربي أرقام البطاقات أو الحسابات البنكية ولا يحفظها.</li>
+<li><b>محادثاتك مع المدرب:</b> الرسائل التي تكتبها لمدربك أو تمليها صوتيا، وردود المدرب والرسائل التي يبدأها، والتفضيلات التي تخبره بها، وشعورك في الحصص. وإذا استخدمت الصوت فإن متصفحك أو هاتفك هو الذي يحول كلامك إلى نص (Google في Chrome وApple في Safari وفق شروطهما)، ولا يتلقى المنهج العربي إلا النص، ولا يتلقى التسجيل الصوتي أبدا.</li> <li><b>أوقات الانشغال في تقويمك (اختياري):</b> إذا ربطت تقويما، يُحفظ العنوان الخاص الذي تلصقه، ولا يُستخرج منه إلا وقت بداية ونهاية فترات الانشغال خلال الأسابيع الثلاثة القادمة وما إذا كانت الفترة تبدو سفرا. ولا تُحفظ العناوين أو الأماكن أو الأشخاص أو الملاحظات أبدا.</li> <li><b>إعداد رمضان (اختياري):</b> ما إذا كنت تصوم رمضان، وتاريخ البداية الذي تؤكده، والأيام التي تصومها إن كنت تصوم بعض الأيام. ولأن هذا قد يدل على ديانتك فهو بيانات شخصية حساسة، ولا يُستخدم إلا بموافقتك الصريحة.</li> <li><b>إعداد الحرارة (اختياري):</b> ما إذا كنت جديدا على الطقس الحار، والمدينة التي تذكرها للتوقعات وإحداثياتها، والحرارة والغبار المتوقعان لكل حصة خارجية محسوبين لتلك المدينة، أو لعاصمة بلدك إن لم تذكر مدينة. ولا يُجمع موقعك الدقيق، مثل موقع GPS، أبدا.</li> <li><b>عنوان الإشعارات:</b> إذا فعّلت الإشعارات، العنوان التقني الذي يقدمه متصفحك أو هاتفك لإيصالها.</li> <li><b>سجلات المدفوعات إن وجدت:</b> الاشتراك مجاني حاليا، ولا تُحصَّل أي مدفوعات. وإن وُجد سجل لدفعة، فإنه يتضمن وسيلة الدفع والمبلغ والتاريخ والرقم المرجعي. لا يتلقى المنهج العربي أرقام البطاقات أو الحسابات البنكية ولا يحفظها.</li>
 <li><b>بيانات اللياقة والسباقات:</b> نتائج الاختبارات والسباقات التي تدخلها، ومناطق التدريب والأزمنة المتوقعة المحسوبة منها، ونتيجة اختبار التعرق (معدل التعرق ووزنك عند الاختبار وتاريخه)، وإعداداتك لتمارين القوة ووضع الصيف وظروف السباق، وخطط سباقاتك، وملاحظة قصيرة بعد كل تمرين مكتمل. يكتب نظام الذكاء الاصطناعي هذه الملاحظات من أرقام التمرين فقط، ولا يتلقى اسمك ولا ما تكتبه عن صحتك.</li>
 <li><b>سجلات الموافقة:</b> الموافقات التي منحتها أو سحبتها، وإصدار النص، ووقت ذلك.</li>
 </ul>
@@ -1600,7 +1638,7 @@ html[lang="ar"] .wkbody p,html[lang="ar"] .pgbody p,html[lang="ar"] .topblock p{
 <li><b>Supabase, Inc.:</b> قاعدة البيانات وتسجيل الدخول وتخزين الملفات، في فرانكفورت بألمانيا.</li>
 <li><b>Anthropic, PBC:</b> نظام الذكاء الاصطناعي الذي يقترح الخطط والملاحظات اليومية، في الولايات المتحدة. ولا تستخدم Anthropic البيانات المرسلة عبر واجهتها التجارية لتدريب نماذجها.</li>
 <li><b>Resend, Inc.:</b> إرسال البريد الإلكتروني، وهي شركة أمريكية ترسل الرسائل من خوادمها في أيرلندا. وتتلقى بريدك الإلكتروني ومحتوى كل رسالة.</li>
-<li><b>Open-Meteo:</b> يقدم توقعات الطقس والغبار وحرارة البحر، ولا يتلقى إلا إحداثيات عاصمة بلدك أو ساحلها، ولا يتلقى أي معلومة عنك.</li> <li><b>خدمات الإشعارات (Apple أو Google أو Mozilla بحسب جهازك):</b> تُوصل الإشعارات إذا فعّلتها، وكل إشعار مشفر بحيث لا يقرؤه إلا جهازك.</li> <li><b>مزود تقويمك (Google أو Microsoft أو Apple):</b> في حال ربط تقويم فقط. يقرأ المنهج العربي التقويم من العنوان الذي تقدمه، ويتعامل المزود مع تقويمك وفق شروطه.</li> <li><b>GitHub, Inc.:</b> استضافة صفحات الموقع، في الولايات المتحدة. ولا تتلقى بيانات حسابك أو بياناتك الصحية.</li>
+<li><b>Open-Meteo:</b> يقدم توقعات الطقس والغبار وحرارة البحر. وعندما تضيف مدينة، يرسل متصفحك اسمها مرة واحدة إلى خدمة تحديد المواقع في Open-Meteo لمعرفة إحداثياتها. وفيما عدا ذلك لا يتلقى Open-Meteo إلا إحداثيات مدينتك أو عاصمة بلدك أو ساحلها، ولا يتلقى اسمك أو أي معلومة أخرى عنك.</li> <li><b>خدمات الإشعارات (Apple أو Google أو Mozilla بحسب جهازك):</b> تُوصل الإشعارات إذا فعّلتها، وكل إشعار مشفر بحيث لا يقرؤه إلا جهازك.</li> <li><b>مزود تقويمك (Google أو Microsoft أو Apple):</b> في حال ربط تقويم فقط. يقرأ المنهج العربي التقويم من العنوان الذي تقدمه، ويتعامل المزود مع تقويمك وفق شروطه.</li> <li><b>GitHub, Inc.:</b> استضافة صفحات الموقع، في الولايات المتحدة. ولا تتلقى بيانات حسابك أو بياناتك الصحية.</li>
 <li><b>PostHog</b> (شركة PostHog Inc.، لإحصاء الزيارات، وتُخزن البيانات في الاتحاد الأوروبي، في فرانكفورت).</li>
 <li><b>Intervals.icu:</b> في حال ربطه فقط. تنتقل البيانات بين المنهج العربي وحسابك الخاص في Intervals.icu بطلب منك، ويتعامل معها Intervals.icu وفق شروطه وسياسة الخصوصية الخاصة به. وإذا كانت تمارينك مسجلة بجهاز من Garmin، تسري شروط Garmin أيضا.</li>
 </ul>
@@ -1713,6 +1751,6 @@ html[lang="ar"] .wkbody p,html[lang="ar"] .pgbody p,html[lang="ar"] .topblock p{
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261210c"></script>
+<script src="coach.js?v=20261210d"></script>
 </body>
 </html>
