@@ -1,3 +1,5 @@
+-- Applied 10 December 2026 at about 11:15 Bahrain by the AI Coach project as the migration g2_progress_and_city, with one change
+-- written in below: in progress_weeks a week that started before 11 December 2026 and was not kept is neutral.
 -- Step G2 of the game layer and audit 2 point 2 (city for the forecast), 10 December 2026.
 -- Additive only: new columns, tables, functions, one trigger and one cron job. No existing row of plans, payments,
 -- consents or memberships is changed. Safe to run twice.
@@ -142,6 +144,8 @@ begin
     elsif r.kept >= required then
       status := 'kept'; v_streak := v_streak + 1; v_total := v_total + 1; v_count := v_count + 1;
       if v_count >= 4 then v_count := 0; v_spares := least(2, v_spares + 1); end if;
+    elsif r.ws < date '2026-12-11' then
+      status := 'neutral'; -- before the Done button existed an athlete without a watch had no way to keep a week
     elsif v_spares > 0 then
       status := 'missed_spare'; v_spares := v_spares - 1;
     else

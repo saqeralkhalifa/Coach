@@ -8,8 +8,9 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261210d", // must match /version.json; a different published build shows the reload prompt
+  build: "20261210e", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
+  g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
   g1: true, // step G1 of the game layer (10 December 2026): the week star, Done, the coach's line, founding numbers. false hides it all.
   googleSignIn: true, // Google provider saved in Supabase on 13 Nov 2026
   benefitPay: { name: "[NAME ON BENEFITPAY]", number: "[BENEFITPAY NUMBER OR IBAN]" },
@@ -29,7 +30,7 @@ var RECOVERY_TOKENS = (function(){
   return q.get("access_token") && q.get("refresh_token") ? { access_token:q.get("access_token"), refresh_token:q.get("refresh_token") } : null;
 })();
 var sb = LIVE && window.supabase ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey) : null;
-var FLAGS = { city:false, g2:false }; // read from the table feature_flags at start (step G2, 10 December 2026)
+var FLAGS = { city:false, g2:false, g3:false }; // read from the table feature_flags at start (step G2, 10 December 2026)
 var PROG = null;       // progress_summary of the signed in athlete while G2 is on
 
 /* ---------- language ---------- */
@@ -659,6 +660,7 @@ function drawStar(flashDay){
   var flash = flashDay == null ? null : flashDay;
   box.innerHTML = starSvg(lit, tally.kept, tally.total, flash);
   box.appendChild(el("p",{cls:"wsline", text: !tally.total ? L("This week has no planned sessions to keep.", "لا توجد في هذا الأسبوع حصص مخطط لها.") : tally.weekKept ? L("This week is kept.", "هذا الأسبوع مكتمل.") : L("A week is kept when four in five of its planned sessions are done.", "يكتمل الأسبوع عندما تُنجز أربع من كل خمس حصص مخطط لها.")}));
+  if(tally.weekKept && flashDay != null) drawPushAsk(); // the push request may show once, at the moment a week is first kept
   if(g2On() && PROG && PROG.weeks_in_row > 0) box.appendChild(el("p",{cls:"wsline", text:L("Weeks in a row: " + PROG.weeks_in_row, "أسابيع متتالية: " + arD(PROG.weeks_in_row))}));
   box.hidden = false;
   if(flash != null){ // the one animation of the layer: the point lights; skipped when the device asks for reduced motion
@@ -803,8 +805,8 @@ function drawStats(sessions, checkins){
   var sl = avgOf("sleep_hours"), hr = avgOf("resting_hr");
   var box = $("stats"); box.innerHTML = "";
   // A tile with no data is left out (audit of 10 December 2026), so an athlete with no device sees no "0 h" or "0".
-  [[hm(total), t("sPlanned")], [all ? Math.round(low/all*100) + "%" : "0%", t("sLow")], sl !== null ? [sl.toFixed(1) + (LANG === "ar" ? " س" : " h"), t("sSleep")] : null, hr !== null ? [String(Math.round(hr)), t("sRhr")] : null]
-    .filter(Boolean).forEach(function(x){ box.appendChild(el("div",{cls:"stat"},[el("p",{cls:"v",text:x[0]}), el("p",{cls:"l",text:x[1]})])); });
+  [[hm(total), t("sPlanned"), "dur"], [all ? Math.round(low/all*100) + "%" : "0%", t("sLow")], sl !== null ? [sl.toFixed(1) + (LANG === "ar" ? " س" : " h"), t("sSleep")] : null, hr !== null ? [String(Math.round(hr)), t("sRhr")] : null]
+    .filter(Boolean).forEach(function(x){ box.appendChild(el("div",{cls:"stat"},[el("p",{cls:"v" + (x[2] ? " " + x[2] : ""),text:x[0]}), el("p",{cls:"l",text:x[1]})])); });
 }
 function drawChart(weeks){
   if(!weeks.length){ $("loadChart").hidden = true; return; }
@@ -844,7 +846,7 @@ async function renderWeek(){
     WEEKCTX.sessions.forEach(function(s){ if(SAMPLE_LINES[s.id]) s._line = SAMPLE_LINES[s.id]; });
     drawWeek(ss, SAMPLE); drawStar(null);
     if($("unwellBox")) $("unwellBox").hidden = false;
-    drawRaceDoneCard(); loadProg().then(function(){ drawStar(null); });
+    drawRaceDoneCard(); drawTestCard(); loadProg().then(function(){ drawStar(null); drawPushAsk(); });
     return;
   }
   var p = STATE.profile || {};
@@ -893,8 +895,9 @@ async function renderWeek(){
     var hist = (await sb.from("plans").select("id").eq("user_id", STATE.user.id).in("status",["approved","sent"]).limit(2)).data || [];
     if(hist.length <= 1) trackOnce("first_plan_shown", "week"); // the athlete's first plan, once per page load
   }
-  drawRacePlanCard(); drawCityCard(); drawRaceDoneCard();
-  loadProg().then(function(){ if(WEEKCTX) drawStar(null); });
+  drawRacePlanCard(); drawCityCard(); drawRaceDoneCard(); drawTestCard();
+  if(plan && g3On()) returnLine(WEEKCTX && WEEKCTX.sessions || [], plan, today, st);
+  loadProg().then(function(){ if(WEEKCTX) drawStar(null); drawPushAsk(); });
 }
 var SAMPLE_LINES = {};
 function clearWeek(){ $("weekGrid").innerHTML = ""; $("todayCard").hidden = true; $("coachNote").hidden = true; $("wkStar").hidden = true; $("dotKey").hidden = true; }
@@ -1239,12 +1242,44 @@ function renderSetup(){
   }
   $("su-date").min = addDays(todayStr(), 1); $("su-lastdate").max = todayStr(); $("su-lastdate").min = addDays(todayStr(), -60);
   setupKm(); ok("setupOk", false);
+  suShow(1);
   var sf = $("suFound"); if(sf){ sf.hidden = !CONFIG.g1; if(sb && CONFIG.g1) sb.rpc("founding_places_left").then(function(r){ sf.hidden = !(r && !r.error && r.data > 0); }, function(){ sf.hidden = true; }); }
 }
+/* Step G3 a: the five setup questions as steps with a count. Each step checks its own answers before Next; without G3 the form shows whole. */
+var SU = { step:1 };
+function suStepCheck(n){
+  var dist = $("su-dist").value, date = $("su-date").value, km = Number($("su-km").value);
+  if(n === 1){
+    if(!dist) return L("Please choose the distance you are training for.", "يرجى اختيار المسافة التي تتدرب لها.");
+    if(dist === "ultra" && !(km > 42.2 && km <= 400)) return L("Please enter the ultramarathon distance in km, over 42.2.", "يرجى إدخال مسافة الألترا ماراثون بالكيلومتر، على أن تزيد على ٤٢٫٢.");
+    if(date && date <= todayStr()) return L("The race date must be in the future. Leave it empty if you have no date yet.", "يجب أن يكون تاريخ السباق في المستقبل. اتركه فارغا إن لم يكن لديك تاريخ بعد.");
+  }
+  if(n === 2 && !$("su-years").value) return L("Please choose your years of training.", "يرجى اختيار سنوات تدريبك.");
+  if(n === 3 && $("su-days").querySelectorAll("input:checked").length < 3) return L("Please choose at least three training days.", "يرجى اختيار ثلاثة أيام تدريب على الأقل.");
+  if(n === 4){ var h = Number($("su-hours").value); if(!(h >= 1 && h <= 30)) return L("Please enter your weekly hours, between 1 and 30.", "يرجى إدخال ساعاتك الأسبوعية، بين ١ و٣٠."); }
+  return "";
+}
+function suShow(n){
+  var f = $("setupForm"), on = g3On();
+  f.classList.toggle("stepped", on); $("suStep").hidden = !on; $("suNav").hidden = !on;
+  if(!on){ $("suSubmit").hidden = false; return; }
+  SU.step = Math.max(1, Math.min(5, n));
+  f.querySelectorAll("[data-step]").forEach(function(x){ x.classList.toggle("on", Number(x.dataset.step) === SU.step); });
+  $("suCount").textContent = L("Step " + SU.step + " of 5", "الخطوة " + arD(SU.step) + " من ٥");
+  $("suBar").querySelectorAll("span").forEach(function(sp, i){ sp.classList.toggle("lit", i < SU.step); });
+  $("suBack").hidden = SU.step === 1; $("suNext").hidden = SU.step === 5; $("suSubmit").hidden = SU.step !== 5;
+}
+$("suNext").addEventListener("click", function(){
+  err("setupErr"); var e = suStepCheck(SU.step); if(e) return err("setupErr", e);
+  suShow(SU.step + 1);
+  var first = $("setupForm").querySelector("[data-step].on select, [data-step].on input"); if(first) first.focus();
+});
+$("suBack").addEventListener("click", function(){ err("setupErr"); suShow(SU.step - 1); });
 $("su-dist").addEventListener("change", setupKm);
 $("su-lastdist").addEventListener("change", setupKm);
 $("setupForm").addEventListener("submit", async function(e){
   e.preventDefault(); err("setupErr"); ok("setupOk", false);
+  if(g3On() && SU.step < 5){ $("suNext").click(); return; } // Enter on an early step moves to the next step
   var dist = $("su-dist").value, date = $("su-date").value, km = Number($("su-km").value), years = $("su-years").value,
       hours = Number($("su-hours").value), days = Array.prototype.map.call($("su-days").querySelectorAll("input:checked"), function(i){ return i.value; }),
       lastDist = $("su-lastdist").value, lastDate = $("su-lastdate").value, lastKm = Number($("su-lastkm").value);
@@ -1665,7 +1700,7 @@ async function drawRacePlanCard(){
    Thursday has ended). Badges are a small fixed set and are never taken away; a race medal follows a yes to "did you finish".
    The city field and the city notice appear once the table feature_flags exists, which the same migration creates. */
 async function loadFlags(){
-  if(!sb){ FLAGS = { city:true, g2:!!CONFIG.g2 }; }
+  if(!sb){ FLAGS = { city:true, g2:!!CONFIG.g2, g3:!!CONFIG.g3 }; }
   else {
     try{ var r = await sb.from("feature_flags").select("name,enabled"); if(!r.error){ FLAGS.city = true; (r.data || []).forEach(function(f){ FLAGS[f.name] = !!f.enabled; }); } }catch(e){}
   }
@@ -1673,6 +1708,9 @@ async function loadFlags(){
   document.querySelectorAll(".cityrow").forEach(function(x){ x.hidden = !FLAGS.city; });
 }
 function g2On(){ return marksOn() && !!CONFIG.g2 && !!FLAGS.g2; }
+// Step G3 (the paths) is behind the database row feature_flags g3; CONFIG.g3 is a kill switch. The road, the setup steps, the test
+// challenge, the push request and the return line are not game marks, so the Progress marks switch does not hide them.
+function g3On(){ return !!CONFIG.g3 && !!FLAGS.g3; }
 function arD(s){ return LANG === "ar" ? String(s).replace(/\d/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[d]; }) : String(s); }
 var SAMPLE_PROG = { weeks_in_row:3, total_kept:7, spares:2, level:1, next_level_at:12,
   badges:[{kind:"first_session", earned_at:"2026-10-17"}, {kind:"first_week", earned_at:"2026-10-22"}, {kind:"watch", earned_at:"2026-10-25"}, {kind:"level_1", earned_at:"2026-11-12"}],
@@ -1737,10 +1775,21 @@ function drawG2(){
   goals.hidden = false;
   if((pr.badges || []).length || (pr.medals || []).length){
     marks.appendChild(el("h3",{text:L("Badges and medals", "الشارات والميداليات")}));
-    var ul = el("ul",{cls:"mlist"});
-    (pr.medals || []).forEach(function(m){ ul.appendChild(el("li",{},[iconSpan(MEDAL_ICON), el("span",{cls:"mt", text:m.race_name}), el("span",{cls:"md", text:[m.distance ? distName(m.distance) : "", shortDate(m.race_day), m.finish_time ? arD(m.finish_time) : ""].filter(Boolean).join(sep())})])); });
-    (pr.badges || []).slice().reverse().forEach(function(b){ ul.appendChild(el("li",{},[iconSpan(STAR_ICON), el("span",{cls:"mt", text:badgeName(b.kind)}), el("span",{cls:"md", text:shortDate(b.earned_at)})])); });
-    marks.appendChild(ul); marks.hidden = false;
+    // A grid of four columns on the dark blue panel, medals first, the star above a short name; the date earned and the
+    // race details show below the grid when a mark is tapped (audit 3, following the approved drawing).
+    var grid = el("div",{cls:"mgrid"}), det = el("p",{cls:"mdet", "aria-live":"polite"}); det.hidden = true;
+    var addMark = function(icon, name, detail){
+      var b = el("button",{cls:"mcell", type:"button", "aria-expanded":"false"},[iconSpan(icon), el("span",{cls:"mt", text:name})]);
+      b.addEventListener("click", function(){
+        var open = b.getAttribute("aria-expanded") !== "true";
+        grid.querySelectorAll(".mcell").forEach(function(o){ o.setAttribute("aria-expanded", "false"); });
+        if(open){ b.setAttribute("aria-expanded", "true"); det.textContent = name + sep() + detail; det.hidden = false; } else det.hidden = true;
+      });
+      grid.appendChild(b);
+    };
+    (pr.medals || []).forEach(function(m){ addMark(MEDAL_ICON, m.race_name, [m.distance ? distName(m.distance) : "", shortDate(m.race_day), m.finish_time ? arD(m.finish_time) : ""].filter(Boolean).join(sep())); });
+    (pr.badges || []).slice().reverse().forEach(function(b){ addMark(STAR_ICON, badgeName(b.kind), L("earned ", "حصلت عليها في ") + shortDate(b.earned_at)); });
+    marks.appendChild(grid); marks.appendChild(det); marks.hidden = false;
   }
   var items = shareItems(pr);
   if(items.length){
@@ -1761,14 +1810,15 @@ function shareItems(pr){
   if(pr.last_week && pr.last_week.status === "kept" || (!sb && pr.total_kept)) out.push({big:pr.total_kept, label:L("weeks kept", "أسابيع مكتملة"), option:L("Week kept", "أسبوع مكتمل")});
   if(pr.level > 0) out.push({big:pr.level, label:L("level", "المستوى"), option:levelName(pr.level)});
   (pr.badges || []).forEach(function(b){ if(!/^level_/.test(b.kind)) out.push({title:badgeName(b.kind), label:L("badge", "شارة"), option:L("Badge: ", "شارة: ") + badgeName(b.kind)}); });
-  (pr.medals || []).forEach(function(m){ out.push({title:m.race_name, label:L("medal, ", "ميدالية، ") + fmtDate(m.race_day), option:L("Medal: ", "ميدالية: ") + m.race_name}); });
+  (pr.medals || []).forEach(function(m){ out.push({title:m.race_name, label:L("medal, ", "ميدالية، ") + arD(fmtDate(m.race_day)), option:L("Medal: ", "ميدالية: ") + m.race_name}); });
   return out;
 }
 function raceLine(){
   var p = STATE.profile || {};
-  if(!sb) return L("Ironman 70.3, ", "آيرونمان 70.3، ") + fmtDate(addDays(todayStr(), 56));
+  // The race name stays exactly as written and is isolated from the text around it; only the digits of the date are converted (audit 3).
+  if(!sb) return "\u2068IRONMAN 70.3 Muscat\u2069" + L(", ", "، ") + arD(fmtDate(addDays(todayStr(), 56)));
   if(!p.race_date || p.race_date < todayStr()) return "";
-  return (p.race_name || distName(p.race_distance)) + L(", ", "، ") + fmtDate(p.race_date);
+  return "\u2068" + (p.race_name || distName(p.race_distance)) + "\u2069" + L(", ", "، ") + arD(fmtDate(p.race_date));
 }
 function wrapLines(x, text, maxW){
   var words = String(text).split(/\s+/), lines = [], cur = "";
@@ -1797,15 +1847,15 @@ async function shareImage(it, W, H){
     y += sq ? 70 : 110; x.fillStyle = "#FFFFFF"; x.font = "500 " + (sq ? 50 : 64) + "px " + F; x.fillText(it.label, cx, y);
   } else {
     x.fillStyle = "#E2A93B"; x.font = "700 " + (sq ? 70 : 92) + "px " + F;
-    var ls = wrapLines(x, it.title, W - 160); y -= sq ? 60 : 100;
+    var ls = wrapLines(x, it.title, W - 160).map(function(l){ return "\u2068" + l + "\u2069"; }); y -= sq ? 60 : 100;
     ls.forEach(function(l){ x.fillText(l, cx, y); y += sq ? 84 : 110; });
-    x.fillStyle = "#FFFFFF"; x.font = "500 " + (sq ? 44 : 58) + "px " + F; x.fillText(arD(it.label), cx, y);
+    x.fillStyle = "#FFFFFF"; x.font = "500 " + (sq ? 44 : 58) + "px " + F; x.fillText(it.label, cx, y);
   }
   var p = STATE.profile || {}, name = sb ? (p.full_name || "") : L("Sample athlete", "رياضي تجريبي"), fno = sb ? p.founding_no : 7;
   y += sq ? 100 : 180; x.fillStyle = "#FFFFFF"; x.font = "600 " + (sq ? 52 : 66) + "px " + F; x.fillText(name, cx, y);
   var sub = [PROG && PROG.level ? levelName(PROG.level) : "", fno ? L("Founding member No. " + fno, "عضو مؤسس رقم " + arD(fno)) : ""].filter(Boolean).join(sep());
   if(sub){ y += sq ? 64 : 90; x.fillStyle = "#E2A93B"; x.font = "500 " + (sq ? 38 : 48) + "px " + F; x.fillText(sub, cx, y); }
-  var race = raceLine(); if(race){ y += sq ? 58 : 80; x.fillStyle = "#AEB7C4"; x.font = "400 " + (sq ? 34 : 44) + "px " + F; x.fillText(arD(race), cx, y); }
+  var race = raceLine(); if(race){ y += sq ? 58 : 80; x.fillStyle = "#AEB7C4"; x.font = "400 " + (sq ? 34 : 44) + "px " + F; x.fillText(race, cx, y); }
   x.fillStyle = "#E2A93B"; x.font = "700 " + (sq ? 46 : 58) + "px " + F; x.fillText(L("Arabian Method", "المنهج العربي"), cx, H - (sq ? 100 : 170));
   x.direction = "ltr"; x.fillStyle = "#FFFFFF"; x.font = "400 " + (sq ? 32 : 42) + "px " + F; x.fillText("arabianmethod.com", cx, H - (sq ? 52 : 105));
   c.toBlob(async function(blob){
@@ -1815,6 +1865,86 @@ async function shareImage(it, W, H){
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }, "image/png");
+}
+/* ---------- Step G3, the paths (10 December 2026) ---------- */
+function weeksAr(n){ return n === 1 ? "أسبوع واحد" : n === 2 ? "أسبوعان" : n <= 10 ? arD(n) + " أسابيع" : arD(n) + " أسبوعا"; }
+function daysTo(a, b){ return Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5); }
+/* c. The road to the race at the top of Progress: the phases as stages on one line, following the calendar the way weekly-plans
+   sets the phase (race week, taper by distance, peak in the last 4 weeks, build in the last 12, base before), so a missed session
+   never moves the athlete back. The list runs right to left in Arabic because the page does. */
+function drawRoad(){
+  var c = $("pgRoad"); if(!c) return; c.hidden = true; c.innerHTML = "";
+  if(!g3On()) return;
+  var p = STATE.profile || {}, t0 = todayStr(), rd = sb ? p.race_date : addDays(t0, 56), dist = sb ? p.race_distance : "70.3";
+  if(!rd || rd < t0) return;
+  var days = daysTo(t0, rd), weeks = Math.ceil(days / 7);
+  var tmax = dist === "marathon" || dist === "ironman" || dist === "ultra" ? 21 : dist === "half_marathon" || dist === "70.3" ? 14 : 10;
+  var cur = days <= 6 ? 4 : days - 3 <= tmax ? 3 : weeks <= 4 ? 2 : weeks <= 12 ? 1 : 0;
+  var names = [["Base", "الأساس"], ["Build", "البناء"], ["Peak", "الذروة"], ["Taper", "التخفيف"], ["Race", "السباق"]];
+  c.appendChild(el("h3",{text:L("The road to your race", "الطريق إلى سباقك")}));
+  var ol = el("ol",{cls:"road"});
+  names.forEach(function(n, i){
+    var li = el("li",{cls: i < cur ? "past" : i === cur ? "now" : ""},[el("span",{cls:"rdot", "aria-hidden":"true"}), el("span",{cls:"rname", text:L(n[0], n[1])})]);
+    if(i === cur) li.setAttribute("aria-current", "step");
+    ol.appendChild(li);
+  });
+  c.appendChild(ol);
+  c.appendChild(el("p",{cls:"rfig", text: days <= 6 ? L("Race week", "أسبوع السباق") : L(weeks + " weeks to your race", "على سباقك " + weeksAr(weeks))}));
+  c.hidden = false;
+}
+/* b. The fitness test challenge in the notice slot, for an athlete with no test recorded. Tests stay optional (20 November 2026). */
+async function drawTestCard(){
+  var c = $("testCard"); if(!c) return; c.hidden = true; c.innerHTML = "";
+  if(!g3On() || SLOT_DISMISSED.testCard) return;
+  var p = STATE.profile || {};
+  if(sb){
+    if(!p.race_distance || !p.years_training) return;
+    var r = await sb.from("fitness_results").select("id").eq("user_id", STATE.user.id).limit(1);
+    if(r.error || (r.data || []).length) return;
+  }
+  var ultra = sb && p.race_distance === "ultra";
+  c.appendChild(el("p",{text: ultra
+    ? L("A fitness test takes one session and gives you personal training zones. It is optional, and you can do it whenever it suits you.", "يستغرق اختبار اللياقة حصة واحدة، ويمنحك مناطق تدريب شخصية. وهو اختياري، ويمكنك إجراؤه متى ناسبك.")
+    : L("A fitness test takes one session and gives you personal training zones and a race estimate. It is optional, and you can do it whenever it suits you.", "يستغرق اختبار اللياقة حصة واحدة، ويمنحك مناطق تدريب شخصية وتقديرا لزمن سباقك. وهو اختياري، ويمكنك إجراؤه متى ناسبك.")}));
+  var b1 = el("button",{cls:"btn small", type:"button", text:L("Choose a test", "اختر اختبارا")}), b2 = el("button",{cls:"btn ghost small slotx", type:"button", text:L("Not now", "ليس الآن")});
+  b1.addEventListener("click", function(){ go("profile"); setTimeout(function(){ var f = $("fitCard"); if(f) f.scrollIntoView({block:"start"}); }, 200); });
+  b2.addEventListener("click", function(){ SLOT_DISMISSED.testCard = true; c.hidden = true; });
+  c.appendChild(el("div",{cls:"ck-cta", style:"margin-top:10px"},[b1, b2])); c.hidden = false;
+}
+/* d. The request to allow push notifications, shown once in the notice slot at the moment an athlete first keeps a week. */
+var PUSH_ASK_VISIT = false;
+async function drawPushAsk(){
+  var c = $("pushAskCard"); if(!c || !g3On() || SLOT_DISMISSED.pushAsk) return;
+  if(!pushSupported() || Notification.permission !== "default"){ c.hidden = true; return; }
+  var asked = false; try{ asked = localStorage.getItem("am-push-asked") === "1"; }catch(e){}
+  if(asked && !PUSH_ASK_VISIT) return;
+  var kept = (PROG && PROG.total_kept > 0) || (WEEKCTX && WEEKCTX.sessions.length && weekTally(WEEKCTX.sessions).weekKept);
+  if(!kept) return;
+  if(sb){ try{ var reg = await navigator.serviceWorker.getRegistration("/"); if(reg && await reg.pushManager.getSubscription()) return; }catch(e){} }
+  if(!c.hidden) return;
+  PUSH_ASK_VISIT = true; try{ localStorage.setItem("am-push-asked", "1"); }catch(e){}
+  c.innerHTML = "";
+  c.appendChild(el("p",{text:L("Your week is kept. Turn on notifications to hear on this device when your coach replies and when a session from your watch is marked done, at most once a day for your progress.", "أسبوعك مكتمل. فعّل الإشعارات لتعرف على هذا الجهاز متى يرد مدربك ومتى تُسجَّل حصة من ساعتك على أنها تمت، بإشعار واحد في اليوم على الأكثر عن تقدمك.")}));
+  var b1 = el("button",{cls:"btn small", type:"button", text:L("Turn on notifications", "فعّل الإشعارات")}), b2 = el("button",{cls:"btn ghost small slotx", type:"button", text:L("Not now", "ليس الآن")});
+  b1.addEventListener("click", function(){ c.hidden = true; SLOT_DISMISSED.pushAsk = true; if(!sb){ banner(t("ePreview")); return; } $("pushBtn").click(); });
+  b2.addEventListener("click", function(){ SLOT_DISMISSED.pushAsk = true; c.hidden = true; });
+  c.appendChild(el("div",{cls:"ck-cta", style:"margin-top:10px"},[b1, b2])); c.hidden = false;
+}
+/* e. Returning after a gap. With no kept session for 14 days, the status line says the plan was adjusted and the first session back is
+   easy, and nothing about what was missed. It shows only when it is true: weekly-plans lowered the week because no workout had come in
+   for at least 8 days when the plan was written, and the next session is easy. */
+async function returnLine(sessions, plan, today, st){
+  try{
+    var uid = STATE.user.id, since = addDays(today, -14);
+    var tap = (await sb.from("session_done").select("id").eq("user_id", uid).gte("day", since).limit(1)).data || [];
+    if(tap.length) return;
+    var last = (await sb.from("workouts").select("started_at").eq("user_id", uid).order("started_at",{ascending:false}).limit(1)).data || [];
+    if(!last.length || bahrainDay(last[0].started_at) >= since) return;
+    var made = String(plan.created_at || "").slice(0, 10); if(!made || daysTo(bahrainDay(last[0].started_at), made) < 8) return;
+    var next = sessions.filter(function(s){ return s.day >= today && s.sport !== "rest" && s.minutes > 0; })[0];
+    if(!next || next.intensity !== "easy") return;
+    st.appendChild(el("p",{text:L("Welcome back. Your plan has been adjusted for your return, and your first session back is easy.", "أهلا بعودتك. عُدّلت خطتك لتناسب عودتك، وأولى حصصك بعد العودة سهلة.")}));
+  }catch(e){}
 }
 /* The notice that asks once whether a race was finished. A yes adds a medal on Progress; a no is kept so the question is not repeated. */
 async function drawRaceDoneCard(){
@@ -1884,7 +2014,7 @@ async function renderRacePlan(){
   $("pgName").textContent = sb ? (p.full_name || "") : L("Sample athlete", "رياضي تجريبي");
   drawFounding(sb ? p.founding_no : 7);
   drawPrediction(); drawProgressData();
-  drawG2(); loadProg().then(drawG2);
+  drawRoad(); drawG2(); loadProg().then(drawG2);
   var b = $("rpBody");
   var rp = await latestRacePlan();
   b.innerHTML = "";

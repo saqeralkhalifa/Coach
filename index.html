@@ -706,6 +706,39 @@ html[lang="ar"] .wkbody p,html[lang="ar"] .pgbody p,html[lang="ar"] .topblock p{
 .mlist .mt{font-weight:600;color:#FFFFFF;min-width:0;}
 .mlist .md{font-size:14px;color:var(--on-night-muted);white-space:nowrap;}
 @media (max-width:420px){.mlist li{grid-template-columns:28px minmax(0,1fr);}.mlist .md{grid-column:2;white-space:normal;}}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;}
+.mcell{display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;border:0;border-radius:12px;padding:8px 2px;color:#FFFFFF;font:inherit;cursor:pointer;min-width:0;}
+.mcell[aria-expanded="true"]{background:var(--night-2,#16253B);}
+.mcell:focus-visible{outline:2px solid #E2A93B;outline-offset:2px;}
+.mcell .mi svg{width:30px;height:30px;display:block;}
+.mcell .mt{font-size:12px;font-weight:600;line-height:1.3;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+html[lang="ar"] .mcell .mt{line-height:1.6;}
+.mdet{margin:12px 0 0;font-size:14px;color:var(--on-night-muted);}
+.stat .v.dur{font-size:22px;line-height:1.25;white-space:nowrap;}
+@media (min-width:1280px){.stat .v.dur{font-size:24px;}}
+@media (max-width:420px){html[lang="ar"] .stat .v.dur{font-size:18px;}}
+#recentList li{flex-wrap:nowrap;}
+#recentList li > span:first-child{min-width:0;}
+#recentList li .attrib{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%;flex:0 1 auto;}
+#recentList li.wnote{display:block;}
+/* Step G3 (10 December 2026): setup steps, the road to the race */
+.sustep{margin:0 0 14px;}
+.sucount{font-size:14px;font-weight:600;color:var(--muted);margin:0 0 8px;}
+.subar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}
+.subar span{height:4px;border-radius:2px;background:var(--line);}
+.subar span.lit{background:#8A5A00;}
+#setupForm.stepped [data-step]:not(.on){display:none !important;}
+.sunav{justify-content:space-between;}
+.road{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;}
+.road::before{content:"";position:absolute;top:7px;inset-inline:10%;height:2px;background:var(--line);}
+.road li{display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;min-width:0;}
+.road .rdot{width:16px;height:16px;border-radius:50%;background:var(--bg,#F6F1E8);border:2px solid #B9AE9C;box-sizing:border-box;}
+.road li.past .rdot{background:#B9AE9C;border-color:#B9AE9C;}
+.road li.now .rdot{background:#8A5A00;border-color:#8A5A00;box-shadow:0 0 0 4px rgba(138,90,0,.18);}
+.road .rname{font-size:13px;color:var(--muted);text-align:center;}
+.road li.now .rname{color:#8A5A00;font-weight:700;}
+.rfig{margin:14px 0 0;font-size:20px;font-weight:700;color:var(--ink);}
+
 #pgShare .sel{max-width:420px;margin-top:10px;}
 .cityv{display:none;}
 html.citylive .cityv{display:block;}
@@ -1089,25 +1122,27 @@ html.citylive .capv{display:none;}
   <p class="note" id="suFound" hidden><span data-lang="en">The first 100 athletes who finish setup become founding members of Arabian Method, with a permanent number shown on their Progress page.</span><span data-lang="ar">يصبح أول ١٠٠ رياضي يكملون الإعداد أعضاء مؤسسين في المنهج العربي، ولكل منهم رقم دائم يظهر في صفحة التقدم.</span></p>
   </div>
   <form class="form formcard" id="setupForm" novalidate>
-    <div class="field"><label for="su-dist"><span data-lang="en">1. What are you training for?</span><span data-lang="ar">١. لأي سباق أو مسافة تتدرب؟</span></label><span class="hint"><span data-lang="en">Choose your race distance, or the distance you want to train for if you have no race yet.</span><span data-lang="ar">اختر مسافة سباقك، أو المسافة التي تريد التدرب لها إن لم يكن لديك سباق بعد.</span></span><select class="sel" id="su-dist" data-opts="dist"></select></div>
-    <div class="field" id="su-kmRow" hidden><label for="su-km"><span data-lang="en">Ultramarathon distance in km</span><span data-lang="ar">مسافة الألترا ماراثون بالكيلومتر</span></label><span class="hint"><span data-lang="en">For example 50, 90 or 100.</span><span data-lang="ar">مثل ٥٠ أو ٩٠ أو ١٠٠.</span></span><input class="in" id="su-km" type="number" inputmode="decimal" min="43" max="400" dir="ltr"></div>
-    <div class="row2">
+    <div class="sustep" id="suStep" hidden><p class="sucount" id="suCount"></p><div class="subar" id="suBar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div></div>
+    <div class="field" data-step="1"><label for="su-dist"><span data-lang="en">1. What are you training for?</span><span data-lang="ar">١. لأي سباق أو مسافة تتدرب؟</span></label><span class="hint"><span data-lang="en">Choose your race distance, or the distance you want to train for if you have no race yet.</span><span data-lang="ar">اختر مسافة سباقك، أو المسافة التي تريد التدرب لها إن لم يكن لديك سباق بعد.</span></span><select class="sel" id="su-dist" data-opts="dist"></select></div>
+    <div class="field" id="su-kmRow" data-step="1" hidden><label for="su-km"><span data-lang="en">Ultramarathon distance in km</span><span data-lang="ar">مسافة الألترا ماراثون بالكيلومتر</span></label><span class="hint"><span data-lang="en">For example 50, 90 or 100.</span><span data-lang="ar">مثل ٥٠ أو ٩٠ أو ١٠٠.</span></span><input class="in" id="su-km" type="number" inputmode="decimal" min="43" max="400" dir="ltr"></div>
+    <div class="row2" data-step="1">
       <div class="field"><label for="su-race"><span data-lang="en">Race name</span><span data-lang="ar">اسم السباق</span></label><span class="hint"><span data-lang="en">Optional</span><span data-lang="ar">اختياري</span></span><input class="in" id="su-race" maxlength="120"></div>
       <div class="field"><label for="su-date"><span data-lang="en">Race date</span><span data-lang="ar">تاريخ السباق</span></label><span class="hint"><span data-lang="en">Leave it empty if you have no date yet.</span><span data-lang="ar">اتركه فارغا إن لم يكن لديك تاريخ بعد.</span></span><input class="in" id="su-date" type="date" dir="ltr"></div>
     </div>
-    <div class="field"><label for="su-years"><span data-lang="en">2. How many years have you trained for endurance sports?</span><span data-lang="ar">٢. كم سنة تدربت على رياضات التحمل؟</span></label><select class="sel" id="su-years" data-opts="years"></select></div>
-    <div class="field"><label><span data-lang="en">3. Which days can you train?</span><span data-lang="ar">٣. ما الأيام التي تستطيع التدرب فيها؟</span></label><span class="hint"><span data-lang="en">Choose at least three days.</span><span data-lang="ar">اختر ثلاثة أيام على الأقل.</span></span><div class="days" id="su-days"></div></div>
-    <div class="field"><label for="su-hours"><span data-lang="en">4. About how many hours a week can you train now?</span><span data-lang="ar">٤. كم ساعة تقريبا تستطيع التدرب أسبوعيا الآن؟</span></label><input class="in" id="su-hours" type="number" inputmode="decimal" min="1" max="30" step="0.5" dir="ltr"></div>
-    <fieldset class="field"><legend><span data-lang="en">5. Did you race in the last four weeks?</span><span data-lang="ar">٥. هل شاركت في سباق خلال الأسابيع الأربعة الماضية؟</span></legend><span class="hint"><span data-lang="en">If you did, the coach starts with the recovery days the rules set for that distance. Leave both empty if you did not.</span><span data-lang="ar">إن فعلت، يبدأ المدرب بأيام التعافي التي تحددها القواعد لتلك المسافة. اترك الحقلين فارغين إن لم تفعل.</span></span>
+    <div class="field" data-step="2"><label for="su-years"><span data-lang="en">2. How many years have you trained for endurance sports?</span><span data-lang="ar">٢. كم سنة تدربت على رياضات التحمل؟</span></label><select class="sel" id="su-years" data-opts="years"></select></div>
+    <div class="field" data-step="3"><label><span data-lang="en">3. Which days can you train?</span><span data-lang="ar">٣. ما الأيام التي تستطيع التدرب فيها؟</span></label><span class="hint"><span data-lang="en">Choose at least three days.</span><span data-lang="ar">اختر ثلاثة أيام على الأقل.</span></span><div class="days" id="su-days"></div></div>
+    <div class="field" data-step="4"><label for="su-hours"><span data-lang="en">4. About how many hours a week can you train now?</span><span data-lang="ar">٤. كم ساعة تقريبا تستطيع التدرب أسبوعيا الآن؟</span></label><input class="in" id="su-hours" type="number" inputmode="decimal" min="1" max="30" step="0.5" dir="ltr"></div>
+    <fieldset class="field" data-step="5"><legend><span data-lang="en">5. Did you race in the last four weeks?</span><span data-lang="ar">٥. هل شاركت في سباق خلال الأسابيع الأربعة الماضية؟</span></legend><span class="hint"><span data-lang="en">If you did, the coach starts with the recovery days the rules set for that distance. Leave both empty if you did not.</span><span data-lang="ar">إن فعلت، يبدأ المدرب بأيام التعافي التي تحددها القواعد لتلك المسافة. اترك الحقلين فارغين إن لم تفعل.</span></span>
       <div class="row2">
         <div class="field"><label for="su-lastdist"><span data-lang="en">Distance</span><span data-lang="ar">المسافة</span></label><select class="sel" id="su-lastdist" data-opts="dist"></select></div>
         <div class="field"><label for="su-lastdate"><span data-lang="en">Date</span><span data-lang="ar">التاريخ</span></label><input class="in" id="su-lastdate" type="date" dir="ltr"></div>
       </div>
       <div class="field" id="su-lastkmRow" hidden><label for="su-lastkm"><span data-lang="en">Ultramarathon distance in km</span><span data-lang="ar">مسافة الألترا ماراثون بالكيلومتر</span></label><span class="hint"><span data-lang="en">The coach uses it to set how long you recover.</span><span data-lang="ar">يستخدمها المدرب لتحديد مدة تعافيك.</span></span><input class="in" id="su-lastkm" type="number" inputmode="decimal" min="43" max="400" dir="ltr"></div>
     </fieldset>
-    <div class="field cityrow" hidden><label for="su-city"><span data-lang="en">Your city (optional)</span><span data-lang="ar">مدينتك (اختياري)</span></label><span class="hint"><span data-lang="en">The plan reads the weather forecast for this city. Without it, the plan uses your country's capital, and in a very large country it makes no change for the weather. English letters work best.</span><span data-lang="ar">تقرأ الخطة توقعات الطقس لهذه المدينة. ومن دونها تستخدم الخطة عاصمة بلدك، وفي البلدان الكبيرة جدا لا تغيّر شيئا بسبب الطقس. الحروف الإنجليزية أفضل.</span></span><input class="in" id="su-city" maxlength="80" autocomplete="address-level2"></div>
+    <div class="field cityrow" data-step="5" hidden><label for="su-city"><span data-lang="en">Your city (optional)</span><span data-lang="ar">مدينتك (اختياري)</span></label><span class="hint"><span data-lang="en">The plan reads the weather forecast for this city. Without it, the plan uses your country's capital, and in a very large country it makes no change for the weather. English letters work best.</span><span data-lang="ar">تقرأ الخطة توقعات الطقس لهذه المدينة. ومن دونها تستخدم الخطة عاصمة بلدك، وفي البلدان الكبيرة جدا لا تغيّر شيئا بسبب الطقس. الحروف الإنجليزية أفضل.</span></span><input class="in" id="su-city" maxlength="80" autocomplete="address-level2"></div>
     <p class="err" id="setupErr" role="alert"></p>
-    <div class="ck-cta"><button class="btn" type="submit"><span data-lang="en">Save and write my plan</span><span data-lang="ar">احفظ واكتب خطتي</span></button></div>
+    <div class="ck-cta sunav" id="suNav" hidden><button type="button" class="btn ghost" id="suBack"><span data-lang="en">Back</span><span data-lang="ar">السابق</span></button><button type="button" class="btn" id="suNext"><span data-lang="en">Next</span><span data-lang="ar">التالي</span></button></div>
+    <div class="ck-cta" id="suSubmit"><button class="btn" type="submit"><span data-lang="en">Save and write my plan</span><span data-lang="ar">احفظ واكتب خطتي</span></button></div>
     <p class="ok-msg" id="setupOk"><span data-lang="en">Thank you. Your coach is writing your plan now, and it appears on My week within the hour.</span><span data-lang="ar">شكرا لك. يكتب مدربك خطتك الآن، وتظهر في صفحة أسبوعي خلال ساعة.</span></p>
   </form></div>
 </div></div></section>
@@ -1174,6 +1209,8 @@ html.citylive .capv{display:none;}
   </div>
   <div class="card" id="rpCard" hidden></div>
   <div class="card" id="raceDoneCard" hidden></div>
+  <div class="card" id="testCard" hidden></div>
+  <div class="card" id="pushAskCard" hidden></div>
   <div class="install" id="installCard" hidden>
     <span class="install-ic"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><g transform="translate(16 16)" fill="none" stroke="#E2A93B" stroke-width="2" stroke-linejoin="round"><rect x="-10" y="-10" width="20" height="20"/><rect x="-10" y="-10" width="20" height="20" transform="rotate(45)"/></g></svg></span>
     <div>
@@ -1209,6 +1246,7 @@ html.citylive .capv{display:none;}
   <div class="pgcounts" id="pgCounts" hidden></div>
 </div></div>
 <div class="pgbody"><div class="ck-wrap">
+  <div class="pggroup pgroad" id="pgRoad" hidden></div>
   <div class="pggroup">
     <h3 id="rpH"></h3>
     <div class="card" id="predCard" hidden></div>
@@ -1751,6 +1789,6 @@ html.citylive .capv{display:none;}
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261210d"></script>
+<script src="coach.js?v=20261210e"></script>
 </body>
 </html>
