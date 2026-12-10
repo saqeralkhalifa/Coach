@@ -404,6 +404,9 @@ fieldset{border:0;}
 .msg p.micro{font-size:14px;margin-bottom:4px;color:var(--muted);}
 .msg.typing p{color:var(--muted);}
 .chatform{margin-top:16px;}
+.suchat .chat{margin-top:0;max-height:52vh;}
+.suchat .chatform{margin-top:12px;}
+.suchat .ck-cta{align-items:center;flex-wrap:wrap;gap:12px;}
 .msg .listen{font-size:14px;min-height:32px;margin-top:4px;}
 .pushcard{margin-top:16px;}
 .diarycard{margin-top:24px;}
@@ -1157,9 +1160,19 @@ html.citylive .capv{display:none;}
 <section class="view" id="v-setup"><div class="section"><div class="ck-wrap">
   <div class="split"><div class="intro">
   <p class="eyebrow"><span data-lang="en">Setup</span><span data-lang="ar">الإعداد</span></p>
-  <h2><span data-lang="en">Five questions for your first plan</span><span data-lang="ar">خمسة أسئلة لخطتك الأولى</span></h2>
-  <p class="lead"><span data-lang="en">Your answers let the coach plan around your race, your experience and the time you have. It takes about two minutes, and you can change any answer later on your Profile page or in the coach chat.</span><span data-lang="ar">تساعد إجاباتك المدرب على التخطيط حول سباقك وخبرتك والوقت المتاح لك. يستغرق ذلك دقيقتين تقريبا، ويمكنك تغيير أي إجابة لاحقا من صفحة الملف أو في محادثة المدرب.</span></p>
+  <h2><span data-lang="en">Your first plan</span><span data-lang="ar">خطتك الأولى</span></h2>
+  <p class="lead"><span data-lang="en">Tell your coach in a few short messages what you are training for and the time you have, and your first week is written straight away, with no need to wait for a watch. If you prefer, the short form asks the same questions. You can change any answer later on your Profile page or in the coach chat.</span><span data-lang="ar">أخبر مدربك في رسائل قصيرة بما تتدرب له والوقت المتاح لك، وسيُكتب أسبوعك الأول مباشرة دون انتظار ربط ساعة. وإن كنت تفضل ذلك، فالنموذج القصير يطرح الأسئلة نفسها. ويمكنك تغيير أي إجابة لاحقا من صفحة الملف أو في محادثة المدرب.</span></p>
   <p class="note" id="suFound" hidden><span data-lang="en">The first 100 athletes who finish setup become founding members of Arabian Method, with a permanent number shown on their Progress page.</span><span data-lang="ar">يصبح أول ١٠٠ رياضي يكملون الإعداد أعضاء مؤسسين في المنهج العربي، ولكل منهم رقم دائم يظهر في صفحة التقدم.</span></p>
+  </div>
+  <div class="sucol">
+  <div class="formcard suchat" id="suChat" hidden>
+    <div class="chat suchatlog" id="suChatLog" aria-live="polite"></div>
+    <form class="form chatform" id="suChatForm" novalidate>
+      <div class="field"><label for="suChatIn"><span data-lang="en">Your answer</span><span data-lang="ar">إجابتك</span></label><textarea class="ta" id="suChatIn" rows="2" maxlength="2000"></textarea></div>
+      <div class="ck-cta"><button class="btn" type="submit" id="suChatSend"><span data-lang="en">Send</span><span data-lang="ar">أرسل</span></button><button class="linkbtn" type="button" id="suFormBtn"><span data-lang="en">I prefer a short form</span><span data-lang="ar">أفضّل نموذجا قصيرا</span></button></div>
+      <p class="err" id="suChatErr" role="alert"></p>
+    </form>
+    <p class="ok-msg" id="suWait"><span data-lang="en">Thank you. Your coach is writing your first week now. It appears on My week in a few minutes, and this page opens it as soon as it is ready.</span><span data-lang="ar">شكرا لك. يكتب مدربك أسبوعك الأول الآن، ويظهر في صفحة أسبوعي خلال دقائق، وستفتحه هذه الصفحة حين يصبح جاهزا.</span></p>
   </div>
   <form class="form formcard" id="setupForm" novalidate>
     <div class="sustep" id="suStep" hidden><p class="sucount" id="suCount"></p><div class="subar" id="suBar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div></div>
@@ -1183,8 +1196,9 @@ html.citylive .capv{display:none;}
     <p class="err" id="setupErr" role="alert"></p>
     <div class="ck-cta sunav" id="suNav" hidden><button type="button" class="btn ghost" id="suBack"><span data-lang="en">Back</span><span data-lang="ar">السابق</span></button><button type="button" class="btn" id="suNext"><span data-lang="en">Next</span><span data-lang="ar">التالي</span></button></div>
     <div class="ck-cta" id="suSubmit"><button class="btn" type="submit"><span data-lang="en">Save and write my plan</span><span data-lang="ar">احفظ واكتب خطتي</span></button></div>
-    <p class="ok-msg" id="setupOk"><span data-lang="en">Thank you. Your coach is writing your plan now, and it appears on My week within the hour.</span><span data-lang="ar">شكرا لك. يكتب مدربك خطتك الآن، وتظهر في صفحة أسبوعي خلال ساعة.</span></p>
-  </form></div>
+    <p class="ok-msg" id="setupOk"><span data-lang="en">Thank you. Your coach is writing your first week now, and it appears on My week in a few minutes.</span><span data-lang="ar">شكرا لك. يكتب مدربك أسبوعك الأول الآن، ويظهر في صفحة أسبوعي خلال دقائق.</span></p>
+    <p class="note"><button class="linkbtn" type="button" id="suChatBtn" hidden><span data-lang="en">Answer in a conversation with the coach instead</span><span data-lang="ar">أجب في محادثة مع المدرب بدلا من ذلك</span></button></p>
+  </form></div></div>
 </div></div></section>
 
 <!-- SIGN IN -->
@@ -1842,6 +1856,6 @@ html.citylive .capv{display:none;}
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261210j"></script>
+<script src="coach.js?v=20261210k"></script>
 </body>
 </html>

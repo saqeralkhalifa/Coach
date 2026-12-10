@@ -8,10 +8,11 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261210j", // must match /version.json; a different published build shows the reload prompt
+  build: "20261210k", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
+  t1: true, // step T1 (10 December 2026): the setup screen opens a conversation with the coach first; false shows only the short form.
   g1: true, // step G1 of the game layer (10 December 2026): the week star, Done, the coach's line, founding numbers. false hides it all.
   googleSignIn: true, // Google provider saved in Supabase on 13 Nov 2026
   benefitPay: { name: "[NAME ON BENEFITPAY]", number: "[BENEFITPAY NUMBER OR IBAN]" },
@@ -61,7 +62,7 @@ en:{
   cHealth:'I give my explicit consent to the collection and processing of my health data (heart rate, sleep, workouts, and reports of pain, illness or symptoms) to write and adjust my training plans, as set out in the <a href="#privacy" data-go="privacy">privacy notice</a>.',
   cTransfer:"I consent to my data being stored and processed in the European Union (Germany and Ireland) and the United States, by the service providers named in the privacy notice, and exchanged with Intervals.icu if I connect it.",
   cAi:"I understand that my plans are proposed by an AI system, checked against fixed training rules and supervised by Dr. Saqer AlKhalifa, and that I can ask for any plan to be reviewed by him.",
-  regBtn:"Create account", regOk:"Check your email and open the confirmation link. Your account opens once your address is confirmed, and five short setup questions follow so your coach can write your first plan.",
+  regBtn:"Create account", regOk:"Check your email and open the confirmation link. Your account opens once your address is confirmed, and your coach then asks a few short questions and writes your first week straight away.",
   eName:"Enter your full name.", eEmail:"Enter a valid email address.", ePass:"The password needs at least 10 characters.", ePass2:"The two passwords do not match.",
   eYear:"Enter your year of birth.", eAge:"Registration is open to adults aged 18 and over.", eConsent:"Every consent box is required to register.",
   eNet:"Something went wrong. Check your connection and try again.", eSession:"Your sign-in has expired. Please sign in again, then try once more.", ePreview:"This is a preview, so nothing was saved.",
@@ -384,6 +385,15 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+  {"id":"2026-12-10-t1","date":"2026-12-10",
+   "title_en":"Your first plan from a short conversation",
+   "title_ar":"خطتك الأولى من محادثة قصيرة",
+   "en":["After you confirm your email, your coach asks a few short questions and you answer in your own words, in English or Arabic.",
+         "Your coach shows a short summary for you to confirm, and your first week is written straight away, without waiting for Wednesday or for a watch.",
+         "If you prefer a form, the same screen offers a short form with the same questions, and you can change any answer later on your Profile page."],
+   "ar":["بعد تأكيد بريدك الإلكتروني، يطرح عليك مدربك أسئلة قصيرة وتجيب بكلماتك، بالعربية أو الإنجليزية.",
+         "يعرض مدربك ملخصا قصيرا لتؤكده، ويُكتب أسبوعك الأول مباشرة دون انتظار يوم الأربعاء أو ربط ساعة.",
+         "وإن كنت تفضل نموذجا، فالشاشة نفسها تعرض نموذجا قصيرا بالأسئلة نفسها، ويمكنك تغيير أي إجابة لاحقا من صفحة ملفك."]},
   {"id":"2026-12-10","date":"2026-12-10",
    "title_en":"Done, the week star, Progress and groups",
    "title_ar":"زر تم ونجمة الأسبوع وصفحة التقدم والمجموعات",
@@ -408,10 +418,10 @@ var WHATSNEW = /*WHATSNEW-START*/[
          "عندما يصبح إصدار أحدث من الموقع جاهزا، تطلب منك رسالة أسفل الشاشة إعادة التحميل."]}
 ]/*WHATSNEW-END*/;
 var WN_PLAN = {
-  now:{en:["My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation"],
-       ar:["صفحة أسبوعي مع زر تم ونجمة الأسبوع","صفحة التقدم مع الأسابيع المتتالية والمستويات والشارات والميداليات","الطريق إلى سباقك","مدينتك لتوقعات الطقس","المجموعات بالدعوة"]},
-  next:{en:["Your first plan built in a conversation with the coach","A shorter Profile page"],
-        ar:["خطتك الأولى تُبنى في محادثة مع المدرب","صفحة ملف شخصي أقصر"]},
+  now:{en:["My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation","Your first plan from a short conversation with the coach"],
+       ar:["صفحة أسبوعي مع زر تم ونجمة الأسبوع","صفحة التقدم مع الأسابيع المتتالية والمستويات والشارات والميداليات","الطريق إلى سباقك","مدينتك لتوقعات الطقس","المجموعات بالدعوة","خطتك الأولى من محادثة قصيرة مع المدرب"]},
+  next:{en:["A preview of your first week before you register","A shorter Profile page"],
+        ar:["معاينة أسبوعك الأول قبل التسجيل","صفحة ملف شخصي أقصر"]},
   later:{en:["Creating your own group","Seasonal group challenges"],
          ar:["إنشاء مجموعتك الخاصة","تحديات موسمية للمجموعات"]}
 };
@@ -1319,8 +1329,81 @@ function renderSetup(){
   $("su-date").min = addDays(todayStr(), 1); $("su-lastdate").max = todayStr(); $("su-lastdate").min = addDays(todayStr(), -60);
   setupKm(); ok("setupOk", false);
   suShow(1);
+  suMode();
   var sf = $("suFound"); if(sf){ sf.hidden = !CONFIG.g1; if(sb && CONFIG.g1) sb.rpc("founding_places_left").then(function(r){ sf.hidden = !(r && !r.error && r.data > 0); }, function(){ sf.hidden = true; }); }
 }
+/* Step T1 (10 December 2026): the first plan by conversation. The setup screen opens the coach's question (coach-chat start), the
+   athlete answers in their own words, the coach confirms a short summary and saves it with update_profile, and the database trigger
+   writes the first week at once. One screen: the conversation first, the short form behind "I prefer a short form". */
+var SUC = { form:false, waiting:0 };
+function suMode(){
+  var chat = $("suChat"), form = $("setupForm"), back = $("suChatBtn"); if(!chat || !form) return;
+  var conv = !!CONFIG.t1 && !SUC.form;
+  chat.hidden = !conv; form.hidden = conv; if(back) back.hidden = !CONFIG.t1;
+  if(conv) suChatLoad();
+}
+async function suChatLoad(){
+  var log = $("suChatLog"); err("suChatErr");
+  var open = L("Welcome to Arabian Method. I am your coach, and I will write your first week as soon as I know a little about you. To start, what are you training for? Tell me the race and its date if you have one, or the distance you want to train for, such as 10 km, a marathon or a 70.3. You can answer in your own words.",
+    "أهلا بك في المنهج العربي. أنا مدربك، وسأكتب أسبوعك الأول حين أعرف عنك القليل. لنبدأ: لأي شيء تتدرب؟ أخبرني بالسباق وتاريخه إن كان لديك سباق، أو بالمسافة التي تريد أن تتدرب لها، مثل ١٠ كم أو الماراثون أو ٧٠٫٣. يمكنك أن تجيب بكلماتك.");
+  var msgs = null;
+  if(sb && STATE.user){
+    try{
+      var res = await callFn("coach-chat", { start:true, lang:LANG });
+      if(res && res.ok){ var j = await res.json(); msgs = j.messages || null; }
+    }catch(e){}
+  }
+  suChatDraw(msgs && msgs.length ? msgs.slice(-12) : [{ role:"coach", body:open }]);
+}
+function suChatDraw(msgs){
+  var log = $("suChatLog"); log.innerHTML = "";
+  msgs.forEach(function(m){ log.appendChild(chatBubble(m)); });
+  log.scrollTop = log.scrollHeight;
+}
+async function suChatSend(text){
+  err("suChatErr");
+  if(!text){ err("suChatErr", t("chEmpty")); return false; }
+  if(!sb){ banner(t("ePreview")); return false; }
+  var log = $("suChatLog");
+  log.appendChild(chatBubble({ role:"athlete", body:text }));
+  var wait = el("p",{cls:"note typing", text:t("chThinking")}); log.appendChild(wait); log.scrollTop = log.scrollHeight;
+  $("suChatSend").disabled = true;
+  try{
+    var res = await callFn("coach-chat", { text:text, source:"chat" });
+    if(!res){ wait.remove(); err("suChatErr", t("eSession")); return false; }
+    var j = await res.json();
+    if(!res.ok || !j.messages) throw new Error(j.error || res.status);
+    suChatDraw(j.messages.slice(-12));
+    await loadUser();
+    if(!isBasicProfile()) suWaitPlan();
+    return true;
+  }catch(e){ wait.remove(); err("suChatErr", t("eNet")); return false; }
+  finally{ $("suChatSend").disabled = false; }
+}
+// Once the profile is finished, look every 15 seconds for the first approved week and open My week when it is there (at most 10 minutes).
+async function suWaitPlan(){
+  if(SUC.waiting) return;
+  ok("suWait"); track("setup_done", "setup"); SUC.waiting = Date.now();
+  var from = addDays(todayStr(), -7);
+  async function look(){
+    if(STATE.view !== "setup"){ SUC.waiting = 0; return; }
+    var found = false;
+    try{
+      var r = await sb.from("plans").select("id").eq("user_id", STATE.user.id).in("status", ["approved","sent"]).gte("week_start", from).gte("created_at", new Date(SUC.waiting - 60000).toISOString()).limit(1);
+      found = !!(r.data && r.data.length);
+    }catch(e){}
+    if(found || Date.now() - SUC.waiting > 600000){ SUC.waiting = 0; go("week"); if(!found) banner(L("Your coach is still writing your first week. It appears here shortly.", "ما زال مدربك يكتب أسبوعك الأول، وسيظهر هنا قريبا.")); return; }
+    setTimeout(look, 15000);
+  }
+  setTimeout(look, 15000);
+}
+$("suChatForm").addEventListener("submit", async function(e){
+  e.preventDefault(); var box = $("suChatIn"), text = box.value.trim();
+  if(await suChatSend(text)) box.value = "";
+});
+$("suChatIn").addEventListener("keydown", function(e){ if(e.key === "Enter" && !e.shiftKey && window.matchMedia("(min-width:768px)").matches){ e.preventDefault(); $("suChatForm").requestSubmit(); } });
+$("suFormBtn").addEventListener("click", function(){ SUC.form = true; suMode(); var f = $("setupForm").querySelector("select, input"); if(f) f.focus(); });
+$("suChatBtn").addEventListener("click", function(){ SUC.form = false; suMode(); $("suChatIn").focus(); });
 /* Step G3 a: the five setup questions as steps with a count. Each step checks its own answers before Next; without G3 the form shows whole. */
 var SU = { step:1 };
 function suStepCheck(n){
@@ -1380,7 +1463,7 @@ $("setupForm").addEventListener("submit", async function(e){
     track("setup_done", "setup");
     await loadUser();
     ok("setupOk");
-    setTimeout(function(){ if(STATE.view === "setup"){ go("week"); banner(L("Thank you. Your coach is writing your plan now, and it appears here within the hour.", "شكرا لك. يكتب مدربك خطتك الآن، وتظهر هنا خلال ساعة.")); } }, 1800);
+    setTimeout(function(){ if(STATE.view === "setup"){ go("week"); banner(L("Thank you. Your coach is writing your first week now, and it appears here in a few minutes.", "شكرا لك. يكتب مدربك أسبوعك الأول الآن، ويظهر هنا خلال دقائق.")); } }, 1800);
   } finally { btn.disabled = false; }
 });
 
