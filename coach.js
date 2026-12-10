@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261210b", // must match /version.json; a different published build shows the reload prompt
+  build: "20261210c", // must match /version.json; a different published build shows the reload prompt
   g1: true, // step G1 of the game layer (10 December 2026): the week star, Done, the coach's line, founding numbers. false hides it all.
   googleSignIn: true, // Google provider saved in Supabase on 13 Nov 2026
   benefitPay: { name: "[NAME ON BENEFITPAY]", number: "[BENEFITPAY NUMBER OR IBAN]" },
@@ -660,13 +660,17 @@ function drawStar(flashDay){
   }
 }
 /* Done, with an optional effort rating, an undo on the same day, and a plain tick when the marks are switched off. */
+/* Time zones (audit 1, finding 7): the database allows a tap up to one day ahead of the Bahrain date, so an athlete east of Bahrain
+   can mark the session of their own day; the button follows the device's own date within that limit. Undo lasts 24 hours. */
+function localDayStr(){ try{ return new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); }catch(e){ return todayStr(); } }
+function lastDoneDay(){ var lim = addDays(todayStr(), 1), loc = localDayStr(); return loc < lim ? loc : lim; }
 function doneControl(s, onDark){
   var wrap = el("div",{cls:"donerow"}), today = todayStr();
-  if(!isWork(s) || s.day > today || !s.id) return wrap;
+  if(!isWork(s) || s.day > lastDoneDay() || !s.id) return wrap;
   var d = DONE[s.id], dev = !d && deviceWorkout(s);
   if(d || dev){
     var tk = el("span",{cls:"donetick"}); tk.innerHTML = TICK; tk.appendChild(el("span",{text: dev || (d && d.source === "device") ? L("Done, from your watch", "تم، من ساعتك") : L("Done", "تم")})); wrap.appendChild(tk);
-    if(d && d.source === "tap" && bahrainDay(d.created_at) === today){
+    if(d && d.source === "tap" && Date.now() - Date.parse(d.created_at) < 864e5){
       var u = el("button",{cls:"linkbtn undo", type:"button", text:L("Undo", "تراجع")});
       u.addEventListener("click", function(){ undoDone(s); }); wrap.appendChild(u);
     }
