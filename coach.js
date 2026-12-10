@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261210a", // must match /version.json; a different published build shows the reload prompt
+  build: "20261210b", // must match /version.json; a different published build shows the reload prompt
   g1: true, // step G1 of the game layer (10 December 2026): the week star, Done, the coach's line, founding numbers. false hides it all.
   googleSignIn: true, // Google provider saved in Supabase on 13 Nov 2026
   benefitPay: { name: "[NAME ON BENEFITPAY]", number: "[BENEFITPAY NUMBER OR IBAN]" },
@@ -317,6 +317,13 @@ function hm(min){
   return h ? (h + " h " + mm) : (m + " " + t("min"));
 }
 function sep(){ return LANG === "ar" ? "، " : ", "; }
+// A short date such as Mon 7 Dec (Arabic: الاثنين ٧ ديسمبر, digits converted by the page's Arabic digit pass).
+function shortDate(s){
+  try{
+    var mo = new Intl.DateTimeFormat(LANG === "ar" ? "ar-BH-u-nu-latn" : "en-GB",{month: LANG === "ar" ? "long" : "short", timeZone:"UTC"}).format(new Date(s + "T00:00:00Z"));
+    return t("dayShort")[dowKey(s)] + " " + Number(s.slice(8,10)) + " " + mo;
+  }catch(e){ return s; }
+}
 
 /* ---------- i18n ---------- */
 function applyI18n(){
@@ -552,7 +559,8 @@ function sampleSessions(){
   ];
 }
 function stepText(s){
-  return (s.repeat && s.repeat > 1 ? s.repeat + " × " : "") + s.min + " " + t("min") + sep() + t("zone") + " " + s.zone + ": " + (LANG === "ar" ? s.label_ar : s.label_en);
+  // Arabic minutes follow the same number agreement as hm() (audit of 10 December 2026): ١٠ دقائق, not ١٠ دقيقة.
+  return (s.repeat && s.repeat > 1 ? s.repeat + " × " : "") + (LANG === "ar" ? hm(s.min) : s.min + " " + t("min")) + sep() + t("zone") + " " + s.zone + ": " + (LANG === "ar" ? s.label_ar : s.label_en);
 }
 function sessionBlurb(s){
   if(s.sport === "rest" || !s.minutes) return t("rest");
@@ -711,29 +719,50 @@ function dotKey(){
   [["swim",L("Swim","سباحة")],["bike",L("Bike","دراجة")],["run",L("Run","جري")],["other",L("Strength and other","قوة وغيرها")],["rest",L("Rest","راحة")]].forEach(function(x){ k.appendChild(el("span",{},[sportDot(x[0]), document.createTextNode(x[1])])); });
   k.hidden = false;
 }
+/* The week list (audit of 10 December 2026): one line per session with the sport dot, the day, the title with its duration and
+   the state at the far side. The purpose, the intensity, Done with its effort rating and the actions open when the row is tapped.
+   Today's row starts closed too, because the top block already shows today. A kept session shows its tick and loses the actions. */
+function rowState(s, day, today){
+  if(!isWork(s)) return {cls:"rest", text:t("rest")};
+  var d = DONE[s.id], dev = !d && deviceWorkout(s);
+  if(dev || (d && d.source === "device")) return {cls:"done", text:L("Done, from your watch", "تم، من ساعتك")};
+  if(d) return {cls:"done", text:L("Done", "تم")};
+  if(day === today) return {cls:"", text:t("todayL")};
+  if(day === addDays(today, 1)) return {cls:"", text:L("Tomorrow", "غدا")};
+  if(day > today) return {cls:"", text:L("Planned", "مخطط لها")};
+  return {cls:"", text:""}; // a past session that was not marked: no word about it, only the row to open
+}
 function drawWeek(sessions, meta){
   var today = todayStr(), grid = $("weekGrid"); grid.innerHTML = "";
   var tc = $("todayCard"); tc.hidden = true; tc.innerHTML = "";
   var ws = (meta && meta.week_start) || weekStartOf(today);
   for(var i = 0; i < 7; i++){
     var day = addDays(ws, i), list = sessions.filter(function(s){ return s.day === day; });
-    var box = el("div", {cls:"wd" + (day === today ? " today" : "")}, [el("p",{cls:"micro", text:t("dayShort")[dowKey(day)] + (day === today ? sep() + t("todayL") : "")})]);
     if(!list.length) list = [{sport:"rest", minutes:0, title_en:"Rest", title_ar:"راحة", intensity:"rest", steps:[], day:day}];
-    var col = el("div",{cls:"wdcol"});
-    list.forEach(function(s){
-      var row = el("div",{cls:"wdl"});
-      var rest = s.sport === "rest" || !s.minutes;
-      row.appendChild(el("b",{},[sportDot(rest ? "rest" : s.sport), document.createTextNode(rest ? t("rest") : (LANG === "ar" ? s.title_ar : s.title_en))]));
-      if(!rest) row.appendChild(el("p",{text:sportWord(s.sport) + sep() + sessionBlurb(s)})); // the sport in words as well as by its dot
-      var pur = LANG === "ar" ? s.purpose_ar : s.purpose_en; if(pur && !rest) row.appendChild(el("p",{cls:"note", text:pur}));
-      if(s.intensity && s.intensity !== "rest" && !rest) row.appendChild(el("span",{cls:"badge z" + (s.downgraded_reason ? " wait" : ""), text: s.downgraded_reason ? t("made_easier") : t(s.intensity)}));
-      if(s.id) row.appendChild(el("div",{"data-sid":String(s.id)}));
-      if(!rest && s.id && day !== today) row.appendChild(doneControl(s, false));
-      if(s.id && !rest) row.appendChild(sessionActions(s, day, today));
-      col.appendChild(row);
+    var dayBox = el("div",{cls:"wday" + (day === today ? " today" : "")});
+    list.forEach(function(s, n){
+      var rest = !isWork(s), st = rowState(s, day, today);
+      var line = el(rest ? "div" : "summary",{cls:"wline"});
+      line.appendChild(sportDot(rest ? "rest" : s.sport));
+      line.appendChild(el("span",{cls:"wdn", text: n === 0 ? t("dayShort")[dowKey(day)] : ""}));
+      line.appendChild(el("span",{cls:"wtt", text: rest ? t("rest") : (LANG === "ar" ? s.title_ar : s.title_en) + sep() + hm(s.minutes)}));
+      var stEl = el("span",{cls:"wst " + st.cls});
+      if(st.cls === "done"){ stEl.innerHTML = TICK; }
+      if(!rest || st.cls !== "rest") stEl.appendChild(el("span",{text:st.text}));
+      if(!rest) line.appendChild(stEl);
+      if(rest){ dayBox.appendChild(el("div",{cls:"wrow rest"},[line])); return; }
+      var row = el("details",{cls:"wrow"}); row.appendChild(line);
+      var body = el("div",{cls:"wbody"});
+      body.appendChild(el("p",{cls:"wsport", text:sportWord(s.sport)})); // the sport in words as well as by its dot
+      var pur = LANG === "ar" ? s.purpose_ar : s.purpose_en; if(pur) body.appendChild(el("p",{cls:"note", text:pur}));
+      if(s.intensity && s.intensity !== "rest") body.appendChild(el("span",{cls:"badge z" + (s.downgraded_reason ? " wait" : ""), text: s.downgraded_reason ? t("made_easier") : t(s.intensity)}));
+      if(s.id) body.appendChild(el("div",{"data-sid":String(s.id)}));
+      if(s.id) body.appendChild(doneControl(s, false));
+      if(s.id && !isKept(s)) body.appendChild(sessionActions(s, day, today));
+      row.appendChild(body);
+      dayBox.appendChild(row);
     });
-    box.appendChild(col);
-    grid.appendChild(box);
+    grid.appendChild(dayBox);
     var work0 = list.filter(isWork);
     if(day === today && work0.length){
       tc.appendChild(el("p",{cls:"eyebrow", text:t("todayL")}));
@@ -760,8 +789,9 @@ function drawStats(sessions, checkins){
   function avgOf(k){ var xs = last7.map(function(c){ return c[k]; }).filter(function(x){ return typeof x === "number"; }); return xs.length ? xs.reduce(function(a,b){ return a+b; },0)/xs.length : null; }
   var sl = avgOf("sleep_hours"), hr = avgOf("resting_hr");
   var box = $("stats"); box.innerHTML = "";
-  [[hm(total), t("sPlanned")], [all ? Math.round(low/all*100) + "%" : "0%", t("sLow")], [(sl !== null ? sl.toFixed(1) : "0") + (LANG === "ar" ? " س" : " h"), t("sSleep")], [hr !== null ? String(Math.round(hr)) : "0", t("sRhr")]]
-    .forEach(function(x){ box.appendChild(el("div",{cls:"stat"},[el("p",{cls:"v",text:x[0]}), el("p",{cls:"l",text:x[1]})])); });
+  // A tile with no data is left out (audit of 10 December 2026), so an athlete with no device sees no "0 h" or "0".
+  [[hm(total), t("sPlanned")], [all ? Math.round(low/all*100) + "%" : "0%", t("sLow")], sl !== null ? [sl.toFixed(1) + (LANG === "ar" ? " س" : " h"), t("sSleep")] : null, hr !== null ? [String(Math.round(hr)), t("sRhr")] : null]
+    .filter(Boolean).forEach(function(x){ box.appendChild(el("div",{cls:"stat"},[el("p",{cls:"v",text:x[0]}), el("p",{cls:"l",text:x[1]})])); });
 }
 function drawChart(weeks){
   if(!weeks.length){ $("loadChart").hidden = true; return; }
@@ -884,7 +914,7 @@ async function drawProgressData(){
   var notes = wk.length ? ((await sb.from("workout_notes").select("workout_id,text_en,text_ar").in("workout_id", wk.map(function(x){ return x.id; }))).data || []) : [];
   var rl = $("recentList"); rl.innerHTML = ""; $("recent").hidden = !wk.length;
   wk.forEach(function(w){
-    var left = w.started_at.slice(0,10) + ", " + sportWord(w.sport) + ", " + hm(w.duration_s/60) + (w.distance_m ? ", " + (w.distance_m/1000).toFixed(1) + " km" : "");
+    var left = shortDate(bahrainDay(w.started_at)) + sep() + sportWord(w.sport) + sep() + hm(w.duration_s/60) + (w.distance_m ? sep() + (w.distance_m/1000).toFixed(1) + L(" km", " كم") : "");
     var right = w.device_name && /garmin/i.test(w.device_name) ? t("garminAttr") + " " + w.device_name.replace(/^garmin\s*/i, "") : (w.device_name || "");
     rl.appendChild(el("li",{},[el("span",{},[sportDot(w.sport), document.createTextNode(" " + left)]), el("span",{cls:"attrib", text:right})]));
     var nt = notes.filter(function(n){ return n.workout_id === w.id; })[0];

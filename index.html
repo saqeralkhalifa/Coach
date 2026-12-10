@@ -481,6 +481,8 @@ dl.pay dd{color:var(--ink);font-weight:600;overflow-wrap:anywhere;}
 .faq p{margin:0 0 18px;font-size:16px;line-height:1.65;color:var(--text);max-width:760px;}
 .namesec p:not(.eyebrow){font-size:17px;line-height:1.7;color:var(--text);max-width:760px;margin:0 0 16px;}
 [dir="rtl"] .namesec p:not(.eyebrow){line-height:1.8;}
+#name{padding-bottom:28px;}
+@media (min-width:768px){#name{padding-bottom:36px;}}
 .pw-wrap{position:relative;display:block;}
 .pw-wrap .in{padding-inline-end:52px;}
 .pw-eye{position:absolute;inset-inline-end:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:transparent;cursor:pointer;color:var(--muted);display:flex;align-items:center;justify-content:center;border-radius:8px;}
@@ -626,14 +628,34 @@ ol.appsteps[lang="ar"]{list-style-type:arabic-indic;}
 .wkhd h3{margin:0;}
 #unwellPanel{margin:10px 0 0;}
 .week{display:block;margin-top:6px;}
-.wd,.wd.today{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 12px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0;}
-html[lang="ar"] .wd,html[lang="ar"] .wd.today{grid-template-columns:112px minmax(0,1fr);}
-.wd:last-child{border-bottom:0;}
-.wd > .micro{margin:2px 0 0;}
-.wd .wdl{min-width:0;}
-.wd .wdl + .wdl{margin-top:12px;}
-.wd b{display:flex;align-items:baseline;gap:8px;margin-top:0;font-size:16px;}
-.wd .z{margin-top:8px;}
+/* The week list, one line per session (audit of 10 December 2026) */
+.wday{border-bottom:1px solid var(--line);}
+.wday:last-child{border-bottom:0;}
+.wrow{margin:0;}
+.wline{display:grid;grid-template-columns:12px 44px minmax(0,1fr) auto 14px;align-items:center;gap:0 10px;min-height:48px;padding:6px 0;list-style:none;cursor:pointer;color:var(--ink);font-size:15px;}
+html[lang="ar"] .wline{grid-template-columns:12px 70px minmax(0,1fr) auto 14px;}
+.wrow.rest .wline{cursor:default;grid-template-columns:12px 44px minmax(0,1fr);color:var(--muted);}
+html[lang="ar"] .wrow.rest .wline{grid-template-columns:12px 70px minmax(0,1fr);}
+.wline::-webkit-details-marker{display:none;}
+.wline::marker{content:"";}
+summary.wline::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-3px) rotate(45deg);justify-self:center;transition:transform .2s ease;}
+details[open] > summary.wline::after{transform:translateY(2px) rotate(-135deg);}
+@media (prefers-reduced-motion:reduce){summary.wline::after{transition:none;}}
+.wline:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px;}
+.wdn{color:var(--muted);font-size:14px;}
+.wday.today .wdn{color:var(--acc);font-weight:600;}
+.wtt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;}
+.wst{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--muted);white-space:nowrap;}
+.wst.done{color:var(--acc);font-weight:600;}
+.wst svg{width:15px;height:15px;flex:0 0 auto;}
+.wbody{padding:0 0 14px;padding-inline-start:66px;}
+html[lang="ar"] .wbody{padding-inline-start:92px;}
+@media (max-width:420px){.wbody,html[lang="ar"] .wbody{padding-inline-start:22px;}}
+.wbody p{font-size:14px;line-height:1.5;margin:4px 0 0;color:var(--text);}
+.wbody .wsport{margin-top:0;color:var(--muted);}
+.wbody .z{display:inline-flex;margin-top:8px;}
+.wbody .cond{font-size:14px;margin-top:6px;}
+.wkbody .coachnote{background:transparent;border-radius:0;padding:0;}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:0 0 auto;transform:translateY(-1px);}
 .dot.swim{background:#2F6F9F;}.dot.bike{background:#B5532F;}.dot.run{background:#2E6B47;}.dot.other{background:#5B6472;}
 .dot.rest{background:transparent;border:2px solid #5B6472;box-sizing:border-box;}
@@ -649,6 +671,7 @@ html[lang="ar"] .wd,html[lang="ar"] .wd.today{grid-template-columns:112px minmax
 .coachline{margin:10px 0 0;font-size:15px;line-height:1.6;color:var(--text);}
 .topblock .coachline{color:var(--on-night);}
 .wkbody .coachnote{margin-top:22px;}
+.wkbody .coachnote p{font-size:16px;}
 .pghead h2{font-size:30px;}
 .pgfound{display:inline-flex;align-items:center;gap:8px;margin:12px 0 0;font-weight:600;color:var(--gold);font-size:16px;}
 .pgfound svg{width:22px;height:22px;flex:0 0 auto;}
@@ -790,7 +813,14 @@ html[lang="ar"] .wkbody p,html[lang="ar"] .pgbody p,html[lang="ar"] .topblock p{
       </div>
     </div>
   </div></header>
+  </div>
 
+  <div class="section tight" id="name"><div class="ck-wrap namesec">
+    <div data-lang="en"><p class="eyebrow">The name</p><h2>Why it is called Arabian Method</h2><p>Arabia means heat, humidity and desert at sea level. The well known Norwegian Method grew up in a cool climate with altitude camps, and it controls intensity through lactate testing and threshold sessions. Arabian Method begins with where you live and asks how to prepare well for your race in the conditions you have in hand.</p><p>So your plan knows your location. The evening before each outdoor session it reads the forecast for the capital city of your country, looks at the time of day you train, tells you when a session is better done indoors, and adjusts the session for heat and dust. It works the same way for an athlete in Bahrain, in the United States or in any other country on the registration list, because the conditions it plans for are yours. In a large country the weather where you live can differ from the capital, so on a day that will be hotter than the forecast, tell the coach in the chat and it will adjust the session with the same heat rules.</p></div>
+    <div data-lang="ar" dir="rtl" lang="ar"><p class="eyebrow">الاسم</p><h2>لماذا سُمّي المنهج العربي</h2><p>الجزيرة العربية تعني الحر والرطوبة والصحراء عند مستوى سطح البحر. أما المنهج النرويجي المعروف فقد نشأ في مناخ بارد ومعسكرات على المرتفعات، ويضبط شدة التدريب بقياس اللاكتات وحصص العتبة. والمنهج العربي يبدأ من المكان الذي تعيش فيه، ويسأل كيف تستعد لسباقك جيدا في الظروف المتاحة لك.</p><p>لذلك تعرف خطتك موقعك. ففي مساء اليوم الذي يسبق كل حصة في الخارج تقرأ توقعات الطقس في عاصمة بلدك، وتنظر إلى الوقت الذي تتدرب فيه من اليوم، وتخبرك متى يكون أداء الحصة في مكان مغلق أفضل، وتعدّل الحصة بحسب الحرارة والغبار. وهي تعمل بالطريقة نفسها لرياضي في البحرين أو في الولايات المتحدة أو في أي بلد آخر من قائمة التسجيل، لأن الظروف التي تخطط لها هي ظروفك أنت. وقد يختلف الطقس في مدينتك عن العاصمة في البلدان الكبيرة، فإذا كان يومك سيكون أشد حرا من التوقعات فأخبر المدرب في المحادثة، فيعدّل الحصة وفق قواعد الحرارة نفسها.</p></div>
+  </div></div>
+
+  <div class="ck-wrap">
   <div class="logoband">
     <p class="eyebrow"><span data-lang="en">Works with</span><span data-lang="ar">يعمل مع</span></p>
     <div class="logos" dir="ltr">
@@ -802,11 +832,6 @@ html[lang="ar"] .wkbody p,html[lang="ar"] .pgbody p,html[lang="ar"] .topblock p{
     <p class="micro logonote"><span data-lang="en">Any watch that exports .fit, .tcx or .gpx files also works.</span><span data-lang="ar">وتعمل أيضا أي ساعة تصدّر ملفات ‎.fit‎ أو ‎.tcx‎ أو ‎.gpx‎.</span></p>
   </div>
   </div>
-
-  <div class="section tight" id="name"><div class="ck-wrap namesec">
-    <div data-lang="en"><p class="eyebrow">The name</p><h2>Why it is called Arabian Method</h2><p>Arabia means heat, humidity and desert at sea level. The well known Norwegian Method grew up in a cool climate with altitude camps, and it controls intensity through lactate testing and threshold sessions. Arabian Method begins with where you live and asks how to prepare well for your race in the conditions you have in hand.</p><p>So your plan knows where you train. For athletes in Bahrain, Saudi Arabia, the United Arab Emirates, Kuwait, Qatar and Oman, it reads the forecast for your country the evening before each outdoor session, looks at the time of day you train, tells you when a session is better done indoors, and adjusts the session for heat and dust. Outside these six countries the plan does not yet read your local forecast, so tell the coach in the chat when a day will be hot and it will adjust the session with the same heat rules.</p></div>
-    <div data-lang="ar" dir="rtl" lang="ar"><p class="eyebrow">الاسم</p><h2>لماذا سُمّي المنهج العربي</h2><p>الجزيرة العربية تعني الحر والرطوبة والصحراء عند مستوى سطح البحر. أما المنهج النرويجي المعروف فقد نشأ في مناخ بارد ومعسكرات على المرتفعات، ويضبط شدة التدريب بقياس اللاكتات وحصص العتبة. والمنهج العربي يبدأ من المكان الذي تعيش فيه، ويسأل كيف تستعد لسباقك جيدا في الظروف المتاحة لك.</p><p>لذلك تعرف خطتك المكان الذي تتدرب فيه. فللرياضيين في البحرين والسعودية والإمارات والكويت وقطر وعُمان، تقرأ الخطة توقعات الطقس في بلدك مساء اليوم الذي يسبق كل حصة في الخارج، وتنظر إلى الوقت الذي تتدرب فيه من اليوم، وتخبرك متى يكون أداء الحصة في مكان مغلق أفضل، وتعدّل الحصة بحسب الحرارة والغبار. أما خارج هذه الدول الست فلا تقرأ الخطة توقعات الطقس المحلية بعد، لذلك أخبر المدرب في المحادثة إذا كان اليوم سيكون حارا، فيعدّل الحصة وفق قواعد الحرارة نفسها.</p></div>
-  </div></div>
 
   <div class="section tight" id="sports"><div class="ck-wrap">
     <div data-lang="en"><p class="eyebrow">Swim, bike and run</p><h2>How the plan treats each sport</h2><div class="sportgrid"><div class="sportcard"><div class="sh"><span class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6FB7E9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17.5" cy="6.5" r="2"/><path d="M3.5 12.5 C 7 8.5, 11 8, 14.5 10.5 L 17 9"/><path d="M2 16.5 q 2.5 -2 5 0 t 5 0 t 5 0 t 5 0"/><path d="M2 20.5 q 2.5 -2 5 0 t 5 0 t 5 0 t 5 0"/></svg></span><h3>Swim</h3></div><p>Swim sessions fall on your preferred swim days, and open water sessions are checked against the forecast sea temperature for that day.</p><div class="sz"><svg class="zones" viewBox="0 0 600 45" preserveAspectRatio="none" role="img" aria-label="Threshold repeats, 10 x 200 m" height="45"><rect x="0.5" y="35.2" width="101.7" height="8.8" rx="1.5" fill="#858E9B"/><rect x="103.4" y="26.4" width="67.4" height="17.6" rx="1.5" fill="#5B6472"/><rect x="171.9" y="8.8" width="27.9" height="35.2" rx="1.5" fill="#8A5A00"/><rect x="201.1" y="35.2" width="3.9" height="8.8" rx="1.5" fill="#858E9B"/><rect x="206.2" y="8.8" width="27.9" height="35.2" rx="1.5" fill="#8A5A00"/><rect x="235.4" y="35.2" width="3.9" height="8.8" rx="1.5" fill="#858E9B"/><rect x="240.5" y="8.8" width="27.9" height="35.2" rx="1.5" fill="#8A5A00"/><rect x="269.6" y="35.2" width="3.9" height="8.8" rx="1.5" fill="#858E9B"/><rect x="274.8" y="8.8" width="27.9" height="35.2" rx="1.5" fill="#8A5A00"/><rect x="303.9" y="35.2" width="3.9" height="8.8" rx="1.5" fill="#858E9B"/><rect x="309.1" y="8.8" width="27.9" height="35.2" rx="1.5" fill="#8A5A00"/><rect x="338.2" y="35.2" width="3.9" height="8.8" rx="1.5" fill="#858E9B"/><rect x="343.4" y="8.8" width="27.9" height="35.2" rx="1.5" fill="#8A5A00"/><rect x="372.5" y="35.2" width="3.9" height="8.8" rx="1.5" fill="#858E9B"/><rect x="377.6" y="8.8" width="27.9" height="35.2" rx="1.5" fill="#8A5A00"/><rect x="406.8" y="35.2" width="3.9" height="8.8" rx="1.5" fill="#858E9B"/><rect x="411.9" y="8.8" width="27.9" height="35.2" rx="1.5" fill="#8A5A00"/><rect x="441.1" y="35.2" width="3.9" height="8.8" rx="1.5" fill="#858E9B"/><rect x="446.2" y="8.8" width="27.9" height="35.2" rx="1.5" fill="#8A5A00"/><rect x="475.4" y="35.2" width="3.9" height="8.8" rx="1.5" fill="#858E9B"/><rect x="480.5" y="8.8" width="27.9" height="35.2" rx="1.5" fill="#8A5A00"/><rect x="509.6" y="35.2" width="3.9" height="8.8" rx="1.5" fill="#858E9B"/><rect x="514.8" y="35.2" width="84.5" height="8.8" rx="1.5" fill="#858E9B"/><line x1="0" y1="44.5" x2="600" y2="44.5" stroke="#E5DED2" stroke-width="1"/></svg><span>Threshold repeats, 10 x 200 m</span></div></div><div class="sportcard"><div class="sh"><span class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8BD3A0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5 L9.5 10 L11.5 16.5 Z M9.5 10 L16 10 L11.5 16.5 M16 10 L18.5 16.5 M9.5 10 L9 8 M7.5 8 H10.5 M16 10 L15.4 7.5 H18"/></svg></span><h3>Bike</h3></div><p>Threshold intervals on the bike stay within two blocks of 20 minutes, and when the heat stays high the rides move onto an indoor trainer.</p><div class="sz"><svg class="zones" viewBox="0 0 600 45" preserveAspectRatio="none" role="img" aria-label="Threshold, 2 x 20 min" height="45"><rect x="0.5" y="26.4" width="127.4" height="17.6" rx="1.5" fill="#5B6472"/><rect x="129.1" y="8.8" width="170.2" height="35.2" rx="1.5" fill="#8A5A00"/><rect x="300.5" y="35.2" width="41.7" height="8.8" rx="1.5" fill="#858E9B"/><rect x="343.4" y="8.8" width="170.2" height="35.2" rx="1.5" fill="#8A5A00"/><rect x="514.8" y="35.2" width="84.5" height="8.8" rx="1.5" fill="#858E9B"/><line x1="0" y1="44.5" x2="600" y2="44.5" stroke="#E5DED2" stroke-width="1"/></svg><span>Threshold, 2 x 20 min</span></div></div><div class="sportcard"><div class="sh"><span class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E2A93B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15.5" cy="4.5" r="2"/><path d="M14 8 L11.5 13.5 M14 8 L10.5 9.8 L8.6 12.4 M14 8 L16.6 10.6 L19.6 10.2 M11.5 13.5 L15 16.2 L14 21 M11.5 13.5 L8.8 17.6 L4.8 18.4"/></svg></span><h3>Run</h3></div><p>Your weekly running time rises by no more than 10%, and athletes with less than a year of training get no intervals in their first four weeks.</p><div class="sz"><svg class="zones" viewBox="0 0 600 45" preserveAspectRatio="none" role="img" aria-label="Intervals, 5 x 1 km" height="45"><rect x="0.5" y="35.2" width="122.9" height="8.8" rx="1.5" fill="#858E9B"/><rect x="124.6" y="26.4" width="29.8" height="17.6" rx="1.5" fill="#5B6472"/><rect x="155.7" y="8.8" width="40.2" height="35.2" rx="1.5" fill="#8A5A00"/><rect x="197.1" y="35.2" width="19.5" height="8.8" rx="1.5" fill="#858E9B"/><rect x="217.7" y="8.8" width="40.2" height="35.2" rx="1.5" fill="#8A5A00"/><rect x="259.1" y="35.2" width="19.5" height="8.8" rx="1.5" fill="#858E9B"/><rect x="279.8" y="8.8" width="40.2" height="35.2" rx="1.5" fill="#8A5A00"/><rect x="321.2" y="35.2" width="19.5" height="8.8" rx="1.5" fill="#858E9B"/><rect x="341.9" y="8.8" width="40.2" height="35.2" rx="1.5" fill="#8A5A00"/><rect x="383.3" y="35.2" width="19.5" height="8.8" rx="1.5" fill="#858E9B"/><rect x="403.9" y="8.8" width="40.2" height="35.2" rx="1.5" fill="#8A5A00"/><rect x="445.3" y="35.2" width="19.5" height="8.8" rx="1.5" fill="#858E9B"/><rect x="466.0" y="35.2" width="133.3" height="8.8" rx="1.5" fill="#858E9B"/><line x1="0" y1="44.5" x2="600" y2="44.5" stroke="#E5DED2" stroke-width="1"/></svg><span>Intervals, 5 x 1 km</span></div></div></div></div>
@@ -1688,6 +1713,6 @@ html[lang="ar"] .wkbody p,html[lang="ar"] .pgbody p,html[lang="ar"] .topblock p{
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261210a"></script>
+<script src="coach.js?v=20261210b"></script>
 </body>
 </html>
