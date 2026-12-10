@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261210f", // must match /version.json; a different published build shows the reload prompt
+  build: "20261210g", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -322,6 +322,13 @@ function hm(min){
   return h ? (h + " h " + mm) : (m + " " + t("min"));
 }
 function sep(){ return LANG === "ar" ? "، " : ", "; }
+// A day and month such as 4 Dec (Arabic: ٤ ديسمبر, digits converted by the page's Arabic digit pass), for chart labels.
+function dayMonth(s){
+  try{
+    var mo = new Intl.DateTimeFormat(LANG === "ar" ? "ar-BH-u-nu-latn" : "en-GB",{month: LANG === "ar" ? "long" : "short", timeZone:"UTC"}).format(new Date(s + "T00:00:00Z"));
+    return Number(s.slice(8,10)) + " " + mo;
+  }catch(e){ return s.slice(5); }
+}
 // A short date such as Mon 7 Dec (Arabic: الاثنين ٧ ديسمبر, digits converted by the page's Arabic digit pass).
 function shortDate(s){
   try{
@@ -816,9 +823,10 @@ function drawChart(weeks){
   var max = Math.max.apply(null, weeks.map(function(w){ return w.minutes; }).concat([1]));
   var svg = '<svg viewBox="0 0 640 200" role="img" aria-label="' + t("chartH") + '"><line x1="40" y1="170" x2="630" y2="170" stroke="#D9D0C2" stroke-width="1"/>';
   weeks.forEach(function(w, i){
-    var h = Math.round(w.minutes / max * 140), x = 60 + (LANG === "ar" ? weeks.length - 1 - i : i) * 72; // Arabic runs right to left
+    // Arabic runs right to left: the oldest week sits at the right edge and the newest at the left end (final audit, 10 December 2026).
+    var h = Math.round(w.minutes / max * 140), x = LANG === "ar" ? 570 - i * 72 : 60 + i * 72;
     svg += '<rect x="' + x + '" y="' + (170 - h) + '" rx="6" width="44" height="' + h + '" fill="' + (w.recovery ? "#858E9B" : "#0F1B2D") + '"/>';
-    svg += '<text x="' + (x + 22) + '" y="190" font-family="Readex Pro, sans-serif" font-size="13" fill="#5B6472" text-anchor="middle">' + w.week_start.slice(5) + '</text>';
+    svg += '<text x="' + (x + 22) + '" y="190" font-family="Readex Pro, sans-serif" font-size="13" fill="#5B6472" text-anchor="middle">' + dayMonth(w.week_start) + '</text>';
   });
   $("chartSvg").innerHTML = svg + "</svg>"; $("loadChart").hidden = false;
 }
@@ -1670,11 +1678,12 @@ async function drawPrediction(){
   if(!pr) return;
   c.appendChild(el("p",{cls:"micro", text:L("Race time estimate", "الزمن المتوقع للسباق")}));
   if(pr.mid_s){
-    c.appendChild(el("h3",{dir:"ltr", text:mmss(pr.low_s) + " to " + mmss(pr.high_s)}));
+    // Arabic shows the range in Arabic words with Arabic-Indic digits; each time is isolated so it keeps its order (final audit, 10 December 2026).
+    c.appendChild(LANG === "ar" ? el("h3",{text:"\u2066" + mmss(pr.low_s) + "\u2069 إلى \u2066" + mmss(pr.high_s) + "\u2069"}) : el("h3",{dir:"ltr", text:mmss(pr.low_s) + " to " + mmss(pr.high_s)}));
     c.appendChild(el("p",{text:L("An estimate from your recent results and training, not a target. It assumes a cool, flat course.", "تقدير مبني على نتائجك وتدريبك الأخير، وليس هدفا، ويفترض مسارا مستويا وجوا معتدلا.")}));
     if(pr.heat_low_s) c.appendChild(el("p",{text:L("With the race-day forecast (WBGT about " + pr.heat_wbgt + " degrees): " + mmss(pr.heat_low_s) + " to " + mmss(pr.heat_high_s) + ".", "مع توقعات طقس يوم السباق (مؤشر الحرارة الرطبة حوالي " + pr.heat_wbgt + " درجة): من " + mmss(pr.heat_low_s) + " إلى " + mmss(pr.heat_high_s) + ".")}));
     var h = (pr.history || []).slice(-8);
-    if(h.length > 1) c.appendChild(el("p",{cls:"note", dir:"ltr", text:h.map(function(x){ return x.day.slice(5) + " " + mmss(x.mid_s); }).join("   ")}));
+    if(h.length > 1) c.appendChild(LANG === "ar" ? el("p",{cls:"note", text:h.map(function(x){ return dayMonth(x.day) + " \u2066" + mmss(x.mid_s) + "\u2069"; }).join("، ")}) : el("p",{cls:"note", dir:"ltr", text:h.map(function(x){ return dayMonth(x.day) + " " + mmss(x.mid_s); }).join("   ")}));
   } else {
     var why = {triathlon:L("There is no finish time estimate for triathlon, because no tested method predicts it well. Your race plan gives targets for each discipline instead.", "لا نقدم زمنا متوقعا للترايثلون لعدم وجود طريقة مجربة تتنبأ به بدقة، وتعطيك خطة السباق أهدافا لكل رياضة بدلا من ذلك."), result:L("Add a race from the last eight weeks or a 30 minute running test in your profile to see an estimate.", "أضف سباقا من الأسابيع الثمانية الأخيرة أو اختبار جري لمدة 30 دقيقة في ملفك لترى التقدير."), four_weeks:L("A marathon estimate needs four weeks of training data. It will appear once that is in.", "يحتاج تقدير الماراثون إلى أربعة أسابيع من بيانات التدريب، وسيظهر عند توفرها."), ultra:L("There is no finish time estimate for ultramarathons, because no tested method predicts one well from training data. Your race plan gives effort, fuel and fluid targets instead.", "لا نقدم زمنا متوقعا لسباقات الألترا ماراثون لعدم وجود طريقة مجربة تتنبأ به بدقة من بيانات التدريب، وتعطيك خطة السباق أهدافا للجهد والوقود والسوائل بدلا من ذلك.")}[pr.missing];
     if(!why) return;
