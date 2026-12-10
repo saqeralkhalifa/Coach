@@ -1,12 +1,12 @@
 # Build in progress: do not change this code from another project
 
-From 26 November 2026 to 1 April 2027 the Arabian Method AI Coach is being rebuilt in weekly steps from Dr. Saqer AlKhalifa's claude.ai Training project, at his request.
+From 26 November 2026, with the last step planned for 25 February 2027, the Arabian Method AI Coach is being rebuilt in weekly steps from Dr. Saqer AlKhalifa's claude.ai Training project, at his request.
 
 During this period, do not change the website files in this repository or the edge functions in the Supabase project ai-coach (rptntnofsuozxnmtzulk) from any other project or session, including the AI Coach project. Two sessions editing the same code overwrite each other's work.
 
 If a change is needed, ask for it in the Training project. The method and the record of each step are in the Training project docs claude/arabian-method-coaching-spec.md and claude/ai-coach-build-log.md.
 
-This note is removed when the last step of the build, set for 1 April 2027, is done. On 10 December 2026 the game layer steps G1 to G4 were placed before the remaining steps, which moved the end of the build four weeks later.
+This note stays until the last step of the build is done, whatever the date; that step is planned for 25 February 2027 by the release schedule Dr. Saqer set on 10 December 2026 at 18:56 Bahrain, which names the one row each run may build. On 10 December 2026 the game layer steps G1 to G4 were placed before the remaining steps.
 
 ## Changes made outside the build on 8 December 2026
 
@@ -104,9 +104,21 @@ At Dr. Saqer's request of 13:32 Bahrain, a public page "What is new" (ما ال�
 - announce-email was not touched by the build; the AI Coach project deploys v10 with the sentence about groups and the link to #new (see the announce-email line above).
 - No sitemap entry, because a #new address is the same document as the home page for search engines.
 
-## Step T1, first plan by conversation (live 10 December 2026, website build 20261210k, coach-chat v13)
+## Step T1, first plan by conversation (live 10 December 2026, website build 20261210k, coach-chat v13; partly done until its acceptance test passes)
 
 - One first screen after email confirmation: the #setup view now opens a conversation with the coach (CONFIG.t1 in coach.js is a kill switch; false shows only the short form). coach-chat with body { start: true } adds the fixed opening question (SETUP_OPEN, no model call) only while the profile is not finished and the athlete has no coach message. "I prefer a short form" shows the stepped five question form on the same screen, and a link there returns to the conversation. The setup reminder email still points to #setup.
 - The coach asks one or two questions at a time, works the answers out from free text in English or Arabic, shows a short summary to confirm and saves it in one update_profile call. update_profile gains injury_note, saved to profiles.injuries, which weekly-plans and starter-plans never send to the model (they send only whether a note exists). Current pain goes to report_health_concern as before.
 - A finished profile still fires the on_profile_onboard trigger (starter-plans onboard replace, and weekly-plans on Wednesday and Thursday). The new job coach-fast-first-plan (every two minutes, function fast_first_plans, migration t1_fast_first_plan) collects a batch still open from the last six hours and approves a first plan that passed the checker, skipping minutes 4 to 6 beside the hourly collect-plans call, so a first week appears in a few minutes instead of up to two hours. The setup screen polls for the approved week every 15 seconds and opens My week.
 - coach-chat v13 and coach-nudge v8 (10 December 2026, about 16:20 Bahrain, source fn-applied/coach-nudge-v8.ts) carry whatsNewContext (extra item 6); keep it when the two functions are merged onto shared code.
+
+## T1 fixes (10 December 2026, evening run of the release schedule, website build 20261210l)
+
+T1 is partly done, not done, until the AI Coach project records its acceptance test as passed in both languages (a test athlete reaches a visible approved first week in under five minutes).
+- weekly-plans v21, rules version 2026-12-10-t1fix (rules record first_week, source: Dr. Saqer's decision of 30 November 2026 in the AI Coach doc claude/Arabian_Method_Starter_Plans_2026-11-30.md): when an athlete has no earlier approved full plan, hard_sessions_max is at most 1 on any day of the week. A starter week (at most three easy runs of up to 35 minutes and nothing else) does not count as a full plan (helper hadFullPlanBefore). Rule 2.6 still applies on top. A first full week has no "Why this week changed" part. The prompt states the run work caps the checker in collect-plans applies (rule 2.5: threshold work at most 10 percent of the week's running with a floor of 20 minutes; interval 8 percent and repetition 5 percent, floor 6). The checker itself was not changed.
+- starter-plans v4: the same run work caps in the prompt; rules version 2026-12-10-t1fix.
+- coach-chat v14: the same first week cap in its copy of the week rules; the setup conversation places a years of training answer between bands (about two years is one to two years; two and a half or almost three is asked once), writes the band it will save in the summary, asks about a race in the last four weeks before the summary, and says the first week usually appears on My week in a few minutes.
+- coach-nudge: the same first week cap is written as fn-pending/coach-nudge-v9.ts for the AI Coach project to deploy (verify_jwt true); live coach-nudge is still v8 until then.
+- Database: migration t1fix_plan_waiting adds my_plan_waiting(), which tells a signed in athlete only the week start of their own plan that waits for approval.
+- Website: when the ten minute wait on the setup screen ends with no approved week, or a first week waits for approval, the setup screen and My week say that Dr. Saqer AlKhalifa checks some first weeks himself and that the week appears once he has approved it (HELD_EN, HELD_AR in coach.js); "still writing" is gone. The coach note on My week shows Arabic-Indic digits in Arabic, and the Arabic years labels read من ٣ إلى ٥ سنوات and أكثر من ٥ سنوات. The week email carries no coach note and already converts Arabic digits, so daily was not changed.
+- Acceptance part of this run passed: a test profile with one to two years of training, finished on Thursday 10 December 2026 at 19:32 Bahrain, got an approved first week at 19:36 with one hard session and no open checker flag, without Dr. Saqer. Deleting that test user stopped on an approval prompt; if auth user 63264749-019c-43df-bbe9-e3dfa5559107 (t1fix-test-20261210@example.invalid) still exists, the AI Coach project deletes it.
+- Next row of the release schedule: Saturday 12 December 2026, small look fixes. Friday 11 December 2026 has no run and no changes.
