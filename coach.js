@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261210h", // must match /version.json; a different published build shows the reload prompt
+  build: "20261210i", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -31,7 +31,7 @@ var RECOVERY_TOKENS = (function(){
   return q.get("access_token") && q.get("refresh_token") ? { access_token:q.get("access_token"), refresh_token:q.get("refresh_token") } : null;
 })();
 var sb = LIVE && window.supabase ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey) : null;
-var FLAGS = { city:false, g2:false, g3:false, g4:false }; // read from the table feature_flags at start (step G2, 10 December 2026)
+var FLAGS = { city:false, g2:false, g3:false, g4:false, g4_open:false }; // read from the table feature_flags at start (step G2, 10 December 2026)
 var PROG = null;       // progress_summary of the signed in athlete while G2 is on
 
 /* ---------- language ---------- */
@@ -1712,7 +1712,7 @@ async function drawRacePlanCard(){
    Thursday has ended). Badges are a small fixed set and are never taken away; a race medal follows a yes to "did you finish".
    The city field and the city notice appear once the table feature_flags exists, which the same migration creates. */
 async function loadFlags(){
-  if(!sb){ FLAGS = { city:true, g2:!!CONFIG.g2, g3:!!CONFIG.g3, g4:!!CONFIG.g4 }; }
+  if(!sb){ FLAGS = { city:true, g2:!!CONFIG.g2, g3:!!CONFIG.g3, g4:!!CONFIG.g4, g4_open:true }; }
   else {
     try{ var r = await sb.from("feature_flags").select("name,enabled"); if(!r.error){ FLAGS.city = true; (r.data || []).forEach(function(f){ FLAGS[f.name] = !!f.enabled; }); } }catch(e){}
   }
@@ -1912,8 +1912,13 @@ function drawRoad(){
    it chooses to join with its own consent. Members see each other's first name, level, founding number and whether each kept the
    current week, and nothing else; the database function group_view returns only those fields and only for groups the caller
    joined. A week not kept shows nothing, never a mark. One kudos a week goes to a member who kept their week. Challenges compare
-   groups only on the share of members who kept every week. */
-var G4_CONSENT = "g4-draft-2026-12-10";
+   groups only on the share of members who kept every week. Approved by Dr. Saqer AlKhalifa on 10 December 2026 with these design
+   points: the challenge between groups shows first, the members second and kudos last; at most ten members a group; nothing shows
+   pace, distance, time, a rank of members or a mark for a week not kept. */
+var G4_CONSENT = "g4-2026-12-10"; // consent text approved by Dr. Saqer AlKhalifa on 10 December 2026
+var G4_MAX = 10; // a group holds at most ten members (10 December 2026)
+// Staged start: until the row feature_flags g4_open is on, only an admin creates a group; then any athlete with a finished profile.
+function g4CanCreate(){ return !sb || !!STATE.admin || (!!FLAGS.g4_open && !isBasicProfile()); }
 function g4On(){ return !!CONFIG.g4 && !!FLAGS.g4; }
 function g4Code(){
   try{ var q = new URLSearchParams(location.search).get("group"); if(q && /^[a-z0-9]{10}$/i.test(q)){ localStorage.setItem("am-group", q.toLowerCase()); return q.toLowerCase(); } }catch(e){}
@@ -1932,7 +1937,7 @@ function g4Err(m){
   var map = { not_signed_in:L("Please sign in again, then try once more.", "يرجى تسجيل الدخول مرة أخرى ثم المحاولة من جديد."),
     groups_off:L("Groups are not open yet.", "المجموعات غير متاحة بعد."), no_such_group:L("We could not find that group. Check the link.", "لم نجد هذه المجموعة. تحقق من الرابط."),
     kudos_used:L("You have already sent this week's kudos.", "أرسلت تحية هذا الأسبوع من قبل."), week_not_kept:L("Kudos go to a member whose week is kept.", "تُرسل التحية لعضو أسبوعه مكتمل."),
-    group_full:L("This group is full.", "هذه المجموعة ممتلئة."), too_many_groups:L("You can coach up to five groups.", "يمكنك تدريب خمس مجموعات على الأكثر."),
+    group_full:L("This group is full. A group holds at most ten members.", "هذه المجموعة ممتلئة. تضم المجموعة عشرة أعضاء على الأكثر."), create_closed:L("Groups are created by invitation for now.", "يقتصر إنشاء المجموعات حاليا على الدعوة."), too_many_groups:L("You can coach up to five groups.", "يمكنك تدريب خمس مجموعات على الأكثر."),
     coach_only:L("Only the group's coach can do this.", "هذا متاح لمدرب المجموعة فقط.") };
   var k = Object.keys(map).find(function(x){ return String(m || "").indexOf(x) >= 0; });
   return k ? map[k] : t("eNet");
@@ -1960,28 +1965,48 @@ async function drawGroups(){
   c.appendChild(el("h3",{text:L("Groups", "المجموعات")}));
   // An invitation link opened earlier: show the group's name and the consent choice before anything is shared.
   if(code){
-    var pv = sb ? (await sb.rpc("group_preview", { p_code:code })).data : { name:"Riffa Runners", members:9, joined:false };
+    var pv = sb ? (await sb.rpc("group_preview", { p_code:code })).data : { name:"Riffa Runners", members:9, joined:false, full:false };
     if(pv && pv.joined) g4Forget();
     else if(pv){
       var jc = el("div",{cls:"card"});
-      jc.appendChild(el("p",{text:L("You were invited to join " , "دُعيت للانضمام إلى ") + "⁨" + pv.name + "⁩" + L(", a group of " + pv.members + " members.", "، وهي مجموعة من " + arD(pv.members) + " أعضاء.")}));
-      jc.appendChild(g4ConsentBox("gJoinOk"));
-      var jb = el("button",{cls:"btn", type:"button", text:L("Join the group", "انضم إلى المجموعة")}), nb = el("button",{cls:"btn ghost", type:"button", text:L("Not now", "ليس الآن")});
-      jb.addEventListener("click", async function(){ if(!$("gJoinOk").checked){ banner(L("Please tick the box to agree first.", "يرجى وضع علامة في المربع للموافقة أولا.")); return; } var r = await g4Rpc("group_join", { p_code:code, p_consent:G4_CONSENT }); if(!r.error){ g4Forget(); drawGroups(); } });
+      jc.appendChild(el("p",{text:L("You were invited to join " , "دُعيت للانضمام إلى ") + "⁨" + pv.name + "⁩" + L(", a group of " + pv.members + " of " + G4_MAX + " members.", "، وفيها " + arD(pv.members) + " من " + arD(G4_MAX) + " أعضاء.")}));
+      var nb = el("button",{cls:"btn ghost", type:"button", text:L("Not now", "ليس الآن")});
       nb.addEventListener("click", function(){ g4Forget(); jc.remove(); });
-      jc.appendChild(el("div",{cls:"row"},[jb, nb])); c.appendChild(jc);
+      if(pv.full || pv.members >= G4_MAX){
+        jc.appendChild(el("p",{cls:"note", text:L("This group is full. A group holds at most ten members.", "هذه المجموعة ممتلئة. تضم المجموعة عشرة أعضاء على الأكثر.")}));
+        nb.textContent = L("Close", "إغلاق");
+        jc.appendChild(el("div",{cls:"row"},[nb]));
+      } else {
+        jc.appendChild(g4ConsentBox("gJoinOk"));
+        var jb = el("button",{cls:"btn", type:"button", text:L("Join the group", "انضم إلى المجموعة")});
+        jb.addEventListener("click", async function(){ if(!$("gJoinOk").checked){ banner(L("Please tick the box to agree first.", "يرجى وضع علامة في المربع للموافقة أولا.")); return; } var r = await g4Rpc("group_join", { p_code:code, p_consent:G4_CONSENT }); if(!r.error){ g4Forget(); drawGroups(); } });
+        jc.appendChild(el("div",{cls:"row"},[jb, nb]));
+      }
+      c.appendChild(jc);
     } else g4Forget();
   }
-  if(!groups.length) c.appendChild(el("p",{cls:"lead", text:L("A coach or club captain can create a group and share its link. Members see each other's first name, level and kept week, and nothing about health or pace.", "يمكن للمدرب أو قائد النادي إنشاء مجموعة ومشاركة رابطها. يرى الأعضاء الاسم الأول والمستوى والأسبوع المكتمل لبعضهم، ولا شيء عن الصحة أو السرعة.")}));
+  if(!groups.length) c.appendChild(el("p",{cls:"lead", text:L("A coach or club captain can create a group of up to ten members and share its link. Members see each other's first name, level and kept week, and nothing about health or pace.", "يمكن للمدرب أو قائد النادي إنشاء مجموعة تضم عشرة أعضاء على الأكثر ومشاركة رابطها. يرى الأعضاء الاسم الأول والمستوى والأسبوع المكتمل لبعضهم، ولا شيء عن الصحة أو السرعة.")}));
+  // 1. The challenge between groups comes first: each group's share of members who kept every week.
+  if(chal.length){
+    c.appendChild(el("h4",{text:L("Challenges", "التحديات")}));
+    chal.forEach(function(ch){
+      c.appendChild(el("p",{cls:"note", text:L(ch.name_en, ch.name_ar) + sep() + fmtDate(ch.starts) + L(" to ", " إلى ") + fmtDate(ch.ends) + L(". The share of members who kept every week.", ". نسبة الأعضاء الذين أكملوا كل أسبوع.")}));
+      var ul = el("ul",{cls:"glist gchal"});
+      (ch.groups || []).forEach(function(gr){ ul.appendChild(el("li",{},[el("div",{cls:"gwho"},[el("div",{cls:"gname"},[el("bdi",{text:gr.name})])]), el("span",{cls:"gshare", text: LANG === "ar" ? "٪" + arD(gr.share) : gr.share + "%"})])); });
+      c.appendChild(ul);
+    });
+  }
   groups.forEach(function(g){
+    var n = (g.members || []).length;
     c.appendChild(el("h4",{text:g.name}));
+    c.appendChild(el("p",{cls:"gmeta", text:L(n + " of " + G4_MAX + " members", arD(n) + " من " + arD(G4_MAX) + " أعضاء") + (n >= G4_MAX ? L(". The group is full.", ". المجموعة ممتلئة.") : "")}));
     if(g.coach && g.join_code){
       var link = "https://arabianmethod.com/?group=" + g.join_code + "#progress", cp = el("button",{cls:"btn ghost", type:"button", text:L("Copy link", "انسخ الرابط")});
       cp.addEventListener("click", function(){ try{ navigator.clipboard.writeText(link); banner(L("Link copied.", "نُسخ الرابط.")); }catch(e){} });
       c.appendChild(el("div",{cls:"glink"},[el("span",{text:L("You coach this group. Its link:", "أنت مدرب هذه المجموعة. رابطها:")}), el("code",{text:link}), cp]));
     }
-    if(g.kudos_received > 0) c.appendChild(el("p",{cls:"note", text:L("You received kudos this week.", "وصلتك تحية هذا الأسبوع.")}));
-    var ul = el("ul",{cls:"glist"});
+    // 2. The members: first name, level, founding number and the tick for a kept week. No rank, and nothing for a week not kept.
+    var ul = el("ul",{cls:"glist"}), kept = [];
     (g.members || []).forEach(function(m){
       var nm = m.me ? L("You", "أنت") : (m.first_name || L("Member", "عضو"));
       var meta = [];
@@ -1991,13 +2016,24 @@ async function drawGroups(){
       if(meta.length) who.appendChild(el("div",{cls:"gmeta", text:meta.join(sep())}));
       var li = el("li",{},[who]);
       if(m.kept_week){ var k = el("span",{cls:"gkept"}); k.innerHTML = TICK; k.appendChild(el("span",{text:L("Week kept", "أسبوع مكتمل")})); li.appendChild(k); }
-      if(!m.me && m.kept_week && m.uid){
-        if(g.kudos_sent_to === m.uid) li.appendChild(el("span",{cls:"gmeta", text:L("Kudos sent", "أُرسلت التحية")}));
-        else if(!g.kudos_sent){ var kb = el("button",{cls:"btn ghost", type:"button", text:L("Send kudos", "أرسل تحية")}); kb.addEventListener("click", async function(){ var r = await g4Rpc("send_kudos", { p_group:g.id, p_to:m.uid }); if(!r.error) drawGroups(); }); li.appendChild(kb); }
-      }
+      if(!m.me && m.kept_week && m.uid) kept.push({ uid:m.uid, name:m.first_name || L("Member", "عضو") });
       ul.appendChild(li);
     });
     c.appendChild(ul);
+    // 3. Kudos last: one a week, to a member whose week is kept.
+    if(g.kudos_received > 0 || kept.length){
+      var kd = el("div",{cls:"gkudos"},[el("h5",{text:L("Kudos", "التحية")})]);
+      if(g.kudos_received > 0) kd.appendChild(el("p",{cls:"note", text:L("You received kudos this week.", "وصلتك تحية هذا الأسبوع.")}));
+      var sentTo = kept.find(function(x){ return x.uid === g.kudos_sent_to; });
+      if(sentTo) kd.appendChild(el("p",{cls:"gmeta"},[L("Kudos sent to ", "أُرسلت التحية إلى "), el("bdi",{text:sentTo.name}), "."]));
+      else if(!g.kudos_sent && kept.length){
+        kd.appendChild(el("p",{cls:"gmeta", text:L("You can send one kudos a week to a member whose week is kept.", "يمكنك إرسال تحية واحدة في الأسبوع لعضو أسبوعه مكتمل.")}));
+        var kr = el("div",{cls:"row"});
+        kept.forEach(function(x){ var kb = el("button",{cls:"btn ghost", type:"button"},[L("Kudos to ", "تحية إلى "), el("bdi",{text:x.name})]); kb.addEventListener("click", async function(){ var r = await g4Rpc("send_kudos", { p_group:g.id, p_to:x.uid }); if(!r.error) drawGroups(); }); kr.appendChild(kb); });
+        kd.appendChild(kr);
+      }
+      c.appendChild(kd);
+    }
     var acts = el("div",{cls:"row"});
     if(g.coach){
       var di = el("input",{type:"text", maxlength:"80", placeholder:L("Link of the other group", "رابط المجموعة الأخرى"), "aria-label":L("Link of the other group", "رابط المجموعة الأخرى")});
@@ -2010,22 +2046,16 @@ async function drawGroups(){
     lb.addEventListener("click", async function(){ if(!confirm(g.coach ? L("Close this group for everyone?", "إغلاق هذه المجموعة للجميع؟") : L("Leave this group?", "مغادرة هذه المجموعة؟"))) return; var r = await g4Rpc("group_leave", { p_group:g.id }); if(!r.error) drawGroups(); });
     acts.appendChild(lb); c.appendChild(acts);
   });
-  if(chal.length){
-    c.appendChild(el("h4",{text:L("Challenges", "التحديات")}));
-    chal.forEach(function(ch){
-      c.appendChild(el("p",{cls:"note", text:L(ch.name_en, ch.name_ar) + sep() + fmtDate(ch.starts) + L(" to ", " إلى ") + fmtDate(ch.ends) + L(". The share of members who kept every week.", ". نسبة الأعضاء الذين أكملوا كل أسبوع.")}));
-      var ul = el("ul",{cls:"glist gchal"});
-      (ch.groups || []).forEach(function(gr){ ul.appendChild(el("li",{},[el("div",{cls:"gwho"},[el("div",{cls:"gname"},[el("bdi",{text:gr.name})])]), el("span",{cls:"gshare", text: LANG === "ar" ? "٪" + arD(gr.share) : gr.share + "%"})])); });
-      c.appendChild(ul);
-    });
+  // Create a group: an admin during the staged start, then any athlete with a finished profile once g4_open is on.
+  if(g4CanCreate()){
+    var det = el("details",{}), sum = el("summary",{text:L("Create a group", "أنشئ مجموعة")}); det.appendChild(sum);
+    det.appendChild(el("p",{cls:"gmeta", text:L("A group holds at most ten members.", "تضم المجموعة عشرة أعضاء على الأكثر.")}));
+    var ni = el("input",{type:"text", maxlength:"60", placeholder:L("Group name", "اسم المجموعة"), "aria-label":L("Group name", "اسم المجموعة")});
+    det.appendChild(ni); det.appendChild(g4ConsentBox("gNewOk"));
+    var cb2 = el("button",{cls:"btn", type:"button", text:L("Create the group", "أنشئ المجموعة")});
+    cb2.addEventListener("click", async function(){ if(String(ni.value).trim().length < 2){ banner(L("Please give the group a name.", "يرجى إعطاء المجموعة اسما.")); return; } if(!$("gNewOk").checked){ banner(L("Please tick the box to agree first.", "يرجى وضع علامة في المربع للموافقة أولا.")); return; } var r = await g4Rpc("group_create", { p_name:ni.value, p_consent:G4_CONSENT }); if(!r.error) drawGroups(); });
+    det.appendChild(cb2); c.appendChild(det);
   }
-  // Create a group: for a coach or a club captain. The creator joins as its coach, with the same consent.
-  var det = el("details",{}), sum = el("summary",{text:L("Create a group", "أنشئ مجموعة")}); det.appendChild(sum);
-  var ni = el("input",{type:"text", maxlength:"60", placeholder:L("Group name", "اسم المجموعة"), "aria-label":L("Group name", "اسم المجموعة")});
-  det.appendChild(ni); det.appendChild(g4ConsentBox("gNewOk"));
-  var cb2 = el("button",{cls:"btn", type:"button", text:L("Create the group", "أنشئ المجموعة")});
-  cb2.addEventListener("click", async function(){ if(String(ni.value).trim().length < 2){ banner(L("Please give the group a name.", "يرجى إعطاء المجموعة اسما.")); return; } if(!$("gNewOk").checked){ banner(L("Please tick the box to agree first.", "يرجى وضع علامة في المربع للموافقة أولا.")); return; } var r = await g4Rpc("group_create", { p_name:ni.value, p_consent:G4_CONSENT }); if(!r.error) drawGroups(); });
-  det.appendChild(cb2); c.appendChild(det);
   c.hidden = false;
 }
 /* b. The fitness test challenge in the notice slot, for an athlete with no test recorded. Tests stay optional (20 November 2026). */

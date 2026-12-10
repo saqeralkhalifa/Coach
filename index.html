@@ -745,6 +745,11 @@ html[lang="ar"] #recentList li .attrib{text-align:left;}
 .glist button{font-size:13px;padding:6px 12px;min-height:32px;}
 .glink{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;font-size:14px;}
 .glink code{background:#FFFFFF;border:1px solid #E5DED2;border-radius:8px;padding:6px 8px;font-size:13px;overflow-wrap:anywhere;direction:ltr;}
+.gkudos{margin:14px 0 6px;}
+.gkudos h5{margin:0 0 6px;font-size:14px;font-weight:600;}
+.gkudos .row{flex-wrap:wrap;gap:8px;}
+.gkudos button{font-size:13px;padding:6px 12px;min-height:32px;}
+#pgGroups > .gmeta{font-size:13px;color:var(--muted);margin:-4px 0 6px;}
 .gconsent{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.6;margin:10px 0;}
 .gconsent input{margin-top:4px;flex:0 0 auto;}
 .gchal li .gshare{font-weight:700;white-space:nowrap;}
@@ -1614,7 +1619,7 @@ html.citylive .capv{display:none;}
 <section class="legal" id="privacy-en" data-lang="en">
 <p class="eyebrow">Privacy notice</p>
 <h2>How Arabian Method handles your personal data</h2>
-<p class="note">Version 2026-12-10.</p>
+<p class="note">Version 2026-12-10 (2).</p>
 
 <h3>1. Who is responsible for your data</h3>
 <p>The data controller is Dr. Saqer AlKhalifa, an individual resident in the Kingdom of Bahrain, who runs Arabian Method (the Arabian Method service) at arabianmethod.com. For any question or request about your data, email <a href="mailto:contact@arabianmethod.com">contact@arabianmethod.com</a>. This notice is given under the Personal Data Protection Law, Law No. (30) of 2018, and the resolutions issued under it.</p>
@@ -1624,6 +1629,7 @@ html.citylive .capv{display:none;}
 <li><b>Account data:</b> your name, email address, country of residence and year of birth.</li>
 <li><b>Training profile:</b> your target race and date, your training days and preferred swim days, your years of training and weekly hours, the equipment you use, and any injury or health condition you choose to describe.</li>
 <li><b>Health and training data:</b> completed workouts (time, distance, heart rate and heart rate zones), sleep duration, resting heart rate, how you feel each day, any report of pain, illness, fever or warning symptoms, and the sessions you mark as done, with an effort rating from 1 to 10 when you give one. This is sensitive personal data under the law.</li>
+<li><b>Groups:</b> If you join a group, its members and its coach see your first name, your level, your founding member number and whether you kept the current week. They see nothing else about you, and you can leave the group at any time on your Progress page.</li>
 <li><b>Connection data:</b> if you connect Intervals.icu, your Intervals.icu athlete number and an access token that lets Arabian Method read your activities and wellness data and write planned sessions to your calendar.</li>
 <li><b>Coach conversations:</b> the messages you write or dictate to your coach, the coach's replies and messages it starts, preferences you tell it, and how sessions felt. If you use voice, your own browser or phone turns your speech into text (Google for Chrome, Apple for Safari, under their own terms); Arabian Method receives only the text, never the recording.</li> <li><b>Calendar busy times (optional):</b> if you connect a calendar, the private address you paste and, from it, only the start and end of busy periods for the next three weeks and whether a period looks like travel. Titles, places, people and notes are never stored.</li> <li><b>Ramadan setting (optional):</b> whether you fast in Ramadan, the start date you confirm and, if you fast on some days, which days. Because this can indicate your religion, it is sensitive personal data and is used only with your explicit consent.</li> <li><b>Heat setting (optional):</b> whether you are new to hot weather, the city you give for the forecast and its coordinates, and the forecast heat and dust for each outdoor session, worked out for that city or, if you give none, for your country's capital city. Your precise position, such as a GPS location, is never collected.</li> <li><b>Notification address:</b> if you turn on notifications, the technical address your browser or phone gives for delivering them.</li> <li><b>Payment records, if any:</b> membership is currently free, and no payments are collected. Where a payment record exists, it holds the payment method, amount, date and reference. Arabian Method does not receive or store card or bank account numbers.</li>
 <li><b>Fitness and race data:</b> test and race results you enter, the training zones and race time estimates calculated from them, your sweat rate test result (sweat rate, your weight at the test and its date), your strength, summer mode and race conditions settings, your race plans, and a short note written after each completed workout. Notes are written by the AI system from workout numbers only, never from your name or anything you write about your health.</li>
@@ -1670,7 +1676,7 @@ html.citylive .capv{display:none;}
 <section class="legal" id="privacy-ar" data-lang="ar" dir="rtl" lang="ar">
 <p class="eyebrow">إشعار الخصوصية</p>
 <h2>كيف يتعامل المنهج العربي مع بياناتك الشخصية</h2>
-<p class="note">إصدار ٢٠٢٦-١٢-١٠.</p>
+<p class="note">إصدار ٢٠٢٦-١٢-١٠ (٢).</p>
 
 <h3>١. المسؤول عن بياناتك</h3>
 <p>مدير البيانات هو د. صقر بن سلمان آل خليفة، وهو شخص طبيعي مقيم في مملكة البحرين، ويدير خدمة المنهج العربي على الموقع arabianmethod.com. لأي سؤال أو طلب يتعلق ببياناتك، راسلنا على <a href="mailto:contact@arabianmethod.com" dir="ltr">contact@arabianmethod.com</a>. يصدر هذا الإشعار وفقا لقانون حماية البيانات الشخصية الصادر بالقانون رقم (٣٠) لسنة ٢٠١٨ والقرارات الصادرة تنفيذا له.</p>
@@ -1680,6 +1686,7 @@ html.citylive .capv{display:none;}
 <li><b>بيانات الحساب:</b> الاسم والبريد الإلكتروني وبلد الإقامة وسنة الميلاد.</li>
 <li><b>ملف التدريب:</b> السباق المستهدف وتاريخه، وأيام التدريب وأيام السباحة المفضلة، وسنوات التدريب وساعاته الأسبوعية، والمعدات المستخدمة، وأي إصابة أو حالة صحية تختار ذكرها.</li>
 <li><b>البيانات الصحية وبيانات التدريب:</b> التمارين المكتملة (المدة والمسافة ونبض القلب ومناطق النبض)، ومدة النوم، ونبض الراحة، وشعورك اليومي، وأي بلاغ عن ألم أو مرض أو حمى أو أعراض تحذيرية، والحصص التي تسجلها على أنها تمت مع تقييم الجهد من ١ إلى ١٠ إذا أدخلته. وتعد هذه البيانات بيانات شخصية حساسة بموجب القانون.</li>
+<li><b>المجموعات:</b> إذا انضممت إلى مجموعة، يرى أعضاؤها ومدربها اسمك الأول ومستواك ورقمك بصفتك عضوا مؤسسا وما إذا كان أسبوعك الحالي مكتملا. ولا يرون شيئا آخر عنك، ويمكنك مغادرة المجموعة في أي وقت من صفحة التقدم.</li>
 <li><b>بيانات الربط:</b> إذا ربطت حسابك في Intervals.icu، يُحفظ رقم الرياضي لديه ورمز وصول يتيح للمدرب الذكي قراءة تمارينك وبيانات العافية وكتابة الحصص المخططة في تقويمك.</li>
 <li><b>محادثاتك مع المدرب:</b> الرسائل التي تكتبها لمدربك أو تمليها صوتيا، وردود المدرب والرسائل التي يبدأها، والتفضيلات التي تخبره بها، وشعورك في الحصص. وإذا استخدمت الصوت فإن متصفحك أو هاتفك هو الذي يحول كلامك إلى نص (Google في Chrome وApple في Safari وفق شروطهما)، ولا يتلقى المنهج العربي إلا النص، ولا يتلقى التسجيل الصوتي أبدا.</li> <li><b>أوقات الانشغال في تقويمك (اختياري):</b> إذا ربطت تقويما، يُحفظ العنوان الخاص الذي تلصقه، ولا يُستخرج منه إلا وقت بداية ونهاية فترات الانشغال خلال الأسابيع الثلاثة القادمة وما إذا كانت الفترة تبدو سفرا. ولا تُحفظ العناوين أو الأماكن أو الأشخاص أو الملاحظات أبدا.</li> <li><b>إعداد رمضان (اختياري):</b> ما إذا كنت تصوم رمضان، وتاريخ البداية الذي تؤكده، والأيام التي تصومها إن كنت تصوم بعض الأيام. ولأن هذا قد يدل على ديانتك فهو بيانات شخصية حساسة، ولا يُستخدم إلا بموافقتك الصريحة.</li> <li><b>إعداد الحرارة (اختياري):</b> ما إذا كنت جديدا على الطقس الحار، والمدينة التي تذكرها للتوقعات وإحداثياتها، والحرارة والغبار المتوقعان لكل حصة خارجية محسوبين لتلك المدينة، أو لعاصمة بلدك إن لم تذكر مدينة. ولا يُجمع موقعك الدقيق، مثل موقع GPS، أبدا.</li> <li><b>عنوان الإشعارات:</b> إذا فعّلت الإشعارات، العنوان التقني الذي يقدمه متصفحك أو هاتفك لإيصالها.</li> <li><b>سجلات المدفوعات إن وجدت:</b> الاشتراك مجاني حاليا، ولا تُحصَّل أي مدفوعات. وإن وُجد سجل لدفعة، فإنه يتضمن وسيلة الدفع والمبلغ والتاريخ والرقم المرجعي. لا يتلقى المنهج العربي أرقام البطاقات أو الحسابات البنكية ولا يحفظها.</li>
 <li><b>بيانات اللياقة والسباقات:</b> نتائج الاختبارات والسباقات التي تدخلها، ومناطق التدريب والأزمنة المتوقعة المحسوبة منها، ونتيجة اختبار التعرق (معدل التعرق ووزنك عند الاختبار وتاريخه)، وإعداداتك لتمارين القوة ووضع الصيف وظروف السباق، وخطط سباقاتك، وملاحظة قصيرة بعد كل تمرين مكتمل. يكتب نظام الذكاء الاصطناعي هذه الملاحظات من أرقام التمرين فقط، ولا يتلقى اسمك ولا ما تكتبه عن صحتك.</li>
@@ -1815,6 +1822,6 @@ html.citylive .capv{display:none;}
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261210h"></script>
+<script src="coach.js?v=20261210i"></script>
 </body>
 </html>

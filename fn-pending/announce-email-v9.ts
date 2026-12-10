@@ -1,6 +1,7 @@
 // announce-email/index.ts
 // Build in progress 26 Nov 2026 to 1 Apr 2027: change this function only from the Training project (claude/arabian-method-coaching-spec.md, claude/ai-coach-build-log.md).
-// 10 December 2026: weekly note for build steps G2 and G3 (weeks in a row, levels, badges, medals, the road to the race, the city field), signed by Dr. Saqer AlKhalifa. Sent once on 11 December 2026 at 10:00 Bahrain by the one time job coach-announce-g2g3.
+// 10 December 2026: weekly note for build steps G2 and G3 (weeks in a row, levels, badges, medals, the road to the race, the city field), signed by Dr. Saqer AlKhalifa. Sent once on 11 December 2026 at 18:00 Bahrain (after IRONMAN 70.3 Bahrain) by the one time job coach-announce-g2g3.
+// Deployed 10 December 2026 at Dr. Saqer's decision of 12:56 Bahrain: the Arabic note opens with مرحبا and the first name, which addresses every athlete alike.
 // Version 9, 10 December 2026 (final audit of the game layer): the email takes the Night and sand design of the other emails (dark blue
 // header and footer, a white reading card on sand, gold only on dark blue, Readex Pro). The EN and AR text, the recipients and the job are
 // unchanged. ?preview=1&lang=en|ar returns the email as HTML without reading athletes or sending. ?only=<address> now also matches an
@@ -40,7 +41,7 @@ function render(p, ar) {
   };
   const AR = {
     subj: "هذا الأسبوع في تدريبك: أسابيع متتالية وشارات والطريق إلى سباقك",
-    hello: first ? `عزيزي ${first}،` : "مرحبا،",
+    hello: first ? `مرحبا ${first}،` : "مرحبا،",
     paras: [
       "صارت صفحة التقدم تحسب الأسابيع التي تكملها. يكتمل الأسبوع عندما تُنجز أربع من كل خمس حصص مخططة فيه، وتعرض الصفحة أسابيعك المتتالية ومجموع أسابيعك المكتملة ومستواك، الذي يرتفع عند ٤ و١٢ و٢٦ و٥٢ و١٠٤ أسابيع مكتملة. وتحصل أيضا على شارات لخطوات مثل أول أسبوع مكتمل أو أول اختبار لياقة، وعندما يمر موعد سباق نسألك مرة واحدة إن كنت أنهيته، فيصبح السباق الذي أنهيته ميدالية في الصفحة نفسها.",
       "ويعرض أعلى صفحة التقدم الآن الطريق إلى سباقك، من الأساس إلى البناء ثم الذروة والتخفيف حتى يوم السباق، مع عدد الأسابيع المتبقية. وتتبع المراحل التقويم، فمكانك على الطريق يحدده التاريخ وحده، وإذا عدت بعد انقطاع تبدأ خطتك من جديد بحصة سهلة."

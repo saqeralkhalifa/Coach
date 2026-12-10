@@ -6,14 +6,29 @@
 -- the security definer function group_view, which returns only the first name, the level, the founding member number and
 -- whether the current week is kept, and only for members of a group the caller has joined. An athlete who never joined a
 -- group is in no group, so no function returns them to anyone. Health, sleep, check-ins, injuries and pace are never read.
--- Every function that writes refuses while feature_flags g4 is off, so nothing can be created before Dr. Saqer approves
--- the privacy wording.
+-- Every function that writes refuses while feature_flags g4 is off, except group_leave.
+--
+-- Revised 10 December 2026 after Dr. Saqer approved the consent text and the privacy sentence, with a staged start and small
+-- groups: a second switch, feature_flags g4_open (off), decides who may create a group. While it is off only an admin can
+-- create one, so the first group is one Dr. Saqer runs himself, and everyone invited by its link can join. When it is on, any
+-- athlete with a finished profile (race_distance and years_training set) can create a group. A group holds at most ten
+-- members, checked inside group_join. Apply this file once, then switch g4 on; switch g4_open on later.
 
 insert into public.feature_flags (name, enabled) values ('g4', false) on conflict (name) do nothing;
+insert into public.feature_flags (name, enabled) values ('g4_open', false) on conflict (name) do nothing;
 
 create or replace function public.g4_on() returns boolean language sql stable security definer set search_path = public as $$
   select coalesce((select enabled from public.feature_flags where name = 'g4'), false)
 $$;
+
+-- Who may create a group: an admin always; anyone else with a finished profile once g4_open is on.
+create or replace function public.g4_can_create(p_user uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select p_user is not null and (
+    exists (select 1 from public.admins a where a.user_id = p_user)
+    or (coalesce((select enabled from public.feature_flags where name = 'g4_open'), false)
+        and exists (select 1 from public.profiles p where p.user_id = p_user and p.race_distance is not null and p.years_training is not null)))
+$$;
+revoke all on function public.g4_can_create(uuid) from public, anon, authenticated;
 
 -- 1. Groups. The person who creates a group is its coach (a coach or a club captain). One link per group.
 create table if not exists public.groups (
@@ -139,6 +154,7 @@ begin
   if u is null then raise exception 'not_signed_in'; end if;
   if not public.g4_on() then raise exception 'groups_off'; end if;
   if coalesce(p_consent, '') = '' then raise exception 'consent_required'; end if;
+  if not public.g4_can_create(u) then raise exception 'create_closed'; end if;
   if (select count(*) from public.groups where coach_id = u) >= 5 then raise exception 'too_many_groups'; end if;
   loop
     c := public.g4_code();
@@ -154,6 +170,7 @@ create or replace function public.group_preview(p_code text) returns jsonb
 language sql stable security definer set search_path = public as $$
   select case when not public.g4_on() or auth.uid() is null then null else
     (select jsonb_build_object('name', g.name, 'members', (select count(*) from public.group_members m where m.group_id = g.id),
+      'full', (select count(*) from public.group_members m where m.group_id = g.id) >= 10,
       'joined', exists (select 1 from public.group_members m where m.group_id = g.id and m.user_id = auth.uid()))
      from public.groups g where g.join_code = lower(btrim(p_code))) end
 $$;
@@ -167,7 +184,10 @@ begin
   if coalesce(p_consent, '') = '' then raise exception 'consent_required'; end if;
   select * into g from public.groups where join_code = lower(btrim(p_code));
   if g.id is null then raise exception 'no_such_group'; end if;
-  if (select count(*) from public.group_members where group_id = g.id) >= 200 then raise exception 'group_full'; end if;
+  if exists (select 1 from public.group_members where group_id = g.id and user_id = u) then return jsonb_build_object('id', g.id, 'name', g.name); end if;
+  -- Small groups: at most ten members, counted under a lock on the group row so two joins cannot pass the limit together.
+  perform 1 from public.groups where id = g.id for update;
+  if (select count(*) from public.group_members where group_id = g.id) >= 10 then raise exception 'group_full'; end if;
   insert into public.group_members (group_id, user_id, role, consent_version) values (g.id, u, 'member', p_consent)
   on conflict (group_id, user_id) do nothing;
   return jsonb_build_object('id', g.id, 'name', g.name);
