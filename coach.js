@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261210l", // must match /version.json; a different published build shows the reload prompt
+  build: "20261212a", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -385,6 +385,15 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+  {"id":"2026-12-12-look","date":"2026-12-12",
+   "title_en":"Easier reading on Progress and My week",
+   "title_ar":"قراءة أسهل في صفحتي التقدم وأسبوعي",
+   "en":["You can now read the full name of every badge and medal on Progress, and each part of the page opens with the same kind of heading.",
+         "You can choose what to share from a labeled list, with the same buttons as the rest of the page.",
+         "In Arabic, an English race name keeps its place in the target race line on My week, and session titles take less room in the week list."],
+   "ar":["يمكنك الآن قراءة الاسم الكامل لكل شارة وميدالية في صفحة التقدم، ويبدأ كل قسم من الصفحة بعنوان من النوع نفسه.",
+         "يمكنك اختيار ما تشاركه من قائمة لها عنوان، بأزرار مثل بقية أزرار الصفحة.",
+         "في العربية، يبقى اسم السباق المكتوب بالإنجليزية في مكانه في سطر السباق المستهدف في صفحة أسبوعي، وتأخذ عناوين الحصص مساحة أقل في قائمة الأسبوع."]},
   {"id":"2026-12-10-t1","date":"2026-12-10",
    "title_en":"Your first plan from a short conversation",
    "title_ar":"خطتك الأولى من محادثة قصيرة",
@@ -828,7 +837,7 @@ function rowState(s, day, today){
   if(d) return {cls:"done", text:L("Done", "تم")};
   if(day === today) return {cls:"", text:t("todayL")};
   if(day === addDays(today, 1)) return {cls:"", text:L("Tomorrow", "غدا")};
-  if(day > today) return {cls:"", text:L("Planned", "مخطط لها")};
+  if(day > today) return {cls:"", text:L("Planned", "مخططة")};
   return {cls:"", text:""}; // a past session that was not marked: no word about it, only the row to open
 }
 function drawWeek(sessions, meta){
@@ -925,7 +934,7 @@ async function renderWeek(){
   var today = todayStr();
   if(!sb){
     $("wkH").textContent = t("wkH")(SAMPLE.week_index, t("phases")[SAMPLE.phase]);
-    lead.textContent = t("wkLead")("⁨" + SAMPLE.race_name + "⁩", fmtDate(SAMPLE.race_date), weeksToRace(SAMPLE.race_date));
+    isoText(lead, t("wkLead")("\u2068" + SAMPLE.race_name + "\u2069", fmtDate(SAMPLE.race_date), weeksToRace(SAMPLE.race_date)));
     var ss = sampleSessions(), ws0 = weekStartOf(today);
     if(!WEEKCTX || WEEKCTX.sample !== true){ DONE = {}; }
     WEEKCTX = { sample:true, sessions:ss, workouts:[{id:1, day:ws0, sport:"bike"}], notes:{}, ws:ws0, today:today, meta:SAMPLE };
@@ -980,7 +989,7 @@ async function renderWeek(){
     var meta = {note_en:plan.coach_note_en, note_ar:plan.coach_note_ar, week_start:plan.week_start};
     WEEKCTX = { sessions:sessions, workouts:wks, notes:notes, ws:pws, today:today, meta:meta };
     $("wkH").textContent = t("wkH")(plan.week_index || 1, t("phases")[plan.phase] || plan.phase || "");
-    lead.textContent = p.race_name || p.race_date ? t("wkLead")("⁨" + (p.race_name || "") + "⁩", p.race_date ? fmtDate(p.race_date) : "", (p.race_date ? weeksToRace(p.race_date) : plan.weeks_to_race) || "") : "";
+    isoText(lead, p.race_name || p.race_date ? t("wkLead")("\u2068" + (p.race_name || "") + "\u2069", p.race_date ? fmtDate(p.race_date) : "", (p.race_date ? weeksToRace(p.race_date) : plan.weeks_to_race) || "") : "");
     drawWeek(sessions, meta); drawStar(null);
     var cond = (await sb.from("session_conditions").select("session_id,wbgt,action").in("session_id", ids)).data || [];
     cond.forEach(function(c){ var b = document.querySelector('#weekGrid [data-sid="' + c.session_id + '"]'); if(b && c.wbgt != null) b.appendChild(el("p",{cls:"note cond", text:t("condL")(c.wbgt, (t("condA") || {})[c.action] || "")})); });
@@ -992,6 +1001,16 @@ async function renderWeek(){
   loadProg().then(function(){ if(WEEKCTX) drawStar(null); drawPushAsk(); });
 }
 var SAMPLE_LINES = {};
+// Look fixes of 12 December 2026: a name written between U+2068 and U+2069 is drawn in its own <bdi>, left to right when it holds
+// Latin letters, so an English race name keeps its order in Arabic and the day number that follows stays after it.
+function isoText(node, str){
+  node.textContent = "";
+  String(str || "").split(/(\u2068[^\u2069]*\u2069)/).forEach(function(part){
+    if(!part) return;
+    if(part.charAt(0) === "\u2068"){ var nm = part.slice(1, -1); if(nm) node.appendChild(el("bdi",{dir: /[A-Za-z0-9]/.test(nm) && !/[\u0600-\u06FF]/.test(nm) ? "ltr" : "auto", text:nm})); }
+    else node.appendChild(document.createTextNode(part));
+  });
+}
 function clearWeek(){ $("weekGrid").innerHTML = ""; $("todayCard").hidden = true; $("coachNote").hidden = true; $("wkStar").hidden = true; $("dotKey").hidden = true; }
 /* ---------- Progress (the Race plan tab until 10 December 2026) ---------- */
 function drawFounding(no){
@@ -1966,13 +1985,13 @@ function drawG2(){
   if(items.length){
     share.appendChild(el("h3",{text:L("Share", "مشاركة")}));
     share.appendChild(el("p",{cls:"note", text:L("The image shows the mark you earned, your name and the site address, and never your pace or distance.", "تُظهر الصورة العلامة التي حققتها واسمك وعنوان الموقع، ولا تُظهر سرعتك أو مسافاتك أبدا.")}));
-    var sel = el("select",{cls:"sel", "aria-label":L("What to share", "ما الذي تشاركه")});
+    var sel = el("select",{cls:"sel", id:"pgShareSel"});
     items.forEach(function(it, i){ sel.appendChild(el("option",{value:String(i), text:it.option})); });
-    var b1 = el("button",{cls:"btn small", type:"button", text:L("Image for a story", "صورة للقصص")});
-    var b2 = el("button",{cls:"btn ghost small", type:"button", text:L("Square image", "صورة مربعة")});
+    var b1 = el("button",{cls:"btn", type:"button", text:L("Image for a story", "صورة للقصص")});
+    var b2 = el("button",{cls:"btn ghost", type:"button", text:L("Square image", "صورة مربعة")});
     b1.addEventListener("click", function(){ shareImage(items[Number(sel.value)], 1080, 1920); });
     b2.addEventListener("click", function(){ shareImage(items[Number(sel.value)], 1080, 1080); });
-    share.appendChild(sel); share.appendChild(el("div",{cls:"ck-cta"},[b1, b2])); share.hidden = false;
+    share.appendChild(el("div",{cls:"field"},[el("label",{"for":"pgShareSel", text:L("What to share", "ما الذي تشاركه")}), sel])); share.appendChild(el("div",{cls:"ck-cta"},[b1, b2])); share.hidden = false;
   }
 }
 function shareItems(pr){
@@ -2285,7 +2304,7 @@ async function drawRaceDoneCard(){
   var answered = sb ? ((await sb.from("race_results").select("race_name,race_day").eq("user_id", STATE.user.id)).data || []) : [];
   var r = cands.filter(function(x){ return !answered.some(function(d){ return d.race_name === x.name && d.race_day === x.day; }); }).sort(function(a, b){ return a.day < b.day ? 1 : -1; })[0];
   if(!r) return;
-  c.appendChild(el("p",{text:L("Did you finish " + r.name + " on " + fmtDate(r.day) + "?", "هل أنهيت " + r.name + " في " + fmtDate(r.day) + "؟")}));
+  var rq = el("p"); isoText(rq, L("Did you finish \u2068" + r.name + "\u2069 on " + fmtDate(r.day) + "?", "هل أنهيت \u2068" + r.name + "\u2069 في " + fmtDate(r.day) + "؟")); c.appendChild(rq);
   var e1 = el("p",{cls:"err", role:"alert"});
   var row = el("div",{cls:"ck-cta"});
   var yes = el("button",{type:"button", cls:"btn small", text:L("Yes, I finished", "نعم، أنهيته")});
