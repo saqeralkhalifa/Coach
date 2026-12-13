@@ -1,0 +1,30 @@
+{
+ "kind": "team",
+ "handle": "htrunners",
+ "photo": "2026/12/htrunners-ironman-bahrain-2026.jpg",
+ "pos": "50% 50%",
+ "date": {
+  "en": "TBD",
+  "ar": "TBD"
+ },
+ "en": {
+  "name": "Happy Team",
+  "role": "Swim, bike and run team",
+  "body": [
+   "The Happy Team is a Bahraini group of runners, cyclists and swimmers who train and race together. The team keeps its own photography account, which covers its training sessions and races in all three sports. Its captain is A. Karim Turki, who was in the spotlight in November 2026.",
+   "The team's photo albums go back to the Grand Prix, the Cross Island race and IRONMAN 70.3 Bahrain of 2018, and to races in Ras Al Khaimah in 2019 and in Manchester. Weekly runs and Friday rides bring the members together through the season, and in January 2026 the team held a camp in Sakhir.",
+   "On 11 December 2026 many members raced IRONMAN 70.3 Bahrain. The team posted a photo of them together with their medals, plus, in its words, many more who are not in the picture, and congratulated everyone who completed the race."
+  ],
+  "caption": "Members of the team at IRONMAN 70.3 Bahrain, from its post of December 2026"
+ },
+ "ar": {
+  "name": "فريق هابي تيم",
+  "role": "فريق للسباحة والدراجة والجري",
+  "body": [
+   "فريق هابي تيم مجموعة بحرينية من العدائين وراكبي الدراجات والسباحين يتدربون ويتسابقون معا. وللفريق حساب خاص بالتصوير يوثق تدريباته وسباقاته في الرياضات الثلاث. وقائد الفريق هو عبدالكريم تركي، الذي سلطنا عليه الضوء في نوفمبر 2026.",
+   "وتعود ألبومات صور الفريق إلى سباق الجائزة الكبرى وسباق كروس آيلاند وسباق الرجل الحديدي 70.3 البحرين في عام 2018، وإلى سباقات في رأس الخيمة عام 2019 وفي مانشستر. وتجمع الجريات الأسبوعية وجولات الدراجة يوم الجمعة أعضاء الفريق طوال الموسم، وفي يناير 2026 أقام الفريق مخيما في الصخير.",
+   "وفي 11 ديسمبر 2026 شارك كثير من أعضاء الفريق في سباق الرجل الحديدي 70.3 البحرين. ونشر الفريق صورة تجمعهم بميدالياتهم، وقال إن كثيرين غيرهم لم يظهروا في الصورة، وهنأ كل من أكمل السباق."
+  ],
+  "caption": "أعضاء من الفريق في سباق الرجل الحديدي 70.3 البحرين، من منشوره في ديسمبر 2026"
+ }
+}
