@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261215b", // must match /version.json; a different published build shows the reload prompt
+  build: "20261215c", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -309,6 +309,13 @@ function banner(msg, bad){ var b = $("banner"); b.textContent = msg || ""; b.cla
 function iso(d){ return d.toISOString().slice(0,10); }
 function todayStr(){ return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bahrain",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); }
 function addDays(s, n){ var d = new Date(s + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return iso(d); }
+// A race the athlete entered (target race or one of profiles.other_races) on a day no plan covers yet.
+function raceOn(day){
+  var p = STATE.profile || {};
+  if(p.race_date === day) return p.race_name || L("Your target race", "سباقك المستهدف");
+  var r = (p.other_races || []).filter(function(x){ return x && x.day === day; })[0];
+  return r ? (r.name || L("Race", "سباق")) : "";
+}
 function sundayOf(s){ var day = new Date(s + "T00:00:00Z").getUTCDay(); return addDays(s, -day); }
 function weekStartOf(s){ var day = new Date(s + "T00:00:00Z").getUTCDay(); return addDays(s, -((day + 2) % 7)); }
 function dowKey(s){ return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(s + "T00:00:00Z").getUTCDay()]; }
@@ -865,15 +872,16 @@ function drawWeek(sessions, meta, view){
     list.forEach(function(s, n){
       var rest = !isWork(s), st = rowState(s, day, today);
       var line = el(rest ? "div" : "summary",{cls:"wline"});
-      line.appendChild(sportDot(rest ? "rest" : s.sport));
+      var raceDay = notYet && raceOn(day);
+      line.appendChild(sportDot(raceDay ? "other" : rest ? "rest" : s.sport));
       line.appendChild(el("span",{cls:"wdn", text: n === 0 ? t("dayShort")[dowKey(day)] : ""}));
-      line.appendChild(el("span",{cls:"wtt", text: notYet ? L("Next week's plan arrives on Wednesday night", "تصل خطة الأسبوع القادم مساء الأربعاء") : rest ? t("rest") : (LANG === "ar" ? s.title_ar : s.title_en) + sep() + hm(s.minutes)}));
+      line.appendChild(el("span",{cls:"wtt", text: notYet ? (raceOn(day) ? L("Race: ", "سباق: ") + raceOn(day) : L("Next week's plan arrives on Wednesday night", "تصل خطة الأسبوع القادم مساء الأربعاء")) : rest ? t("rest") : (LANG === "ar" ? s.title_ar : s.title_en) + sep() + hm(s.minutes)}));
       var stEl = el("span",{cls:"wst " + st.cls});
       if(st.cls === "done"){ stEl.innerHTML = TICK; }
       if(!rest || st.cls !== "rest") stEl.appendChild(el("span",{text:st.text}));
       if(st.watch){ var wi = el("span",{cls:"wwatch", role:"img", "aria-label":L("from your watch", "من ساعتك"), title:L("From your watch", "من ساعتك")}); wi.innerHTML = WATCH; stEl.appendChild(wi); }
       if(!rest) line.appendChild(stEl);
-      if(rest){ dayBox.appendChild(el("div",{cls:"wrow rest"},[line])); return; }
+      if(rest){ dayBox.appendChild(el("div",{cls:"wrow rest" + (raceDay ? " race" : "")},[line])); return; }
       var row = el("details",{cls:"wrow"}); row.appendChild(line);
       var body = el("div",{cls:"wbody"});
       body.appendChild(el("p",{cls:"wsport", text:sportWord(s.sport)})); // the sport in words as well as by its dot

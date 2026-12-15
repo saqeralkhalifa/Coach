@@ -29,6 +29,7 @@ At Dr. Saqer AlKhalifa's direct request, website build 20261215b was made from t
 
 - My week lists the days Sunday to Saturday, the GCC work week (function sundayOf, the view object passed to drawWeek). Only the list changed: plans, the week star, the tally, weekTally, Done and the coach note still follow the Friday to Thursday training week of the plan that covers today. The list reads sessions by date from every approved or sent plan in the range, using the plan with the latest week_start for a day, and a day after the last plan shows "Next week's plan arrives on Wednesday night".
 - A workout from the watch that matches no planned session of that day, such as an extra run on a rest day, now shows as its own row with the sport, distance, time, Done and the watch icon (class wrow extra). The same workout recorded by two devices within 10 minutes counts once in the list.
+- Build 20261215c, the same day: a day the plans do not reach yet shows a race the athlete entered on that date (the target race or an entry in profiles.other_races, function raceOn) as "Race: <name>", in place of the note about next week's plan.
 - Keep both when My week changes, and keep CONFIG.build, version.json and the service worker cache in step.
 
 ## Why it is called Arabian Method (10 December 2026)
