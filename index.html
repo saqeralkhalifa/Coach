@@ -625,7 +625,18 @@ ol.appsteps[lang="ar"]{list-style-type:arabic-indic;}
 .today-card .sact .btn.ghost{background:transparent;color:var(--on-night);border-color:var(--night-line);}
 .today-card .sact .sel{background:var(--night);color:var(--on-night);border-color:var(--night-line);}
 .today-card .wnote{margin-top:12px;padding-top:12px;border-top:1px solid var(--night-line);font-size:15px;}
-.wkbody,.pgbody{padding:18px 0 56px;}
+.wkbody,.pgbody,.shellbody{padding:18px 0 56px;}
+.shellbody .wn-plan{margin-top:6px;}
+.shellbody .ck-wrap > .note:first-child{margin-top:6px;}
+/* App shell (15 December 2026): on phones the signed in app pages (html.appview, set in go()) show one small line in place of the footer. */
+.appfoot{display:none;}
+@media (max-width:1023px){
+  html.tabsbar.appview footer.site{display:none;}
+  html.tabsbar.appview .appfoot{display:block;padding:0 0 12px;font-size:13px;color:var(--muted);}
+  html.tabsbar.appview .wkbody,html.tabsbar.appview .pgbody,html.tabsbar.appview .shellbody,html.tabsbar.appview .view > .section{padding-bottom:24px;}
+  .appfoot p{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;margin:0;font-size:13px;}
+  .appfoot a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:underline;text-underline-offset:.2em;}
+}
 .noteslot > :not([hidden]) ~ :not([hidden]){display:none !important;}
 .noteslot > .card,.noteslot > .install{margin:0 0 18px;}
 .noteslot .slotx{margin-inline-start:8px;}
@@ -689,7 +700,6 @@ html[lang="ar"] .wbody{padding-inline-start:76px;}
 .topblock .coachline{color:var(--on-night);}
 .wkbody .coachnote{margin-top:22px;}
 .wkbody .coachnote p{font-size:16px;}
-.pghead h2{font-size:30px;}
 .pgfound{display:inline-flex;align-items:center;gap:8px;margin:12px 0 0;font-weight:600;color:var(--gold);font-size:16px;}
 .pgfound svg{width:22px;height:22px;flex:0 0 auto;}
 .pggroup + .pggroup{margin-top:30px;}
@@ -700,7 +710,7 @@ html[lang="ar"] .wbody{padding-inline-start:76px;}
 .pgbody .stat{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 0;}
 .pgbody .chart{margin-top:24px;}
 .pgbody #predCard h3{font-size:20px;}
-html[lang="ar"] .wkbody p,html[lang="ar"] .pgbody p,html[lang="ar"] .topblock p{line-height:1.8;}
+html[lang="ar"] .wkbody p,html[lang="ar"] .pgbody p,html[lang="ar"] .shellbody p,html[lang="ar"] .topblock p{line-height:1.8;}
 /* Step G2 (10 December 2026): the three counts, the next goals, badges and medals on one dark panel, the share control. */
 .pglevel{display:inline-block;margin:12px 0 0;margin-inline-end:14px;font-weight:600;color:var(--gold);font-size:16px;}
 .pgcounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px;}
@@ -856,6 +866,7 @@ html.citylive .capv{display:none;}
   var c = document.getElementById("navCta"); if(c) c.hidden = s;
   var h = (location.hash || "").slice(1).split(/[#&?]/)[0];
   if(/^(register|signin|week|raceplan|coach|connect|profile|membership|sponsor|admin|privacy|terms|app)$/.test(h)) document.documentElement.classList.add("pre");
+  if(s && /^(setup|week|raceplan|progress|coach|connect|profile|admin)$/.test(h)) document.documentElement.classList.add("tabsbar", "appview"); // no flash of the full footer
 })();
 </script>
 
@@ -1326,10 +1337,15 @@ html.citylive .capv{display:none;}
 </div></div></section>
 
 <!-- CHECK-IN AND CONNECTIONS -->
-<section class="view" id="v-coach"><div class="section"><div class="ck-wrap">
+<section class="view" id="v-coach">
+<!-- App shell (15 December 2026): Coach opens with the same dark blue block as My week and Progress. -->
+<div class="topblock pghead"><div class="ck-wrap">
   <p class="eyebrow" data-t="tabCoach"></p>
   <h2 data-t="chH"></h2>
   <p class="lead" data-t="chLead"></p>
+</div></div>
+<div class="shellbody"><div class="ck-wrap">
+  <p class="note" data-t="chDo"></p>
   <p class="note chai" data-t="chAi"></p>
   <div class="card pushcard" id="pushCard" hidden>
     <p class="micro" data-t="puH"></p>
@@ -1606,11 +1622,14 @@ html.citylive .capv{display:none;}
   </div>
   <p class="appnote"><span data-lang="en">Once it is on your Home Screen, you can turn on notifications for messages from your coach on the Coach page.</span><span data-lang="ar">بعد إضافته إلى الشاشة الرئيسية يمكنك تفعيل التنبيهات لرسائل مدربك من صفحة المدرب.</span></p>
 </div></div></section>
-<section class="view" id="v-new"><div class="section"><div class="ck-wrap">
+<section class="view" id="v-new">
+<div class="topblock pghead"><div class="ck-wrap">
   <div data-lang="en"><p class="eyebrow">Updates</p><h2>What is new</h2>
     <p class="lead">What comes next, then what changed in your coaching, newest first.</p></div>
   <div data-lang="ar" dir="rtl" lang="ar"><p class="eyebrow">التحديثات</p><h2>ما الجديد</h2>
     <p class="lead">ما سيأتي لاحقا، ثم ما تغيّر في تدريبك، الأحدث أولا.</p></div>
+</div></div>
+<div class="shellbody"><div class="ck-wrap">
   <div class="wn-plan" id="wnPlan"></div>
   <div class="wn-list" id="wnList"></div>
 </div></div></section>
@@ -1840,6 +1859,7 @@ html.citylive .capv{display:none;}
 </div></div></section>
 
 </main>
+<div class="appfoot"><div class="ck-wrap"><p><span><span data-lang="en">Version</span><span data-lang="ar">الإصدار</span> <span class="buildno" dir="ltr"></span></span><a href="#privacy" data-go="privacy"><span data-lang="en">Privacy notice</span><span data-lang="ar">إشعار الخصوصية</span></a><a href="#terms" data-go="terms"><span data-lang="en">Terms</span><span data-lang="ar">الشروط</span></a></p></div></div>
 <footer class="site"><div class="ck-wrap">
   <div class="foot">
     <div class="fbrand">
@@ -1857,12 +1877,12 @@ html.citylive .capv{display:none;}
       <a href="#terms" data-go="terms"><span data-lang="en">Terms and medical disclaimer</span><span data-lang="ar">الشروط وإخلاء المسؤولية الطبية</span></a>
     </nav>
   </div>
-  <p class="copy"><span data-lang="en">© 2026 Arabian Method</span><span data-lang="ar">© ٢٠٢٦ المنهج العربي</span> <span class="buildtag"><span data-lang="en">Version</span><span data-lang="ar">الإصدار</span> <span id="buildTag" dir="ltr"></span></span></p>
+  <p class="copy"><span data-lang="en">© 2026 Arabian Method</span><span data-lang="ar">© ٢٠٢٦ المنهج العربي</span> <span class="buildtag"><span data-lang="en">Version</span><span data-lang="ar">الإصدار</span> <span class="buildno" id="buildTag" dir="ltr"></span></span></p>
 </div></footer>
 
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261212a"></script>
+<script src="coach.js?v=20261215a"></script>
 </body>
 </html>

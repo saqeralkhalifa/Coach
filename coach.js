@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261212a", // must match /version.json; a different published build shows the reload prompt
+  build: "20261215a", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -122,7 +122,8 @@ en:{
   wkH:function(i,ph){return "Week "+i+", "+ph+" phase";}, wkLead:function(r,d,w){var n = Number(w), s = (w === "" || w === null || w === undefined || isNaN(n)) ? "" : n === 0 ? " Race week." : n === 1 ? " 1 week to go." : " " + n + " weeks to go."; var nm = String(r || "").replace(/[\u2068\u2069]/g, "").trim(); return nm && d ? "Target race: "+r+", "+d+"."+s : nm ? "Target race: "+r+". No race date yet, so this is base training." : d ? "Race day: "+d+"."+s : "";},
   todayL:"Today", rest:"Rest day", min:"min", sentGarmin:"Sent to Intervals.icu and Garmin Connect. It appears on your watch after the next sync.", notSent:"It is sent to your watch early on the morning of the session.",
   easy:"Easy", moderate:"Moderate", hard:"Hard", zone:"zone", made_easier:"Made easier",
-  chH:"Talk to your coach", chLead:"Ask about a session, tell your coach about travel or a busy day, or say how training feels. Your coach can move, shorten or change sessions within the safety rules, and changes go to your watch and calendar.",
+  chH:"Talk to your coach", chLead:"Ask about a session, travel or how you feel.",
+  chDo:"Your coach can move, shorten or change sessions within the safety rules, and changes go to your watch and calendar.",
   chAi:"Your coach is an AI. Dr. Saqer AlKhalifa reviews anything flagged and can reply here himself. Report pain or illness here or in the daily check-in, and your plan will pause until a doctor clears you.",
   chLabel:"Your message", chSend:"Send", chEmpty:"Write a message first.", chYou:"You", chCoach:"Coach", chDr:"Dr. Saqer AlKhalifa", chThinking:"Your coach is replying.", chHello:"Your conversation with your coach will appear here.",
   chMic:"Speak", chMicStop:"Stop", chMicHint:"Speak now. Check the words before you send them.", chMicNo:"Voice input is not available in this browser. On an iPhone it works in Safari, and on a computer or Android phone it works in Chrome. You can also type your message.", chListen:"Listen", chMicErr:"Voice input stopped. Check that the site may use your microphone, or type your message.",
@@ -243,7 +244,8 @@ ar:{
   wkH:function(i,ph){return "الأسبوع "+i+"، مرحلة "+ph;}, wkLead:function(r,d,w){var n = Number(w), s = (w === "" || w === null || w === undefined || isNaN(n)) ? "" : n === 0 ? " أسبوع السباق." : n === 1 ? " بقي أسبوع واحد." : n === 2 ? " بقي أسبوعان." : n <= 10 ? " بقيت " + n + " أسابيع." : " بقي " + n + " أسبوعا."; var nm = String(r || "").replace(/[\u2068\u2069]/g, "").trim(); return nm && d ? "السباق المستهدف: "+r+"، "+d+"."+s : nm ? "السباق المستهدف: "+r+". لم تحدد تاريخ السباق بعد، لذلك فهذا تدريب لبناء القاعدة." : d ? "يوم السباق: "+d+"."+s : "";},
   todayL:"اليوم", rest:"يوم راحة", min:"دقيقة", sentGarmin:"أُرسلت إلى \u2068Intervals.icu\u2069 وإلى \u2068Garmin Connect\u2069، وتظهر على ساعتك بعد المزامنة التالية.", notSent:"تُرسل إلى ساعتك في الصباح الباكر من يوم الحصة.",
   easy:"سهلة", moderate:"متوسطة", hard:"شاقة", zone:"منطقة", made_easier:"خُففت",
-  chH:"تحدث مع مدربك", chLead:"اسأل عن حصة، أو أخبر مدربك عن سفر أو يوم مزدحم، أو صف كيف تشعر في تدريبك. يستطيع مدربك نقل الحصص أو تقصيرها أو تغييرها ضمن قواعد السلامة، وتصل التغييرات إلى ساعتك وتقويمك.",
+  chH:"تحدث مع مدربك", chLead:"اسأل عن حصة أو سفر، أو صف شعورك.",
+  chDo:"يستطيع مدربك نقل الحصص أو تقصيرها أو تغييرها ضمن قواعد السلامة، وتصل التغييرات إلى ساعتك وتقويمك.",
   chAi:"مدربك نظام ذكاء اصطناعي. يراجع د. صقر بن سلمان آل خليفة أي حالة يُبلَّغ عنها ويستطيع الرد هنا بنفسه. أبلغ عن أي ألم أو مرض هنا أو في التسجيل اليومي، وستتوقف خطتك مؤقتا حتى يأذن لك الطبيب.",
   chLabel:"رسالتك", chSend:"إرسال", chEmpty:"اكتب رسالة أولا.", chYou:"أنت", chCoach:"المدرب", chDr:"د. صقر بن سلمان آل خليفة", chThinking:"مدربك يكتب الرد.", chHello:"ستظهر هنا محادثتك مع مدربك.",
   chMic:"تحدث", chMicStop:"إيقاف", chMicHint:"تحدث الآن، وراجع الكلمات قبل الإرسال.", chMicNo:"الإدخال الصوتي غير متاح في هذا المتصفح. يعمل في Safari على iPhone، وفي Chrome على الحاسوب وهواتف Android، ويمكنك أيضا كتابة رسالتك.", chListen:"استمع", chMicErr:"توقف الإدخال الصوتي. تأكد من السماح للموقع باستخدام الميكروفون، أو اكتب رسالتك.",
@@ -385,6 +387,13 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+  {"id":"2026-12-15-shell","date":"2026-12-15",
+   "title_en":"One clear opening for the app pages",
+   "title_ar":"بداية واضحة لصفحات التطبيق",
+   "en":["You can now tell at a glance where you are, because Coach and What is new open with the same dark blue heading as My week and Progress.",
+         "On a phone, your training pages end with one small line in place of the long footer. It holds the version number and the links to the privacy notice and the terms, and the full footer stays on the public pages such as Overview."],
+   "ar":["يمكنك الآن معرفة الصفحة التي أنت فيها من النظرة الأولى، لأن صفحتي المدرب وما الجديد تبدآن بالعنوان الأزرق الداكن نفسه الموجود في أسبوعي والتقدم.",
+         "على الهاتف، تنتهي صفحات تدريبك بسطر صغير واحد بدل التذييل الطويل، وفيه رقم الإصدار ورابطا إشعار الخصوصية والشروط، ويبقى التذييل الكامل في الصفحات العامة مثل نظرة عامة."]},
   {"id":"2026-12-12-look","date":"2026-12-12",
    "title_en":"Easier reading on Progress and My week",
    "title_ar":"قراءة أسهل في صفحتي التقدم وأسبوعي",
@@ -490,6 +499,8 @@ function go(v, push){
   if(hash === "privacy" || hash === "terms"){ if(STATE.view === "register") STATE.legalFrom = "register"; else if(STATE.view !== "privacy" && STATE.view !== "terms") STATE.legalFrom = null; }
   document.querySelectorAll(".legalBack").forEach(function(b){ b.hidden = STATE.legalFrom !== "register"; });
   STATE.view = hash; pageView(hash);
+  // App shell (15 December 2026): on phones the signed in app pages show one small line in place of the site footer.
+  document.documentElement.classList.toggle("appview", !!NEEDS_IN[hash]);
   VIEWS.forEach(function(x){ $("v-" + x).classList.toggle("on", x === hash); });
   document.querySelectorAll("#tabs a, #apptabs a").forEach(function(a){ if(a.dataset.go === hash) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   if(window.__closeMenu) window.__closeMenu();
@@ -1526,7 +1537,7 @@ document.addEventListener("click", async function(e){
     }catch(e){}
   }
   var rb = $("updateReload"); if(rb) rb.addEventListener("click", function(){ location.reload(); });
-  var tag = $("buildTag"); if(tag) tag.textContent = CONFIG.build;
+  document.querySelectorAll(".buildno").forEach(function(x){ x.textContent = CONFIG.build; });
   setTimeout(check, 8000);
   setInterval(check, 30 * 60 * 1000);
   document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") check(); });

@@ -137,4 +137,13 @@ T1 is done: the AI Coach project passed its acceptance test in both languages on
 - setupinvite=1&dry=1 lists who would get it (13 on 14 December 2026 at about 09:15 Bahrain: 9 English, 4 Arabic). setupinvite=1&preview=1&lang=en or lang=ar returns the email (sample name Sara), with the subject in the X-Subject header. setupinvite=1 alone returns HTTP 400. Only setupinvite=1&send=1 sends.
 - The email: Night and sand design, in the athlete's language, signed Dr. Saqer AlKhalifa (Arabic: د. صقر آل خليفة), one button to https://arabianmethod.com/#setup, saying that setup is now a two minute conversation with the coach and that this is the last email about setup. Subject: "Your Arabian Method setup is now a short conversation" (Arabic: إعداد خطتك في المنهج العربي صار محادثة قصيرة).
 - A send sets profiles.setup_invited_at (migration setup_invite_marker, db-applied/setup_invite_marker.sql) and also setup_reminded_at when it is empty, so the invitation never goes twice and the hourly reminder does not write again. Nothing schedules the mode. The AI Coach project checks the dry run, shows Dr. Saqer the text and makes the send=1 call once he has said so; the build never calls it with send=1.
-- Next row of the release schedule: Tuesday 15 December 2026, the app shell.
+- The 15 December row ran: see the next section.
+
+## App shell (15 December 2026, release schedule row, website build 20261215a)
+
+- Coach (v-coach) and What is new (v-new) open with the same dark blue block as My week and Progress: class topblock pghead with a label, a heading and one line, then the page body in shellbody on sand. The four blocks share one heading size (28 px on phones and 38 px on desktop in English, 26 and 34 in Arabic), so there is no separate pghead heading size. On Coach the line is chLead, and what the coach can change (chDo) sits below the block above the AI notice (chAi).
+- Profile keeps its present opening until T6, and the setup view still opens with the coach conversation.
+- Below 1024 px, html.tabsbar.appview hides footer.site and shows one small line (.appfoot) with the build number and the links to the privacy notice and the terms. go() in coach.js sets appview for the views in NEEDS_IN (setup, week, raceplan, coach, connect, profile, admin), and a short line in the head script of index.html sets it before the first paint. Public pages, What is new included, and every page on desktop keep the whole footer. Every element with the class buildno shows the build.
+- What is new has the entry 2026-12-15-shell.
+- No function, migration or database row changed. The AI Coach project audits this row before the next one.
+- Next row of the release schedule: Thursday 17 December 2026, step T2 with the landing page choice and the post race coach note.
