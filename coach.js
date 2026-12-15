@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261215a", // must match /version.json; a different published build shows the reload prompt
+  build: "20261215b", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -309,6 +309,7 @@ function banner(msg, bad){ var b = $("banner"); b.textContent = msg || ""; b.cla
 function iso(d){ return d.toISOString().slice(0,10); }
 function todayStr(){ return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bahrain",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); }
 function addDays(s, n){ var d = new Date(s + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return iso(d); }
+function sundayOf(s){ var day = new Date(s + "T00:00:00Z").getUTCDay(); return addDays(s, -day); }
 function weekStartOf(s){ var day = new Date(s + "T00:00:00Z").getUTCDay(); return addDays(s, -((day + 2) % 7)); }
 function dowKey(s){ return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(s + "T00:00:00Z").getUTCDay()]; }
 function fmtDate(s){ try{ return new Intl.DateTimeFormat(LANG === "ar" ? "ar-BH-u-nu-latn" : "en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(s + "T00:00:00Z")); }catch(e){ return s; } }
@@ -851,12 +852,14 @@ function rowState(s, day, today){
   if(day > today) return {cls:"", text:L("Planned", "مخططة")};
   return {cls:"", text:""}; // a past session that was not marked: no word about it, only the row to open
 }
-function drawWeek(sessions, meta){
+function drawWeek(sessions, meta, view){
   var today = todayStr(), grid = $("weekGrid"); grid.innerHTML = "";
   var tc = $("todayCard"); tc.hidden = true; tc.innerHTML = "";
-  var ws = (meta && meta.week_start) || weekStartOf(today);
+  var ws = view ? view.start : (meta && meta.week_start) || weekStartOf(today);
+  if(view) sessions = view.sessions;
   for(var i = 0; i < 7; i++){
     var day = addDays(ws, i), list = sessions.filter(function(s){ return s.day === day; });
+    var notYet = !!view && !list.length && day > view.coveredTo; // days of next week's plan, which is written on Wednesday night
     if(!list.length) list = [{sport:"rest", minutes:0, title_en:"Rest", title_ar:"راحة", intensity:"rest", steps:[], day:day}];
     var dayBox = el("div",{cls:"wday" + (day === today ? " today" : "")});
     list.forEach(function(s, n){
@@ -864,7 +867,7 @@ function drawWeek(sessions, meta){
       var line = el(rest ? "div" : "summary",{cls:"wline"});
       line.appendChild(sportDot(rest ? "rest" : s.sport));
       line.appendChild(el("span",{cls:"wdn", text: n === 0 ? t("dayShort")[dowKey(day)] : ""}));
-      line.appendChild(el("span",{cls:"wtt", text: rest ? t("rest") : (LANG === "ar" ? s.title_ar : s.title_en) + sep() + hm(s.minutes)}));
+      line.appendChild(el("span",{cls:"wtt", text: notYet ? L("Next week's plan arrives on Wednesday night", "تصل خطة الأسبوع القادم مساء الأربعاء") : rest ? t("rest") : (LANG === "ar" ? s.title_ar : s.title_en) + sep() + hm(s.minutes)}));
       var stEl = el("span",{cls:"wst " + st.cls});
       if(st.cls === "done"){ stEl.innerHTML = TICK; }
       if(!rest || st.cls !== "rest") stEl.appendChild(el("span",{text:st.text}));
@@ -881,6 +884,19 @@ function drawWeek(sessions, meta){
       if(s.id && !isKept(s)) body.appendChild(sessionActions(s, day, today));
       row.appendChild(body);
       dayBox.appendChild(row);
+    });
+    // A workout from the watch that matches no planned session of that day (an extra run on a rest day, say) is still shown.
+    var extra = WEEKCTX && !WEEKCTX.sample ? WEEKCTX.workouts.filter(function(w){ return w.day === day && !list.some(function(s){ return isWork(s) && sportMatch(s.sport, w.sport); }); }) : [];
+    extra.forEach(function(w){
+      var lineX = el("div",{cls:"wline"});
+      lineX.appendChild(sportDot(w.sport));
+      lineX.appendChild(el("span",{cls:"wdn", text:""}));
+      var dist = w.km >= 0.1 ? (LANG === "ar" ? arD(w.km.toFixed(1)).replace(".", "٫") + " كم" : w.km.toFixed(1) + " km") : "";
+      lineX.appendChild(el("span",{cls:"wtt", text: sportWord(w.sport) + (dist ? sep() + dist : "") + (w.minutes ? sep() + hm(w.minutes) : "")}));
+      var stX = el("span",{cls:"wst done"}); stX.innerHTML = TICK; stX.appendChild(el("span",{text:L("Done", "تم")}));
+      var wiX = el("span",{cls:"wwatch", role:"img", "aria-label":L("from your watch", "من ساعتك"), title:L("From your watch, not in the plan", "من ساعتك، خارج الخطة")}); wiX.innerHTML = WATCH; stX.appendChild(wiX);
+      lineX.appendChild(stX);
+      dayBox.appendChild(el("div",{cls:"wrow extra"},[lineX]));
     });
     grid.appendChild(dayBox);
     var work0 = list.filter(isWork);
@@ -992,17 +1008,35 @@ async function renderWeek(){
       var dn = (await sb.from("session_done").select("session_id,source,created_at").in("session_id", ids)).data || []; dn.forEach(function(d){ DONE[d.session_id] = { source:d.source, created_at:d.created_at }; });
     }
     var pws = plan.week_start;
-    var wk = (await sb.from("workouts").select("id,started_at,sport").eq("user_id", STATE.user.id).gte("started_at", addDays(pws, -1) + "T00:00:00Z").lte("started_at", addDays(pws, 8) + "T00:00:00Z")).data || [];
-    var wks = wk.map(function(w){ return { id:w.id, sport:w.sport, day:bahrainDay(w.started_at) }; });
+    // My week is shown Sunday to Saturday, the GCC work week (Dr. Saqer, 15 December 2026). Plans, the star and the
+    // tally still follow the Friday to Thursday training week, so the list reads sessions from every approved plan in range.
+    var vs = sundayOf(today), view = { start:vs, sessions:[], coveredTo: plans.reduce(function(m, x){ var e = addDays(x.week_start, 6); return e > m ? e : m; }, addDays(pws, 6)) };
+    var vr = (await sb.from("sessions").select("*, plans!inner(status, week_start)").eq("user_id", STATE.user.id).gte("day", vs).lte("day", addDays(vs, 6)).in("plans.status", ["approved","sent"]).order("day")).data || [];
+    var latest = {}; vr.forEach(function(x){ var w = x.plans && x.plans.week_start; if(!latest[x.day] || w > latest[x.day]) latest[x.day] = w; });
+    view.sessions = vr.filter(function(x){ return !x.plans || x.plans.week_start === latest[x.day]; });
+    var vids = view.sessions.map(function(x){ return x.id; }).filter(function(id){ return ids.indexOf(id) < 0; });
+    if(vids.length){
+      ((await sb.from("session_feedback").select("session_id,rpe,created_at").in("session_id", vids).order("created_at")).data || []).forEach(function(f){ if(f.rpe) FEEDBACK[f.session_id] = f.rpe; });
+      ((await sb.from("session_done").select("session_id,source,created_at").in("session_id", vids)).data || []).forEach(function(d){ DONE[d.session_id] = { source:d.source, created_at:d.created_at }; });
+    }
+    var wFrom = vs < pws ? vs : pws, wTo = addDays(vs, 6) > addDays(pws, 6) ? addDays(vs, 6) : addDays(pws, 6);
+    var wk = (await sb.from("workouts").select("id,started_at,sport,duration_s,distance_m").eq("user_id", STATE.user.id).gte("started_at", addDays(wFrom, -1) + "T00:00:00Z").lte("started_at", addDays(wTo, 2) + "T00:00:00Z").order("started_at")).data || [];
+    var wks = [];
+    wk.forEach(function(w){
+      var t0 = Date.parse(w.started_at), d0 = bahrainDay(w.started_at);
+      // The same workout recorded by two devices (an Apple Watch and a Garmin band, say) counts once.
+      if(wks.some(function(x){ return x.sport === w.sport && Math.abs(x.t - t0) < 600000; })) return;
+      wks.push({ id:w.id, sport:w.sport, day:d0, t:t0, minutes:Math.round((w.duration_s || 0) / 60), km:w.distance_m ? Number(w.distance_m) / 1000 : 0 });
+    });
     var notes = {};
     var todays = wks.filter(function(w){ return w.day === today; });
     if(todays.length){ ((await sb.from("workout_notes").select("workout_id,text_en,text_ar").in("workout_id", todays.map(function(w){ return w.id; }))).data || []).forEach(function(n){ notes[n.workout_id] = n; }); }
     var meta = {note_en:plan.coach_note_en, note_ar:plan.coach_note_ar, week_start:plan.week_start};
-    WEEKCTX = { sessions:sessions, workouts:wks, notes:notes, ws:pws, today:today, meta:meta };
+    WEEKCTX = { sessions:sessions, workouts:wks, notes:notes, ws:pws, today:today, meta:meta, view:view };
     $("wkH").textContent = t("wkH")(plan.week_index || 1, t("phases")[plan.phase] || plan.phase || "");
     isoText(lead, p.race_name || p.race_date ? t("wkLead")("\u2068" + (p.race_name || "") + "\u2069", p.race_date ? fmtDate(p.race_date) : "", (p.race_date ? weeksToRace(p.race_date) : plan.weeks_to_race) || "") : "");
-    drawWeek(sessions, meta); drawStar(null);
-    var cond = (await sb.from("session_conditions").select("session_id,wbgt,action").in("session_id", ids)).data || [];
+    drawWeek(sessions, meta, view); drawStar(null);
+    var cond = (await sb.from("session_conditions").select("session_id,wbgt,action").in("session_id", ids.concat(vids))).data || [];
     cond.forEach(function(c){ var b = document.querySelector('#weekGrid [data-sid="' + c.session_id + '"]'); if(b && c.wbgt != null) b.appendChild(el("p",{cls:"note cond", text:t("condL")(c.wbgt, (t("condA") || {})[c.action] || "")})); });
     var hist = (await sb.from("plans").select("id").eq("user_id", STATE.user.id).in("status",["approved","sent"]).limit(2)).data || [];
     if(hist.length <= 1) trackOnce("first_plan_shown", "week"); // the athlete's first plan, once per page load
