@@ -987,6 +987,24 @@ html.onlp footer.site{margin-top:0;padding-top:24px;}
 .wline .wdn .wdd{font-size:17px;font-weight:600;color:var(--ink);}
 .wday.today .wdn .wdd{color:var(--acc);}
 html[lang="ar"] .wcell .cw{font-size:10px;}
+/* Easier on the eyes (17 December 2026): lines between the parts of Progress, chart notes and long steps that fold */
+.pgbody .pggroup + .pggroup{margin-top:28px;padding-top:26px;border-top:1px solid #E5DED2;}
+.pgbody .chart{margin-top:26px;padding-top:24px;border-top:1px solid #E5DED2;}
+.pgbody .pgmarks,.pgbody .pgmarks + .pggroup,.pgbody .pgroad + .pggroup{border-top:0;padding-top:0;}
+details.about{margin-top:6px;}
+details.about summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;font-size:14px;font-weight:500;color:var(--muted);}
+details.about p.note{margin-top:0;}
+.wn-more{margin:18px 0 0;padding-top:18px;border-top:1px solid #E5DED2;}
+.wcell.sel{background:#0F1B2D;border-color:#0F1B2D;color:#fff;}
+.wcell.sel .cw{color:#C9D1DC;}
+.wcell.sel .cd{color:#fff;}
+.wcell.sel .cr{color:#E2A93B;}
+.wcell.sel .cm .dot{box-shadow:0 0 0 1.5px #fff;}
+.wcell.sel .cm .dot.ring{box-shadow:none;border-color:#fff;}
+.wall{margin:12px 0 0;}
+.wall .btn{width:100%;justify-content:center;}
+.wday[hidden]{display:none;}
+.dotkey.oneday{display:none;}
 </style>
 <script type="application/ld+json" id="faqLd">[{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://arabianmethod.com/?lang=en","mainEntity":[{"@type":"Question","name":"Why is it called Arabian Method?","acceptedAnswer":{"@type":"Answer","text":"It was built in Arabia, where athletes train in heat and humidity at sea level, and it plans your training around the conditions where you live."}},{"@type":"Question","name":"Is there a fee?","acceptedAnswer":{"@type":"Answer","text":"Membership is free, and no payment details are needed."}},{"@type":"Question","name":"Can I stop at any time?","acceptedAnswer":{"@type":"Answer","text":"Yes. There is no contract, and you can delete your account at any time from your profile page."}},{"@type":"Question","name":"Can I use it like an app on my phone?","acceptedAnswer":{"@type":"Answer","text":"You can add it to your Home Screen from Safari on an iPhone or from Chrome on Android, and it then opens full screen like an app. The steps for both phones are on the app page."}},{"@type":"Question","name":"Which watches work?","acceptedAnswer":{"@type":"Answer","text":"Garmin watches receive each session through a free Intervals.icu account, which also brings your workouts back to your coach. Workouts from Coros, Polar and Suunto reach your coach through Intervals.icu as well. An Apple Watch connects through an iPhone app, as the Check-in and watch page explains, and any other watch can upload workout files."}},{"@type":"Question","name":"Is it suitable for beginners?","acceptedAnswer":{"@type":"Answer","text":"Yes, for adults aged 18 and over. Your first two weeks never go above what you have been doing already, and athletes with less than a year of endurance training get no interval sessions in their first four weeks."}},{"@type":"Question","name":"What if I get injured or ill?","acceptedAnswer":{"@type":"Answer","text":"Tick the pain or illness box in your daily check-in, or tell the coach. Your plan pauses straight away, you are told to see a doctor, and Dr. Saqer AlKhalifa, who runs Arabian Method, reviews the case. The plan restarts only when you confirm that you have been cleared."}},{"@type":"Question","name":"Who can see my health data?","acceptedAnswer":{"@type":"Answer","text":"Your data is used only to provide the coaching service. The AI system never receives your name, your email address or what you write about injuries or health conditions, and you can download or delete all of your data from your profile at any time."}},{"@type":"Question","name":"Is this medical advice?","acceptedAnswer":{"@type":"Answer","text":"No. Arabian Method is a training service and not a medical one. If you have a medical condition, check with your doctor before you start, and see a doctor about any pain or illness."}}]},{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ar","url":"https://arabianmethod.com/?lang=ar","mainEntity":[{"@type":"Question","name":"لماذا سُمّي المنهج العربي؟","acceptedAnswer":{"@type":"Answer","text":"لأنه بُني في الجزيرة العربية، حيث يتدرب الرياضيون في الحر والرطوبة عند مستوى سطح البحر، ولأنه يخطط تدريبك وفق ظروف المكان الذي تعيش فيه."}},{"@type":"Question","name":"هل هناك رسوم؟","acceptedAnswer":{"@type":"Answer","text":"الاشتراك مجاني، ولا حاجة إلى أي بيانات دفع."}},{"@type":"Question","name":"هل يمكنني التوقف في أي وقت؟","acceptedAnswer":{"@type":"Answer","text":"نعم، لا يوجد عقد، ويمكنك حذف حسابك في أي وقت من صفحة ملفك."}},{"@type":"Question","name":"هل يمكنني استخدامه كتطبيق على هاتفي؟","acceptedAnswer":{"@type":"Answer","text":"يمكنك إضافته إلى الشاشة الرئيسية من سفاري على آيفون أو من كروم على أندرويد، فيفتح بعدها بملء الشاشة كتطبيق. خطوات الهاتفين موجودة في صفحة التطبيق."}},{"@type":"Question","name":"ما الساعات التي تعمل مع الخدمة؟","acceptedAnswer":{"@type":"Answer","text":"تستقبل ساعات Garmin كل حصة عبر حساب مجاني في Intervals.icu، وهو يعيد تمارينك أيضا إلى مدربك. وتصل تمارين Coros وPolar وSuunto إلى مدربك عبر Intervals.icu كذلك. وترتبط ساعة Apple عبر تطبيق على الآيفون كما تشرح صفحة التسجيل اليومي والساعة، ويمكن رفع ملفات التمارين من أي ساعة أخرى."}},{"@type":"Question","name":"هل تناسب المبتدئين؟","acceptedAnswer":{"@type":"Answer","text":"نعم، للبالغين من ١٨ عاما فأكثر. فلا يتجاوز أول أسبوعين ما كنت تتدربه بالفعل، ولا يحصل من تقل خبرته في رياضات التحمل عن سنة على حصص تدريب متقطع في أسابيعه الأربعة الأولى."}},{"@type":"Question","name":"ماذا لو أصبت أو مرضت؟","acceptedAnswer":{"@type":"Answer","text":"ضع علامة في خانة الألم أو المرض في تسجيلك اليومي، أو أخبر المدرب. فتتوقف خطتك فورا، وتُنصح بمراجعة الطبيب، ويراجع حالتك د. صقر بن سلمان آل خليفة، القائم على المنهج العربي. ولا تُستأنف الخطة إلا بعد أن تؤكد حصولك على الإذن."}},{"@type":"Question","name":"من يستطيع رؤية بياناتي الصحية؟","acceptedAnswer":{"@type":"Answer","text":"تُستخدم بياناتك لتقديم خدمة التدريب فقط. ولا يتلقى نظام الذكاء الاصطناعي اسمك ولا بريدك الإلكتروني ولا ما تكتبه عن الإصابات أو الحالات الصحية، ويمكنك تنزيل بياناتك كلها أو حذفها من ملفك في أي وقت."}},{"@type":"Question","name":"هل هذه نصيحة طبية؟","acceptedAnswer":{"@type":"Answer","text":"لا، فالمنهج العربي خدمة تدريب وليست خدمة طبية. وإن كانت لديك حالة صحية فاستشر طبيبك قبل أن تبدأ، وراجع الطبيب عند أي ألم أو مرض."}}]}]</script>
 </head>
@@ -1405,10 +1423,10 @@ html[lang="ar"] .wcell .cw{font-size:10px;}
   <div class="pggroup">
     <div id="pgDups" hidden><h3 data-t="dupH"></h3><p class="note" id="dupLead" style="margin-top:0"></p><div id="dupBody"></div><p class="note" id="dupMsg" role="status"></p><button type="button" class="linkbtn" id="dupOut" hidden></button></div>
     <div class="stats" id="stats"></div>
-    <div class="chart" id="loadChart" hidden><h3 data-t="chartH"></h3><div id="chartSvg"></div><p class="note" data-t="chartNote"></p></div>
-    <div class="chart" id="fitChart" hidden><h3 data-t="fitH"></h3><div class="stats" id="fitStats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0"></div><div id="fitSvg" style="margin-top:16px"></div><p class="note" id="fitNote"></p><p class="note" data-t="fitSrc"></p></div>
-    <div class="chart" id="hoursChart" hidden><h3 data-t="hrsH"></h3><div id="hrsSvg"></div><p class="note" data-t="hrsNote"></p></div>
-    <div class="chart" id="zonesChart" hidden><h3 data-t="znH"></h3><div id="znSvg"></div><p class="note" data-t="znNote"></p></div>
+    <div class="chart" id="loadChart" hidden><h3 data-t="chartH"></h3><div id="chartSvg"></div><details class="about"><summary><span data-lang="en">About this chart</span><span data-lang="ar">عن هذا الرسم</span></summary><p class="note" data-t="chartNote"></p></details></div>
+    <div class="chart" id="fitChart" hidden><h3 data-t="fitH"></h3><div class="stats" id="fitStats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0"></div><div id="fitSvg" style="margin-top:16px"></div><p class="note" id="fitNote"></p><details class="about"><summary><span data-lang="en">About this chart</span><span data-lang="ar">عن هذا الرسم</span></summary><p class="note" data-t="fitSrc"></p></details></div>
+    <div class="chart" id="hoursChart" hidden><h3 data-t="hrsH"></h3><div id="hrsSvg"></div><details class="about"><summary><span data-lang="en">About this chart</span><span data-lang="ar">عن هذا الرسم</span></summary><p class="note" data-t="hrsNote"></p></details></div>
+    <div class="chart" id="zonesChart" hidden><h3 data-t="znH"></h3><div id="znSvg"></div><details class="about"><summary><span data-lang="en">About this chart</span><span data-lang="ar">عن هذا الرسم</span></summary><p class="note" data-t="znNote"></p></details></div>
   </div>
   <div class="pggroup" id="pgMonth" hidden><div class="mnav"><h3 data-t="moH"></h3><div><button type="button" id="moPrev">&#8249;</button><span id="moTitle"></span><button type="button" id="moNext">&#8250;</button></div></div><div class="mcal" id="moGrid"></div><div id="moDay" hidden></div><p class="note" data-t="moKey"></p></div>
   <div class="pggroup" id="recent" hidden><h3 data-t="recentH"></h3><ul class="files" id="recentList"></ul></div>
@@ -1484,7 +1502,7 @@ html[lang="ar"] .wcell .cw{font-size:10px;}
   <div class="card mt24" id="appleCard">
     <div data-lang="en"><p class="micro">Apple Watch</p><h3>Using an Apple Watch</h3>
       <p>An Apple Watch cannot talk to Intervals.icu on its own, so a small iPhone app carries your data between them. Once it is set up, your workouts reach your coach and your sessions reach your watch without you doing anything each day.</p>
-      <p><b>What you need:</b> your Intervals.icu account connected on this page, and one linking app on your iPhone. Intervals Companion is free to download and may offer paid extras. HealthFit is a paid app. You only need one of them.</p>
+      <details class="howto"><summary>Show the setup steps</summary><p><b>What you need:</b> your Intervals.icu account connected on this page, and one linking app on your iPhone. Intervals Companion is free to download and may offer paid extras. HealthFit is a paid app. You only need one of them.</p>
       <ol class="steps">
         <li><b>Connect Intervals.icu.</b> If you have not done it yet, use the Intervals.icu button near the top of this page.</li>
         <li><b>Install the linking app</b> from the App Store on your iPhone.</li>
@@ -1493,10 +1511,10 @@ html[lang="ar"] .wcell .cw{font-size:10px;}
         <li><b>Turn on planned workouts, if the app offers it.</b> Each day's session then appears on your watch. If your app does not offer this, open the session on the My week page or in your phone's calendar.</li>
       </ol>
       <p><b>How to check it works:</b> after your next workout, it should appear under your recent workouts on this page, with a short note from your coach.</p>
-      <p class="note">These apps are made by other companies, not by Arabian Method or Apple, and we receive no payment from them.</p></div>
+      <p class="note">These apps are made by other companies, not by Arabian Method or Apple, and we receive no payment from them.</p></details></div>
     <div data-lang="ar" dir="rtl" lang="ar"><p class="micro">ساعة Apple</p><h3>استخدام ساعة Apple</h3>
       <p>لا تتصل ساعة Apple بـ Intervals.icu مباشرة، لذلك ينقل تطبيق صغير على الآيفون بياناتك بينهما. وبعد إعداده تصل تمارينك إلى مدربك وتصل حصصك إلى ساعتك دون أن تفعل شيئا كل يوم.</p>
-      <p><b>ما تحتاج إليه:</b> حسابك في Intervals.icu مربوطا في هذه الصفحة، وتطبيق ربط واحد على الآيفون. تنزيل Intervals Companion مجاني وقد يقدم ميزات إضافية مدفوعة، وHealthFit تطبيق مدفوع. ويكفيك واحد منهما.</p>
+      <details class="howto"><summary>عرض خطوات الإعداد</summary><p><b>ما تحتاج إليه:</b> حسابك في Intervals.icu مربوطا في هذه الصفحة، وتطبيق ربط واحد على الآيفون. تنزيل Intervals Companion مجاني وقد يقدم ميزات إضافية مدفوعة، وHealthFit تطبيق مدفوع. ويكفيك واحد منهما.</p>
       <ol class="steps">
         <li><b>اربط Intervals.icu.</b> إن لم تفعل ذلك بعد، فاستخدم زر Intervals.icu في أعلى هذه الصفحة.</li>
         <li><b>ثبّت تطبيق الربط</b> من App Store على الآيفون.</li>
@@ -1505,7 +1523,7 @@ html[lang="ar"] .wcell .cw{font-size:10px;}
         <li><b>فعّل التمارين المخططة إن كان التطبيق يدعمها.</b> فتظهر حصة كل يوم على ساعتك. وإن لم يدعمها تطبيقك فافتح الحصة من صفحة أسبوعي أو من تقويم هاتفك.</li>
       </ol>
       <p><b>كيف تتأكد أن الربط يعمل:</b> بعد تمرينك القادم يجب أن يظهر ضمن تمارينك الأخيرة في هذه الصفحة، مع ملاحظة قصيرة من مدربك.</p>
-      <p class="note">هذه التطبيقات من شركات أخرى، وليست من المنهج العربي ولا من Apple، ولا نتلقى منها أي مقابل.</p></div>
+      <p class="note">هذه التطبيقات من شركات أخرى، وليست من المنهج العربي ولا من Apple، ولا نتلقى منها أي مقابل.</p></details></div>
   </div>
   <div class="card mt24"><div class="top"><h3>Strava</h3><span class="badge no" data-t="notSupported"></span></div><p data-t="stravaP"></p></div>
   <div class="card calcard" id="calCard" hidden>
@@ -1973,6 +1991,6 @@ html[lang="ar"] .wcell .cw{font-size:10px;}
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261217l"></script>
+<script src="coach.js?v=20261217m"></script>
 </body>
 </html>

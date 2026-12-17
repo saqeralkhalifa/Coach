@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261217l", // must match /version.json; a different published build shows the reload prompt
+  build: "20261217m", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -157,7 +157,7 @@ en:{
   wdPace:"Pace", wdSpeed:"Speed", wdHr:"Average heart rate", wdMore:"Show details",
   moH:"Your month", moPrev:"Previous month", moNext:"Next month", moDone:"Done", moPlan:"Planned", moNone:"Nothing recorded or planned on this day.", moKey:"A filled dot is a workout from your watch or a session you marked Done. A ring is a session still to come.",
   dupH:"Workouts recorded twice", dupLead:function(n){ return n === 1 ? "One of your workouts looks like it was recorded twice, for example by a watch and a bike computer. Choose which records count. Until you choose, your charts count each effort once." : n + " of your workouts look like they were recorded twice, for example by a watch and a bike computer. Choose which records count. Until you choose, your charts count each effort once."; },
-  dupUse:function(n){ return n === 1 ? "Use the suggested choice" : "Use the suggested choice for all " + n + " days"; }, dupMore:function(n){ return "Show the other " + n + " days"; },
+  dupUse:function(n){ return n === 1 ? "Use the suggested choice" : "Use the suggested choice for all " + n + " days"; }, dupMore:function(n){ return n === 1 ? "Check that day myself" : "Check the " + n + " days myself"; },
   dupSave:"Save my choice", dupAll:"They are all separate workouts", dupCount:"Count this one", dupSaved:"Saved. Your charts now follow your choice.", dupErr:"That could not be saved. Please try again.", dupOne:"Choose at least one record to count.",
   dupOut:function(n){ return n === 1 ? "You left out one record as a duplicate. Review it" : "You left out " + n + " records as duplicates. Review them"; },
   coachT:"For coaches: what is coming | Arabian Method",
@@ -295,7 +295,7 @@ ar:{
   wdPace:"الوتيرة", wdSpeed:"السرعة", wdHr:"متوسط النبض", wdMore:"عرض التفاصيل",
   moH:"شهرك", moPrev:"الشهر السابق", moNext:"الشهر التالي", moDone:"تم", moPlan:"مخططة", moNone:"لا شيء مسجل أو مخطط في هذا اليوم.", moKey:"النقطة الممتلئة تمرين من ساعتك أو حصة ضغطت لها تم. والحلقة حصة لم يحن وقتها بعد.",
   dupH:"تمارين مسجلة مرتين", dupLead:function(n){ return n === 1 ? "يبدو أن أحد تمارينك سُجل مرتين، مثلا بالساعة وبحاسوب الدراجة. اختر السجلات التي تُحتسب. وإلى أن تختار، تحتسب رسومك كل مجهود مرة واحدة." : "يبدو أن " + n + " من تمارينك سُجلت مرتين، مثلا بالساعة وبحاسوب الدراجة. اختر السجلات التي تُحتسب. وإلى أن تختار، تحتسب رسومك كل مجهود مرة واحدة."; },
-  dupUse:function(n){ return n === 1 ? "استخدم الاختيار المقترح" : "استخدم الاختيار المقترح لكل الأيام وعددها " + n; }, dupMore:function(n){ return "اعرض الأيام الأخرى وعددها " + n; },
+  dupUse:function(n){ return n === 1 ? "استخدم الاختيار المقترح" : "استخدم الاختيار المقترح لكل الأيام وعددها " + n; }, dupMore:function(n){ return n === 1 ? "أراجع ذلك اليوم بنفسي" : "أراجع الأيام بنفسي وعددها " + n; },
   dupSave:"احفظ اختياري", dupAll:"كلها تمارين مختلفة", dupCount:"احتسب هذا السجل", dupSaved:"تم الحفظ. رسومك الآن تتبع اختيارك.", dupErr:"تعذر الحفظ. يرجى المحاولة من جديد.", dupOne:"اختر سجلا واحدا على الأقل ليُحتسب.",
   dupOut:function(n){ return n === 1 ? "استبعدت سجلا واحدا لأنه مكرر. راجعه" : n === 2 ? "استبعدت سجلين لأنهما مكرران. راجعهما" : "استبعدت " + n + (n <= 10 ? " سجلات" : " سجلا") + " لأنها مكررة. راجعها"; },
   coachT:"للمدربين: ما القادم | المنهج العربي",
@@ -553,8 +553,15 @@ function renderNew(){
   [["now","Now","الآن"],["next","Next","التالي"],["later","Later","لاحقا"]].forEach(function(k){
     plan.appendChild(el("div",{},[el("h3",{text: ar ? k[2] : k[1]}), el("ul",{}, WN_PLAN[k[0]][ar ? "ar" : "en"].map(function(x){ return el("li",{text:x}); }))]));
   });
-  WHATSNEW.forEach(function(w){
-    list.appendChild(el("article",{cls:"wn-entry"},[
+  var wnMore = null;
+  WHATSNEW.forEach(function(w, n){
+    if(n === 3){ // the three newest entries show; the earlier ones are one tap away (17 December 2026)
+      wnMore = el("div",{id:"wnOlder", hidden:"hidden"});
+      var mb = el("button",{type:"button", cls:"btn ghost small", text:L("Show the " + (WHATSNEW.length - 3) + " earlier updates", "عرض التحديثات السابقة وعددها " + (WHATSNEW.length - 3))});
+      mb.addEventListener("click", function(){ wnMore.hidden = false; mb.parentNode.hidden = true; });
+      list.appendChild(el("p",{cls:"wn-more"},[mb])); list.appendChild(wnMore);
+    }
+    (wnMore || list).appendChild(el("article",{cls:"wn-entry"},[
       el("h3",{text: ar ? w.title_ar : w.title_en}),
       el("time",{datetime:w.date, text: arD(fmtDate(w.date))}),
       el("ul",{}, (ar ? w.ar : w.en).map(function(x){ return el("li",{text:x}); }))]));
@@ -1139,10 +1146,19 @@ function rowState(s, day, today){
 function durSpan(min){ return el("span",{cls:"nb", text:hm(min)}); }
 function shortRace(n){ var s = String(n || "").split(/[,(،]/)[0].trim(); return s || n; }
 // Week calendar (17 December 2026): the day name over the date in each row, and a strip of seven day cells above the list.
+var WEEKSEL = null; // the day chosen in the week calendar: null is today, "all" is the whole week
+function weekSelect(day){
+  var grid = $("weekGrid"); if(!grid) return;
+  grid.querySelectorAll(".wday").forEach(function(b){ b.hidden = !!day && b.getAttribute("data-day") !== day; });
+  grid.querySelectorAll(".wcell").forEach(function(x){ var on = !!day && x.getAttribute("data-day") === day; x.classList.toggle("sel", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
+  var all = grid.querySelector(".wall"); if(all) all.hidden = !day;
+  if(day){ var box = grid.querySelector('.wday[data-day="' + day + '"]'), ds = box ? box.querySelectorAll("details") : []; if(ds.length === 1) ds[0].open = true; }
+  var key = $("dotKey"); if(key) key.classList.toggle("oneday", !!day);
+}
 function dayLabel(day){ return el("span",{cls:"wdn"},[el("span",{cls:"wdw", text:t("dayShort")[dowKey(day)]}), el("span",{cls:"wdd", text:String(Number(day.slice(8)))})]); }
 function drawWeek(sessions, meta, view){
   var today = todayStr(), grid = $("weekGrid"); grid.innerHTML = "";
-  var cal = el("div",{cls:"wcal", role:"group", "aria-label":L("This week, day by day", "هذا الأسبوع يوما بيوم")}); grid.appendChild(cal);
+  var cal = el("div",{cls:"wcal", role:"group", "aria-label":L("Choose a day of this week", "اختر يوما من هذا الأسبوع")}); grid.appendChild(cal);
   var tc = $("todayCard"); tc.hidden = true; tc.innerHTML = "";
   var ws = view ? view.start : (meta && meta.week_start) || weekStartOf(today);
   if(view) sessions = view.sessions;
@@ -1150,7 +1166,7 @@ function drawWeek(sessions, meta, view){
     var day = addDays(ws, i), list = sessions.filter(function(s){ return s.day === day; });
     var notYet = !!view && !list.length && day > view.coveredTo; // days of next week's plan, which is written on Wednesday night
     if(!list.length) list = [{sport:"rest", minutes:0, title_en:"Rest", title_ar:"راحة", intensity:"rest", steps:[], day:day}];
-    var dayBox = el("div",{cls:"wday" + (day === today ? " today" : "")});
+    var dayBox = el("div",{cls:"wday" + (day === today ? " today" : ""), "data-day":day});
     var extra = WEEKCTX && !WEEKCTX.sample ? WEEKCTX.workouts.filter(function(w){ return w.day === day && !list.some(function(s){ return isWork(s) && sportMatch(s.sport, w.sport); }); }) : [];
     var noRestRow = extra.length && !list.some(isWork) && !raceOn(day); // the workout rows speak for the day
     list.forEach(function(s, n){
@@ -1197,7 +1213,7 @@ function drawWeek(sessions, meta, view){
     // The cell of this day in the strip: a filled dot for training done, a ring for training still to come, the word Race on a race day.
     // A past session that was not done gets no mark (layout rule 9).
     (function(box, d){
-      var wd = t("dayShort")[dowKey(d)], cell = el("button",{type:"button", cls:"wcell" + (d === today ? " today" : d < today ? " past" : "")});
+      var wd = t("dayShort")[dowKey(d)], cell = el("button",{type:"button", cls:"wcell" + (d === today ? " today" : d < today ? " past" : ""), "data-day":d, "aria-pressed":"false"});
       cell.appendChild(el("span",{cls:"cw", text:LANG === "ar" ? wd.replace(/^ال/, "") : wd}));
       cell.appendChild(el("span",{cls:"cd", text:String(Number(d.slice(8)))}));
       var marks = el("span",{cls:"cm"}), said = [];
@@ -1209,12 +1225,8 @@ function drawWeek(sessions, meta, view){
       if(!list.some(isWork) && raceOn(d)){ marks.appendChild(el("span",{cls:"cr", text:L("Race", "سباق")})); said.push(L("race", "سباق")); }
       cell.appendChild(marks);
       cell.setAttribute("aria-label", wd + " " + Number(d.slice(8)) + (said.length ? ": " + said.join(sep()) : ""));
-      cell.addEventListener("click", function(){
-        var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, nav = $("pnav");
-        var off = nav && window.innerWidth >= 1024 ? nav.offsetHeight : 0;
-        window.scrollTo({ top: box.getBoundingClientRect().top + window.pageYOffset - off - 12, behavior: calm ? "auto" : "smooth" });
-        var dt = box.querySelector("details"); if(dt) dt.open = true;
-      });
+      // Tapping a day shows that day alone; tapping it again, or the button under it, shows the whole week.
+      cell.addEventListener("click", function(){ WEEKSEL = WEEKSEL !== "all" && cell.classList.contains("sel") ? "all" : d; weekSelect(WEEKSEL === "all" ? null : d); });
       cal.appendChild(cell);
     })(dayBox, day);
     var work0 = list.filter(isWork);
@@ -1234,6 +1246,11 @@ function drawWeek(sessions, meta, view){
       tc.hidden = false;
     }
   }
+  var allBtn = el("button",{type:"button", cls:"btn ghost small", text:L("Show the whole week", "عرض الأسبوع كاملا")});
+  allBtn.addEventListener("click", function(){ WEEKSEL = "all"; weekSelect(null); });
+  grid.appendChild(el("p",{cls:"wall"},[allBtn]));
+  var has = function(d){ return !!d && !!grid.querySelector('.wday[data-day="' + d + '"]'); };
+  weekSelect(WEEKSEL === "all" ? null : has(WEEKSEL) ? WEEKSEL : has(today) ? today : null);
   // A post race note already carries Arabic-Indic digits and keeps the race name as written, so it is shown as it is.
   var note = LANG === "ar" ? (meta.note_ar && !meta.post_race ? arD(meta.note_ar) : meta.note_ar) : meta.note_en;
   $("coachNote").hidden = !note;
@@ -1461,7 +1478,7 @@ function drawDups(found){
   list.forEach(function(day){
     var recs = all.filter(function(w){ return bahrainDay(w.started_at) === day && (w.duration_s || 0) >= 60; }).sort(function(x, y){ return x.started_at < y.started_at ? -1 : 1; });
     if(recs.length < 2) return;
-    if(!DUPS.more && shown >= 3){ hiddenDays++; return; }
+    if(!DUPS.more){ hiddenDays++; return; } // closed until asked for, so the card stays short (17 December 2026)
     shown++;
     var blk = el("div",{cls:"dupday"},[el("p",{cls:"mdh", text:fmtDate(day)})]);
     recs.forEach(function(w){
