@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261217i", // must match /version.json; a different published build shows the reload prompt
+  build: "20261217j", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -1143,10 +1143,10 @@ function drawWeek(sessions, meta, view){
     list.forEach(function(s, n){
       var rest = !isWork(s), st = rowState(s, day, today);
       var line = el(rest ? "div" : "summary",{cls:"wline"});
-      var raceDay = notYet && raceOn(day);
+      var raceDay = rest && raceOn(day); // a day with no training session shows the race the athlete entered on it, inside a plan week too (17 December 2026)
       line.appendChild(sportDot(raceDay ? "other" : rest ? "rest" : s.sport));
       line.appendChild(el("span",{cls:"wdn", text: n === 0 ? t("dayShort")[dowKey(day)] : ""}));
-      line.appendChild(el("span",{cls:"wtt", text: notYet ? (raceOn(day) ? L("Race: ", "سباق: ") + raceOn(day) : L("Next week's plan arrives on Wednesday night", "تصل خطة الأسبوع القادم مساء الأربعاء")) : rest ? t("rest") : (LANG === "ar" ? s.title_ar : s.title_en) + sep() + hm(s.minutes)}));
+      line.appendChild(el("span",{cls:"wtt", text: raceDay ? L("Race: ", "سباق: ") + raceDay : notYet ? L("Next week's plan arrives on Wednesday night", "تصل خطة الأسبوع القادم مساء الأربعاء") : rest ? t("rest") : (LANG === "ar" ? s.title_ar : s.title_en) + sep() + hm(s.minutes)}));
       var stEl = el("span",{cls:"wst " + st.cls});
       var pf = !rest && st.cls === "done" ? planFit(s, day) : null;
       if(st.cls === "done"){ stEl.innerHTML = TICK; }
