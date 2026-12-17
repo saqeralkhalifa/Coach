@@ -180,3 +180,13 @@ Post race coach note
 Athlete note
 - announce-email v11 (verify_jwt true, source fn-applied/announce-email-v11.ts) holds the note about the post race coach note and the new front page. It is prepared and NOT sent: a call without dry or preview sends it to every athlete, and the AI Coach project makes that call once Dr. Saqer has said so.
 - Next row of the release schedule: Thursday 24 December 2026, step T3 and the rest of T4.
+
+## Changes made outside the build on 17 December 2026 (website build 20261217b)
+
+At Dr. Saqer AlKhalifa's direct request of 17 December 2026 (about 13:31 Bahrain), the AI Coach project added two charts to Progress. He also decided that day that the other new work (coach mode and a redesign) is built behind the scenes on a separate copy and goes live together later, and that the weekly build in the Training project continues as planned. Build on this live state.
+
+- Progress, below "Planned training, last 8 weeks": the chart "Fitness, fatigue and form" (#fitChart, three tiles and three lines over the last 12 weeks) and the chart "Training done, last 8 weeks" (#hoursChart, hours by swim, bike, run and other in each Friday to Thursday week). Both show only for an athlete with workouts from a watch; fitness needs 14 days of data, and a sentence says the lines settle after six weeks.
+- The numbers are worked out in the browser from the athlete's own rows in workouts (started_at, sport, duration_s, load) by loadSeries, hoursWeeks, drawFit and drawHours in coach.js. Fitness is the 42 day average of daily load, fatigue the 7 day average and form the difference (Banister and colleagues, 1975). Nothing is stored and no function, migration or database row changed. The words TSS, CTL, ATL and TSB are never shown.
+- onceEach in coach.js leaves out a workout that overlaps one already counted for more than half of the shorter of the two, because one effort often arrives twice (watch and bike computer) and a triathlon can arrive as one whole record beside its parts. On Dr. Saqer's own data this kept 74 of 93 workouts. The table still holds the duplicates, so any function that sums workouts.load or duration (weekly-plans, insights, coach context) should be checked for the same double counting in a build step.
+- In Arabic both charts run right to left with the scale on the right; the SVG root has direction ltr so that text anchors are physical, and the page's digit pass converts the digits.
+- What is new has the entry 2026-12-17-charts, and WN_PLAN now lists the charts under Now.

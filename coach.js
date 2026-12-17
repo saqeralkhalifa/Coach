@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261217a", // must match /version.json; a different published build shows the reload prompt
+  build: "20261217b", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -146,6 +146,11 @@ en:{
   coachNoteH:"Coach's note for this week", chartH:"Planned training, last 8 weeks", chartNote:"The lighter bars are recovery weeks.",
   sPlanned:"Planned this week", sLow:"Time at low intensity", sSleep:"Average sleep, last 7 nights", sRhr:"Resting heart rate, 7 day average",
   recentH:"Recent workouts", garminAttr:"Garmin",
+  fitH:"Fitness, fatigue and form", fitL:"Fitness", fatL:"Fatigue", formL:"Form",
+  fitNote:"Fitness is your average daily training load over the last six weeks, and fatigue is the same average over the last seven days. Form is fitness minus fatigue, so it falls after hard weeks and rises when you rest.",
+  fitEarly:"These lines settle once six weeks of workouts from your watch have arrived.",
+  fitSrc:"Based on the training load model of Banister and colleagues (1975), which coaches use widely. It describes the training you have done and does not predict a race result.",
+  hrsH:"Training done, last 8 weeks", hrsNote:"Hours recorded by your watch in each training week, Friday to Thursday.", hrsUnit:"h",
   phases:{base:"base",build:"build",peak:"peak",taper:"taper",race:"race",finish_safely:"finish safely"},
   admH:"Items that need you", admFlags:"Open flags", admPlans:"Plans awaiting approval", admPays:"Payments to confirm", admClear:"Clearance confirmations", admAth:"Athletes",
   approve:"Approve and send", reject:"Reject", confirm:"Confirm", notFound:"Not found", resolve:"Resolve", reactivate:"Restart plan", none:"Nothing here.",
@@ -268,6 +273,11 @@ ar:{
   coachNoteH:"ملاحظة المدرب لهذا الأسبوع", chartH:"التدريب المخطط خلال آخر 8 أسابيع", chartNote:"الأعمدة الفاتحة أسابيع استشفاء.",
   sPlanned:"المخطط لهذا الأسبوع", sLow:"الوقت بشدة منخفضة", sSleep:"متوسط النوم، آخر 7 ليال", sRhr:"نبض الراحة، متوسط 7 أيام",
   recentH:"آخر التمارين", garminAttr:"Garmin",
+  fitH:"اللياقة والتعب والجاهزية", fitL:"اللياقة", fatL:"التعب", formL:"الجاهزية",
+  fitNote:"اللياقة هي متوسط حمل تدريبك اليومي خلال آخر ستة أسابيع، والتعب هو المتوسط نفسه خلال آخر سبعة أيام. الجاهزية هي اللياقة ناقص التعب، فتنخفض بعد الأسابيع الشاقة وترتفع عندما ترتاح.",
+  fitEarly:"تستقر هذه الخطوط بعد وصول ستة أسابيع من التمارين من ساعتك.",
+  fitSrc:"مبني على نموذج حمل التدريب الذي وضعه بانيستر وزملاؤه (1975) ويستخدمه المدربون على نطاق واسع. يصف التدريب الذي أنجزته ولا يتنبأ بنتيجة السباق.",
+  hrsH:"التدريب المنجز خلال آخر 8 أسابيع", hrsNote:"الساعات التي سجلتها ساعتك في كل أسبوع تدريبي، من الجمعة إلى الخميس.", hrsUnit:"س",
   phases:{base:"الأساس",build:"البناء",peak:"الذروة",taper:"التخفيف",race:"السباق",finish_safely:"الإنهاء الآمن"},
   admH:"ما يحتاج إليك", admFlags:"البلاغات المفتوحة", admPlans:"خطط بانتظار الاعتماد", admPays:"مدفوعات بانتظار التأكيد", admClear:"تأكيدات الإذن الطبي", admAth:"الرياضيون",
   approve:"اعتماد وإرسال", reject:"رفض", confirm:"تأكيد", notFound:"لم يُعثر عليها", resolve:"إغلاق", reactivate:"استئناف الخطة", none:"لا شيء هنا.",
@@ -411,6 +421,13 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+  {"id":"2026-12-17-charts","date":"2026-12-17",
+   "title_en":"Two new charts on Progress",
+   "title_ar":"رسمان بيانيان جديدان في صفحة التقدم",
+   "en":["If your watch is connected, Progress now shows your fitness, fatigue and form over the last twelve weeks, with one plain sentence that explains them.",
+         "A second chart shows the hours you trained in each of the last eight weeks, divided into swim, bike and run."],
+   "ar":["إذا كانت ساعتك موصولة، تعرض صفحة التقدم الآن لياقتك وتعبك وجاهزيتك خلال آخر اثني عشر أسبوعا، مع جملة واضحة تشرحها.",
+         "ويعرض رسم ثان الساعات التي تدربتها في كل أسبوع من آخر ثمانية أسابيع، مقسمة إلى سباحة ودراجة وجري."]},
   {"id":"2026-12-17-preview","date":"2026-12-17",
    "title_en":"See a first week before you register, and a coach note that knows your race is over",
    "title_ar":"شاهد أسبوعا أول قبل التسجيل، وملاحظة مدرب تعرف أن سباقك انتهى",
@@ -469,8 +486,8 @@ var WHATSNEW = /*WHATSNEW-START*/[
          "عندما يصبح إصدار أحدث من الموقع جاهزا، تطلب منك رسالة أسفل الشاشة إعادة التحميل."]}
 ]/*WHATSNEW-END*/;
 var WN_PLAN = {
-  now:{en:["My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation","Your first plan from a short conversation with the coach","A preview of a first week before registration"],
-       ar:["صفحة أسبوعي مع زر تم ونجمة الأسبوع","صفحة التقدم مع الأسابيع المتتالية والمستويات والشارات والميداليات","الطريق إلى سباقك","مدينتك لتوقعات الطقس","المجموعات بالدعوة","خطتك الأولى من محادثة قصيرة مع المدرب","معاينة الأسبوع الأول قبل التسجيل"]},
+  now:{en:["My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation","Your first plan from a short conversation with the coach","A preview of a first week before registration","Charts of fitness, fatigue and form, and of the hours you trained"],
+       ar:["صفحة أسبوعي مع زر تم ونجمة الأسبوع","صفحة التقدم مع الأسابيع المتتالية والمستويات والشارات والميداليات","الطريق إلى سباقك","مدينتك لتوقعات الطقس","المجموعات بالدعوة","خطتك الأولى من محادثة قصيرة مع المدرب","معاينة الأسبوع الأول قبل التسجيل","رسوم اللياقة والتعب والجاهزية وساعات تدريبك"]},
   next:{en:["Pages for each race distance","Your own invitation link","A shorter Profile page"],
         ar:["صفحات لكل مسافة سباق","رابط دعوة خاص بك","صفحة ملف شخصي أقصر"]},
   later:{en:["Creating your own group","Seasonal group challenges"],
@@ -1241,11 +1258,114 @@ function drawFounding(no){
   f.appendChild(el("span",{text:L("Founding member No. " + no, "عضو مؤسس رقم " + no)}));
   f.hidden = false;
 }
+
+/* ---------- charts from watch workouts (17 December 2026, at Dr. Saqer's direct request) ----------
+   Fitness is the 42 day average of daily load, fatigue the 7 day average, form the difference (Banister and colleagues, 1975).
+   Both charts read only the athlete's own workouts and are worked out in the browser; nothing is stored. */
+function loadSeries(wk){
+  var by = {}; wk.forEach(function(w){ var d = bahrainDay(w.started_at); by[d] = (by[d] || 0) + (Number(w.load) || 0); });
+  var days = Object.keys(by).sort(); if(!days.length) return null;
+  var out = [], f = 0, a = 0, today = todayStr();
+  for(var d = days[0]; d <= today; d = addDays(d, 1)){ var l = by[d] || 0; f += (l - f) / 42; a += (l - a) / 7; out.push({day:d, fit:f, fat:a, form:f - a}); }
+  return out;
+}
+// One effort often arrives twice (watch and bike computer), and a triathlon can arrive as one whole record beside its parts.
+// A workout that overlaps one already counted for more than half of the shorter of the two is left out, so load and hours count once.
+function onceEach(wk){
+  var kept = [];
+  wk.slice().sort(function(x, y){ return x.started_at < y.started_at ? -1 : x.started_at > y.started_at ? 1 : 0; }).forEach(function(w){
+    var s0 = Date.parse(w.started_at) / 1000, d0 = w.duration_s || 0;
+    var dup = kept.some(function(k){ var ov = Math.min(s0 + d0, k.s + k.d) - Math.max(s0, k.s); return ov > Math.min(d0, k.d) / 2; });
+    if(!dup) kept.push({s:s0, d:d0, w:w});
+  });
+  return kept.map(function(k){ return k.w; });
+}
+function drawFit(all){
+  var box = $("fitChart"); if(!box) return;
+  if(!all || all.length < 14){ box.hidden = true; return; }
+  var pts = all.slice(-84), ar = LANG === "ar", last = pts[pts.length - 1];
+  var X0 = ar ? 14 : 46, X1 = ar ? 594 : 626, Y0 = 44, Y1 = 196; // the numbers of the scale sit on the right in Arabic
+  var hi = Math.max.apply(null, pts.map(function(p){ return Math.max(p.fit, p.fat); }).concat([10]));
+  var lo = Math.min.apply(null, pts.map(function(p){ return p.form; }).concat([0]));
+  var step = [5,10,20,25,50,100,200].filter(function(s){ return (hi - lo) / s <= 5; })[0] || 500;
+  hi = Math.ceil(hi / step) * step; lo = Math.floor(lo / step) * step;
+  function xOf(i){ var fr = pts.length > 1 ? i / (pts.length - 1) : 0; return ar ? X1 - fr * (X1 - X0) : X0 + fr * (X1 - X0); }
+  function yOf(v){ return Y1 - (v - lo) / (hi - lo) * (Y1 - Y0); }
+  function path(k){ return pts.map(function(p, i){ return (i ? "L" : "M") + xOf(i).toFixed(1) + " " + yOf(p[k]).toFixed(1); }).join(" "); }
+  var font = 'font-family="Readex Pro, sans-serif" font-size="13" fill="#5B6472"';
+  var svg = '<svg viewBox="0 0 640 224" role="img" style="direction:ltr" aria-label="' + t("fitH") + '">';
+  for(var v = lo; v <= hi; v += step){
+    svg += '<line x1="' + X0 + '" y1="' + yOf(v) + '" x2="' + X1 + '" y2="' + yOf(v) + '" stroke="' + (v === 0 ? "#B9AE9C" : "#E5DED2") + '" stroke-width="1"/>';
+    svg += '<text x="' + (ar ? X1 + 6 : X0 - 6) + '" y="' + (yOf(v) + 4) + '" ' + font + ' text-anchor="' + (ar ? "start" : "end") + '">' + (v < 0 ? "\u2212" + (-v) : v) + '</text>';
+  }
+  [0, Math.round((pts.length - 1) / 3), Math.round((pts.length - 1) * 2 / 3), pts.length - 1].forEach(function(i, n){
+    svg += '<text x="' + xOf(i) + '" y="216" ' + font + ' text-anchor="' + (n === 0 ? (ar ? "end" : "start") : n === 3 ? (ar ? "start" : "end") : "middle") + '">' + dayMonth(pts[i].day) + '</text>';
+  });
+  var lines = [["fat", "#858E9B", 2, ""], ["form", "#8A5A00", 2, ' stroke-dasharray="6 5"'], ["fit", "#0F1B2D", 3, ""]];
+  lines.forEach(function(l){ svg += '<path d="' + path(l[0]) + '" fill="none" stroke="' + l[1] + '" stroke-width="' + l[2] + '" stroke-linejoin="round" stroke-linecap="round"' + l[3] + '/>'; });
+  // The legend sits above the plot, in reading order: a short sample of each line and its name.
+  var lx = ar ? X1 : X0;
+  [["fit", t("fitL")], ["fat", t("fatL")], ["form", t("formL")]].forEach(function(g, n){
+    var l = lines.filter(function(q){ return q[0] === g[0]; })[0], at = lx + (ar ? -1 : 1) * n * 150;
+    svg += '<line x1="' + at + '" y1="18" x2="' + (at + (ar ? -28 : 28)) + '" y2="18" stroke="' + l[1] + '" stroke-width="' + l[2] + '" stroke-linecap="round"' + l[3] + '/>';
+    svg += '<text x="' + (at + (ar ? -36 : 36)) + '" y="23" font-family="Readex Pro, sans-serif" font-size="14" fill="#0F1B2D" text-anchor="' + (ar ? "end" : "start") + '">' + g[1] + '</text>';
+  });
+  $("fitSvg").innerHTML = svg + "</svg>";
+  var st = $("fitStats"); st.innerHTML = "";
+  function sign(n){ var r = Math.round(n); return "\u2066" + (r > 0 ? "+" : r < 0 ? "\u2212" : "") + Math.abs(r) + "\u2069"; } // kept left to right so the sign stays before the number in Arabic
+  [[String(Math.round(last.fit)), t("fitL")], [String(Math.round(last.fat)), t("fatL")], [sign(last.form), t("formL")]].forEach(function(x){
+    st.appendChild(el("div",{cls:"stat"},[el("p",{cls:"v", text:x[0]}), el("p",{cls:"l", text:x[1]})]));
+  });
+  $("fitNote").textContent = t("fitNote") + (all.length < 42 ? " " + t("fitEarly") : "");
+  box.hidden = false;
+}
+function hoursWeeks(wk){
+  var cur = weekStartOf(todayStr()), weeks = [];
+  for(var i = 7; i >= 0; i--) weeks.push({week_start:addDays(cur, -7 * i), swim:0, bike:0, run:0, other:0});
+  wk.forEach(function(w){
+    var ws = weekStartOf(bahrainDay(w.started_at)), row = weeks.filter(function(x){ return x.week_start === ws; })[0]; if(!row) return;
+    var k = sportKey(w.sport); if(k !== "swim" && k !== "bike" && k !== "run") k = "other";
+    row[k] += (w.duration_s || 0) / 3600;
+  });
+  return weeks;
+}
+function drawHours(weeks){
+  var box = $("hoursChart"); if(!box) return;
+  var tot = function(w){ return w.swim + w.bike + w.run + w.other; };
+  if(!weeks || !weeks.some(function(w){ return tot(w) > 0; })){ box.hidden = true; return; }
+  var ar = LANG === "ar", max = Math.max.apply(null, weeks.map(tot).concat([1]));
+  var kinds = [["swim", "#2F6F9F"], ["bike", "#B5532F"], ["run", "#2E6B47"], ["other", "#5B6472"]].filter(function(k){ return weeks.some(function(w){ return w[k[0]] > 0; }); });
+  var svg = '<svg viewBox="0 0 640 236" role="img" style="direction:ltr" aria-label="' + t("hrsH") + '"><line x1="40" y1="206" x2="630" y2="206" stroke="#D9D0C2" stroke-width="1"/>';
+  var lx = ar ? 626 : 46;
+  kinds.forEach(function(k, n){
+    var at = lx + (ar ? -1 : 1) * n * 130;
+    svg += '<rect x="' + (ar ? at - 14 : at) + '" y="10" width="14" height="14" rx="3" fill="' + k[1] + '"/>';
+    svg += '<text x="' + (at + (ar ? -22 : 22)) + '" y="22" font-family="Readex Pro, sans-serif" font-size="14" fill="#0F1B2D" text-anchor="' + (ar ? "end" : "start") + '">' + sportWord(k[0]) + '</text>';
+  });
+  weeks.forEach(function(w, i){
+    var x = ar ? 570 - i * 72 : 60 + i * 72, y = 206, sum = tot(w);
+    kinds.forEach(function(k){
+      var h = w[k[0]] / max * 140; if(h <= 0) return;
+      y -= h; svg += '<rect x="' + x + '" y="' + y.toFixed(1) + '" width="44" height="' + Math.max(h - 2, 1).toFixed(1) + '" rx="3" fill="' + k[1] + '"/>';
+    });
+    if(sum > 0) svg += '<text x="' + (x + 22) + '" y="' + (y - 6).toFixed(1) + '" font-family="Readex Pro, sans-serif" font-size="13" fill="#0F1B2D" text-anchor="middle">' + (sum >= 10 ? Math.round(sum) : sum.toFixed(1)) + ' ' + t("hrsUnit") + '</text>';
+    svg += '<text x="' + (x + 22) + '" y="226" font-family="Readex Pro, sans-serif" font-size="13" fill="#5B6472" text-anchor="middle">' + dayMonth(w.week_start) + '</text>';
+  });
+  $("hrsSvg").innerHTML = svg + "</svg>"; box.hidden = false;
+}
+async function drawWatchCharts(){
+  try{
+    var wk = (await sb.from("workouts").select("started_at,sport,duration_s,load").eq("user_id", STATE.user.id).gte("started_at", addDays(todayStr(), -240) + "T00:00:00Z").order("started_at").limit(3000)).data || [];
+    wk = onceEach(wk); drawFit(loadSeries(wk)); drawHours(hoursWeeks(wk));
+  }catch(e){ if($("fitChart")) $("fitChart").hidden = true; if($("hoursChart")) $("hoursChart").hidden = true; }
+}
 async function drawProgressData(){
   if(!sb){
     var ss = sampleSessions(), sc = [6.1,5.8,7.2,6.9,7.4,6.6,7.0].map(function(h,i){ return {day:addDays(todayStr(), -i), sleep_hours:h, resting_hr:[53,52,51,52,52,51,53][i]}; });
     drawStats(ss, sc);
     drawChart([["10-03",300,0],["10-10",340,0],["10-17",380,0],["10-24",230,1],["10-31",400,0],["11-07",440,0],["11-14",470,0],["11-21",490,0]].map(function(x){ return {week_start:"2026-" + x[0], minutes:x[1], recovery:!!x[2]}; }));
+    var sw = []; for(var q = 100; q >= 0; q--){ var qd = addDays(todayStr(), -q), dw = new Date(qd + "T00:00:00Z").getUTCDay(); if(dw === 5) continue; var rec = Math.floor(q / 7) % 4 === 3 ? .6 : 1; sw.push({started_at:qd + "T05:00:00Z", sport:["run","swim","bike","run","bike","run","swim"][dw], duration_s:Math.round(([55,45,70,50,80,0,150][dw]) * 60 * rec), load:Math.round(([52,35,60,48,75,0,140][dw]) * rec * (1 + (100 - q) / 260))}); }
+    drawFit(loadSeries(sw)); drawHours(hoursWeeks(sw));
     return;
   }
   var ws = weekStartOf(todayStr());
@@ -1260,6 +1380,7 @@ async function drawProgressData(){
     weeks.push({week_start:hist[i].week_start, minutes:s2.reduce(function(a,b){ return a + b.minutes; },0), recovery:hist[i].is_recovery});
   }
   drawChart(weeks);
+  await drawWatchCharts();
   var wk = (await sb.from("workouts").select("id,started_at,sport,duration_s,distance_m,device_name").eq("user_id", STATE.user.id).order("started_at",{ascending:false}).limit(8)).data || [];
   var notes = wk.length ? ((await sb.from("workout_notes").select("workout_id,text_en,text_ar").in("workout_id", wk.map(function(x){ return x.id; }))).data || []) : [];
   var rl = $("recentList"); rl.innerHTML = ""; $("recent").hidden = !wk.length;
