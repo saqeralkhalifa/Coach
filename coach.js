@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261217u", // must match /version.json; a different published build shows the reload prompt
+  build: "20261217v", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -604,7 +604,7 @@ function tocSeen(h){ // a heading counts when it shows, or when only the menu it
   if(!h.closest(".tochide") || h.closest("[hidden]")) return false;
   var lg = h.closest("[data-lang]"); return !lg || lg.getAttribute("data-lang") === LANG;
 }
-function tocLabel(h){ var x = tocText(h); if(x) return x; var k = h.getAttribute("data-t"); try{ return k && typeof t(k) === "string" ? t(k) : (h.textContent || "").trim(); }catch(e){ return ""; } }
+function tocLabel(h){ var nm = h.getAttribute(LANG === "ar" ? "data-tocname-ar" : "data-tocname"); if(nm) return nm; var x = tocText(h); if(x) return x; var k = h.getAttribute("data-t"); try{ return k && typeof t(k) === "string" ? t(k) : (h.textContent || "").trim(); }catch(e){ return ""; } }
 function tocParts(v, hs){ // the elements that belong to each heading: its own block and what follows it up to the next heading
   return hs.map(function(h){
     var A = h;
