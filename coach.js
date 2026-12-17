@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261217t", // must match /version.json; a different published build shows the reload prompt
+  build: "20261217u", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -633,6 +633,7 @@ function tocBuild(){
       if(tocLabel(h) && tocSeen(h)) hs.push(h);
     });
     var sig = hs.length < 4 ? "" : LANG + "|" + hs.map(tocLabel).join("|");
+    slot._hs = hs;
     if(slot.dataset.sig === sig){ if(sig && menu) tocShow(v, slot, hs); return; }
     slot.dataset.sig = sig; slot.textContent = ""; slot.hidden = !sig;
     if(!sig){ v.querySelectorAll(".tochide").forEach(function(e){ e.classList.remove("tochide"); }); return; }
@@ -672,6 +673,18 @@ function tocBuild(){
     if(menu) tocShow(v, slot, hs);
   });
 }
+// Show the part of the page that holds an element the menu is hiding, then bring the element into view (audit of 17 December 2026).
+function tocReveal(target){
+  var e = typeof target === "string" ? $(target) : target; if(!e) return;
+  var v = e.closest(".view"), slot = v && v.querySelector("[data-toc].row");
+  if(slot && slot._hs && e.closest(".tochide")){
+    var parts = tocParts(v, slot._hs), hit = -1;
+    parts.forEach(function(els, n){ if(els.some(function(x){ return x === e || x.contains(e); })) hit = n; });
+    TOCSEL[v.id] = hit > -1 ? tocLabel(slot._hs[hit]) : "all"; tocShow(v, slot, slot._hs);
+  }
+  var fd = e.closest("details"); if(fd) fd.open = true;
+  try{ e.scrollIntoView({ block:"center" }); }catch(x){}
+}
 function tocSoon(){ clearTimeout(tocTimer); tocTimer = setTimeout(tocBuild, 150); }
 function tocWatch(){
   if(tocObs) tocObs.disconnect();
@@ -710,6 +723,7 @@ document.addEventListener("click", function(e){
   var a = e.target.closest("[data-go]"); if(!a) return;
   e.preventDefault(); go(a.dataset.go);
   window.scrollTo(0, 0);
+  if(a.dataset.reveal) setTimeout(function(){ tocBuild(); tocReveal(a.dataset.reveal); }, 250); // a link can name the field it is about
 });
 window.addEventListener("hashchange", function(){ var h = (location.hash || "").slice(1); if(h) go(h, false); });
 
@@ -2432,12 +2446,12 @@ $("p-marks").addEventListener("change", async function(){
 $("profForm").addEventListener("submit", async function(e){
   e.preventDefault(); err("profErr"); ok("profOk", false);
   var date = $("p-date").value, days = getChecks("p-days");
-  if(date && date <= todayStr()) return err("profErr", t("eDate"));
-  if(!$("p-dist").value) return err("profErr", t("eDist"));
+  if(date && date <= todayStr()){ tocReveal("p-date"); return err("profErr", t("eDate")); }
+  if(!$("p-dist").value){ tocReveal("p-dist"); return err("profErr", t("eDist")); }
   var kmv = Number($("p-km").value);
-  if($("p-dist").value === "ultra" && !(kmv > 42.2 && kmv <= 400)) return err("profErr", L("Please enter the ultramarathon distance in km, over 42.2.", "يرجى إدخال مسافة الألترا ماراثون بالكيلومتر، على أن تزيد على ٤٢٫٢."));
-  if(!$("p-years").value) return err("profErr", t("eYears"));
-  if(days.length < 3) return err("profErr", t("eDays"));
+  if($("p-dist").value === "ultra" && !(kmv > 42.2 && kmv <= 400)){ tocReveal("p-km"); return err("profErr", L("Please enter the ultramarathon distance in km, over 42.2.", "يرجى إدخال مسافة الألترا ماراثون بالكيلومتر، على أن تزيد على ٤٢٫٢.")); }
+  if(!$("p-years").value){ tocReveal("p-years"); return err("profErr", t("eYears")); }
+  if(days.length < 3){ tocReveal("p-days"); return err("profErr", t("eDays")); }
   var row = { race_name:$("p-race").value.trim() || null, race_date:date || null, race_distance:$("p-dist").value, race_km:$("p-dist").value === "ultra" ? kmv : null, race_role:$("p-role").value || "A", years_training:$("p-years").value,
     weekly_hours:$("p-hours").value ? Number($("p-hours").value) : 0, train_days:days, swim_days:getChecks("p-swim"), long_day:$("p-long").value,
     train_time:$("p-time").value, has_hr:$("p-hr").checked, has_power:$("p-power").checked, has_trainer:$("p-trainer").checked,
@@ -2449,7 +2463,7 @@ $("profForm").addEventListener("submit", async function(e){
   if(row.ramadan_mode === "fasting" || row.ramadan_mode === "partly"){
     var hasC = (await sb.from("consents").select("id").eq("user_id", STATE.user.id).eq("kind","religion").is("withdrawn_at", null).limit(1)).data;
     if(!hasC || !hasC.length){
-      if(!$("p-ram-cons").checked) return err("profErr", t("eRamCons"));
+      if(!$("p-ram-cons").checked){ tocReveal("p-ram-cons"); return err("profErr", t("eRamCons")); }
       var cr = await sb.from("consents").insert({ user_id:STATE.user.id, kind:"religion", version:"2026-11-10", lang:LANG });
       if(cr.error) return err("profErr", t("eNet"));
     }
@@ -3026,7 +3040,7 @@ async function drawTestCard(){
     ? L("A fitness test takes one session and gives you personal training zones. It is optional, and you can do it whenever it suits you.", "يستغرق اختبار اللياقة حصة واحدة، ويمنحك مناطق تدريب شخصية. وهو اختياري، ويمكنك إجراؤه متى ناسبك.")
     : L("A fitness test takes one session and gives you personal training zones and a race estimate. It is optional, and you can do it whenever it suits you.", "يستغرق اختبار اللياقة حصة واحدة، ويمنحك مناطق تدريب شخصية وتقديرا لزمن سباقك. وهو اختياري، ويمكنك إجراؤه متى ناسبك.")}));
   var b1 = el("button",{cls:"btn small", type:"button", text:L("Choose a test", "اختر اختبارا")}), b2 = el("button",{cls:"btn ghost small slotx", type:"button", text:L("Not now", "ليس الآن")});
-  b1.addEventListener("click", function(){ go("profile"); setTimeout(function(){ var f = $("fitCard"); if(f) f.scrollIntoView({block:"start"}); }, 200); });
+  b1.addEventListener("click", function(){ go("profile"); setTimeout(function(){ tocBuild(); tocReveal("fitCard"); }, 250); });
   b2.addEventListener("click", function(){ SLOT_DISMISSED.testCard = true; c.hidden = true; });
   c.appendChild(el("div",{cls:"ck-cta", style:"margin-top:10px"},[b1, b2])); c.hidden = false;
 }
