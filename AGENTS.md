@@ -190,3 +190,15 @@ At Dr. Saqer AlKhalifa's direct request of 17 December 2026 (about 13:31 Bahrain
 - onceEach in coach.js leaves out a workout that overlaps one already counted for more than half of the shorter of the two, because one effort often arrives twice (watch and bike computer) and a triathlon can arrive as one whole record beside its parts. On Dr. Saqer's own data this kept 74 of 93 workouts. The table still holds the duplicates, so any function that sums workouts.load or duration (weekly-plans, insights, coach context) should be checked for the same double counting in a build step.
 - In Arabic both charts run right to left with the scale on the right; the SVG root has direction ltr so that text anchors are physical, and the page's digit pass converts the digits.
 - What is new has the entry 2026-12-17-charts, and WN_PLAN now lists the charts under Now.
+
+## Second change outside the build on 17 December 2026 (website build 20261217c)
+
+At Dr. Saqer AlKhalifa's direct request of 17 December 2026 (13:48 Bahrain, "I want all"), the AI Coach project added five things an athlete finds on other platforms. All of them read rows the athlete already owns and are worked out in the browser; no function, migration or database row changed. Build on this live state.
+
+- Planned against done: #hoursChart now draws a line across each week's bar at the time the plan set (plans and sessions.minutes of the last 8 approved or sent plans) and is titled "Planned and done, last 8 weeks". When it shows a planned line, the older chart #loadChart (planned time alone) is hidden, so it remains only for an athlete with no watch workouts.
+- Time by intensity: #zonesChart, one bar a week divided by workouts.minutes_z1, minutes_z2 and minutes_z3 (low, moderate, high), with the share at low intensity above each bar. It describes and gives no target.
+- Workout details: a row of Recent workouts opens on tap or Enter to show pace (run per km, swim per 100 m) or speed (bike), average heart rate and the time at each intensity (workoutDetail, paceText). Recent workouts now lists one effort once (onceEach).
+- "Your longest so far" (#pgBests, drawBests): the longest run, ride and swim by distance among the newest 1,000 workouts, as plain facts with no badge and no celebration. A biggest week was left out on purpose, because layout rule 9 rewards following the plan and never exceeding it.
+- "Your month" (#pgMonth, drawMonth, state MONTH): a month grid, Sunday first, with previous and next. A filled dot is a workout from the watch or a session marked Done, and a ring is a session still to come. A past session that was not done gets no mark (rule 9). Tapping a day lists it below the grid.
+- My week: a session done with a watch shows a small square after its tick and one sentence in the opened row saying how its time compares with the plan (planFit): green within 20 percent, amber within 50 percent, orange beyond. There is no red and no mark for a session that was not done; Dr. Saqer has not decided whether to add red, which would change rule 9.
+- What is new has the entry 2026-12-17-progress.

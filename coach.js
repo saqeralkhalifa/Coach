@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261217b", // must match /version.json; a different published build shows the reload prompt
+  build: "20261217c", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -151,6 +151,12 @@ en:{
   fitEarly:"These lines settle once six weeks of workouts from your watch have arrived.",
   fitSrc:"Based on the training load model of Banister and colleagues (1975), which coaches use widely. It describes the training you have done and does not predict a race result.",
   hrsH:"Training done, last 8 weeks", hrsNote:"Hours recorded by your watch in each training week, Friday to Thursday.", hrsUnit:"h",
+  hrsH2:"Planned and done, last 8 weeks", hrsPlan:"Planned", hrsNote2:"The bars are the hours your watch recorded in each training week, Friday to Thursday, and the line across each bar is the time your plan set.",
+  znH:"Time by intensity, last 8 weeks", znLow:"Low", znMod:"Moderate", znHigh:"High", znNote:"Each bar divides a week of training into low, moderate and high intensity, from the heart rate zones recorded with each workout. The number is the share at low intensity.",
+  bestH:"Your longest so far", bestRun:"Longest run", bestBike:"Longest ride", bestSwim:"Longest swim",
+  wdPace:"Pace", wdSpeed:"Speed", wdHr:"Average heart rate", wdMore:"Show details",
+  moH:"Your month", moPrev:"Previous month", moNext:"Next month", moDone:"Done", moPlan:"Planned", moNone:"Nothing recorded or planned on this day.", moKey:"A filled dot is a workout from your watch or a session you marked Done. A ring is a session still to come.",
+  fitOk:"Done as planned", fitNear:"Done, somewhat different from the plan", fitFar:"Done, very different from the plan", fitPl:"Planned", fitDn:"done",
   phases:{base:"base",build:"build",peak:"peak",taper:"taper",race:"race",finish_safely:"finish safely"},
   admH:"Items that need you", admFlags:"Open flags", admPlans:"Plans awaiting approval", admPays:"Payments to confirm", admClear:"Clearance confirmations", admAth:"Athletes",
   approve:"Approve and send", reject:"Reject", confirm:"Confirm", notFound:"Not found", resolve:"Resolve", reactivate:"Restart plan", none:"Nothing here.",
@@ -278,6 +284,12 @@ ar:{
   fitEarly:"تستقر هذه الخطوط بعد وصول ستة أسابيع من التمارين من ساعتك.",
   fitSrc:"مبني على نموذج حمل التدريب الذي وضعه بانيستر وزملاؤه (1975) ويستخدمه المدربون على نطاق واسع. يصف التدريب الذي أنجزته ولا يتنبأ بنتيجة السباق.",
   hrsH:"التدريب المنجز خلال آخر 8 أسابيع", hrsNote:"الساعات التي سجلتها ساعتك في كل أسبوع تدريبي، من الجمعة إلى الخميس.", hrsUnit:"س",
+  hrsH2:"المخطط والمنجز خلال آخر 8 أسابيع", hrsPlan:"المخطط", hrsNote2:"الأعمدة هي الساعات التي سجلتها ساعتك في كل أسبوع تدريبي، من الجمعة إلى الخميس، والخط فوق كل عمود هو الوقت الذي حددته خطتك.",
+  znH:"الوقت حسب الشدة خلال آخر 8 أسابيع", znLow:"منخفضة", znMod:"متوسطة", znHigh:"عالية", znNote:"يقسم كل عمود أسبوعا من التدريب إلى شدة منخفضة ومتوسطة وعالية، بحسب مناطق النبض المسجلة مع كل تمرين. والرقم هو نسبة الشدة المنخفضة.",
+  bestH:"أطول ما أنجزته حتى الآن", bestRun:"أطول جري", bestBike:"أطول ركوب دراجة", bestSwim:"أطول سباحة",
+  wdPace:"الوتيرة", wdSpeed:"السرعة", wdHr:"متوسط النبض", wdMore:"عرض التفاصيل",
+  moH:"شهرك", moPrev:"الشهر السابق", moNext:"الشهر التالي", moDone:"تم", moPlan:"مخططة", moNone:"لا شيء مسجل أو مخطط في هذا اليوم.", moKey:"النقطة الممتلئة تمرين من ساعتك أو حصة ضغطت لها تم. والحلقة حصة لم يحن وقتها بعد.",
+  fitOk:"تم كما في الخطة", fitNear:"تم مع اختلاف بسيط عن الخطة", fitFar:"تم مع اختلاف كبير عن الخطة", fitPl:"المخطط", fitDn:"المنجز",
   phases:{base:"الأساس",build:"البناء",peak:"الذروة",taper:"التخفيف",race:"السباق",finish_safely:"الإنهاء الآمن"},
   admH:"ما يحتاج إليك", admFlags:"البلاغات المفتوحة", admPlans:"خطط بانتظار الاعتماد", admPays:"مدفوعات بانتظار التأكيد", admClear:"تأكيدات الإذن الطبي", admAth:"الرياضيون",
   approve:"اعتماد وإرسال", reject:"رفض", confirm:"تأكيد", notFound:"لم يُعثر عليها", resolve:"إغلاق", reactivate:"استئناف الخطة", none:"لا شيء هنا.",
@@ -421,6 +433,17 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+  {"id":"2026-12-17-progress","date":"2026-12-17",
+   "title_en":"More of your training on Progress, and a plan check on My week",
+   "title_ar":"المزيد من تدريبك في صفحة التقدم، ومقارنة مع الخطة في صفحة أسبوعي",
+   "en":["You can now see each week's planned time beside the time you trained, and how each week divided into low, moderate and high intensity.",
+         "Tap a recent workout to see its pace or speed, your average heart rate and the time at each intensity.",
+         "Progress now has a month view with your workouts and the sessions still to come, and it lists your longest run, ride and swim.",
+         "On My week, a session done with your watch shows whether its time matched the plan."],
+   "ar":["يمكنك الآن أن ترى الوقت المخطط لكل أسبوع بجانب الوقت الذي تدربته، وكيف توزع كل أسبوع بين الشدة المنخفضة والمتوسطة والعالية.",
+         "اضغط على تمرين حديث لترى وتيرته أو سرعته ومتوسط نبضك والوقت في كل شدة.",
+         "في صفحة التقدم الآن عرض شهري لتمارينك والحصص القادمة، وقائمة بأطول جري وركوب دراجة وسباحة أنجزتها.",
+         "وفي صفحة أسبوعي تبين الحصة المنجزة بساعتك هل طابق وقتها الخطة."]},
   {"id":"2026-12-17-charts","date":"2026-12-17",
    "title_en":"Two new charts on Progress",
    "title_ar":"رسمان بيانيان جديدان في صفحة التقدم",
@@ -486,8 +509,8 @@ var WHATSNEW = /*WHATSNEW-START*/[
          "عندما يصبح إصدار أحدث من الموقع جاهزا، تطلب منك رسالة أسفل الشاشة إعادة التحميل."]}
 ]/*WHATSNEW-END*/;
 var WN_PLAN = {
-  now:{en:["My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation","Your first plan from a short conversation with the coach","A preview of a first week before registration","Charts of fitness, fatigue and form, and of the hours you trained"],
-       ar:["صفحة أسبوعي مع زر تم ونجمة الأسبوع","صفحة التقدم مع الأسابيع المتتالية والمستويات والشارات والميداليات","الطريق إلى سباقك","مدينتك لتوقعات الطقس","المجموعات بالدعوة","خطتك الأولى من محادثة قصيرة مع المدرب","معاينة الأسبوع الأول قبل التسجيل","رسوم اللياقة والتعب والجاهزية وساعات تدريبك"]},
+  now:{en:["My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation","Your first plan from a short conversation with the coach","A preview of a first week before registration","Charts of fitness, fatigue and form, planned and done time, and intensity","A month view and the details of each workout"],
+       ar:["صفحة أسبوعي مع زر تم ونجمة الأسبوع","صفحة التقدم مع الأسابيع المتتالية والمستويات والشارات والميداليات","الطريق إلى سباقك","مدينتك لتوقعات الطقس","المجموعات بالدعوة","خطتك الأولى من محادثة قصيرة مع المدرب","معاينة الأسبوع الأول قبل التسجيل","رسوم اللياقة والتعب والجاهزية والوقت المخطط والمنجز والشدة","عرض شهري وتفاصيل كل تمرين"]},
   next:{en:["Pages for each race distance","Your own invitation link","A shorter Profile page"],
         ar:["صفحات لكل مسافة سباق","رابط دعوة خاص بك","صفحة ملف شخصي أقصر"]},
   later:{en:["Creating your own group","Seasonal group challenges"],
@@ -1019,6 +1042,15 @@ function dotKey(){
 /* The week list (audit of 10 December 2026): one line per session with the sport dot, the day, the title with its duration and
    the state at the far side. The purpose, the intensity, Done with its effort rating and the actions open when the row is tapped.
    Today's row starts closed too, because the top block already shows today. A kept session shows its tick and loses the actions. */
+// How a session done with a watch compares with its plan, by time: within 20 percent is as planned, within 50 percent is
+// somewhat different, and beyond that very different (the bands TrainingPeaks uses). A session not done gets no mark (rule 9).
+function planFit(s, day){
+  if(!WEEKCTX || WEEKCTX.sample || !s.minutes) return null;
+  var ws = (WEEKCTX.workouts || []).filter(function(w){ return w.day === day && sportMatch(s.sport, w.sport); }); if(!ws.length) return null;
+  var done = ws.reduce(function(a, w){ return a + (w.minutes || 0); }, 0); if(!done) return null;
+  var r = done / s.minutes, k = r >= .8 && r <= 1.2 ? "Ok" : r >= .5 && r <= 1.5 ? "Near" : "Far";
+  return { key:k, color:{Ok:"#2E6B47", Near:"#A67C00", Far:"#B5532F"}[k], text:t("fit" + k), done:done };
+}
 function rowState(s, day, today){
   if(!isWork(s)) return {cls:"rest", text:t("rest")};
   var d = DONE[s.id], dev = !d && deviceWorkout(s);
@@ -1047,7 +1079,9 @@ function drawWeek(sessions, meta, view){
       line.appendChild(el("span",{cls:"wdn", text: n === 0 ? t("dayShort")[dowKey(day)] : ""}));
       line.appendChild(el("span",{cls:"wtt", text: notYet ? (raceOn(day) ? L("Race: ", "سباق: ") + raceOn(day) : L("Next week's plan arrives on Wednesday night", "تصل خطة الأسبوع القادم مساء الأربعاء")) : rest ? t("rest") : (LANG === "ar" ? s.title_ar : s.title_en) + sep() + hm(s.minutes)}));
       var stEl = el("span",{cls:"wst " + st.cls});
+      var pf = !rest && st.cls === "done" ? planFit(s, day) : null;
       if(st.cls === "done"){ stEl.innerHTML = TICK; }
+      if(pf) stEl.appendChild(el("span",{cls:"wfit", "aria-hidden":"true", title:pf.text, style:"display:inline-block;width:9px;height:9px;border-radius:2px;margin-inline:2px 4px;background:" + pf.color}));
       if(!rest || st.cls !== "rest") stEl.appendChild(el("span",{text:st.text}));
       if(st.watch){ var wi = el("span",{cls:"wwatch", role:"img", "aria-label":L("from your watch", "من ساعتك"), title:L("From your watch", "من ساعتك")}); wi.innerHTML = WATCH; stEl.appendChild(wi); }
       if(!rest) line.appendChild(stEl);
@@ -1057,6 +1091,7 @@ function drawWeek(sessions, meta, view){
       body.appendChild(el("p",{cls:"wsport", text:sportWord(s.sport)})); // the sport in words as well as by its dot
       var pur = LANG === "ar" ? s.purpose_ar : s.purpose_en; if(pur) body.appendChild(el("p",{cls:"note", text:pur}));
       if(s.intensity && s.intensity !== "rest") body.appendChild(el("span",{cls:"badge z" + (s.downgraded_reason ? " wait" : ""), text: s.downgraded_reason ? t("made_easier") : t(s.intensity)}));
+      if(pf) body.appendChild(el("p",{cls:"note"},[el("span",{"aria-hidden":"true", style:"display:inline-block;width:9px;height:9px;border-radius:2px;margin-inline-end:6px;background:" + pf.color}), document.createTextNode(pf.text + ". " + t("fitPl") + " " + hm(s.minutes) + sep() + t("fitDn") + " " + hm(pf.done) + ".")]));
       if(s.id) body.appendChild(el("div",{"data-sid":String(s.id)}));
       if(s.id) body.appendChild(doneControl(s, false));
       if(s.id && !isKept(s)) body.appendChild(sessionActions(s, day, today));
@@ -1321,43 +1356,172 @@ function drawFit(all){
 }
 function hoursWeeks(wk){
   var cur = weekStartOf(todayStr()), weeks = [];
-  for(var i = 7; i >= 0; i--) weeks.push({week_start:addDays(cur, -7 * i), swim:0, bike:0, run:0, other:0});
+  for(var i = 7; i >= 0; i--) weeks.push({week_start:addDays(cur, -7 * i), swim:0, bike:0, run:0, other:0, z1:0, z2:0, z3:0});
   wk.forEach(function(w){
     var ws = weekStartOf(bahrainDay(w.started_at)), row = weeks.filter(function(x){ return x.week_start === ws; })[0]; if(!row) return;
     var k = sportKey(w.sport); if(k !== "swim" && k !== "bike" && k !== "run") k = "other";
     row[k] += (w.duration_s || 0) / 3600;
+    row.z1 += Number(w.minutes_z1) || 0; row.z2 += Number(w.minutes_z2) || 0; row.z3 += Number(w.minutes_z3) || 0;
   });
   return weeks;
 }
-function drawHours(weeks){
+function drawHours(weeks, planned){
   var box = $("hoursChart"); if(!box) return;
   var tot = function(w){ return w.swim + w.bike + w.run + w.other; };
   if(!weeks || !weeks.some(function(w){ return tot(w) > 0; })){ box.hidden = true; return; }
-  var ar = LANG === "ar", max = Math.max.apply(null, weeks.map(tot).concat([1]));
+  planned = planned || {};
+  var hasPlan = weeks.some(function(w){ return planned[w.week_start] > 0; });
+  var ar = LANG === "ar", max = Math.max.apply(null, weeks.map(tot).concat(weeks.map(function(w){ return (planned[w.week_start] || 0) / 60; })).concat([1]));
   var kinds = [["swim", "#2F6F9F"], ["bike", "#B5532F"], ["run", "#2E6B47"], ["other", "#5B6472"]].filter(function(k){ return weeks.some(function(w){ return w[k[0]] > 0; }); });
   var svg = '<svg viewBox="0 0 640 236" role="img" style="direction:ltr" aria-label="' + t("hrsH") + '"><line x1="40" y1="206" x2="630" y2="206" stroke="#D9D0C2" stroke-width="1"/>';
-  var lx = ar ? 626 : 46;
+  var lx = ar ? 626 : 46, gap = hasPlan && kinds.length > 3 ? 108 : 130;
   kinds.forEach(function(k, n){
-    var at = lx + (ar ? -1 : 1) * n * 130;
+    var at = lx + (ar ? -1 : 1) * n * gap;
     svg += '<rect x="' + (ar ? at - 14 : at) + '" y="10" width="14" height="14" rx="3" fill="' + k[1] + '"/>';
     svg += '<text x="' + (at + (ar ? -22 : 22)) + '" y="22" font-family="Readex Pro, sans-serif" font-size="14" fill="#0F1B2D" text-anchor="' + (ar ? "end" : "start") + '">' + sportWord(k[0]) + '</text>';
   });
+  if(hasPlan){
+    var pa = lx + (ar ? -1 : 1) * kinds.length * gap;
+    svg += '<line x1="' + pa + '" y1="17" x2="' + (pa + (ar ? -18 : 18)) + '" y2="17" stroke="#0F1B2D" stroke-width="2.5" stroke-linecap="round"/>';
+    svg += '<text x="' + (pa + (ar ? -26 : 26)) + '" y="22" font-family="Readex Pro, sans-serif" font-size="14" fill="#0F1B2D" text-anchor="' + (ar ? "end" : "start") + '">' + t("hrsPlan") + '</text>';
+  }
   weeks.forEach(function(w, i){
     var x = ar ? 570 - i * 72 : 60 + i * 72, y = 206, sum = tot(w);
+    var pl = (planned[w.week_start] || 0) / 60, py = 206 - pl / max * 140;
     kinds.forEach(function(k){
       var h = w[k[0]] / max * 140; if(h <= 0) return;
       y -= h; svg += '<rect x="' + x + '" y="' + y.toFixed(1) + '" width="44" height="' + Math.max(h - 2, 1).toFixed(1) + '" rx="3" fill="' + k[1] + '"/>';
     });
     if(sum > 0) svg += '<text x="' + (x + 22) + '" y="' + (y - 6).toFixed(1) + '" font-family="Readex Pro, sans-serif" font-size="13" fill="#0F1B2D" text-anchor="middle">' + (sum >= 10 ? Math.round(sum) : sum.toFixed(1)) + ' ' + t("hrsUnit") + '</text>';
+    if(pl > 0) svg += '<line x1="' + (x - 7) + '" y1="' + py.toFixed(1) + '" x2="' + (x + 51) + '" y2="' + py.toFixed(1) + '" stroke="#F6F2EB" stroke-width="5"/><line x1="' + (x - 7) + '" y1="' + py.toFixed(1) + '" x2="' + (x + 51) + '" y2="' + py.toFixed(1) + '" stroke="#0F1B2D" stroke-width="2.5" stroke-linecap="round"/>';
     svg += '<text x="' + (x + 22) + '" y="226" font-family="Readex Pro, sans-serif" font-size="13" fill="#5B6472" text-anchor="middle">' + dayMonth(w.week_start) + '</text>';
   });
   $("hrsSvg").innerHTML = svg + "</svg>"; box.hidden = false;
+  // With a plan the chart is "Planned and done", and the older chart of planned time alone gives way to it.
+  var h3 = box.querySelector("h3"), nt = box.querySelector("p.note"), k1 = hasPlan ? "hrsH2" : "hrsH", k2 = hasPlan ? "hrsNote2" : "hrsNote";
+  if(h3){ h3.setAttribute("data-t", k1); h3.textContent = t(k1); } if(nt){ nt.setAttribute("data-t", k2); nt.textContent = t(k2); }
+  if(hasPlan && $("loadChart")) $("loadChart").hidden = true;
 }
-async function drawWatchCharts(){
+function drawZones(weeks){
+  var box = $("zonesChart"); if(!box) return;
+  var tot = function(w){ return w.z1 + w.z2 + w.z3; };
+  if(!weeks || !weeks.some(function(w){ return tot(w) > 0; })){ box.hidden = true; return; }
+  var ar = LANG === "ar", kinds = [["z1", "#9DB2C7", t("znLow")], ["z2", "#4F6D8F", t("znMod")], ["z3", "#0F1B2D", t("znHigh")]];
+  var svg = '<svg viewBox="0 0 640 236" role="img" style="direction:ltr" aria-label="' + t("znH") + '"><line x1="40" y1="206" x2="630" y2="206" stroke="#D9D0C2" stroke-width="1"/>';
+  var lx = ar ? 626 : 46;
+  kinds.forEach(function(k, n){
+    var at = lx + (ar ? -1 : 1) * n * 130;
+    svg += '<rect x="' + (ar ? at - 14 : at) + '" y="10" width="14" height="14" rx="3" fill="' + k[1] + '"/>';
+    svg += '<text x="' + (at + (ar ? -22 : 22)) + '" y="22" font-family="Readex Pro, sans-serif" font-size="14" fill="#0F1B2D" text-anchor="' + (ar ? "end" : "start") + '">' + k[2] + '</text>';
+  });
+  weeks.forEach(function(w, i){
+    var x = ar ? 570 - i * 72 : 60 + i * 72, y = 206, sum = tot(w);
+    if(sum > 0){
+      kinds.forEach(function(k){ var h = w[k[0]] / sum * 150; if(h <= 0) return; y -= h; svg += '<rect x="' + x + '" y="' + y.toFixed(1) + '" width="44" height="' + Math.max(h - 2, 1).toFixed(1) + '" rx="3" fill="' + k[1] + '"/>'; });
+      svg += '<text x="' + (x + 22) + '" y="48" font-family="Readex Pro, sans-serif" font-size="13" fill="#0F1B2D" text-anchor="middle">' + Math.round(w.z1 / sum * 100) + '%</text>';
+    }
+    svg += '<text x="' + (x + 22) + '" y="226" font-family="Readex Pro, sans-serif" font-size="13" fill="#5B6472" text-anchor="middle">' + dayMonth(w.week_start) + '</text>';
+  });
+  $("znSvg").innerHTML = svg + "</svg>"; box.hidden = false;
+}
+// Distances and paces as words: 21.1 km, 5:42 per km, 2:05 per 100 m, 28.4 km/h.
+function kmText(m){ return (m / 1000).toFixed(m >= 100000 ? 0 : 1) + L(" km", " كم"); }
+function clock(sec){ sec = Math.round(sec); var m = Math.floor(sec / 60), x = sec % 60; return m + ":" + (x < 10 ? "0" : "") + x; }
+function paceText(w){
+  var d = Number(w.distance_m) || 0, s = w.duration_s || 0, k = sportKey(w.sport); if(d < 200 || s < 60) return "";
+  if(k === "run") return t("wdPace") + " " + clock(s / (d / 1000)) + L(" per km", " لكل كم");
+  if(k === "swim") return t("wdPace") + " " + clock(s / (d / 100)) + L(" per 100 m", " لكل 100 م");
+  if(k === "bike") return t("wdSpeed") + " " + (d / 1000 / (s / 3600)).toFixed(1) + L(" km/h", " كم/س");
+  return "";
+}
+function workoutDetail(w){
+  var parts = [paceText(w)];
+  if(w.avg_hr) parts.push(t("wdHr") + " " + Math.round(w.avg_hr));
+  var z = [Number(w.minutes_z1) || 0, Number(w.minutes_z2) || 0, Number(w.minutes_z3) || 0];
+  if(z[0] + z[1] + z[2] > 0) parts.push([t("znLow") + " " + hm(z[0]), t("znMod") + " " + hm(z[1]), t("znHigh") + " " + hm(z[2])].join(sep()));
+  return parts.filter(Boolean).join(sep());
+}
+function drawBests(wk){
+  var box = $("pgBests"); if(!box) return;
+  var rows = [["run", "bestRun"], ["bike", "bestBike"], ["swim", "bestSwim"]].map(function(k){
+    var b = wk.filter(function(w){ return sportKey(w.sport) === k[0] && Number(w.distance_m) > 0; }).sort(function(x, y){ return Number(y.distance_m) - Number(x.distance_m); })[0];
+    return b ? [k[0], t(k[1]), b] : null;
+  }).filter(Boolean);
+  if(!rows.length){ box.hidden = true; return; }
+  var ul = $("bestList"); ul.innerHTML = "";
+  rows.forEach(function(r){
+    ul.appendChild(el("li",{},[el("span",{},[sportDot(r[0]), document.createTextNode(" " + r[1] + sep() + kmText(Number(r[2].distance_m)) + sep() + hm((r[2].duration_s || 0) / 60))]), el("span",{cls:"attrib", text:shortDate(bahrainDay(r[2].started_at))})]));
+  });
+  box.hidden = false;
+}
+/* The month: one cell a day, Sunday first. A filled dot is a workout from the watch or a session marked Done, a ring is a session
+   still to come. A past session that was not done gets no mark at all (game layer rule 9). */
+var MONTH = { off:0, wk:[], sel:"" };
+async function drawMonth(){
+  var box = $("pgMonth"); if(!box || !sb) return;
+  var today = todayStr(), d0 = new Date(Date.UTC(Number(today.slice(0,4)), Number(today.slice(5,7)) - 1 + MONTH.off, 1));
+  var first = iso(d0), last = iso(new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 0)));
+  var ses = [], done = {};
   try{
-    var wk = (await sb.from("workouts").select("started_at,sport,duration_s,load").eq("user_id", STATE.user.id).gte("started_at", addDays(todayStr(), -240) + "T00:00:00Z").order("started_at").limit(3000)).data || [];
-    wk = onceEach(wk); drawFit(loadSeries(wk)); drawHours(hoursWeeks(wk));
-  }catch(e){ if($("fitChart")) $("fitChart").hidden = true; if($("hoursChart")) $("hoursChart").hidden = true; }
+    var vr = (await sb.from("sessions").select("id,day,sport,minutes,title_en,title_ar,intensity,plans!inner(status,week_start)").eq("user_id", STATE.user.id).gte("day", first).lte("day", last).in("plans.status", ["approved","sent"]).order("day")).data || [];
+    var latest = {}; vr.forEach(function(x){ var w = x.plans && x.plans.week_start; if(!latest[x.day] || w > latest[x.day]) latest[x.day] = w; });
+    ses = vr.filter(function(x){ return (!x.plans || x.plans.week_start === latest[x.day]) && isWork(x); });
+    var ids = ses.filter(function(x){ return x.day <= today; }).map(function(x){ return x.id; });
+    if(ids.length) ((await sb.from("session_done").select("session_id").in("session_id", ids)).data || []).forEach(function(d){ done[d.session_id] = true; });
+  }catch(e){}
+  var wk = MONTH.wk.filter(function(w){ var d = bahrainDay(w.started_at); return d >= first && d <= last && (w.duration_s || 0) >= 300; });
+  var any = wk.length || ses.length;
+  if(!any && MONTH.off === 0 && !MONTH.wk.length){ box.hidden = true; return; }
+  var COL = {swim:"#2F6F9F", bike:"#B5532F", run:"#2E6B47", other:"#5B6472"};
+  var title = ""; try{ title = new Intl.DateTimeFormat(LANG === "ar" ? "ar-BH-u-nu-latn" : "en-GB",{month:"long", year:"numeric", timeZone:"UTC"}).format(d0); }catch(e){ title = first.slice(0,7); }
+  $("moTitle").textContent = title;
+  var grid = $("moGrid"); grid.innerHTML = "";
+  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(function(k){ grid.appendChild(el("span",{cls:"mh", text: LANG === "ar" ? t("dayShort")[k] : t("dayShort")[k].slice(0,1), title:t("dayShort")[k]})); });
+  for(var b = 0; b < d0.getUTCDay(); b++) grid.appendChild(el("span",{}));
+  var byDay = {};
+  for(var d = first; d <= last; d = addDays(d, 1)){
+    var dn = wk.filter(function(w){ return bahrainDay(w.started_at) === d; });
+    var pl = ses.filter(function(x){ return x.day === d; });
+    // A session marked Done by hand, with no workout of its sport that day, counts as done; one still to come is planned.
+    var tapped = pl.filter(function(x){ return done[x.id] && !dn.some(function(w){ return sportMatch(x.sport, sportKey(w.sport)); }); });
+    var coming = d >= today ? pl.filter(function(x){ return !done[x.id] && !dn.some(function(w){ return sportMatch(x.sport, sportKey(w.sport)); }); }) : [];
+    byDay[d] = {done:dn, tapped:tapped, coming:coming};
+    var dots = el("span",{cls:"md"});
+    dn.slice(0, 4).forEach(function(w){ dots.appendChild(el("i",{style:"background:" + COL[sportKey(w.sport)]})); });
+    tapped.slice(0, 2).forEach(function(x){ dots.appendChild(el("i",{style:"background:" + (COL[x.sport] || COL.other)})); });
+    coming.slice(0, 3).forEach(function(x){ dots.appendChild(el("i",{cls:"pl", style:"color:" + (COL[x.sport] || COL.other)})); });
+    var cell = el("button",{type:"button", cls:"mc" + (d === today ? " today" : "") + (d === MONTH.sel ? " sel" : ""), "data-day":d, "aria-label":fmtDate(d)},[el("span",{cls:"mn", text:String(Number(d.slice(8,10)))}), dots]);
+    cell.addEventListener("click", function(){ MONTH.sel = this.getAttribute("data-day"); Array.prototype.forEach.call(grid.querySelectorAll("button.sel"), function(x){ x.classList.remove("sel"); }); this.classList.add("sel"); showDay(MONTH.sel); });
+    grid.appendChild(cell);
+  }
+  function showDay(day){
+    var out = $("moDay"); out.innerHTML = ""; var x = byDay[day]; if(!x){ out.hidden = true; return; }
+    out.appendChild(el("p",{cls:"mdh", text:fmtDate(day)}));
+    var ul = el("ul",{cls:"files"});
+    x.done.forEach(function(w){ ul.appendChild(el("li",{},[el("span",{},[sportDot(w.sport), document.createTextNode(" " + sportWord(sportKey(w.sport) === "other" ? "other" : w.sport) + sep() + hm((w.duration_s || 0) / 60) + (Number(w.distance_m) > 0 ? sep() + kmText(Number(w.distance_m)) : ""))]), el("span",{cls:"attrib", text:t("moDone")})])); });
+    x.tapped.forEach(function(q){ ul.appendChild(el("li",{},[el("span",{},[sportDot(q.sport), document.createTextNode(" " + (LANG === "ar" ? q.title_ar : q.title_en) + sep() + hm(q.minutes))]), el("span",{cls:"attrib", text:t("moDone")})])); });
+    x.coming.forEach(function(q){ ul.appendChild(el("li",{},[el("span",{},[sportDot(q.sport), document.createTextNode(" " + (LANG === "ar" ? q.title_ar : q.title_en) + sep() + hm(q.minutes))]), el("span",{cls:"attrib", text:t("moPlan")})])); });
+    if(!ul.children.length) out.appendChild(el("p",{cls:"note", text:t("moNone")})); else out.appendChild(ul);
+    out.hidden = false;
+  }
+  if(MONTH.sel >= first && MONTH.sel <= last) showDay(MONTH.sel); else if(MONTH.off === 0){ MONTH.sel = today; showDay(today); var tc = grid.querySelector('button[data-day="' + today + '"]'); if(tc) tc.classList.add("sel"); } else { $("moDay").hidden = true; }
+  if(!box.getAttribute("data-wired")){
+    box.setAttribute("data-wired", "1");
+    $("moPrev").addEventListener("click", function(){ MONTH.off--; MONTH.sel = ""; drawMonth(); });
+    $("moNext").addEventListener("click", function(){ MONTH.off++; MONTH.sel = ""; drawMonth(); });
+  }
+  $("moPrev").setAttribute("aria-label", t("moPrev")); $("moNext").setAttribute("aria-label", t("moNext"));
+  box.hidden = false;
+}
+async function drawWatchCharts(planned){
+  try{
+    // The newest 1,000 workouts, which is the most one request returns; the charts need the last 8 months at most.
+    var wk = (await sb.from("workouts").select("id,started_at,sport,duration_s,distance_m,load,avg_hr,minutes_z1,minutes_z2,minutes_z3").eq("user_id", STATE.user.id).order("started_at",{ascending:false}).limit(1000)).data || [];
+    wk = onceEach(wk); var recent = wk.filter(function(w){ return w.started_at >= addDays(todayStr(), -240); });
+    drawFit(loadSeries(recent)); var hw = hoursWeeks(recent); drawHours(hw, planned); drawZones(hw); drawBests(wk);
+    MONTH.wk = wk;
+  }catch(e){ ["fitChart","hoursChart","zonesChart","pgBests"].forEach(function(id){ if($(id)) $(id).hidden = true; }); }
+  try{ await drawMonth(); }catch(e){ if($("pgMonth")) $("pgMonth").hidden = true; }
 }
 async function drawProgressData(){
   if(!sb){
@@ -1365,7 +1529,9 @@ async function drawProgressData(){
     drawStats(ss, sc);
     drawChart([["10-03",300,0],["10-10",340,0],["10-17",380,0],["10-24",230,1],["10-31",400,0],["11-07",440,0],["11-14",470,0],["11-21",490,0]].map(function(x){ return {week_start:"2026-" + x[0], minutes:x[1], recovery:!!x[2]}; }));
     var sw = []; for(var q = 100; q >= 0; q--){ var qd = addDays(todayStr(), -q), dw = new Date(qd + "T00:00:00Z").getUTCDay(); if(dw === 5) continue; var rec = Math.floor(q / 7) % 4 === 3 ? .6 : 1; sw.push({started_at:qd + "T05:00:00Z", sport:["run","swim","bike","run","bike","run","swim"][dw], duration_s:Math.round(([55,45,70,50,80,0,150][dw]) * 60 * rec), load:Math.round(([52,35,60,48,75,0,140][dw]) * rec * (1 + (100 - q) / 260))}); }
-    drawFit(loadSeries(sw)); drawHours(hoursWeeks(sw));
+    sw.forEach(function(w, n){ var mn = w.duration_s / 60, hard = n % 6 === 2 ? .22 : .05; w.minutes_z1 = Math.round(mn * (1 - hard - .1)); w.minutes_z2 = Math.round(mn * .1); w.minutes_z3 = Math.round(mn * hard); w.distance_m = Math.round(w.duration_s * (w.sport === "bike" ? 7.6 : w.sport === "swim" ? .8 : 2.9)); w.avg_hr = 138; });
+    var shw = hoursWeeks(sw), spl = {}; shw.forEach(function(w, n){ spl[w.week_start] = Math.round((w.swim + w.bike + w.run + w.other) * 60 * [1.05, .95, 1, 1.1, .9, 1, 1.02, 1.3][n]); });
+    drawFit(loadSeries(sw)); drawHours(shw, spl); drawZones(shw); drawBests(sw);
     return;
   }
   var ws = weekStartOf(todayStr());
@@ -1380,14 +1546,25 @@ async function drawProgressData(){
     weeks.push({week_start:hist[i].week_start, minutes:s2.reduce(function(a,b){ return a + b.minutes; },0), recovery:hist[i].is_recovery});
   }
   drawChart(weeks);
-  await drawWatchCharts();
-  var wk = (await sb.from("workouts").select("id,started_at,sport,duration_s,distance_m,device_name").eq("user_id", STATE.user.id).order("started_at",{ascending:false}).limit(8)).data || [];
+  var plannedBy = {}; weeks.forEach(function(w){ plannedBy[w.week_start] = w.minutes; });
+  await drawWatchCharts(plannedBy);
+  var wk = (await sb.from("workouts").select("id,started_at,sport,duration_s,distance_m,device_name,avg_hr,minutes_z1,minutes_z2,minutes_z3").eq("user_id", STATE.user.id).order("started_at",{ascending:false}).limit(24)).data || [];
+  wk = onceEach(wk).reverse().slice(0, 8); // one effort recorded by two devices is listed once
   var notes = wk.length ? ((await sb.from("workout_notes").select("workout_id,text_en,text_ar").in("workout_id", wk.map(function(x){ return x.id; }))).data || []) : [];
   var rl = $("recentList"); rl.innerHTML = ""; $("recent").hidden = !wk.length;
   wk.forEach(function(w){
     var left = shortDate(bahrainDay(w.started_at)) + sep() + sportWord(w.sport) + sep() + hm(w.duration_s/60) + (w.distance_m ? sep() + (w.distance_m/1000).toFixed(1) + L(" km", " كم") : "");
     var right = w.device_name && /garmin/i.test(w.device_name) ? t("garminAttr") + " " + w.device_name.replace(/^garmin\s*/i, "") : (w.device_name || "");
-    rl.appendChild(el("li",{},[el("span",{},[sportDot(w.sport), document.createTextNode(" " + left)]), el("span",{cls:"attrib", dir:"ltr", text:right})]));
+    var det = workoutDetail(w), row = el("li",{},[el("span",{},[sportDot(w.sport), document.createTextNode(" " + left)]), el("span",{cls:"attrib", dir:"ltr", text:right})]);
+    rl.appendChild(row);
+    // Tapping a workout opens its pace or speed, average heart rate and time at each intensity (17 December 2026).
+    if(det){
+      var dl = el("li",{cls:"wnote wdet", hidden:"hidden"},[el("span",{text:det})]);
+      row.setAttribute("role", "button"); row.setAttribute("tabindex", "0"); row.setAttribute("aria-expanded", "false"); row.setAttribute("title", t("wdMore")); row.style.cursor = "pointer";
+      var tog = (function(r, d){ return function(ev){ if(ev.type === "keydown" && ev.key !== "Enter" && ev.key !== " ") return; if(ev.type === "keydown") ev.preventDefault(); d.hidden = !d.hidden; r.setAttribute("aria-expanded", d.hidden ? "false" : "true"); }; })(row, dl);
+      row.addEventListener("click", tog); row.addEventListener("keydown", tog);
+      rl.appendChild(dl);
+    }
     var nt = notes.filter(function(n){ return n.workout_id === w.id; })[0];
     if(nt) rl.appendChild(el("li",{cls:"wnote"},[el("span",{text: LANG === "ar" ? nt.text_ar : nt.text_en})]));
   });
