@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261217d", // must match /version.json; a different published build shows the reload prompt
+  build: "20261217e", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -156,6 +156,11 @@ en:{
   bestH:"Your longest so far", bestRun:"Longest run", bestBike:"Longest ride", bestSwim:"Longest swim",
   wdPace:"Pace", wdSpeed:"Speed", wdHr:"Average heart rate", wdMore:"Show details",
   moH:"Your month", moPrev:"Previous month", moNext:"Next month", moDone:"Done", moPlan:"Planned", moNone:"Nothing recorded or planned on this day.", moKey:"A filled dot is a workout from your watch or a session you marked Done. A ring is a session still to come.",
+  dupH:"Workouts recorded twice", dupLead:function(n){ return n === 1 ? "One of your workouts looks like it was recorded twice, for example by a watch and a bike computer. Choose which records count. Until you choose, your charts count each effort once." : n + " of your workouts look like they were recorded twice, for example by a watch and a bike computer. Choose which records count. Until you choose, your charts count each effort once."; },
+  dupUse:function(n){ return n === 1 ? "Use the suggested choice" : "Use the suggested choice for all " + n + " days"; }, dupMore:function(n){ return "Show the other " + n + " days"; },
+  dupSave:"Save my choice", dupAll:"They are all separate workouts", dupCount:"Count this one", dupSaved:"Saved. Your charts now follow your choice.", dupErr:"That could not be saved. Please try again.", dupOne:"Choose at least one record to count.",
+  dupOut:function(n){ return n === 1 ? "You left out one record as a duplicate. Review it" : "You left out " + n + " records as duplicates. Review them"; },
+  coachT:"For coaches: what is coming | Arabian Method",
   fitOk:"Done as planned", fitNear:"Done, somewhat different from the plan", fitFar:"Done, very different from the plan", fitPl:"Planned", fitDn:"done",
   phases:{base:"base",build:"build",peak:"peak",taper:"taper",race:"race",finish_safely:"finish safely"},
   admH:"Items that need you", admFlags:"Open flags", admPlans:"Plans awaiting approval", admPays:"Payments to confirm", admClear:"Clearance confirmations", admAth:"Athletes",
@@ -289,6 +294,11 @@ ar:{
   bestH:"أطول ما أنجزته حتى الآن", bestRun:"أطول جري", bestBike:"أطول ركوب دراجة", bestSwim:"أطول سباحة",
   wdPace:"الوتيرة", wdSpeed:"السرعة", wdHr:"متوسط النبض", wdMore:"عرض التفاصيل",
   moH:"شهرك", moPrev:"الشهر السابق", moNext:"الشهر التالي", moDone:"تم", moPlan:"مخططة", moNone:"لا شيء مسجل أو مخطط في هذا اليوم.", moKey:"النقطة الممتلئة تمرين من ساعتك أو حصة ضغطت لها تم. والحلقة حصة لم يحن وقتها بعد.",
+  dupH:"تمارين مسجلة مرتين", dupLead:function(n){ return n === 1 ? "يبدو أن أحد تمارينك سُجل مرتين، مثلا بالساعة وبحاسوب الدراجة. اختر السجلات التي تُحتسب. وإلى أن تختار، تحتسب رسومك كل مجهود مرة واحدة." : "يبدو أن " + n + " من تمارينك سُجلت مرتين، مثلا بالساعة وبحاسوب الدراجة. اختر السجلات التي تُحتسب. وإلى أن تختار، تحتسب رسومك كل مجهود مرة واحدة."; },
+  dupUse:function(n){ return n === 1 ? "استخدم الاختيار المقترح" : "استخدم الاختيار المقترح لكل الأيام وعددها " + n; }, dupMore:function(n){ return "اعرض الأيام الأخرى وعددها " + n; },
+  dupSave:"احفظ اختياري", dupAll:"كلها تمارين مختلفة", dupCount:"احتسب هذا السجل", dupSaved:"تم الحفظ. رسومك الآن تتبع اختيارك.", dupErr:"تعذر الحفظ. يرجى المحاولة من جديد.", dupOne:"اختر سجلا واحدا على الأقل ليُحتسب.",
+  dupOut:function(n){ return n === 1 ? "استبعدت سجلا واحدا لأنه مكرر. راجعه" : n === 2 ? "استبعدت سجلين لأنهما مكرران. راجعهما" : "استبعدت " + n + (n <= 10 ? " سجلات" : " سجلا") + " لأنها مكررة. راجعها"; },
+  coachT:"للمدربين: ما القادم | المنهج العربي",
   fitOk:"تم كما في الخطة", fitNear:"تم مع اختلاف بسيط عن الخطة", fitFar:"تم مع اختلاف كبير عن الخطة", fitPl:"المخطط", fitDn:"المنجز",
   phases:{base:"الأساس",build:"البناء",peak:"الذروة",taper:"التخفيف",race:"السباق",finish_safely:"الإنهاء الآمن"},
   admH:"ما يحتاج إليك", admFlags:"البلاغات المفتوحة", admPlans:"خطط بانتظار الاعتماد", admPays:"مدفوعات بانتظار التأكيد", admClear:"تأكيدات الإذن الطبي", admAth:"الرياضيون",
@@ -355,6 +365,7 @@ function weekStartOf(s){ var day = new Date(s + "T00:00:00Z").getUTCDay(); retur
 function dowKey(s){ return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(s + "T00:00:00Z").getUTCDay()]; }
 function fmtDate(s){ try{ return new Intl.DateTimeFormat(LANG === "ar" ? "ar-BH-u-nu-latn" : "en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(s + "T00:00:00Z")); }catch(e){ return s; } }
 function hm(min){
+  min = Math.round(min); // whole minutes first, so 119.6 minutes reads 2 h 00 and never 1 h 60
   var h = Math.floor(min/60), m = Math.round(min%60), mm = (m < 10 ? "0" : "") + m;
   if(LANG === "ar"){
     // Arabic durations in words with number agreement: ساعة، ساعتان، ٣ ساعات، ١١ ساعة, and the same for minutes; a zero part is left out.
@@ -385,7 +396,7 @@ function shortDate(s){
 /* ---------- i18n ---------- */
 function setTitle(){
   var base = L("Arabian Method: AI coaching for running and triathlon", "المنهج العربي: تدريب ذكي للجري والترايثلون");
-  document.title = STATE.view === "rules" ? L("The rules every plan follows and their sources | Arabian Method", "القواعد التي تلتزم بها كل خطة ومصادرها | المنهج العربي") : base;
+  document.title = STATE.view === "rules" ? L("The rules every plan follows and their sources | Arabian Method", "القواعد التي تلتزم بها كل خطة ومصادرها | المنهج العربي") : STATE.view === "coaches" ? t("coachT") : base;
 }
 function applyI18n(){
   document.documentElement.lang = LANG; document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr"; // the whole page mirrors in Arabic, header included
@@ -424,7 +435,7 @@ function track(ev, view){
 function trackOnce(ev, view){ if(TRACKED[ev]) return; TRACKED[ev] = 1; track(ev, view); }
 function pageView(hash){
   var v = {privacy:"legal", terms:"legal"}[hash] || hash;
-  if(["overview","register","signin","setup","week","coach","raceplan","connect","profile","membership","app","legal","new","rules"].indexOf(v) < 0 || v === LAST_PV) return;
+  if(["overview","register","signin","setup","week","coach","raceplan","connect","profile","membership","app","legal","new","rules","coaches"].indexOf(v) < 0 || v === LAST_PV) return;
   LAST_PV = v; track("page_view", v);
 }
 
@@ -433,6 +444,13 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+  {"id":"2026-12-17-twice","date":"2026-12-17",
+   "title_en":"Choose which record counts when a workout was recorded twice",
+   "title_ar":"اختر السجل الذي يُحتسب عندما يُسجل التمرين مرتين",
+   "en":["If a workout reached us twice, for example from your watch and your bike computer, Progress now shows both records and lets you choose which ones count.",
+         "Until you choose, your charts count each effort once, and you can change your choice later."],
+   "ar":["إذا وصلنا تمرين مرتين، مثلا من ساعتك ومن حاسوب دراجتك، تعرض صفحة التقدم الآن السجلين وتدعك تختار ما يُحتسب.",
+         "وإلى أن تختار، تحتسب رسومك كل مجهود مرة واحدة، ويمكنك تغيير اختيارك لاحقا."]},
   {"id":"2026-12-17-progress","date":"2026-12-17",
    "title_en":"More of your training on Progress, and a plan check on My week",
    "title_ar":"المزيد من تدريبك في صفحة التقدم، ومقارنة مع الخطة في صفحة أسبوعي",
@@ -546,7 +564,7 @@ function drawNewCard(){
 
 /* ---------- state and routing ---------- */
 var STATE = { view:null, user:null, profile:null, admin:false };
-var VIEWS = ["overview","register","signin","setup","week","raceplan","coach","connect","profile","membership","sponsor","admin","privacy","terms","app","new","rules"];
+var VIEWS = ["overview","register","signin","setup","week","raceplan","coach","connect","profile","membership","sponsor","admin","privacy","terms","app","new","rules","coaches"];
 var NEEDS_IN = {setup:1, week:1, raceplan:1, coach:1, connect:1, profile:1, admin:1};
 
 function setTabs(){
@@ -744,7 +762,7 @@ function pvFirst(){
   }catch(e){}
   return LANG === "ar" ? "Fri" : "Mon";
 }
-function pvOrder(){ var i = DAYS.indexOf(pvFirst()); return DAYS.slice(i).concat(DAYS.slice(0, i)); }
+function pvOrder(){ var i = DAYS.indexOf("Sun"); return DAYS.slice(i).concat(DAYS.slice(0, i)); } // Sunday first, at Dr. Saqer's request of 17 December 2026; pvFirst still tells the preview which days are the weekend
 function pvDayList(days){
   var n = pvOrder().filter(function(d){ return days.indexOf(d) > -1; }).map(function(d){ return t("dayShort")[d]; });
   return LANG === "ar" ? n.join(" و") : n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : n.join("");
@@ -1051,6 +1069,13 @@ function planFit(s, day){
   var r = done / s.minutes, k = r >= .8 && r <= 1.2 ? "Ok" : r >= .5 && r <= 1.5 ? "Near" : "Far";
   return { key:k, color:{Ok:"#2E6B47", Near:"#A67C00", Far:"#B5532F"}[k], text:t("fit" + k), done:done };
 }
+// The mark differs in shape as well as color: a filled square (as planned), an open square (somewhat different), a diamond (very different).
+function fitMark(pf){
+  var base = "display:inline-block;width:10px;height:10px;box-sizing:border-box;flex:0 0 auto;";
+  if(pf.key === "Ok") return base + "border-radius:2px;background:" + pf.color;
+  if(pf.key === "Near") return base + "border-radius:2px;border:2.5px solid " + pf.color;
+  return base + "transform:rotate(45deg);background:" + pf.color;
+}
 function rowState(s, day, today){
   if(!isWork(s)) return {cls:"rest", text:t("rest")};
   var d = DONE[s.id], dev = !d && deviceWorkout(s);
@@ -1081,8 +1106,8 @@ function drawWeek(sessions, meta, view){
       var stEl = el("span",{cls:"wst " + st.cls});
       var pf = !rest && st.cls === "done" ? planFit(s, day) : null;
       if(st.cls === "done"){ stEl.innerHTML = TICK; }
-      if(pf) stEl.appendChild(el("span",{cls:"wfit", "aria-hidden":"true", title:pf.text, style:"display:inline-block;width:9px;height:9px;border-radius:2px;margin-inline:2px 4px;background:" + pf.color}));
-      if(!rest || st.cls !== "rest") stEl.appendChild(el("span",{text:st.text}));
+      if(pf) stEl.appendChild(el("span",{cls:"wfit", role:"img", "aria-label":pf.text, title:pf.text, style:fitMark(pf)}));
+      if((!rest || st.cls !== "rest") && !pf) stEl.appendChild(el("span",{text:st.text})); // with a plan mark the tick and the mark say it; the words are in the opened row
       if(st.watch){ var wi = el("span",{cls:"wwatch", role:"img", "aria-label":L("from your watch", "من ساعتك"), title:L("From your watch", "من ساعتك")}); wi.innerHTML = WATCH; stEl.appendChild(wi); }
       if(!rest) line.appendChild(stEl);
       if(rest){ dayBox.appendChild(el("div",{cls:"wrow rest" + (raceDay ? " race" : "")},[line])); return; }
@@ -1091,7 +1116,7 @@ function drawWeek(sessions, meta, view){
       body.appendChild(el("p",{cls:"wsport", text:sportWord(s.sport)})); // the sport in words as well as by its dot
       var pur = LANG === "ar" ? s.purpose_ar : s.purpose_en; if(pur) body.appendChild(el("p",{cls:"note", text:pur}));
       if(s.intensity && s.intensity !== "rest") body.appendChild(el("span",{cls:"badge z" + (s.downgraded_reason ? " wait" : ""), text: s.downgraded_reason ? t("made_easier") : t(s.intensity)}));
-      if(pf) body.appendChild(el("p",{cls:"note"},[el("span",{"aria-hidden":"true", style:"display:inline-block;width:9px;height:9px;border-radius:2px;margin-inline-end:6px;background:" + pf.color}), document.createTextNode(pf.text + ". " + t("fitPl") + " " + hm(s.minutes) + sep() + t("fitDn") + " " + hm(pf.done) + ".")]));
+      if(pf) body.appendChild(el("p",{cls:"note"},[el("span",{"aria-hidden":"true", style:fitMark(pf) + ";margin-inline-end:8px"}), document.createTextNode(pf.text + ". " + t("fitPl") + " " + hm(s.minutes) + sep() + t("fitDn") + " " + hm(pf.done) + ".")]));
       if(s.id) body.appendChild(el("div",{"data-sid":String(s.id)}));
       if(s.id) body.appendChild(doneControl(s, false));
       if(s.id && !isKept(s)) body.appendChild(sessionActions(s, day, today));
@@ -1235,7 +1260,7 @@ async function renderWeek(){
       ((await sb.from("session_done").select("session_id,source,created_at").in("session_id", vids)).data || []).forEach(function(d){ DONE[d.session_id] = { source:d.source, created_at:d.created_at }; });
     }
     var wFrom = vs < pws ? vs : pws, wTo = addDays(vs, 6) > addDays(pws, 6) ? addDays(vs, 6) : addDays(pws, 6);
-    var wk = (await sb.from("workouts").select("id,started_at,sport,duration_s,distance_m").eq("user_id", STATE.user.id).gte("started_at", addDays(wFrom, -1) + "T00:00:00Z").lte("started_at", addDays(wTo, 2) + "T00:00:00Z").order("started_at")).data || [];
+    var wk = ((await sb.from("workouts").select("id,started_at,sport,duration_s,distance_m,duplicate_of").eq("user_id", STATE.user.id).gte("started_at", addDays(wFrom, -1) + "T00:00:00Z").lte("started_at", addDays(wTo, 2) + "T00:00:00Z").order("started_at")).data || []).filter(function(w){ return !w.duplicate_of; }); // a record the athlete left out as a duplicate is not listed
     var wks = [];
     wk.forEach(function(w){
       var t0 = Date.parse(w.started_at), d0 = bahrainDay(w.started_at);
@@ -1306,14 +1331,87 @@ function loadSeries(wk){
 }
 // One effort often arrives twice (watch and bike computer), and a triathlon can arrive as one whole record beside its parts.
 // A workout that overlaps one already counted for more than half of the shorter of the two is left out, so load and hours count once.
-function onceEach(wk){
+// The athlete's own choice comes first (17 December 2026): a workout marked duplicate_of is left out, and one the athlete reviewed
+// and kept always counts. Only workouts not reviewed yet are checked, and the ones found are listed in found for the review card.
+function onceEach(wk, found){
   var kept = [];
   wk.slice().sort(function(x, y){ return x.started_at < y.started_at ? -1 : x.started_at > y.started_at ? 1 : 0; }).forEach(function(w){
-    var s0 = Date.parse(w.started_at) / 1000, d0 = w.duration_s || 0;
-    var dup = kept.some(function(k){ var ov = Math.min(s0 + d0, k.s + k.d) - Math.max(s0, k.s); return ov > Math.min(d0, k.d) / 2; });
-    if(!dup) kept.push({s:s0, d:d0, w:w});
+    if(w.duplicate_of) return;
+    var s0 = Date.parse(w.started_at) / 1000, d0 = w.duration_s || 0, hit = null;
+    if(!w.dup_reviewed_at) kept.some(function(k){ var ov = Math.min(s0 + d0, k.s + k.d) - Math.max(s0, k.s); if(ov > Math.min(d0, k.d) / 2){ hit = k; return true; } return false; });
+    if(hit){ if(found) found.push({drop:w, of:hit.w}); return; }
+    kept.push({s:s0, d:d0, w:w});
   });
   return kept.map(function(k){ return k.w; });
+}
+/* The review card on Progress. It lists, day by day, the records of a day on which something looks recorded twice, with a box
+   beside each: ticked counts, unticked is left out. Nothing changes in the athlete's data until Save. */
+var DUPS = { all:[], showOut:false, more:false };
+function dupLine(w){
+  var tm = ""; try{ tm = new Intl.DateTimeFormat(LANG === "ar" ? "ar-BH-u-nu-latn" : "en-GB",{hour:"2-digit", minute:"2-digit"}).format(new Date(w.started_at)); }catch(e){}
+  return sportWord(sportKey(w.sport) === "other" ? "other" : w.sport) + sep() + tm + sep() + hm((w.duration_s || 0) / 60) + (Number(w.distance_m) > 0 ? sep() + kmText(Number(w.distance_m)) : "") + (w.device_name ? sep() + "\u2068" + w.device_name + "\u2069" : "");
+}
+function drawDups(found){
+  var box = $("pgDups"); if(!box) return;
+  var all = DUPS.all, out = all.filter(function(w){ return w.duplicate_of; });
+  var days = {}; found.forEach(function(f){ days[bahrainDay(f.drop.started_at)] = true; });
+  if(DUPS.showOut) out.forEach(function(w){ days[bahrainDay(w.started_at)] = true; });
+  var list = Object.keys(days).sort().reverse();
+  if(!list.length && !out.length){ box.hidden = true; return; }
+  var body = $("dupBody"); body.innerHTML = ""; $("dupMsg").textContent = "";
+  $("dupLead").textContent = found.length ? t("dupLead")(found.length) : "";
+  $("dupLead").hidden = !found.length;
+  // One button takes the suggestion for every day at once; below it the first three days are open and the rest are one tap away.
+  var todo = list.filter(function(day){ return found.some(function(f){ return bahrainDay(f.drop.started_at) === day; }); });
+  if(todo.length){
+    var useAll = el("button",{type:"button", cls:"btn", text:t("dupUse")(todo.length)});
+    useAll.addEventListener("click", async function(){
+      useAll.disabled = true;
+      var pd = found.map(function(f){ return { id:f.drop.id, of:f.of.id }; }), dropIds = {}; pd.forEach(function(x){ dropIds[x.id] = true; });
+      var keep = all.filter(function(w){ return todo.indexOf(bahrainDay(w.started_at)) > -1 && !dropIds[w.id] && !w.duplicate_of && (w.duration_s || 0) >= 60; }).map(function(w){ return w.id; });
+      var r = null; try{ r = await sb.rpc("workouts_set_duplicates", { p_drop:pd, p_keep:keep }); }catch(e){ r = { error:e }; }
+      if(!r || r.error){ $("dupMsg").textContent = t("dupErr"); useAll.disabled = false; return; }
+      await drawProgressData(); if($("dupMsg")) $("dupMsg").textContent = t("dupSaved");
+    });
+    body.appendChild(el("div",{cls:"dupact", style:"margin:4px 0 14px"},[useAll]));
+  }
+  var shown = 0, hiddenDays = 0;
+  list.forEach(function(day){
+    var recs = all.filter(function(w){ return bahrainDay(w.started_at) === day && (w.duration_s || 0) >= 60; }).sort(function(x, y){ return x.started_at < y.started_at ? -1 : 1; });
+    if(recs.length < 2) return;
+    if(!DUPS.more && shown >= 3){ hiddenDays++; return; }
+    shown++;
+    var blk = el("div",{cls:"dupday"},[el("p",{cls:"mdh", text:fmtDate(day)})]);
+    recs.forEach(function(w){
+      var sug = !w.duplicate_of && !found.some(function(f){ return f.drop.id === w.id; });
+      var inp = el("input",{type:"checkbox", value:String(w.id), "aria-label":t("dupCount")}); inp.checked = sug;
+      blk.appendChild(el("label",{cls:"duprow"},[inp, sportDot(w.sport), el("span",{text:dupLine(w)})]));
+    });
+    var save = el("button",{type:"button", cls:"btn", text:t("dupSave")}), allb = el("button",{type:"button", cls:"linkbtn", text:t("dupAll")});
+    save.addEventListener("click", function(){ dupSave(blk, recs, found); });
+    allb.addEventListener("click", function(){ Array.prototype.forEach.call(blk.querySelectorAll("input"), function(i){ i.checked = true; }); dupSave(blk, recs, found); });
+    blk.appendChild(el("div",{cls:"dupact"},[save, allb]));
+    body.appendChild(blk);
+  });
+  if(hiddenDays){ var mb = el("button",{type:"button", cls:"linkbtn", text:t("dupMore")(hiddenDays)}); mb.addEventListener("click", function(){ DUPS.more = true; drawProgressData(); }); body.appendChild(el("div",{cls:"dupact"},[mb])); }
+  var ob = $("dupOut"); ob.hidden = !out.length || DUPS.showOut; ob.textContent = out.length ? t("dupOut")(out.length) : "";
+  if(!ob.getAttribute("data-wired")){ ob.setAttribute("data-wired", "1"); ob.addEventListener("click", function(){ DUPS.showOut = true; drawProgressData(); }); }
+  box.hidden = !body.children.length && ob.hidden;
+}
+async function dupSave(blk, recs, found){
+  var on = {}, msg = $("dupMsg"); Array.prototype.forEach.call(blk.querySelectorAll("input"), function(i){ on[i.value] = i.checked; });
+  var keep = recs.filter(function(w){ return on[String(w.id)]; }), drop = recs.filter(function(w){ return !on[String(w.id)]; });
+  if(!keep.length){ msg.textContent = t("dupOne"); return; }
+  // Each record left out names the record that counts in its place: the one it overlaps most, or the first one kept.
+  var pd = drop.map(function(w){
+    var s0 = Date.parse(w.started_at) / 1000, d0 = w.duration_s || 0, best = keep[0], bo = -1;
+    keep.forEach(function(k){ var ks = Date.parse(k.started_at) / 1000, ov = Math.min(s0 + d0, ks + (k.duration_s || 0)) - Math.max(s0, ks); if(ov > bo){ bo = ov; best = k; } });
+    return { id:w.id, of:best.id };
+  });
+  Array.prototype.forEach.call(blk.querySelectorAll("button"), function(b){ b.disabled = true; });
+  var r = null; try{ r = await sb.rpc("workouts_set_duplicates", { p_drop:pd, p_keep:keep.map(function(w){ return w.id; }) }); }catch(e){ r = { error:e }; }
+  if(!r || r.error){ msg.textContent = t("dupErr"); Array.prototype.forEach.call(blk.querySelectorAll("button"), function(b){ b.disabled = false; }); return; }
+  await drawProgressData(); if($("dupMsg")) $("dupMsg").textContent = t("dupSaved");
 }
 function drawFit(all){
   var box = $("fitChart"); if(!box) return;
@@ -1516,8 +1614,9 @@ async function drawMonth(){
 async function drawWatchCharts(planned){
   try{
     // The newest 1,000 workouts, which is the most one request returns; the charts need the last 8 months at most.
-    var wk = (await sb.from("workouts").select("id,started_at,sport,duration_s,distance_m,load,avg_hr,minutes_z1,minutes_z2,minutes_z3").eq("user_id", STATE.user.id).order("started_at",{ascending:false}).limit(1000)).data || [];
-    wk = onceEach(wk); var recent = wk.filter(function(w){ return w.started_at >= addDays(todayStr(), -240); });
+    var wk = (await sb.from("workouts").select("id,started_at,sport,duration_s,distance_m,load,avg_hr,minutes_z1,minutes_z2,minutes_z3,device_name,duplicate_of,dup_reviewed_at").eq("user_id", STATE.user.id).order("started_at",{ascending:false}).limit(1000)).data || [];
+    var found = []; DUPS.all = wk; wk = onceEach(wk, found); try{ drawDups(found); }catch(e){ if($("pgDups")) $("pgDups").hidden = true; }
+    var recent = wk.filter(function(w){ return w.started_at >= addDays(todayStr(), -240); });
     drawFit(loadSeries(recent)); var hw = hoursWeeks(recent); drawHours(hw, planned); drawZones(hw); drawBests(wk);
     MONTH.wk = wk;
   }catch(e){ ["fitChart","hoursChart","zonesChart","pgBests"].forEach(function(id){ if($(id)) $(id).hidden = true; }); }
@@ -1548,7 +1647,7 @@ async function drawProgressData(){
   drawChart(weeks);
   var plannedBy = {}; weeks.forEach(function(w){ plannedBy[w.week_start] = w.minutes; });
   await drawWatchCharts(plannedBy);
-  var wk = (await sb.from("workouts").select("id,started_at,sport,duration_s,distance_m,device_name,avg_hr,minutes_z1,minutes_z2,minutes_z3").eq("user_id", STATE.user.id).order("started_at",{ascending:false}).limit(24)).data || [];
+  var wk = (await sb.from("workouts").select("id,started_at,sport,duration_s,distance_m,device_name,avg_hr,minutes_z1,minutes_z2,minutes_z3,duplicate_of,dup_reviewed_at").eq("user_id", STATE.user.id).order("started_at",{ascending:false}).limit(24)).data || [];
   wk = onceEach(wk).reverse().slice(0, 8); // one effort recorded by two devices is listed once
   var notes = wk.length ? ((await sb.from("workout_notes").select("workout_id,text_en,text_ar").in("workout_id", wk.map(function(x){ return x.id; }))).data || []) : [];
   var rl = $("recentList"); rl.innerHTML = ""; $("recent").hidden = !wk.length;
