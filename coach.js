@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261217r", // must match /version.json; a different published build shows the reload prompt
+  build: "20261217s", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -621,7 +621,8 @@ function tocShow(v, slot, hs){
   v.querySelectorAll("[data-tocall]").forEach(function(e){ e.classList.toggle("tochide", sel !== "all"); });
   var i = labels.indexOf(sel);
   if(i > -1) parts[i].forEach(function(e){ var d = e.matches && e.matches("details.fold") ? [e] : e.querySelectorAll ? e.querySelectorAll("details.fold") : []; if(d.length === 1) d[0].open = true; });
-  slot.querySelectorAll("button").forEach(function(b){ var on = b.getAttribute("data-k") === sel; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  slot.querySelectorAll(".toc button").forEach(function(b){ var on = b.getAttribute("data-k") === sel; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  var now = slot.querySelector(".tocnow"); if(now) now.textContent = sel === "all" ? L("The whole page", "الصفحة كاملة") : sel;
 }
 function tocBuild(){
   var v = $("v-" + STATE.view); if(!v) return;
@@ -638,15 +639,21 @@ function tocBuild(){
     slot.setAttribute("aria-label", L("On this page", "في هذه الصفحة"));
     if(!menu) slot.appendChild(el("p",{cls:"tocl", text:L("On this page", "في هذه الصفحة")}));
     var ul = el("ul",{cls:"toc"}), nav = $("pnav");
+    function shut(){ slot.classList.remove("open"); var tb = slot.querySelector(".tocbtn"); if(tb) tb.setAttribute("aria-expanded", "false"); }
+    if(menu){ // on phones the menu is one bar that names the part on screen and opens the full list, so nothing is off to the side
+      var tb = el("button",{type:"button", cls:"tocbtn", "aria-expanded":"false"},[el("span",{cls:"tocnow"}), el("span",{cls:"tocall", text:L("All sections", "كل الأقسام")})]);
+      tb.addEventListener("click", function(){ var o = !slot.classList.contains("open"); slot.classList.toggle("open", o); tb.setAttribute("aria-expanded", o ? "true" : "false"); });
+      slot.appendChild(tb);
+      if(!slot.getAttribute("data-wired")){ slot.setAttribute("data-wired", "1"); document.addEventListener("click", function(e){ if(!slot.contains(e.target)) shut(); }); }
+    }
     function top(e){ return e.getBoundingClientRect().top + window.pageYOffset - (nav && getComputedStyle(nav).position !== "static" ? nav.offsetHeight : 0); }
     hs.forEach(function(h){
       var b = el("button",{type:"button", text:tocLabel(h), "data-k":tocLabel(h)});
       b.addEventListener("click", function(){
         var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
         if(menu){
-          TOCSEL[v.id] = tocLabel(h); tocShow(v, slot, hs);
+          TOCSEL[v.id] = tocLabel(h); tocShow(v, slot, hs); shut();
           if(window.pageYOffset > top(slot)) window.scrollTo({ top: top(slot), behavior:"auto" }); // the chosen part starts right under the menu
-          try{ b.scrollIntoView({ block:"nearest", inline:"center", behavior: calm ? "auto" : "smooth" }); }catch(e){}
           return;
         }
         window.scrollTo({ top: top(h) - 14, behavior: calm ? "auto" : "smooth" });
@@ -656,8 +663,8 @@ function tocBuild(){
       ul.appendChild(el("li", null, [b]));
     });
     if(menu){
-      var allB = el("button",{type:"button", text:L("Show all", "عرض الكل"), "data-k":"all"});
-      allB.addEventListener("click", function(){ TOCSEL[v.id] = "all"; tocShow(v, slot, hs); });
+      var allB = el("button",{type:"button", text:L("Show the whole page", "عرض الصفحة كاملة"), "data-k":"all"});
+      allB.addEventListener("click", function(){ TOCSEL[v.id] = "all"; tocShow(v, slot, hs); shut(); });
       ul.appendChild(el("li", null, [allB]));
       slot.style.top = (nav && getComputedStyle(nav).position !== "static" ? nav.offsetHeight : 0) + "px";
     }
