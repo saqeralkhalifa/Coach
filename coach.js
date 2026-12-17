@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261217k", // must match /version.json; a different published build shows the reload prompt
+  build: "20261217l", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -1138,8 +1138,11 @@ function rowState(s, day, today){
 // Tidy My week (17 December 2026): a duration never breaks across two lines, and a long race name shows up to its first comma or bracket.
 function durSpan(min){ return el("span",{cls:"nb", text:hm(min)}); }
 function shortRace(n){ var s = String(n || "").split(/[,(،]/)[0].trim(); return s || n; }
+// Week calendar (17 December 2026): the day name over the date in each row, and a strip of seven day cells above the list.
+function dayLabel(day){ return el("span",{cls:"wdn"},[el("span",{cls:"wdw", text:t("dayShort")[dowKey(day)]}), el("span",{cls:"wdd", text:String(Number(day.slice(8)))})]); }
 function drawWeek(sessions, meta, view){
   var today = todayStr(), grid = $("weekGrid"); grid.innerHTML = "";
+  var cal = el("div",{cls:"wcal", role:"group", "aria-label":L("This week, day by day", "هذا الأسبوع يوما بيوم")}); grid.appendChild(cal);
   var tc = $("todayCard"); tc.hidden = true; tc.innerHTML = "";
   var ws = view ? view.start : (meta && meta.week_start) || weekStartOf(today);
   if(view) sessions = view.sessions;
@@ -1156,7 +1159,7 @@ function drawWeek(sessions, meta, view){
       var line = el(rest ? "div" : "summary",{cls:"wline"});
       var raceDay = rest && raceOn(day); // a day with no training session shows the race the athlete entered on it, inside a plan week too (17 December 2026)
       line.appendChild(sportDot(raceDay ? "other" : rest ? "rest" : s.sport));
-      line.appendChild(el("span",{cls:"wdn", text: n === 0 ? t("dayShort")[dowKey(day)] : ""}));
+      line.appendChild(n === 0 ? dayLabel(day) : el("span",{cls:"wdn"}));
       line.appendChild(rest || notYet ? el("span",{cls:"wtt", text: raceDay ? L("Race: ", "سباق: ") + shortRace(raceDay) : notYet ? L("Next week's plan arrives on Wednesday night", "تصل خطة الأسبوع القادم مساء الأربعاء") : t("rest")}) : el("span",{cls:"wtt"},[(LANG === "ar" ? s.title_ar : s.title_en) + sep(), durSpan(s.minutes)]));
       var stEl = el("span",{cls:"wst " + st.cls});
       var pf = !rest && st.cls === "done" ? planFit(s, day) : null;
@@ -1182,7 +1185,7 @@ function drawWeek(sessions, meta, view){
     extra.forEach(function(w, xn){
       var lineX = el("div",{cls:"wline"});
       lineX.appendChild(sportDot(w.sport));
-      lineX.appendChild(el("span",{cls:"wdn", text: noRestRow && xn === 0 ? t("dayShort")[dowKey(day)] : ""}));
+      lineX.appendChild(noRestRow && xn === 0 ? dayLabel(day) : el("span",{cls:"wdn"}));
       var dist = w.km >= 0.1 ? (LANG === "ar" ? arD(w.km.toFixed(1)).replace(".", "٫") + " كم" : w.km.toFixed(1) + " km") : "";
       lineX.appendChild(el("span",{cls:"wtt"},[sportWord(w.sport) + (dist ? sep() : ""), dist ? el("span",{cls:"nb", text:dist}) : null, w.minutes ? sep() : null, w.minutes ? durSpan(w.minutes) : null]));
       var stX = el("span",{cls:"wst done"}); stX.innerHTML = TICK; stX.appendChild(el("span",{text:L("Done", "تم")}));
@@ -1191,6 +1194,29 @@ function drawWeek(sessions, meta, view){
       dayBox.appendChild(el("div",{cls:"wrow extra"},[lineX]));
     });
     grid.appendChild(dayBox);
+    // The cell of this day in the strip: a filled dot for training done, a ring for training still to come, the word Race on a race day.
+    // A past session that was not done gets no mark (layout rule 9).
+    (function(box, d){
+      var wd = t("dayShort")[dowKey(d)], cell = el("button",{type:"button", cls:"wcell" + (d === today ? " today" : d < today ? " past" : "")});
+      cell.appendChild(el("span",{cls:"cw", text:LANG === "ar" ? wd.replace(/^ال/, "") : wd}));
+      cell.appendChild(el("span",{cls:"cd", text:String(Number(d.slice(8)))}));
+      var marks = el("span",{cls:"cm"}), said = [];
+      list.filter(isWork).forEach(function(s){
+        if(isKept(s)){ marks.appendChild(sportDot(s.sport)); said.push(sportWord(s.sport) + sep() + L("done", "تمت")); }
+        else if(d >= today){ var r = sportDot(s.sport); r.className += " ring"; marks.appendChild(r); said.push(sportWord(s.sport) + sep() + L("planned", "مخططة")); }
+      });
+      extra.forEach(function(w){ marks.appendChild(sportDot(w.sport)); said.push(sportWord(w.sport) + sep() + L("done", "تمت")); });
+      if(!list.some(isWork) && raceOn(d)){ marks.appendChild(el("span",{cls:"cr", text:L("Race", "سباق")})); said.push(L("race", "سباق")); }
+      cell.appendChild(marks);
+      cell.setAttribute("aria-label", wd + " " + Number(d.slice(8)) + (said.length ? ": " + said.join(sep()) : ""));
+      cell.addEventListener("click", function(){
+        var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, nav = $("pnav");
+        var off = nav && window.innerWidth >= 1024 ? nav.offsetHeight : 0;
+        window.scrollTo({ top: box.getBoundingClientRect().top + window.pageYOffset - off - 12, behavior: calm ? "auto" : "smooth" });
+        var dt = box.querySelector("details"); if(dt) dt.open = true;
+      });
+      cal.appendChild(cell);
+    })(dayBox, day);
     var work0 = list.filter(isWork);
     if(day === today && work0.length){
       tc.appendChild(el("p",{cls:"eyebrow", text:t("todayL")}));
