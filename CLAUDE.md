@@ -176,4 +176,7 @@ Post race coach note
 - The values of rule 17.1 now sit in five places: coach-chat, weekly-plans, starter-plans, post-race-note and the database function race_recovery_days.
 - My week hides a note written before a race once the race is over and the new note is not there yet (raceOverUnnoted), the target race line says the race was on its date, and the race plan stops showing once a result is saved on race day.
 - SQL: db-applied/post_race_note.sql.
+
+Athlete note
+- announce-email v11 (verify_jwt true, source fn-applied/announce-email-v11.ts) holds the note about the post race coach note and the new front page. It is prepared and NOT sent: a call without dry or preview sends it to every athlete, and the AI Coach project makes that call once Dr. Saqer has said so.
 - Next row of the release schedule: Thursday 24 December 2026, step T3 and the rest of T4.
