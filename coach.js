@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261217j", // must match /version.json; a different published build shows the reload prompt
+  build: "20261217k", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -444,6 +444,11 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+  {"id":"2026-12-17-week","date":"2026-12-17",
+   "title_en":"A tidier My week",
+   "title_ar":"صفحة أسبوعي أكثر ترتيبا",
+   "en":["Today's session now sits higher on the page, and once it is done its steps fold away until you ask for them.","A day with a race shows the race, and a day when you trained outside the plan shows that workout in place of Rest day."],
+   "ar":["حصة اليوم صارت أعلى في الصفحة، وبعد إنجازها تُطوى خطواتها إلى أن تطلب عرضها.","اليوم الذي فيه سباق يعرض السباق، واليوم الذي تدربت فيه خارج الخطة يعرض ذلك التمرين بدلا من يوم راحة."]},
   {"id":"2026-12-17-pages","date":"2026-12-17",
    "title_en":"Find things faster on the long pages",
    "title_ar":"اعثر على ما تريد أسرع في الصفحات الطويلة",
@@ -1130,6 +1135,9 @@ function rowState(s, day, today){
   if(day > today) return {cls:"", text:L("Planned", "مخططة")};
   return {cls:"", text:""}; // a past session that was not marked: no word about it, only the row to open
 }
+// Tidy My week (17 December 2026): a duration never breaks across two lines, and a long race name shows up to its first comma or bracket.
+function durSpan(min){ return el("span",{cls:"nb", text:hm(min)}); }
+function shortRace(n){ var s = String(n || "").split(/[,(،]/)[0].trim(); return s || n; }
 function drawWeek(sessions, meta, view){
   var today = todayStr(), grid = $("weekGrid"); grid.innerHTML = "";
   var tc = $("todayCard"); tc.hidden = true; tc.innerHTML = "";
@@ -1140,13 +1148,16 @@ function drawWeek(sessions, meta, view){
     var notYet = !!view && !list.length && day > view.coveredTo; // days of next week's plan, which is written on Wednesday night
     if(!list.length) list = [{sport:"rest", minutes:0, title_en:"Rest", title_ar:"راحة", intensity:"rest", steps:[], day:day}];
     var dayBox = el("div",{cls:"wday" + (day === today ? " today" : "")});
+    var extra = WEEKCTX && !WEEKCTX.sample ? WEEKCTX.workouts.filter(function(w){ return w.day === day && !list.some(function(s){ return isWork(s) && sportMatch(s.sport, w.sport); }); }) : [];
+    var noRestRow = extra.length && !list.some(isWork) && !raceOn(day); // the workout rows speak for the day
     list.forEach(function(s, n){
       var rest = !isWork(s), st = rowState(s, day, today);
+      if(rest && noRestRow) return;
       var line = el(rest ? "div" : "summary",{cls:"wline"});
       var raceDay = rest && raceOn(day); // a day with no training session shows the race the athlete entered on it, inside a plan week too (17 December 2026)
       line.appendChild(sportDot(raceDay ? "other" : rest ? "rest" : s.sport));
       line.appendChild(el("span",{cls:"wdn", text: n === 0 ? t("dayShort")[dowKey(day)] : ""}));
-      line.appendChild(el("span",{cls:"wtt", text: raceDay ? L("Race: ", "سباق: ") + raceDay : notYet ? L("Next week's plan arrives on Wednesday night", "تصل خطة الأسبوع القادم مساء الأربعاء") : rest ? t("rest") : (LANG === "ar" ? s.title_ar : s.title_en) + sep() + hm(s.minutes)}));
+      line.appendChild(rest || notYet ? el("span",{cls:"wtt", text: raceDay ? L("Race: ", "سباق: ") + shortRace(raceDay) : notYet ? L("Next week's plan arrives on Wednesday night", "تصل خطة الأسبوع القادم مساء الأربعاء") : t("rest")}) : el("span",{cls:"wtt"},[(LANG === "ar" ? s.title_ar : s.title_en) + sep(), durSpan(s.minutes)]));
       var stEl = el("span",{cls:"wst " + st.cls});
       var pf = !rest && st.cls === "done" ? planFit(s, day) : null;
       if(st.cls === "done"){ stEl.innerHTML = TICK; }
@@ -1168,13 +1179,12 @@ function drawWeek(sessions, meta, view){
       dayBox.appendChild(row);
     });
     // A workout from the watch that matches no planned session of that day (an extra run on a rest day, say) is still shown.
-    var extra = WEEKCTX && !WEEKCTX.sample ? WEEKCTX.workouts.filter(function(w){ return w.day === day && !list.some(function(s){ return isWork(s) && sportMatch(s.sport, w.sport); }); }) : [];
-    extra.forEach(function(w){
+    extra.forEach(function(w, xn){
       var lineX = el("div",{cls:"wline"});
       lineX.appendChild(sportDot(w.sport));
-      lineX.appendChild(el("span",{cls:"wdn", text:""}));
+      lineX.appendChild(el("span",{cls:"wdn", text: noRestRow && xn === 0 ? t("dayShort")[dowKey(day)] : ""}));
       var dist = w.km >= 0.1 ? (LANG === "ar" ? arD(w.km.toFixed(1)).replace(".", "٫") + " كم" : w.km.toFixed(1) + " km") : "";
-      lineX.appendChild(el("span",{cls:"wtt", text: sportWord(w.sport) + (dist ? sep() + dist : "") + (w.minutes ? sep() + hm(w.minutes) : "")}));
+      lineX.appendChild(el("span",{cls:"wtt"},[sportWord(w.sport) + (dist ? sep() : ""), dist ? el("span",{cls:"nb", text:dist}) : null, w.minutes ? sep() : null, w.minutes ? durSpan(w.minutes) : null]));
       var stX = el("span",{cls:"wst done"}); stX.innerHTML = TICK; stX.appendChild(el("span",{text:L("Done", "تم")}));
       var wiX = el("span",{cls:"wwatch", role:"img", "aria-label":L("from your watch", "من ساعتك"), title:L("From your watch, not in the plan", "من ساعتك، خارج الخطة")}); wiX.innerHTML = WATCH; stX.appendChild(wiX);
       lineX.appendChild(stX);
@@ -1185,10 +1195,12 @@ function drawWeek(sessions, meta, view){
     if(day === today && work0.length){
       tc.appendChild(el("p",{cls:"eyebrow", text:t("todayL")}));
       work0.forEach(function(s0, n){
-        tc.appendChild(el("h3",{},[sportDot(s0.sport), document.createTextNode(" " + (LANG === "ar" ? s0.title_ar : s0.title_en) + sep() + hm(s0.minutes))]));
+        tc.appendChild(el("h3",{},[sportDot(s0.sport), document.createTextNode(" " + (LANG === "ar" ? s0.title_ar : s0.title_en) + sep()), durSpan(s0.minutes)]));
         var pur0 = LANG === "ar" ? s0.purpose_ar : s0.purpose_en; if(pur0) tc.appendChild(el("p",{text:pur0}));
-        var ol = el("ol"); (s0.steps || []).forEach(function(st){ ol.appendChild(el("li",{text:stepText(st) + zoneHint(s0.sport, st.zone)})); }); tc.appendChild(ol);
-        if(n === 0) tc.appendChild(el("p",{cls:"sent", text: s0.sent_at ? t("sentGarmin") : t("notSent")}));
+        var ol = el("ol"); (s0.steps || []).forEach(function(st){ ol.appendChild(el("li",{text:stepText(st) + zoneHint(s0.sport, st.zone)})); });
+        var kept0 = isKept(s0); // once the session is done its steps fold away and the line about the watch is left out
+        if(kept0 && ol.children.length) tc.appendChild(el("details",{cls:"tsteps"},[el("summary",{text:L("Show the steps of this session", "عرض خطوات هذه الحصة")}), ol])); else tc.appendChild(ol);
+        if(n === 0 && !kept0) tc.appendChild(el("p",{cls:"sent", text: s0.sent_at ? t("sentGarmin") : t("notSent")}));
         tc.appendChild(doneControl(s0, true));
         var w = deviceWorkout(s0), wn = w && WEEKCTX.notes[w.id];
         if(wn) tc.appendChild(el("p",{cls:"wnote", text: LANG === "ar" ? wn.text_ar : wn.text_en}));
