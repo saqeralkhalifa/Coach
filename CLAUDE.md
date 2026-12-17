@@ -172,7 +172,7 @@ The landing page (v-overview)
 
 Post race coach note
 - Edge function post-race-note v1 (verify_jwt true, source fn-applied/post-race-note-v1.ts), called every day at 03:20 Bahrain by the job coach-post-race-note and, when an athlete saves a result, by the trigger race_results_post_race_note. It rewrites plans.coach_note_en and coach_note_ar once per race and result (plans.post_race) with the race, the result and the dates of rule 17.1. It changes no session; when My week still lists a session the dates rule out, the note says so. claude-haiku-5-5, feature post_race_note in ai_usage, inside the monthly limit, with a template when the reply fails its check. ?dry=1 saves nothing.
-- It is its own function and not part of daily, so daily stays at v18. Never call daily with a parameter it does not know: it ignores it and does a real morning run.
+- It is its own function and not part of daily, so daily stays at v18. Never call daily with a parameter it does not know: it ignores it and does a real morning run (this happened on 17 December 2026 with ?postrace=1&dry=1; no email went out and no session changed). Confirm that the live version of a function knows its dry mode before calling it.
 - The values of rule 17.1 now sit in five places: coach-chat, weekly-plans, starter-plans, post-race-note and the database function race_recovery_days.
 - My week hides a note written before a race once the race is over and the new note is not there yet (raceOverUnnoted), the target race line says the race was on its date, and the race plan stops showing once a result is saved on race day.
 - SQL: db-applied/post_race_note.sql.
