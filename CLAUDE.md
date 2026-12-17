@@ -203,7 +203,8 @@ At Dr. Saqer AlKhalifa's direct request of 17 December 2026 (13:48 Bahrain, "I w
 - My week: a session done with a watch shows a small square after its tick and one sentence in the opened row saying how its time compares with the plan (planFit): green within 20 percent, amber within 50 percent, orange beyond. There is no red and no mark for a session that was not done; Dr. Saqer has not decided whether to add red, which would change rule 9.
 - What is new has the entry 2026-12-17-progress.
 - Build 20261217d, the same day at his request: the front page headline now reads "A running and triathlon plan that adjusts every day to how you slept, what you trained and the heat." (Arabic: خطة تدريب للجري والترايثلون تتعدل كل يوم بحسب نومك وما أنجزته من تدريب ودرجة الحرارة.), because he found the earlier wording confusing. "the heat" keeps its no-break space.
-\n
+
+
 ## Third change outside the build on 17 December 2026 (website build 20261217e, migration workout_duplicates_review)
 
 At Dr. Saqer AlKhalifa's direct requests of 17 December 2026 between 14:31 and 14:35 Bahrain. Build on this live state.
