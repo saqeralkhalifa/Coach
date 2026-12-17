@@ -216,3 +216,4 @@ At Dr. Saqer AlKhalifa's direct requests of 17 December 2026 between 14:31 and 1
 - My week plan mark: a shape as well as a color (filled square, open square, diamond), and the word Done is left off the closed row when a mark shows. The month view buttons are 44 px.
 - hm() rounds to whole minutes first, so 119.6 minutes reads 2 h 00 and never 1 h 60.
 - What is new has the entry 2026-12-17-twice.
+- Build 20261217f, the same day: the Works with row on the front page shows again the three logo images that the landing page rebuild of build 20261217a had replaced with words: the Intervals.icu mark beside its name, ROUVY and TrainingPeaks Virtual, copied unchanged from commit 88f2cb6. Dr. Saqer holds written approval for them. Coros, Polar, Suunto and Apple Watch stay as words until he uploads the logo files those brands approve. Keep the logos when the landing page changes.
