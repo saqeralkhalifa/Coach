@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261217q", // must match /version.json; a different published build shows the reload prompt
+  build: "20261217r", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -594,36 +594,75 @@ function setTabs(){
   document.documentElement.classList.toggle("tabsbar", signed); // phones: the four tabs sit at the bottom of the screen (step G1)
   ["navCta","memCta","closeCta","pvSave"].forEach(function(id){ var x = $(id); if(x) x.hidden = !!STATE.user; });
 }
-/* Contents list on long pages (17 December 2026): every [data-toc] slot lists the visible h3 headings of its page
-   (or of its language block) as buttons that scroll to them. It hides itself below four headings. */
-var tocTimer = null, tocObs = null;
-function tocText(h){ return ((h.innerText || h.textContent || "") + "").replace(/\s+/g, " ").trim(); } // innerText leaves out the hidden language
+/* Contents list on long pages (17 December 2026): every [data-toc] slot lists the headings of its page (h3 and data-toch)
+   or of its language block. On reading pages (class ptoc) a button scrolls to its heading. On app pages (class ptoc row) the
+   list is a menu that stays at the top: a button shows its part of the page alone, and the last button shows everything. */
+var tocTimer = null, tocObs = null, TOCSEL = {};
+function tocText(h){ var c = h.cloneNode(true); c.querySelectorAll("[data-lang]").forEach(function(x){ if(x.getAttribute("data-lang") !== LANG) x.remove(); }); return (c.textContent || "").replace(/\s+/g, " ").trim(); } // the text in the language on screen, also while the heading is hidden
+function tocSeen(h){ // a heading counts when it shows, or when only the menu itself is hiding its part
+  if(h.getClientRects().length) return true;
+  if(!h.closest(".tochide") || h.closest("[hidden]")) return false;
+  var lg = h.closest("[data-lang]"); return !lg || lg.getAttribute("data-lang") === LANG;
+}
+function tocLabel(h){ var x = tocText(h); if(x) return x; var k = h.getAttribute("data-t"); try{ return k && typeof t(k) === "string" ? t(k) : (h.textContent || "").trim(); }catch(e){ return ""; } }
+function tocParts(v, hs){ // the elements that belong to each heading: its own block and what follows it up to the next heading
+  return hs.map(function(h){
+    var A = h;
+    while(A.parentElement && A.parentElement !== v && !hs.some(function(x){ return x !== h && A.parentElement.contains(x); })) A = A.parentElement;
+    var els = [A], sib = A.nextElementSibling;
+    while(sib && !hs.some(function(x){ return sib === x || sib.contains(x); })){ if(!sib.hasAttribute("data-toc") && !sib.hasAttribute("data-tockeep") && !sib.hasAttribute("data-tocall")) els.push(sib); sib = sib.nextElementSibling; }
+    return els;
+  });
+}
+function tocShow(v, slot, hs){
+  var parts = tocParts(v, hs), labels = hs.map(tocLabel), sel = TOCSEL[v.id];
+  if(sel !== "all" && labels.indexOf(sel) < 0) sel = TOCSEL[v.id] = labels[0];
+  parts.forEach(function(els, n){ els.forEach(function(e){ e.classList.toggle("tochide", sel !== "all" && labels[n] !== sel); }); });
+  v.querySelectorAll("[data-tocall]").forEach(function(e){ e.classList.toggle("tochide", sel !== "all"); });
+  var i = labels.indexOf(sel);
+  if(i > -1) parts[i].forEach(function(e){ var d = e.matches && e.matches("details.fold") ? [e] : e.querySelectorAll ? e.querySelectorAll("details.fold") : []; if(d.length === 1) d[0].open = true; });
+  slot.querySelectorAll("button").forEach(function(b){ var on = b.getAttribute("data-k") === sel; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+}
 function tocBuild(){
   var v = $("v-" + STATE.view); if(!v) return;
   v.querySelectorAll("[data-toc]").forEach(function(slot){
-    var scope = slot.closest("[data-lang]") || v, hs = [];
+    var scope = slot.closest("[data-lang]") || v, hs = [], menu = slot.classList.contains("row");
     if(scope.getClientRects().length) scope.querySelectorAll("h3, [data-toch]").forEach(function(h){
       if(h.closest("[data-toc]") || h.closest("[data-notoc]")) return;
-      if(tocText(h) && h.getClientRects().length) hs.push(h);
+      if(tocLabel(h) && tocSeen(h)) hs.push(h);
     });
-    var sig = hs.length < 4 ? "" : LANG + "|" + hs.map(tocText).join("|");
-    if(slot.dataset.sig === sig) return;
-    slot.dataset.sig = sig; slot.textContent = ""; slot.hidden = !sig; if(!sig) return;
+    var sig = hs.length < 4 ? "" : LANG + "|" + hs.map(tocLabel).join("|");
+    if(slot.dataset.sig === sig){ if(sig && menu) tocShow(v, slot, hs); return; }
+    slot.dataset.sig = sig; slot.textContent = ""; slot.hidden = !sig;
+    if(!sig){ v.querySelectorAll(".tochide").forEach(function(e){ e.classList.remove("tochide"); }); return; }
     slot.setAttribute("aria-label", L("On this page", "في هذه الصفحة"));
-    slot.appendChild(el("p",{cls:"tocl", text:L("On this page", "في هذه الصفحة")}));
-    var ul = el("ul",{cls:"toc"});
+    if(!menu) slot.appendChild(el("p",{cls:"tocl", text:L("On this page", "في هذه الصفحة")}));
+    var ul = el("ul",{cls:"toc"}), nav = $("pnav");
+    function top(e){ return e.getBoundingClientRect().top + window.pageYOffset - (nav && getComputedStyle(nav).position !== "static" ? nav.offsetHeight : 0); }
     hs.forEach(function(h){
-      var b = el("button",{type:"button", text:tocText(h)});
+      var b = el("button",{type:"button", text:tocLabel(h), "data-k":tocLabel(h)});
       b.addEventListener("click", function(){
-        var nav = $("pnav"), calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-        var off = nav && getComputedStyle(nav).position !== "static" && window.innerWidth >= 1024 ? nav.offsetHeight : 0;
-        window.scrollTo({ top: h.getBoundingClientRect().top + window.pageYOffset - off - 14, behavior: calm ? "auto" : "smooth" });
-        var fd = h.closest("details"); if(fd) fd.open = true; // a folded section opens when it is chosen from the list
+        var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if(menu){
+          TOCSEL[v.id] = tocLabel(h); tocShow(v, slot, hs);
+          if(window.pageYOffset > top(slot)) window.scrollTo({ top: top(slot), behavior:"auto" }); // the chosen part starts right under the menu
+          try{ b.scrollIntoView({ block:"nearest", inline:"center", behavior: calm ? "auto" : "smooth" }); }catch(e){}
+          return;
+        }
+        window.scrollTo({ top: top(h) - 14, behavior: calm ? "auto" : "smooth" });
+        var fd = h.closest("details"); if(fd) fd.open = true;
         h.setAttribute("tabindex", "-1"); try{ h.focus({ preventScroll:true }); }catch(e){}
       });
       ul.appendChild(el("li", null, [b]));
     });
+    if(menu){
+      var allB = el("button",{type:"button", text:L("Show all", "عرض الكل"), "data-k":"all"});
+      allB.addEventListener("click", function(){ TOCSEL[v.id] = "all"; tocShow(v, slot, hs); });
+      ul.appendChild(el("li", null, [allB]));
+      slot.style.top = (nav && getComputedStyle(nav).position !== "static" ? nav.offsetHeight : 0) + "px";
+    }
     slot.appendChild(ul);
+    if(menu) tocShow(v, slot, hs);
   });
 }
 function tocSoon(){ clearTimeout(tocTimer); tocTimer = setTimeout(tocBuild, 150); }
