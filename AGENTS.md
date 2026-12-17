@@ -23,6 +23,15 @@ At Dr. Saqer AlKhalifa's direct request, the quick fixes listed in the AI Coach 
 - Output limits, from the re-audit later on 8 December 2026: claude-haiku-5-5 uses several hundred output tokens before it writes, so coach-chat and coach-nudge allow 2,000 output tokens with one retry at 4,000, the insights workout note allows 4,000 and the evening note in daily allows 2,000, and a reply that did not finish is never sent (the workout note falls back to the template, the evening note is left out, and a coach reply that cannot finish sends the message saying the request has gone to Dr. Saqer with the flag coach_chat_unfinished). Keep these limits when the functions change. The evening note now records its calls in ai_usage as daily_note.
 - coach-nudge (nudges and replies to held messages) is an older copy of the coach. It now has the output limits above, the Night and sand fallback email and Arabian Method on rest days, but it lacks the other coach-chat changes of 8 December 2026 (the update_profile tool, the rule 17.1 checks in the plan tools, which the sessions trigger still enforces, and the check for a plan replaced during a turn), so a build step should move both functions onto the same shared coach code. coach-nudge also has a follow-up mode for the service role (POST { followup: [{ user_id, note }], dry }), used once on 8 December 2026 to answer the three athletes whose replies had failed or been cut off; keep it or replace it when the two functions are merged.
 
+## Changes made outside the build on 15 December 2026
+
+At Dr. Saqer AlKhalifa's direct request, website build 20261215b was made from the AI Coach project on 15 December 2026. Build on this live state.
+
+- My week lists the days Sunday to Saturday, the GCC work week (function sundayOf, the view object passed to drawWeek). Only the list changed: plans, the week star, the tally, weekTally, Done and the coach note still follow the Friday to Thursday training week of the plan that covers today. The list reads sessions by date from every approved or sent plan in the range, using the plan with the latest week_start for a day, and a day after the last plan shows "Next week's plan arrives on Wednesday night".
+- A workout from the watch that matches no planned session of that day, such as an extra run on a rest day, now shows as its own row with the sport, distance, time, Done and the watch icon (class wrow extra). The same workout recorded by two devices within 10 minutes counts once in the list.
+- Build 20261215c, the same day: a day the plans do not reach yet shows a race the athlete entered on that date (the target race or an entry in profiles.other_races, function raceOn) as "Race: <name>", in place of the note about next week's plan.
+- Keep both when My week changes, and keep CONFIG.build, version.json and the service worker cache in step.
+
 ## Why it is called Arabian Method (10 December 2026)
 
 The Overview page has a section "Why it is called Arabian Method" directly after the hero and above the "Works with" logos (moved there on 10 December 2026, build 20261210b), and the same question opens the FAQ, in English and Arabic. Since evening-check v3 (10 December 2026) the forecast is read for the capital city of the athlete's country for every country in the registration list (the table WORLD beside CITY in evening-check; profiles hold no city), and an athlete with the country Other, or a forecast that cannot be read, gets no weather change at all; no country's weather is applied to another. The second paragraph of the section says this: the plan reads the forecast for the capital of your country, looks at the time of day you train, says when a session is better indoors and adjusts it for heat and dust, works the same way in Bahrain, the United States or any listed country, and asks athletes in large countries to tell the coach on a day hotter than the forecast. If evening-check gains city level forecasts or new countries, update both languages of that paragraph and keep the WORLD table in step with the registration country list in coach.js.
@@ -146,4 +155,25 @@ T1 is done: the AI Coach project passed its acceptance test in both languages on
 - Below 1024 px, html.tabsbar.appview hides footer.site and shows one small line (.appfoot) with the build number and the links to the privacy notice and the terms. go() in coach.js sets appview for the views in NEEDS_IN (setup, week, raceplan, coach, connect, profile, admin), and a short line in the head script of index.html sets it before the first paint. Public pages, What is new included, and every page on desktop keep the whole footer. Every element with the class buildno shows the build.
 - What is new has the entry 2026-12-15-shell.
 - No function, migration or database row changed. The AI Coach project audits this row before the next one.
-- Next row of the release schedule: Thursday 17 December 2026, step T2 with the landing page choice and the post race coach note.
+- The 17 December row ran: see the next section.
+
+## Plan preview, the new landing page and the post race note (17 December 2026, release schedule row, website build 20261217a)
+
+Step T2
+- Edge function plan-preview v2 (verify_jwt false, source fn-applied/plan-preview-v1.ts): POST { distance, date, days, hours, weekend } returns a first week of seven days from tomorrow. It is built in code from the first week rules of starter-plans and checked by a copy of the checker of collect-plans; there is no AI call, no database connection and no log of the answers. Years of training are not asked, so there are no intervals and at most 24 hard minutes. If the first week rules or the checker change, change this copy too.
+- The limit of 20 weeks in ten minutes per address is kept only in the memory of each running copy of the function, so nothing about a visitor is stored and the limit is approximate.
+- "Save this plan" keeps the answers in localStorage am-preview and, at registration, in the account metadata key preview. pvApply in coach.js writes them to the profile at the first sign-in while race_distance is empty, then removes both copies. The setup view then shows only the two missing steps (SU.seq), in the short form; the conversation is one tap away.
+
+The landing page (v-overview)
+- Order: header with Start free as a white button that is always visible, the opening block with the preview form, the first week (a labeled sample until the first tap), the name section, Works with, three steps, three rules with sources, inside the app, the questions (five shown, all in the page and in the structured data #faqLd), the closing block that continues into the footer (html.onlp).
+- Limit: at most 5,000 px tall at 390 px with the sample week showing (4,969 in English and 4,814 in Arabic; 14,931 and 14,080 before). Check it when text is added.
+- Moved: the sport cards, the eight features and the connections are in guide.html (id watch) until T3; the rules with their sources are the view v-rules at #rules, linked from the landing page and the footer.
+- When a question of the FAQ changes, change #faqLd in the same commit. No analytics event carries anything from the preview.
+
+Post race coach note
+- Edge function post-race-note v1 (verify_jwt true, source fn-applied/post-race-note-v1.ts), called every day at 03:20 Bahrain by the job coach-post-race-note and, when an athlete saves a result, by the trigger race_results_post_race_note. It rewrites plans.coach_note_en and coach_note_ar once per race and result (plans.post_race) with the race, the result and the dates of rule 17.1. It changes no session; when My week still lists a session the dates rule out, the note says so. claude-haiku-5-5, feature post_race_note in ai_usage, inside the monthly limit, with a template when the reply fails its check. ?dry=1 saves nothing.
+- It is its own function and not part of daily, so daily stays at v18. Never call daily with a parameter it does not know: it ignores it and does a real morning run.
+- The values of rule 17.1 now sit in five places: coach-chat, weekly-plans, starter-plans, post-race-note and the database function race_recovery_days.
+- My week hides a note written before a race once the race is over and the new note is not there yet (raceOverUnnoted), the target race line says the race was on its date, and the race plan stops showing once a result is saved on race day.
+- SQL: db-applied/post_race_note.sql.
+- Next row of the release schedule: Thursday 24 December 2026, step T3 and the rest of T4.

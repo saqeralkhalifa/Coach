@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261215c", // must match /version.json; a different published build shows the reload prompt
+  build: "20261217a", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -316,6 +316,18 @@ function raceOn(day){
   var r = (p.other_races || []).filter(function(x){ return x && x.day === day; })[0];
   return r ? (r.name || L("Race", "سباق")) : "";
 }
+// True when the latest race of the plan week is over (its day has passed, or a result is saved) and the coach note was not rewritten for it.
+async function raceOverUnnoted(plan, today){
+  var p = STATE.profile || {}, end = addDays(plan.week_start, 6), days = [];
+  var add = function(d){ if(d && d >= plan.week_start && d <= end) days.push(d); };
+  if(p.race_distance || p.race_name) add(p.race_date);
+  (Array.isArray(p.other_races) ? p.other_races : []).forEach(function(r){ if(r) add(r.day); });
+  add(p.last_race_date);
+  if(!days.length) return false;
+  var res = []; try{ res = (await sb.from("race_results").select("race_day").eq("user_id", STATE.user.id).gte("race_day", plan.week_start).lte("race_day", end)).data || []; }catch(e){}
+  var over = days.filter(function(d){ return d < today || res.some(function(x){ return x.race_day === d; }); }).sort().pop();
+  return !!over && !(plan.post_race && plan.post_race.day >= over);
+}
 function sundayOf(s){ var day = new Date(s + "T00:00:00Z").getUTCDay(); return addDays(s, -day); }
 function weekStartOf(s){ var day = new Date(s + "T00:00:00Z").getUTCDay(); return addDays(s, -((day + 2) % 7)); }
 function dowKey(s){ return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(s + "T00:00:00Z").getUTCDay()]; }
@@ -349,6 +361,10 @@ function shortDate(s){
 }
 
 /* ---------- i18n ---------- */
+function setTitle(){
+  var base = L("Arabian Method: AI coaching for running and triathlon", "المنهج العربي: تدريب ذكي للجري والترايثلون");
+  document.title = STATE.view === "rules" ? L("The rules every plan follows and their sources | Arabian Method", "القواعد التي تلتزم بها كل خطة ومصادرها | المنهج العربي") : base;
+}
 function applyI18n(){
   document.documentElement.lang = LANG; document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr"; // the whole page mirrors in Arabic, header included
   document.querySelectorAll("[data-t]").forEach(function(n){ var v = t(n.dataset.t); if(typeof v === "string") n.textContent = v; });
@@ -365,7 +381,7 @@ function applyI18n(){
     box.innerHTML = "";
     DAYS.forEach(function(d){ var inp = el("input",{type:"checkbox",value:d}); inp.checked = checked.indexOf(d) > -1; box.appendChild(el("label",{cls:"day"},[inp, el("span",{text:t("dayShort")[d]})])); });
   });
-  document.title = LANG === "ar" ? "المنهج العربي: تدريب ذكي للجري والترايثلون" : "Arabian Method: AI coaching for running and triathlon";
+  setTitle(); pvDraw();
   var md = document.querySelector('meta[name="description"]'); if(md) md.setAttribute("content", LANG === "ar" ? "تدريب للجري والترايثلون بخطة تتكيف كل يوم مع نومك وتمارينك والحرارة وجدولك، وتصل مباشرة إلى ساعتك." : "Running and triathlon coaching with a plan that adjusts every day to your sleep, your workouts, the heat and your calendar, and goes straight to your watch.");
   if(STATE.view) render(STATE.view);
 }
@@ -386,7 +402,7 @@ function track(ev, view){
 function trackOnce(ev, view){ if(TRACKED[ev]) return; TRACKED[ev] = 1; track(ev, view); }
 function pageView(hash){
   var v = {privacy:"legal", terms:"legal"}[hash] || hash;
-  if(["overview","register","signin","setup","week","coach","raceplan","connect","profile","membership","app","legal","new"].indexOf(v) < 0 || v === LAST_PV) return;
+  if(["overview","register","signin","setup","week","coach","raceplan","connect","profile","membership","app","legal","new","rules"].indexOf(v) < 0 || v === LAST_PV) return;
   LAST_PV = v; track("page_view", v);
 }
 
@@ -395,6 +411,15 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+  {"id":"2026-12-17-preview","date":"2026-12-17",
+   "title_en":"See a first week before you register, and a coach note that knows your race is over",
+   "title_ar":"شاهد أسبوعا أول قبل التسجيل، وملاحظة مدرب تعرف أن سباقك انتهى",
+   "en":["Anyone can now see a first training week on the front page by choosing a race, the days they can train and their weekly hours, with no account. You can send the page to a friend who is thinking of starting.",
+         "After a race, the coach note on My week names the race, shows your result if you saved one, and gives the dates when easy running and hard sessions return.",
+         "You can read all the training rules with their sources on their own page, linked from the bottom of the site."],
+   "ar":["يمكن لأي شخص الآن أن يرى أسبوعا أول من التدريب في الصفحة الرئيسية باختيار السباق والأيام المتاحة وساعات التدريب الأسبوعية، دون حساب. ويمكنك إرسال الصفحة إلى صديق يفكر في البدء.",
+         "بعد السباق، تذكر ملاحظة المدرب في صفحة أسبوعي اسم السباق ونتيجتك إن حفظتها، وتحدد موعد عودة الجري السهل والحصص الشاقة.",
+         "يمكنك قراءة قواعد التدريب كلها مع مصادرها في صفحة خاصة بها، ورابطها في أسفل الموقع."]},
   {"id":"2026-12-15-shell","date":"2026-12-15",
    "title_en":"One clear opening for the app pages",
    "title_ar":"بداية واضحة لصفحات التطبيق",
@@ -444,10 +469,10 @@ var WHATSNEW = /*WHATSNEW-START*/[
          "عندما يصبح إصدار أحدث من الموقع جاهزا، تطلب منك رسالة أسفل الشاشة إعادة التحميل."]}
 ]/*WHATSNEW-END*/;
 var WN_PLAN = {
-  now:{en:["My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation","Your first plan from a short conversation with the coach"],
-       ar:["صفحة أسبوعي مع زر تم ونجمة الأسبوع","صفحة التقدم مع الأسابيع المتتالية والمستويات والشارات والميداليات","الطريق إلى سباقك","مدينتك لتوقعات الطقس","المجموعات بالدعوة","خطتك الأولى من محادثة قصيرة مع المدرب"]},
-  next:{en:["A preview of your first week before you register","A shorter Profile page"],
-        ar:["معاينة أسبوعك الأول قبل التسجيل","صفحة ملف شخصي أقصر"]},
+  now:{en:["My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation","Your first plan from a short conversation with the coach","A preview of a first week before registration"],
+       ar:["صفحة أسبوعي مع زر تم ونجمة الأسبوع","صفحة التقدم مع الأسابيع المتتالية والمستويات والشارات والميداليات","الطريق إلى سباقك","مدينتك لتوقعات الطقس","المجموعات بالدعوة","خطتك الأولى من محادثة قصيرة مع المدرب","معاينة الأسبوع الأول قبل التسجيل"]},
+  next:{en:["Pages for each race distance","Your own invitation link","A shorter Profile page"],
+        ar:["صفحات لكل مسافة سباق","رابط دعوة خاص بك","صفحة ملف شخصي أقصر"]},
   later:{en:["Creating your own group","Seasonal group challenges"],
          ar:["إنشاء مجموعتك الخاصة","تحديات موسمية للمجموعات"]}
 };
@@ -481,7 +506,7 @@ function drawNewCard(){
 
 /* ---------- state and routing ---------- */
 var STATE = { view:null, user:null, profile:null, admin:false };
-var VIEWS = ["overview","register","signin","setup","week","raceplan","coach","connect","profile","membership","sponsor","admin","privacy","terms","app","new"];
+var VIEWS = ["overview","register","signin","setup","week","raceplan","coach","connect","profile","membership","sponsor","admin","privacy","terms","app","new","rules"];
 var NEEDS_IN = {setup:1, week:1, raceplan:1, coach:1, connect:1, profile:1, admin:1};
 
 function setTabs(){
@@ -492,8 +517,7 @@ function setTabs(){
   });
   if($("apptabs")) $("apptabs").hidden = !signed;
   document.documentElement.classList.toggle("tabsbar", signed); // phones: the four tabs sit at the bottom of the screen (step G1)
-  $("heroCta").hidden = !!STATE.user;
-  ["navCta","memCta"].forEach(function(id){ var x = $(id); if(x) x.hidden = !!STATE.user; });
+  ["navCta","memCta","closeCta","pvSave"].forEach(function(id){ var x = $(id); if(x) x.hidden = !!STATE.user; });
 }
 function go(v, push){
   var hash = v.split("?")[0];
@@ -509,6 +533,8 @@ function go(v, push){
   STATE.view = hash; pageView(hash);
   // App shell (15 December 2026): on phones the signed in app pages show one small line in place of the site footer.
   document.documentElement.classList.toggle("appview", !!NEEDS_IN[hash]);
+  document.documentElement.classList.toggle("onlp", hash === "overview"); // the closing block of the landing page continues into the footer
+  setTitle();
   VIEWS.forEach(function(x){ $("v-" + x).classList.toggle("on", x === hash); });
   document.querySelectorAll("#tabs a, #apptabs a").forEach(function(a){ if(a.dataset.go === hash) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   if(window.__closeMenu) window.__closeMenu();
@@ -556,6 +582,7 @@ async function loadUser(){
     STATE.profile = p.data;
     var a = await sb.from("admins").select("user_id").eq("user_id", STATE.user.id).maybeSingle();
     STATE.admin = !!a.data;
+    await pvApply();
     if(STATE.profile && STATE.profile.lang !== LANG && !/[?&]lang=/.test(location.search)){ /* keep the browser choice; profile language is used for emails */ }
   }
   setTabs();
@@ -605,7 +632,7 @@ $("regForm").addEventListener("submit", async function(e){
       p_consents:{ age:true, terms:true, medical:true, health_data:true, transfer:true, ai_processing:true } });
     if(cr.error) return err("regErr", /Adults only/.test(cr.error.message) ? t("eAge") : t("eNet") + " " + cr.error.message);
     trackOnce("register_submitted", "register");
-    await loadUser(); return go("week");
+    await loadUser(); await pvApply(); return go("week");
   }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) return err("regErr", t("eEmail"));
   if(p.length < 10) return err("regErr", t("ePass"));
@@ -617,7 +644,7 @@ $("regForm").addEventListener("submit", async function(e){
   if(!sb){ ok("regOk"); $("regOk").textContent = t("ePreview"); return; }
   var r = await sb.auth.signUp({ email:m, password:p, options:{ emailRedirectTo: location.origin + location.pathname,
     data:{ full_name:n, country:$("r-country").value, birth_year:String(y), lang:LANG, consent_version:CONFIG.consentVersion,
-      consents:{ age:true, terms:true, medical:true, health_data:true, transfer:true, ai_processing:true } } } });
+      consents:{ age:true, terms:true, medical:true, health_data:true, transfer:true, ai_processing:true }, preview: pvKept() || undefined } } });
   if(r.error) return err("regErr", t("eNet") + " " + r.error.message);
   trackOnce("register_submitted", "register");
   window.__regEmail = m; $("regForm").reset(); $("regOk").textContent = t("regOk"); ok("regOk"); $("regResendBox").hidden = false;
@@ -656,6 +683,132 @@ $("resetForm").addEventListener("submit", async function(e){
   RECOVERY = false; $("resetForm").hidden = true; $("signForm").hidden = false; banner(t("resetDone")); go("week");
 });
 $("outBtn").addEventListener("click", async function(){ if(sb) await sb.auth.signOut(); STATE.user = null; setTabs(); go("overview"); });
+
+/* ---------- the plan preview of the landing page (step T2, 17 December 2026) ----------
+   Four answers go to the function plan-preview, which builds a first week from the first week rules in code and returns it. Nothing is
+   stored there. "Save this plan" is the only thing that keeps the answers: in this browser until registration, then with the new account,
+   and pvApply writes them to the new profile at the first sign-in. No analytics event carries any of it. */
+var PV_SAMPLE = {"start":"2026-12-18","week":[{"day":"2026-12-18","race":false,"sessions":[{"sport":"run","kind":"long","intensity":"easy","title_en":"Long run","title_ar":"جري طويل","minutes":70,"purpose_en":"The longest run of the week, at an easy effort, builds the endurance your race needs.","purpose_ar":"أطول جري في الأسبوع بجهد سهل، وهو يبني التحمل الذي يحتاجه سباقك."}]},{"day":"2026-12-19","race":false,"sessions":[]},{"day":"2026-12-20","race":false,"sessions":[{"sport":"run","kind":"easy","intensity":"easy","title_en":"Easy run","title_ar":"جري سهل","minutes":55,"purpose_en":"An easy run keeps your legs used to running and leaves you fresh for the next session.","purpose_ar":"جري سهل يبقي ساقيك معتادتين على الجري ويتركك مرتاحا للحصة التالية."}]},{"day":"2026-12-21","race":false,"sessions":[]},{"day":"2026-12-22","race":false,"sessions":[{"sport":"run","kind":"threshold","intensity":"hard","title_en":"Threshold run","title_ar":"جري عند العتبة","minutes":55,"purpose_en":"Three blocks of 6 minutes at a comfortably hard effort raise the pace you can hold. This is the one harder session of the week.","purpose_ar":"ثلاث فترات من ٦ دقائق بجهد شاق بشكل مريح ترفع السرعة التي تستطيع الحفاظ عليها. وهذه هي الحصة الشاقة الوحيدة في الأسبوع."}]},{"day":"2026-12-23","race":false,"sessions":[]},{"day":"2026-12-24","race":false,"sessions":[]}],"notes":[]};
+var PV = { dist:"half_marathon", hours:"3to5", days:["Fri","Sun","Tue"], date:"", data:PV_SAMPLE, asked:null, busy:false }; // asked: the answers the shown week was built from
+var PV_HOURS = { lt3:2.5, "3to5":4, "5to8":6.5, gt8:9 };
+var PV_DIST = { "5k":["5 km","٥ كم"], "10k":["10 km","١٠ كم"], half_marathon:["Half marathon","نصف ماراثون"], marathon:["Marathon","ماراثون"], sprint:["Sprint triathlon","ترايثلون سبرنت"], olympic:["Olympic triathlon","ترايثلون أولمبي"], "70.3":["70.3 triathlon","ترايثلون ٧٠٫٣"], ironman:["Full distance triathlon","ترايثلون بالمسافة الكاملة"] };
+var PV_HTXT = { lt3:["under 3 hours a week","أقل من ٣ ساعات في الأسبوع"], "3to5":["3 to 5 hours a week","٣ إلى ٥ ساعات في الأسبوع"], "5to8":["5 to 8 hours a week","٥ إلى ٨ ساعات في الأسبوع"], gt8:["over 8 hours a week","أكثر من ٨ ساعات في الأسبوع"] };
+// The first day of the week where the visitor is: Friday in the Gulf, as the rest of the site starts its day pickers, and the locale's own day elsewhere.
+function pvFirst(){
+  var wk = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], tz = "";
+  try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; }catch(e){}
+  if(/^Asia\/(Bahrain|Riyadh|Kuwait|Qatar|Dubai|Muscat)$/.test(tz)) return "Fri";
+  try{
+    var l = new Intl.Locale(navigator.language || "en"), w = l.getWeekInfo ? l.getWeekInfo() : l.weekInfo;
+    if(w && w.firstDay) return wk[w.firstDay % 7];
+  }catch(e){}
+  return LANG === "ar" ? "Fri" : "Mon";
+}
+function pvOrder(){ var i = DAYS.indexOf(pvFirst()); return DAYS.slice(i).concat(DAYS.slice(0, i)); }
+function pvDayList(days){
+  var n = pvOrder().filter(function(d){ return days.indexOf(d) > -1; }).map(function(d){ return t("dayShort")[d]; });
+  return LANG === "ar" ? n.join(" و") : n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : n.join("");
+}
+function pvSay(a){ // the answers in one line
+  var r = PV_DIST[a.dist];
+  return L(r[0] + (a.date ? " on " + fmtDate(a.date) : ", no race date yet") + ", training on " + pvDayList(a.days) + ", " + PV_HTXT[a.hours][0],
+    r[1] + (a.date ? " في " + fmtDate(a.date) : "، دون تاريخ سباق بعد") + "، والتدريب أيام " + pvDayList(a.days) + "، " + PV_HTXT[a.hours][1]);
+}
+function pvPress(box, vals){ $(box).querySelectorAll(".pchip").forEach(function(b){ b.setAttribute("aria-pressed", vals.indexOf(b.dataset.v) > -1 ? "true" : "false"); }); }
+function pvDraw(){
+  if(!$("pvForm")) return;
+  var dbox = $("pvDays"); dbox.innerHTML = "";
+  pvOrder().forEach(function(d){ dbox.appendChild(el("button",{type:"button", cls:"pchip", "data-v":d, "aria-label":t("dayShort")[d], text:LANG === "ar" ? t("dayShort")[d].replace(/^ال/, "") : t("dayShort")[d]})); });
+  pvPress("pvDist", [PV.dist]); pvPress("pvHours", [PV.hours]); pvPress("pvDays", PV.days);
+  $("pvDate").min = addDays(todayStr(), 1);
+  var a = PV.asked || { dist:"half_marathon", hours:"3to5", days:["Fri","Sun","Tue"], date:"" };
+  $("pvLine").textContent = (PV.asked ? "" : L("Sample week: ", "أسبوع نموذجي: ")) + pvSay(a) + ".";
+  var nb = $("pvNotes"); nb.innerHTML = "";
+  (PV.data.notes || []).forEach(function(n){ nb.appendChild(el("p",{cls:"pvn", text:L(n.en, n.ar)})); });
+  var box = $("pvWeek"); box.innerHTML = "";
+  PV.data.week.forEach(function(d){
+    var list = d.race ? [{ race:true }] : d.sessions.length ? d.sessions : [null];
+    list.forEach(function(s, i){
+      var day = el("span",{cls:"wdn", text: i ? "" : t("dayShort")[dowKey(d.day)]});
+      if(!s){ box.appendChild(el("div",{cls:"pvrow rest"},[sportDot("rest"), day, el("span",{text:t("rest")})])); return; }
+      if(s.race){ box.appendChild(el("div",{cls:"pvrow"},[sportDot("other"), day, el("div",{},[el("b",{text:L("Race day", "يوم السباق")})])])); return; }
+      box.appendChild(el("div",{cls:"pvrow"},[sportDot(s.sport), day, el("div",{},[el("b",{text:L(s.title_en, s.title_ar) + sep() + hm(s.minutes)}), el("p",{text:L(s.purpose_en, s.purpose_ar)})])]));
+    });
+  });
+  pvCarryDraw();
+}
+function pvErr(m){ err("pvErr", m); }
+$("pvForm").addEventListener("click", function(e){
+  var b = e.target.closest(".pchip"); if(!b) return;
+  var box = b.closest("#pvDist, #pvHours, #pvDays").id, v = b.dataset.v; pvErr("");
+  if(box === "pvDist"){ PV.dist = v; pvPress(box, [v]); }
+  else if(box === "pvHours"){ PV.hours = v; pvPress(box, [v]); }
+  else { var i = PV.days.indexOf(v); if(i > -1) PV.days.splice(i, 1); else PV.days.push(v); pvPress(box, PV.days); }
+});
+$("pvForm").addEventListener("submit", async function(e){
+  e.preventDefault(); pvErr("");
+  if(PV.busy) return;
+  var date = $("pvDate").value;
+  if($("pvDate").validity && $("pvDate").validity.badInput) return pvErr(L("Please finish the race date, or leave it empty.", "يرجى إكمال تاريخ السباق أو تركه فارغا."));
+  if(PV.days.length < 3) return pvErr(L("Please choose at least three training days.", "يرجى اختيار ثلاثة أيام تدريب على الأقل."));
+  if(date && date <= todayStr()) return pvErr(L("The race date must be in the future. Leave it empty if you have no date yet.", "يجب أن يكون تاريخ السباق في المستقبل. اتركه فارغا إن لم يكن لديك تاريخ بعد."));
+  if(date && date > addDays(todayStr(), 1095)) return pvErr(L("Please choose a race date within the next three years.", "يرجى اختيار تاريخ سباق خلال السنوات الثلاث القادمة."));
+  var ask = { dist:PV.dist, hours:PV.hours, days:DAYS.filter(function(d){ return PV.days.indexOf(d) > -1; }), date:date }, go1 = $("pvGo");
+  PV.busy = true; go1.disabled = true;
+  try{
+    var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function(){ if(ctl) ctl.abort(); }, 15000);
+    var r = await fetch(CONFIG.supabaseUrl + "/functions/v1/plan-preview", { method:"POST", headers:{ "Content-Type":"application/json" }, signal:ctl ? ctl.signal : undefined,
+      body:JSON.stringify({ distance:ask.dist, date:ask.date || null, days:ask.days, hours:ask.hours, weekend:pvFirst() === "Fri" || pvFirst() === "Sat" ? "fri" : "sun" }) });
+    clearTimeout(tm);
+    var j = await r.json();
+    if(r.status === 429){ var m = Math.max(1, Math.ceil((j.retry_after || 60) / 60)); return pvErr(m === 1 ? L("You have looked at many weeks in a short time. Please try again in a minute.", "اطلعت على أسابيع كثيرة في وقت قصير. يرجى المحاولة مرة أخرى بعد دقيقة.") : L("You have looked at many weeks in a short time. Please try again in about " + m + " minutes.", "اطلعت على أسابيع كثيرة في وقت قصير. يرجى المحاولة مرة أخرى بعد " + hm(m) + " تقريبا.")); }
+    if(!r.ok || !j.week) throw new Error("preview");
+    PV.data = j; PV.asked = ask; pvDraw();
+    var h = $("pvH"), nav = $("pnav"), calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: $("pvRes").getBoundingClientRect().top + window.pageYOffset - (nav ? nav.offsetHeight : 0), behavior: calm ? "auto" : "smooth" });
+    h.focus({ preventScroll:true });
+  }catch(x){ pvErr(L("Your week could not be loaded. Check your connection and try again.", "تعذر تحميل أسبوعك. تحقق من اتصالك وحاول مرة أخرى.")); }
+  finally{ PV.busy = false; go1.disabled = false; }
+});
+function pvValid(a){ return !!a && !!PV_DIST[a.dist] && !!PV_HOURS[a.hours] && Array.isArray(a.days) && a.days.length >= 3 && a.days.every(function(d){ return DAYS.indexOf(d) > -1; }) && (!a.date || /^\d{4}-\d{2}-\d{2}$/.test(a.date)); }
+var PV_KEEP = null; // the copy for a browser that refuses storage
+function pvKept(){
+  var a = PV_KEEP; try{ a = JSON.parse(localStorage.getItem("am-preview") || "null") || a; }catch(e){}
+  return pvValid(a) ? { dist:a.dist, hours:a.hours, days:a.days, date:a.date || "" } : null;
+}
+function pvForget(){ PV_KEEP = null; try{ localStorage.removeItem("am-preview"); }catch(e){} pvCarryDraw(); }
+function pvCarryDraw(){
+  var c = $("regPv"); if(!c) return;
+  var a = pvKept(); c.hidden = !a; $("regPvText").textContent = a ? pvSay(a) + L(". They are saved to your profile when you register.", ". وتُحفظ في ملفك عند التسجيل.") : "";
+}
+$("pvSave").addEventListener("click", function(){
+  // Before a week was shown, the answers standing in the form are kept.
+  var dt = $("pvDate").value, form = { dist:PV.dist, hours:PV.hours, days:DAYS.filter(function(d){ return PV.days.indexOf(d) > -1; }), date:dt > todayStr() ? dt : "" };
+  var a = PV.asked || form; if(!pvValid(a)){ pvErr(L("Please choose at least three training days.", "يرجى اختيار ثلاثة أيام تدريب على الأقل.")); $("pvDays").scrollIntoView({ block:"center" }); return; }
+  PV_KEEP = a; try{ localStorage.setItem("am-preview", JSON.stringify(a)); }catch(e){}
+  go("register"); window.scrollTo(0, 0);
+});
+$("regPvDrop").addEventListener("click", pvForget);
+$("faqAll").addEventListener("click", function(){ $("faqList").querySelectorAll(".faq.more").forEach(function(x){ x.hidden = false; x.classList.remove("more"); }); this.hidden = true; });
+// The first sign-in of a new athlete: the kept answers go into the profile while it has no race distance yet, then every copy is removed.
+var PV_APPLYING = false;
+async function pvApply(){
+  if(!sb || !STATE.user || !STATE.profile || STATE.profile.status !== "active" || PV_APPLYING) return;
+  var meta = (STATE.user.user_metadata || {}).preview, a = pvValid(meta) ? meta : pvKept();
+  if(!a && !meta) return;
+  PV_APPLYING = true;
+  try{
+    if(a && !STATE.profile.race_distance){
+      var d = a.days, row = { race_distance:a.dist, race_date:a.date && a.date > todayStr() ? a.date : null, train_days:d, weekly_hours:PV_HOURS[a.hours],
+        long_day: d.indexOf("Fri") > -1 ? "Fri" : d.indexOf("Sat") > -1 ? "Sat" : d[d.length - 1] };
+      var r = await sb.from("profiles").update(row).eq("user_id", STATE.user.id);
+      if(r.error) return; // the copies stay for the next visit
+      Object.assign(STATE.profile, row); delete $("setupForm").dataset.filled; $("su-days").innerHTML = "";
+    }
+    pvForget();
+    if(meta){ STATE.user.user_metadata.preview = null; await sb.auth.updateUser({ data:{ preview:null } }); }
+  }catch(e){} finally{ PV_APPLYING = false; }
+}
 
 /* ---------- my week ---------- */
 var SAMPLE = { week_index:6, phase:"build", weeks_to_race:8, race_name:"Ironman 70.3", race_date:addDays(todayStr(), 56),
@@ -922,8 +1075,10 @@ function drawWeek(sessions, meta, view){
       tc.hidden = false;
     }
   }
-  var note = LANG === "ar" ? (meta.note_ar ? arD(meta.note_ar) : meta.note_ar) : meta.note_en;
-  $("coachNote").hidden = !note; $("coachNoteText").textContent = note || "";
+  // A post race note already carries Arabic-Indic digits and keeps the race name as written, so it is shown as it is.
+  var note = LANG === "ar" ? (meta.note_ar && !meta.post_race ? arD(meta.note_ar) : meta.note_ar) : meta.note_en;
+  $("coachNote").hidden = !note;
+  if(meta.post_race) isoText($("coachNoteText"), note || ""); else $("coachNoteText").textContent = note || "";
   dotKey();
 }
 function drawStats(sessions, checkins){
@@ -1039,10 +1194,14 @@ async function renderWeek(){
     var notes = {};
     var todays = wks.filter(function(w){ return w.day === today; });
     if(todays.length){ ((await sb.from("workout_notes").select("workout_id,text_en,text_ar").in("workout_id", todays.map(function(w){ return w.id; }))).data || []).forEach(function(n){ notes[n.workout_id] = n; }); }
-    var meta = {note_en:plan.coach_note_en, note_ar:plan.coach_note_ar, week_start:plan.week_start};
+    var meta = {note_en:plan.coach_note_en, note_ar:plan.coach_note_ar, week_start:plan.week_start, post_race:plan.post_race};
+    // Post race note (17 December 2026): once a race of this plan week is over, or its result is saved, a note written before it no longer
+    // shows. The function post-race-note writes the new one the next morning, or within seconds of a saved result.
+    if(await raceOverUnnoted(plan, today)){ meta.note_en = ""; meta.note_ar = ""; }
     WEEKCTX = { sessions:sessions, workouts:wks, notes:notes, ws:pws, today:today, meta:meta, view:view };
     $("wkH").textContent = t("wkH")(plan.week_index || 1, t("phases")[plan.phase] || plan.phase || "");
-    isoText(lead, p.race_name || p.race_date ? t("wkLead")("\u2068" + (p.race_name || "") + "\u2069", p.race_date ? fmtDate(p.race_date) : "", (p.race_date ? weeksToRace(p.race_date) : plan.weeks_to_race) || "") : "");
+    if(p.race_date && (p.race_date < today || (p.race_date === today && plan.post_race && plan.post_race.day === today))) isoText(lead, L("Your race, \u2068" + (p.race_name || distName(p.race_distance)) + "\u2069, was on " + fmtDate(p.race_date) + ".", "كان سباقك \u2068" + (p.race_name || distName(p.race_distance)) + "\u2069 في " + fmtDate(p.race_date) + "."));
+    else isoText(lead, p.race_name || p.race_date ? t("wkLead")("\u2068" + (p.race_name || "") + "\u2069", p.race_date ? fmtDate(p.race_date) : "", (p.race_date ? weeksToRace(p.race_date) : plan.weeks_to_race) || "") : "");
     drawWeek(sessions, meta, view); drawStar(null);
     var cond = (await sb.from("session_conditions").select("session_id,wbgt,action").in("session_id", ids.concat(vids))).data || [];
     cond.forEach(function(c){ var b = document.querySelector('#weekGrid [data-sid="' + c.session_id + '"]'); if(b && c.wbgt != null) b.appendChild(el("p",{cls:"note cond", text:t("condL")(c.wbgt, (t("condA") || {})[c.action] || "")})); });
@@ -1054,6 +1213,15 @@ async function renderWeek(){
   loadProg().then(function(){ if(WEEKCTX) drawStar(null); drawPushAsk(); });
 }
 var SAMPLE_LINES = {};
+async function refreshNote(){
+  if(!sb || !STATE.user || STATE.view !== "week" || !WEEKCTX) return;
+  try{
+    var r = (await sb.from("plans").select("coach_note_en,coach_note_ar,post_race").eq("user_id", STATE.user.id).eq("week_start", WEEKCTX.ws).in("status", ["approved","sent"]).order("created_at",{ascending:false}).limit(1)).data || [];
+    if(!r[0] || !r[0].post_race) return;
+    WEEKCTX.meta.note_en = r[0].coach_note_en; WEEKCTX.meta.note_ar = r[0].coach_note_ar; WEEKCTX.meta.post_race = r[0].post_race;
+    var n = L(r[0].coach_note_en, r[0].coach_note_ar); isoText($("coachNoteText"), n || ""); $("coachNote").hidden = !n;
+  }catch(e){}
+}
 // Look fixes of 12 December 2026: a name written between U+2068 and U+2069 is drawn in its own <bdi>, left to right when it holds
 // Latin letters, so an English race name keeps its order in Arabic and the day number that follows stays after it.
 function isoText(node, str){
@@ -1406,7 +1574,10 @@ function renderSetup(){
   }
   $("su-date").min = addDays(todayStr(), 1); $("su-lastdate").max = todayStr(); $("su-lastdate").min = addDays(todayStr(), -60);
   setupKm(); ok("setupOk", false);
-  suShow(1);
+  var carried = suCarried(); SU.seq = carried ? [2,5] : [1,2,3,4,5]; $("suCarry").hidden = !carried;
+  if(carried && !SUC.asked){ SUC.asked = true; SUC.form = true; } // the short form opens first when two questions are left; the conversation stays one tap away
+  if(carried) $("setupForm").querySelectorAll('[data-step="2"] > label > span, [data-step="5"] > legend > span').forEach(function(x){ x.textContent = x.textContent.replace(/^[0-9٠-٩]\.\s*/, ""); }); // the count above already numbers them
+  suShow(SU.seq[0]);
   suMode();
   var sf = $("suFound"); if(sf){ sf.hidden = !CONFIG.g1; if(sb && CONFIG.g1) sb.rpc("founding_places_left").then(function(r){ sf.hidden = !(r && !r.error && r.data > 0); }, function(){ sf.hidden = true; }); }
 }
@@ -1488,7 +1659,9 @@ $("suChatIn").addEventListener("keydown", function(e){ if(e.key === "Enter" && !
 $("suFormBtn").addEventListener("click", function(){ SUC.form = true; suMode(); var f = $("setupForm").querySelector("select, input"); if(f) f.focus(); });
 $("suChatBtn").addEventListener("click", function(){ SUC.form = false; suMode(); $("suChatIn").focus(); });
 /* Step G3 a: the five setup questions as steps with a count. Each step checks its own answers before Next; without G3 the form shows whole. */
-var SU = { step:1 };
+// After a saved preview (17 December 2026) only the years of training and the recent race are left, so SU.seq holds the steps to show.
+var SU = { step:1, seq:[1,2,3,4,5] };
+function suCarried(){ var p = STATE.profile || {}; return g3On() && !!p.race_distance && !p.years_training && !!p.weekly_hours && (p.train_days || []).length >= 3 && !(FLAGS.city && needsCity()); }
 function suStepCheck(n){
   var dist = $("su-dist").value, date = $("su-date").value, km = Number($("su-km").value);
   if(n === 1){
@@ -1505,18 +1678,20 @@ function suShow(n){
   var f = $("setupForm"), on = g3On();
   f.classList.toggle("stepped", on); $("suStep").hidden = !on; $("suNav").hidden = !on;
   if(!on){ $("suSubmit").hidden = false; return; }
-  SU.step = Math.max(1, Math.min(5, n));
+  SU.step = SU.seq.indexOf(n) > -1 ? n : SU.seq[0];
+  var at = SU.seq.indexOf(SU.step) + 1, of = SU.seq.length;
   f.querySelectorAll("[data-step]").forEach(function(x){ x.classList.toggle("on", Number(x.dataset.step) === SU.step); });
-  $("suCount").textContent = L("Step " + SU.step + " of 5", "الخطوة " + arD(SU.step) + " من ٥");
-  $("suBar").querySelectorAll("span").forEach(function(sp, i){ sp.classList.toggle("lit", i < SU.step); });
-  $("suBack").hidden = SU.step === 1; $("suNext").hidden = SU.step === 5; $("suSubmit").hidden = SU.step !== 5;
+  $("suCount").textContent = L("Step " + at + " of " + of, "الخطوة " + arD(at) + " من " + arD(of));
+  $("suBar").querySelectorAll("span").forEach(function(sp, i){ sp.hidden = i >= of; sp.classList.toggle("lit", i < at); });
+  $("suBar").style.gridTemplateColumns = "repeat(" + of + ",minmax(0,1fr))";
+  $("suBack").hidden = at === 1; $("suNext").hidden = SU.step === 5; $("suSubmit").hidden = SU.step !== 5;
 }
 $("suNext").addEventListener("click", function(){
   err("setupErr"); var e = suStepCheck(SU.step); if(e) return err("setupErr", e);
-  suShow(SU.step + 1);
+  suShow(SU.seq[SU.seq.indexOf(SU.step) + 1] || SU.step);
   var first = $("setupForm").querySelector("[data-step].on select, [data-step].on input"); if(first) first.focus();
 });
-$("suBack").addEventListener("click", function(){ err("setupErr"); suShow(SU.step - 1); });
+$("suBack").addEventListener("click", function(){ err("setupErr"); suShow(SU.seq[SU.seq.indexOf(SU.step) - 1] || SU.seq[0]); });
 $("su-dist").addEventListener("change", setupKm);
 $("su-lastdist").addEventListener("change", setupKm);
 $("setupForm").addEventListener("submit", async function(e){
@@ -1925,7 +2100,10 @@ async function drawPrediction(){
 async function latestRacePlan(){
   if(!sb || !STATE.user) return null;
   var r = (await sb.from("race_plans").select("*").eq("user_id", STATE.user.id).gte("race_date", todayStr()).order("created_at",{ascending:false}).limit(1)).data;
-  return r && r[0] ? r[0] : null;
+  if(!r || !r[0]) return null;
+  // On race day the plan stays until the athlete saves a result; after that day it is over (17 December 2026).
+  if(r[0].race_date === todayStr()){ var d = (await sb.from("race_results").select("id").eq("user_id", STATE.user.id).eq("race_day", r[0].race_date).limit(1)).data; if(d && d.length) return null; }
+  return r[0];
 }
 async function drawRacePlanCard(){
   var c = $("rpCard"); c.hidden = true; c.innerHTML = "";
@@ -2369,6 +2547,8 @@ async function drawRaceDoneCard(){
     if(res.error){ e1.textContent = t("eNet"); e1.classList.add("on"); return; }
     c.innerHTML = ""; c.appendChild(el("p",{text: finished ? L("Your medal for " + r.name + " is on your Progress page.", "ميداليتك في " + r.name + " في صفحة التقدم.") : L("Thank you for telling us.", "شكرا لإخبارنا.")}));
     loadProg();
+    // The saved result asks the server for the post race note of this week, so My week is read again after a few seconds.
+    if(WEEKCTX && r.day >= WEEKCTX.ws){ $("coachNote").hidden = true; [12000, 30000].forEach(function(ms){ setTimeout(refreshNote, ms); }); }
   }
   yes.addEventListener("click", function(){
     row.innerHTML = "";
@@ -2554,6 +2734,7 @@ if($("regSocial")) $("regSocial").hidden = !CONFIG.googleSignIn;
 function COMPLETING(){ return !!(STATE.profile && STATE.profile.status === "pending_consent"); }
 function setupRegister(){
   var c = COMPLETING();
+  pvCarryDraw();
   ["r-emailRow","r-passRow","regHaveAcc"].forEach(function(id){ var x = $(id); if(x) x.hidden = c; });
   if($("regSocial")) $("regSocial").hidden = c || !CONFIG.googleSignIn;
   if($("regDoneH")) $("regDoneH").hidden = !c;
@@ -2605,13 +2786,6 @@ document.addEventListener("visibilitychange", function(){
     panel.addEventListener("click", function(e){ if(e.target.closest("a")) setTimeout(function(){ setOpen(false); }, 0); });
     document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !panel.hidden){ setOpen(false); btn.focus(); } });
   }
-  // the planned and adjusted views of the morning run card on the landing page
-  document.addEventListener("click", function(e){
-    var b = e.target.closest(".mc-btn"); if(!b) return;
-    var card = b.closest(".mcard"), show = b.getAttribute("data-show");
-    card.querySelectorAll(".mc-btn").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-    card.querySelectorAll(".mc-pane").forEach(function(p){ var on = p.getAttribute("data-pane") === show; p.hidden = !on; if(on){ p.classList.remove("fadein"); void p.offsetWidth; p.classList.add("fadein"); } });
-  });
   // aria labels in the page language
   function labels(){ document.querySelectorAll("[data-aria-ar]").forEach(function(n){ if(!n.dataset.ariaEn) n.dataset.ariaEn = n.getAttribute("aria-label") || ""; n.setAttribute("aria-label", LANG === "ar" ? n.dataset.ariaAr : n.dataset.ariaEn); }); }
   // Arabic pages use Arabic-Indic digits; money stays in Western digits, and anything marked dir="ltr" is left as written
