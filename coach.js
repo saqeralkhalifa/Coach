@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261217v", // must match /version.json; a different published build shows the reload prompt
+  build: "20261217w", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -420,7 +420,7 @@ function applyI18n(){
 }
 var lt = $("langToggle");
 function flipLang(e){ if(e && e.preventDefault) e.preventDefault(); LANG = LANG === "ar" ? "en" : "ar"; try{ localStorage.setItem("mc-lang", LANG); }catch(err){} applyI18n(); syncLangLink(); tocSoon(); }
-function syncLangLink(){ var a = $("langToggle2"); if(!a || a.tagName !== "A") return; var o = LANG === "ar" ? "en" : "ar"; a.setAttribute("href", "?lang=" + o + "#" + (STATE.view || "overview")); a.setAttribute("hreflang", o); }
+function syncLangLink(){ var a = $("langToggle2"); if(!a || a.tagName !== "A") return; var o = LANG === "ar" ? "en" : "ar"; a.setAttribute("href", "?lang=" + o + "#" + (STATE.shown || STATE.view || "overview")); a.setAttribute("hreflang", o); }
 if(lt) lt.addEventListener("click", flipLang);
 if($("langToggle2")) $("langToggle2").addEventListener("click", flipLang);
 
@@ -444,6 +444,11 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+  {"id":"2026-12-17-settings","date":"2026-12-17",
+   "title_en":"Profile is now about you, and Training settings holds your plan answers",
+   "title_ar":"صفحة الملف صارت عنك، وإعدادات التدريب تضم إجابات خطتك",
+   "en":["Profile shows your name, email, country, city, notifications and your data.","Your race, training days, equipment, heat settings and fitness tests moved to Training settings, which you open from My week, from Profile or from the menu.","Long pages now have a menu at the top that shows one part at a time, so there is less scrolling."],
+   "ar":["صفحة الملف تعرض اسمك وبريدك وبلدك ومدينتك وإشعاراتك وبياناتك.","سباقك وأيام تدريبك ومعداتك وإعدادات الحرارة واختبارات اللياقة انتقلت إلى إعدادات التدريب، وتفتحها من صفحة أسبوعي أو من الملف أو من القائمة.","الصفحات الطويلة فيها الآن قائمة في الأعلى تعرض جزءا واحدا في كل مرة، فيقل التمرير."]},
   {"id":"2026-12-17-week","date":"2026-12-17",
    "title_en":"A tidier My week",
    "title_ar":"صفحة أسبوعي أكثر ترتيبا",
@@ -599,7 +604,26 @@ function setTabs(){
    list is a menu that stays at the top: a button shows its part of the page alone, and the last button shows everything. */
 var tocTimer = null, tocObs = null, TOCSEL = {};
 function tocText(h){ var c = h.cloneNode(true); c.querySelectorAll("[data-lang]").forEach(function(x){ if(x.getAttribute("data-lang") !== LANG) x.remove(); }); return (c.textContent || "").replace(/\s+/g, " ").trim(); } // the text in the language on screen, also while the heading is hidden
+function areaApply(v){
+  if(v.id !== "v-profile") return;
+  var area = STATE.area === "training" ? "training" : "you", all = [];
+  v.querySelectorAll("h3, [data-toch]").forEach(function(h){
+    if(h.closest("[data-toc]") || h.closest("[data-notoc]") || h.closest("[hidden]")) return;
+    var lg = h.closest("[data-lang]"); if(lg && lg.getAttribute("data-lang") !== LANG && !h.matches("[data-lang]")) return;
+    if(tocLabel(h)) all.push(h);
+  });
+  tocParts(v, all).forEach(function(els, n){ var a = all[n].getAttribute("data-area"); els.forEach(function(e){ e.classList.toggle("areahide", !!a && a !== area); }); });
+  var seenFirst = false; v.querySelectorAll("#profForm h3.fgroup").forEach(function(h){ var f = !seenFirst && !h.classList.contains("areahide"); h.classList.toggle("first", f); if(f) seenFirst = true; });
+  var tr = area === "training";
+  $("prEyebrow").textContent = tr ? L("Training settings", "إعدادات التدريب") : t("tabProfile");
+  $("prH").textContent = tr ? t("profH") : L("Your profile", "ملفك الشخصي");
+  $("prLead").textContent = tr ? t("profLead") : L("Your details, your notifications and your data.", "بياناتك وإشعاراتك ومعلوماتك.");
+  var sw = $("prSwitch"); sw.textContent = "";
+  sw.appendChild(document.createTextNode(tr ? L("Your details, notifications and data are in ", "بياناتك وإشعاراتك ومعلوماتك في ") : L("Your race, training days, equipment and tests are in ", "سباقك وأيام تدريبك ومعداتك واختباراتك في ")));
+  var lk = el("a",{href: tr ? "#profile" : "#training", "data-go": tr ? "profile" : "training", text: tr ? t("tabProfile") : L("Training settings", "إعدادات التدريب")}); sw.appendChild(lk); sw.appendChild(document.createTextNode("."));
+}
 function tocSeen(h){ // a heading counts when it shows, or when only the menu itself is hiding its part
+  if(h.closest(".areahide")) return false;
   if(h.getClientRects().length) return true;
   if(!h.closest(".tochide") || h.closest("[hidden]")) return false;
   var lg = h.closest("[data-lang]"); return !lg || lg.getAttribute("data-lang") === LANG;
@@ -626,6 +650,7 @@ function tocShow(v, slot, hs){
 }
 function tocBuild(){
   var v = $("v-" + STATE.view); if(!v) return;
+  areaApply(v);
   v.querySelectorAll("[data-toc]").forEach(function(slot){
     var scope = slot.closest("[data-lang]") || v, hs = [], menu = slot.classList.contains("row");
     if(scope.getClientRects().length) scope.querySelectorAll("h3, [data-toch]").forEach(function(h){
@@ -677,6 +702,7 @@ function tocBuild(){
 function tocReveal(target){
   var e = typeof target === "string" ? $(target) : target; if(!e) return;
   var v = e.closest(".view"), slot = v && v.querySelector("[data-toc].row");
+  if(e.closest(".areahide")){ go(STATE.area === "training" ? "profile" : "training"); tocBuild(); } // the field is on the other of the two pages
   if(slot && slot._hs && e.closest(".tochide")){
     var parts = tocParts(v, slot._hs), hit = -1;
     parts.forEach(function(els, n){ if(els.some(function(x){ return x === e || x.contains(e); })) hit = n; });
@@ -695,6 +721,8 @@ function tocWatch(){
 function go(v, push){
   var hash = v.split("?")[0];
   if(hash === "progress") hash = "raceplan"; // the Progress page keeps the #raceplan address (step G1)
+  // Profile holds the person and the account; Training settings holds the race, the week and the tests. Both are the view v-profile (17 December 2026).
+  var area = hash === "training" ? "training" : hash === "profile" ? "you" : null; if(area === "training") hash = "profile";
   if(VIEWS.indexOf(hash) < 0) hash = "overview";
   if(NEEDS_IN[hash] && !STATE.user && LIVE) hash = "signin";
   if(LIVE && STATE.profile && STATE.profile.status === "pending_consent" && ["register","privacy","terms"].indexOf(hash) < 0) hash = "register";
@@ -703,17 +731,20 @@ function go(v, push){
   // The terms and privacy texts open in the same tab (8 December 2026); from the registration form they offer a way back to it.
   if(hash === "privacy" || hash === "terms"){ if(STATE.view === "register") STATE.legalFrom = "register"; else if(STATE.view !== "privacy" && STATE.view !== "terms") STATE.legalFrom = null; }
   document.querySelectorAll(".legalBack").forEach(function(b){ b.hidden = STATE.legalFrom !== "register"; });
+  var sameProfile = hash === "profile" && STATE.view === "profile"; // moving between Profile and Training settings keeps what was typed
+  if(area) STATE.area = area;
+  var shown = hash === "profile" && STATE.area === "training" ? "training" : hash; STATE.shown = shown;
   STATE.view = hash; pageView(hash);
   // App shell (15 December 2026): on phones the signed in app pages show one small line in place of the site footer.
   document.documentElement.classList.toggle("appview", !!NEEDS_IN[hash]);
   document.documentElement.classList.toggle("onlp", hash === "overview"); // the closing block of the landing page continues into the footer
   setTitle();
   VIEWS.forEach(function(x){ $("v-" + x).classList.toggle("on", x === hash); });
-  document.querySelectorAll("#tabs a, #apptabs a").forEach(function(a){ if(a.dataset.go === hash) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  document.querySelectorAll("#tabs a, #apptabs a").forEach(function(a){ if(a.dataset.go === shown) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   if(window.__closeMenu) window.__closeMenu();
   if(window.__tabsMore) window.__tabsMore();
-  if(push !== false){ try{ history.replaceState(null, "", "#" + hash); }catch(e){} }
-  render(hash);
+  if(push !== false){ try{ history.replaceState(null, "", "#" + shown); }catch(e){} }
+  if(!sameProfile) render(hash);
   syncLangLink();
   tocWatch();
 }
@@ -2403,7 +2434,17 @@ $("clearForm").addEventListener("submit", async function(e){
 /* ---------- profile and data rights ---------- */
 function setChecks(id, vals){ $(id).querySelectorAll("input").forEach(function(i){ i.checked = (vals || []).indexOf(i.value) > -1; }); }
 function getChecks(id){ return Array.prototype.map.call($(id).querySelectorAll("input:checked"), function(i){ return i.value; }); }
+function drawAboutMe(){
+  var box = $("aboutMe"); if(!box) return; box.textContent = "";
+  var p = STATE.profile || {}, u = STATE.user || {};
+  [[L("Name", "الاسم"), p.full_name], [L("Email", "البريد الإلكتروني"), u.email], [L("Country", "البلد"), p.country], [L("Language", "اللغة"), LANG === "ar" ? "العربية" : "English"]].forEach(function(r){
+    if(!r[1]) return; var dd = el("dd",{text:String(r[1])}); if(r[0] === L("Email", "البريد الإلكتروني")) dd.setAttribute("dir", "ltr");
+    box.appendChild(el("div",{},[el("dt",{text:r[0]}), dd]));
+  });
+  box.appendChild(el("div",{cls:"full", text:L("To change your name, email or country, write to contact@arabianmethod.com. The language follows the button at the top of the page.", "لتغيير اسمك أو بريدك أو بلدك، راسلنا على contact@arabianmethod.com. وتتبع اللغة الزر الموجود أعلى الصفحة.")}));
+}
 async function renderProfile(){
+  drawAboutMe();
   var p = STATE.profile;
   if(p){
     $("p-race").value = p.race_name || ""; $("p-date").value = p.race_date || ""; $("p-dist").value = p.race_distance || ""; $("p-role").value = p.race_role || "A";
@@ -2649,7 +2690,7 @@ async function drawPrediction(){
     var h = (pr.history || []).slice(-8);
     if(h.length > 1) c.appendChild(LANG === "ar" ? el("p",{cls:"note", text:h.map(function(x){ return dayMonth(x.day) + " \u2066" + mmss(x.mid_s) + "\u2069"; }).join("، ")}) : el("p",{cls:"note", dir:"ltr", text:h.map(function(x){ return dayMonth(x.day) + " " + mmss(x.mid_s); }).join("   ")}));
   } else {
-    var why = {triathlon:L("There is no finish time estimate for triathlon, because no tested method predicts it well. Your race plan gives targets for each discipline instead.", "لا نقدم زمنا متوقعا للترايثلون لعدم وجود طريقة مجربة تتنبأ به بدقة، وتعطيك خطة السباق أهدافا لكل رياضة بدلا من ذلك."), result:L("Add a race from the last eight weeks or a 30 minute running test in your profile to see an estimate.", "أضف سباقا من الأسابيع الثمانية الأخيرة أو اختبار جري لمدة 30 دقيقة في ملفك لترى التقدير."), four_weeks:L("A marathon estimate needs four weeks of training data. It will appear once that is in.", "يحتاج تقدير الماراثون إلى أربعة أسابيع من بيانات التدريب، وسيظهر عند توفرها."), ultra:L("There is no finish time estimate for ultramarathons, because no tested method predicts one well from training data. Your race plan gives effort, fuel and fluid targets instead.", "لا نقدم زمنا متوقعا لسباقات الألترا ماراثون لعدم وجود طريقة مجربة تتنبأ به بدقة من بيانات التدريب، وتعطيك خطة السباق أهدافا للجهد والوقود والسوائل بدلا من ذلك.")}[pr.missing];
+    var why = {triathlon:L("There is no finish time estimate for triathlon, because no tested method predicts it well. Your race plan gives targets for each discipline instead.", "لا نقدم زمنا متوقعا للترايثلون لعدم وجود طريقة مجربة تتنبأ به بدقة، وتعطيك خطة السباق أهدافا لكل رياضة بدلا من ذلك."), result:L("Add a race from the last eight weeks or a 30 minute running test in Training settings to see an estimate.", "أضف سباقا من الأسابيع الثمانية الأخيرة أو اختبار جري لمدة 30 دقيقة في إعدادات التدريب لترى التقدير."), four_weeks:L("A marathon estimate needs four weeks of training data. It will appear once that is in.", "يحتاج تقدير الماراثون إلى أربعة أسابيع من بيانات التدريب، وسيظهر عند توفرها."), ultra:L("There is no finish time estimate for ultramarathons, because no tested method predicts one well from training data. Your race plan gives effort, fuel and fluid targets instead.", "لا نقدم زمنا متوقعا لسباقات الألترا ماراثون لعدم وجود طريقة مجربة تتنبأ به بدقة من بيانات التدريب، وتعطيك خطة السباق أهدافا للجهد والوقود والسوائل بدلا من ذلك.")}[pr.missing];
     if(!why) return;
     c.appendChild(el("p",{text:why}));
   }
@@ -2704,7 +2745,7 @@ var BADGE = {
   first_session:["First session kept", "أول حصة مكتملة", "Tap Done after your next session, or let your watch send it.", "اضغط تم بعد حصتك القادمة، أو دع ساعتك ترسلها."],
   first_week:["First week kept", "أول أسبوع مكتمل", "Keep four in five of the planned sessions in one week.", "أكمل أربعا من كل خمس حصص مخطط لها في أسبوع واحد."],
   watch:["Watch connected", "ربط الساعة", "Connect your watch on the Check-in and watch page, so your sessions count on their own.", "اربط ساعتك من صفحة التسجيل اليومي والساعة، فتُحسب حصصك تلقائيا."],
-  first_test:["First fitness test", "أول اختبار لياقة", "Record a fitness test on your Profile page to get personal zones and a race estimate.", "سجّل اختبار لياقة في صفحة ملفك لتحصل على مناطق تدريب شخصية وتقدير لزمن سباقك."],
+  first_test:["First fitness test", "أول اختبار لياقة", "Record a fitness test in Training settings to get personal zones and a race estimate.", "سجّل اختبار لياقة في إعدادات التدريب لتحصل على مناطق تدريب شخصية وتقدير لزمن سباقك."],
   heat_block:["Heat block completed", "إتمام فترة التأقلم مع الحر", "Keep at least half of the sessions in your 14 days of heat acclimation.", "أكمل نصف الحصص على الأقل في أيام التأقلم مع الحر الأربعة عشر."],
   ramadan_block:["Ramadan block kept", "فترة رمضان مكتملة", "Keep every week of your training in Ramadan.", "أكمل كل أسابيع تدريبك في رمضان."]
 };
@@ -3040,7 +3081,7 @@ async function drawTestCard(){
     ? L("A fitness test takes one session and gives you personal training zones. It is optional, and you can do it whenever it suits you.", "يستغرق اختبار اللياقة حصة واحدة، ويمنحك مناطق تدريب شخصية. وهو اختياري، ويمكنك إجراؤه متى ناسبك.")
     : L("A fitness test takes one session and gives you personal training zones and a race estimate. It is optional, and you can do it whenever it suits you.", "يستغرق اختبار اللياقة حصة واحدة، ويمنحك مناطق تدريب شخصية وتقديرا لزمن سباقك. وهو اختياري، ويمكنك إجراؤه متى ناسبك.")}));
   var b1 = el("button",{cls:"btn small", type:"button", text:L("Choose a test", "اختر اختبارا")}), b2 = el("button",{cls:"btn ghost small slotx", type:"button", text:L("Not now", "ليس الآن")});
-  b1.addEventListener("click", function(){ go("profile"); setTimeout(function(){ tocBuild(); tocReveal("fitCard"); }, 250); });
+  b1.addEventListener("click", function(){ go("training"); setTimeout(function(){ tocBuild(); tocReveal("fitCard"); }, 250); });
   b2.addEventListener("click", function(){ SLOT_DISMISSED.testCard = true; c.hidden = true; });
   c.appendChild(el("div",{cls:"ck-cta", style:"margin-top:10px"},[b1, b2])); c.hidden = false;
 }
