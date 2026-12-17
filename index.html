@@ -536,6 +536,23 @@ dl.pay dd{color:var(--ink);font-weight:600;overflow-wrap:anywhere;}
 .legal p.note{color:var(--muted);}
 .legal + .legal{margin-top:88px;padding-top:56px;border-top:1px solid var(--line);}
 
+/* Contents list on long pages (17 December 2026), filled by tocBuild in coach.js */
+.ptoc{margin:20px 0 8px;max-width:820px;}
+.ptoc .tocl{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 8px;}
+.ptoc .toc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ptoc .toc li{margin:0;max-width:none;}
+.ptoc .toc button{display:flex;align-items:center;width:100%;min-height:44px;padding:6px 14px;background:#fff;border:1px solid #E5DED2;border-radius:10px;color:#0F1B2D;font:inherit;font-weight:500;font-size:15px;line-height:1.3;text-align:start;cursor:pointer;}
+.ptoc .toc button:hover,.ptoc .toc button:focus-visible{border-color:#8A5A00;}
+@media (min-width:768px){.ptoc .toc{grid-template-columns:1fr 1fr 1fr;}}
+.ptoc.row{max-width:none;margin:4px 0 14px;}
+.ptoc.row .toc{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;}
+.ptoc.row .toc li{flex:none;}
+.ptoc.row .toc button{white-space:nowrap;border-radius:999px;border-color:transparent;padding:6px 16px;}
+.ptoc.row .toc button:hover,.ptoc.row .toc button:focus-visible{border-color:#8A5A00;}
+@media (min-width:1024px){.ptoc.row .toc{flex-wrap:wrap;overflow:visible;}}
+
+.form h3.fgroup{font-size:19px;margin:30px 0 2px;padding-top:24px;border-top:1px solid #E5DED2;}
+.form h3.fgroup:first-of-type{margin-top:0;padding-top:0;border-top:0;}
 /* logos of the services the coach works with */
 .logoband{padding:4px 0 32px;}
 .logos{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin-top:12px;}
@@ -1126,7 +1143,7 @@ html.onlp footer.site{margin-top:0;padding-top:24px;}
   <div class="shellbody"><div class="ck-wrap"><div data-lang="en">
       <p class="lead">The head coach of Arabian Method is the research itself. Every plan follows rules taken from peer reviewed studies and from the published methods of leading coaches, and the rules are updated as new work appears. Examples of the research are Seiler (2010) on how to divide easy and hard training, Bosquet and colleagues (2007) on the taper, Frandsen and colleagues (2025) on how fast running can safely progress, and the consensus statements of Racinais and colleagues (2015 and 2023) on training in the heat. Examples of the coaches are Joe Friel for triathlon and Jack Daniels for running.</p>
       <p class="lead">The AI proposes each week, and software checks it against fixed rules taken from published research and established coaching methods. Anything outside the rules is corrected or removed before the plan reaches you.</p>
-      <div class="srcs">
+      <nav class="ptoc" data-toc hidden></nav><div class="srcs">
         <div class="src"><h3>Progression</h3><p>Weekly running time rises by no more than 10%, and no single run is more than 10% longer than your longest run of the past 30 days. Sources: Frandsen and colleagues (2025), a study of 5,205 runners; Nielsen and colleagues (2014); Buist and colleagues (2008).<span class="stand">Standing: one large cohort study for the single run limit. The weekly limit is more cautious than the research requires.</span></p></div>
         <div class="src"><h3>Periodization and taper</h3><p>Plans build toward the race date, with a recovery week after every three load weeks (every two from age 45) and a taper of one to three weeks before the race. Sources: Bosquet and colleagues (2007) and Wang and colleagues (2023), meta-analyses of tapering studies; Mujika and Padilla (2003); Joe Friel; for the earlier recovery week from age 45, Borges and colleagues (2015, Journal of Aging and Physical Activity).<span class="stand">Standing: well established for the taper; established practitioner method for recovery weeks. For the earlier recovery week: narrative review; the age of 45 is set by the service, because the research gives no single age.</span></p></div>
         <div class="src"><h3>Intensity mix</h3><p>At least 75% of training time is at low intensity, with no more than two hard sessions a week, spaced at least 48 hours apart. Sources: Seiler (2010); Stöggl and Sperlich (2014, 2015); Rosenblat and colleagues (2019).<span class="stand">Standing: widely accepted. Researchers still debate a polarized against a pyramidal split, so plans allow either within limits.</span></p></div>
@@ -1139,7 +1156,7 @@ html.onlp footer.site{margin-top:0;padding-top:24px;}
     <div data-lang="ar" dir="rtl" lang="ar">
       <p class="lead">المدرب الرئيسي للمنهج العربي هو البحث العلمي نفسه. تتبع كل خطة قواعد مأخوذة من دراسات محكّمة ومن المناهج المنشورة لكبار المدربين، وتُحدَّث القواعد كلما صدرت أعمال جديدة. ومن أمثلة هذه الأبحاث دراسة Seiler (٢٠١٠) في توزيع التدريب بين السهل والصعب، ودراسة Bosquet وزملائه (٢٠٠٧) في التخفيف قبل السباق، ودراسة Frandsen وزملائه (٢٠٢٥) في مدى سرعة زيادة الجري بأمان، وبيانات الإجماع التي أصدرها Racinais وزملاؤه (٢٠١٥ و٢٠٢٣) حول التدريب في الحرارة. ومن أمثلة المدربين Joe Friel في الترايثلون وJack Daniels في الجري.</p>
       <p class="lead">يقترح الذكاء الاصطناعي خطة كل أسبوع، ثم يتحقق منها برنامج وفق قواعد ثابتة مأخوذة من الأبحاث المنشورة ومناهج التدريب المعتمدة، ويُصحح كل ما يتجاوزها أو يُحذف قبل أن تصلك الخطة.</p>
-      <div class="srcs">
+      <nav class="ptoc" data-toc hidden></nav><div class="srcs">
         <div class="src"><h3>التدرج</h3><p>لا يزيد وقت الجري الأسبوعي بأكثر من ١٠٪، ولا تزيد أي حصة جري بأكثر من ١٠٪ على أطول جري لك خلال الثلاثين يوما الماضية. المصادر: Frandsen وزملاؤه (٢٠٢٥)، دراسة شملت ٥٬٢٠٥ عدائين؛ Nielsen وزملاؤه (٢٠١٤)؛ Buist وزملاؤه (٢٠٠٨).<span class="stand">مستوى الدليل: دراسة أترابية كبيرة واحدة لحد الحصة الواحدة، والحد الأسبوعي أكثر تحفظا مما تتطلبه الأبحاث.</span></p></div>
         <div class="src"><h3>التحقيب والتخفيف قبل السباق</h3><p>تُبنى الخطط تدريجيا نحو موعد السباق، مع أسبوع استشفاء بعد كل ثلاثة أسابيع حمل (وبعد كل أسبوعين من سن الخامسة والأربعين)، وفترة تخفيف من أسبوع إلى ثلاثة أسابيع قبل السباق. المصادر: Bosquet وزملاؤه (٢٠٠٧) وWang وزملاؤه (٢٠٢٣)، تحليلان تجميعيان لدراسات التخفيف؛ Mujika وPadilla (٢٠٠٣)؛ Joe Friel؛ ولأسبوع الاستشفاء المبكر من سن الخامسة والأربعين: Borges وزملاؤه (٢٠١٥، Journal of Aging and Physical Activity).<span class="stand">مستوى الدليل: راسخ بالنسبة للتخفيف، ومنهج تطبيقي معتمد بالنسبة لأسابيع الاستشفاء. وبالنسبة لأسبوع الاستشفاء المبكر: مراجعة سردية، وسن الخامسة والأربعين تحددها الخدمة، لأن الأبحاث لا تحدد سنا واحدة.</span></p></div>
         <div class="src"><h3>توزيع الشدة</h3><p>لا يقل التدريب منخفض الشدة عن ٧٥٪ من وقت التدريب، ولا تزيد الحصص الشاقة على حصتين في الأسبوع بفاصل لا يقل عن ٤٨ ساعة. المصادر: Seiler (٢٠١٠)؛ Stöggl وSperlich (٢٠١٤، ٢٠١٥)؛ Rosenblat وزملاؤه (٢٠١٩).<span class="stand">مستوى الدليل: مقبول على نطاق واسع. وما زال الباحثون يناقشون التوزيع المستقطب مقابل التوزيع الهرمي، لذلك تسمح الخطط بأي منهما ضمن حدود.</span></p></div>
@@ -1345,6 +1362,7 @@ html.onlp footer.site{margin-top:0;padding-top:24px;}
 </div></div>
 <div class="pgbody"><div class="ck-wrap">
   <div class="pggroup pgroad" id="pgRoad" hidden></div>
+  <nav class="ptoc row" data-toc hidden></nav>
   <div class="pggroup">
     <h3 id="rpH"></h3>
     <div class="card" id="predCard" hidden></div>
@@ -1397,6 +1415,7 @@ html.onlp footer.site{margin-top:0;padding-top:24px;}
   <h2 data-t="connH"></h2>
   <p class="lead" data-t="connLead"></p>
   <p class="note" id="appLink"><span data-lang="en">To open Arabian Method from your Home Screen like an app, follow the steps on the <a href="#app" data-go="app">Use it as an app</a> page.</span><span data-lang="ar">لفتح المنهج العربي من الشاشة الرئيسية كتطبيق، اتبع الخطوات في صفحة <a href="#app" data-go="app">استخدمه كتطبيق</a>.</span></p>
+  <nav class="ptoc row" data-toc hidden></nav>
   <div class="grid two">
     <div class="card conn" id="checkinCard"><div class="body"><div class="top"><h3 data-t="ciH"></h3><span class="badge" id="c-status" data-t="ciNot"></span></div>
       <form id="ciForm" novalidate>
@@ -1476,7 +1495,9 @@ html.onlp footer.site{margin-top:0;padding-top:24px;}
   <p class="eyebrow" data-t="tabProfile"></p>
   <h2 data-t="profH"></h2>
   <p class="lead" data-t="profLead"></p>
+  <nav class="ptoc row" data-toc hidden></nav>
   <form class="form formcard" id="profForm" novalidate>
+    <h3 class="fgroup"><span data-lang="en">Your race</span><span data-lang="ar">سباقك</span></h3>
     <div class="row2">
       <div class="field"><label for="p-race" data-t="pRace"></label><input class="in" id="p-race" maxlength="120"></div>
       <div class="field"><label for="p-date" data-t="pDate"></label><span class="hint"><span data-lang="en">Leave it empty if you have no date yet.</span><span data-lang="ar">اتركه فارغا إن لم يكن لديك تاريخ بعد.</span></span><input class="in" id="p-date" type="date" dir="ltr"></div>
@@ -1504,6 +1525,7 @@ html.onlp footer.site{margin-top:0;padding-top:24px;}
       <p class="micro" id="myRacesH" hidden><span data-lang="en">Your extra races</span><span data-lang="ar">سباقاتك الإضافية</span></p>
       <ul class="files" id="myRaces"></ul>
     </div>
+    <h3 class="fgroup"><span data-lang="en">Your training week</span><span data-lang="ar">أسبوعك التدريبي</span></h3>
     <div class="row2">
       <div class="field"><label for="p-years" data-t="pYears"></label><select class="sel" id="p-years" data-opts="years"></select></div>
       <div class="field"><label for="p-hours" data-t="pHours"></label><input class="in" id="p-hours" type="number" min="0" max="40" step="0.5" inputmode="decimal" dir="ltr"></div>
@@ -1515,20 +1537,6 @@ html.onlp footer.site{margin-top:0;padding-top:24px;}
       <div class="field"><label for="p-time" data-t="pTime"></label><select class="sel" id="p-time" data-opts="time"></select></div>
       <div class="field cityrow" hidden><label for="p-city"><span data-lang="en">Your city (optional)</span><span data-lang="ar">مدينتك (اختياري)</span></label><span class="hint"><span data-lang="en">The plan reads the weather forecast for this city. Without it, the plan uses your country's capital, and in a very large country it makes no change for the weather. English letters work best.</span><span data-lang="ar">تقرأ الخطة توقعات الطقس لهذه المدينة. ومن دونها تستخدم الخطة عاصمة بلدك، وفي البلدان الكبيرة جدا لا تغيّر شيئا بسبب الطقس. الحروف الإنجليزية أفضل.</span></span><input class="in" id="p-city" maxlength="80" autocomplete="address-level2"></div>
     </div>
-    <fieldset class="field"><legend data-t="pEquip"></legend>
-      <label class="check"><input type="checkbox" id="p-hr"><span data-t="pHr"></span></label>
-      <label class="check"><input type="checkbox" id="p-power"><span data-t="pPower"></span></label>
-      <label class="check"><input type="checkbox" id="p-trainer"><span data-t="pTrainer"></span></label>
-    </fieldset>
-    <div class="row2">
-      <div class="field"><label for="p-strength"><span data-lang="en">Strength and mobility</span><span data-lang="ar">تمارين القوة والمرونة</span></label><select class="sel" id="p-strength" data-opts="strength"></select></div>
-      <div class="field"><label for="p-summer"><span data-lang="en">Summer indoor mode</span><span data-lang="ar">وضع التدريب الداخلي في الصيف</span></label><select class="sel" id="p-summer" data-opts="summer"></select></div>
-    </div>
-    <div class="field"><label for="p-recovery"><span data-lang="en">Recovery between hard sessions</span><span data-lang="ar">الاستشفاء بين الحصص الصعبة</span></label><span class="hint"><span data-lang="en">Extra recovery gives 72 hours between hard sessions and a recovery week after every two load weeks. Athletes aged 45 and over get this automatically.</span><span data-lang="ar">يمنح الاستشفاء الإضافي ٧٢ ساعة بين الحصص الصعبة وأسبوع استشفاء بعد كل أسبوعين من التحميل. ويحصل عليه تلقائيا من بلغوا الخامسة والأربعين فأكثر.</span></span><select class="sel" id="p-recovery" data-opts="recovery"></select></div>
-    <div class="field"><label for="p-racecond"><span data-lang="en">Expected race conditions</span><span data-lang="ar">الظروف المتوقعة في السباق</span></label><select class="sel" id="p-racecond" data-opts="racecond"></select></div>
-    <fieldset class="field"><legend data-t="pHeatH"></legend>
-      <label class="check"><input type="checkbox" id="p-heat"><span data-t="pHeat"></span></label>
-    </fieldset>
     <fieldset class="field"><legend data-t="pRamH"></legend><span class="hint" data-t="pRamHint"></span>
       <select class="sel" id="p-ram" data-opts="ramadan" aria-label="Ramadan"></select>
       <div id="p-ram-more" hidden>
@@ -1537,19 +1545,36 @@ html.onlp footer.site{margin-top:0;padding-top:24px;}
         <div class="field" id="p-ram-daysf" hidden><span class="hint" data-t="pRamDays"></span><div class="days" id="p-ram-days"></div></div>
       </div>
     </fieldset>
+    <h3 class="fgroup"><span data-lang="en">Equipment and strength</span><span data-lang="ar">المعدات وتمارين القوة</span></h3>
+    <fieldset class="field"><legend data-t="pEquip"></legend>
+      <label class="check"><input type="checkbox" id="p-hr"><span data-t="pHr"></span></label>
+      <label class="check"><input type="checkbox" id="p-power"><span data-t="pPower"></span></label>
+      <label class="check"><input type="checkbox" id="p-trainer"><span data-t="pTrainer"></span></label>
+    </fieldset>
+    <div class="field"><label for="p-strength"><span data-lang="en">Strength and mobility</span><span data-lang="ar">تمارين القوة والمرونة</span></label><select class="sel" id="p-strength" data-opts="strength"></select></div>
+    <h3 class="fgroup"><span data-lang="en">Heat and recovery</span><span data-lang="ar">الحرارة والتعافي</span></h3>
+    <div class="row2">
+      <div class="field"><label for="p-summer"><span data-lang="en">Summer indoor mode</span><span data-lang="ar">وضع التدريب الداخلي في الصيف</span></label><select class="sel" id="p-summer" data-opts="summer"></select></div>
+      <div class="field"><label for="p-racecond"><span data-lang="en">Expected race conditions</span><span data-lang="ar">الظروف المتوقعة في السباق</span></label><select class="sel" id="p-racecond" data-opts="racecond"></select></div>
+    </div>
+    <fieldset class="field"><legend data-t="pHeatH"></legend>
+      <label class="check"><input type="checkbox" id="p-heat"><span data-t="pHeat"></span></label>
+    </fieldset>
+    <div class="field"><label for="p-recovery"><span data-lang="en">Recovery between hard sessions</span><span data-lang="ar">الاستشفاء بين الحصص الصعبة</span></label><span class="hint"><span data-lang="en">Extra recovery gives 72 hours between hard sessions and a recovery week after every two load weeks. Athletes aged 45 and over get this automatically.</span><span data-lang="ar">يمنح الاستشفاء الإضافي ٧٢ ساعة بين الحصص الصعبة وأسبوع استشفاء بعد كل أسبوعين من التحميل. ويحصل عليه تلقائيا من بلغوا الخامسة والأربعين فأكثر.</span></span><select class="sel" id="p-recovery" data-opts="recovery"></select></div>
+    <h3 class="fgroup"><span data-lang="en">Your coach</span><span data-lang="ar">مدربك</span></h3>
+    <div class="field"><label for="p-inj" data-t="pInj"></label><span class="hint" data-t="pInjH"></span><textarea class="ta" id="p-inj" maxlength="2000"></textarea></div>
     <fieldset class="field"><legend data-t="pNudgeH"></legend>
       <label class="check"><input type="checkbox" id="p-nudge"><span data-t="pNudge"></span></label>
       <label class="check"><input type="checkbox" id="p-marks"><span><span data-lang="en">Show my progress marks: the week star, the coach's line after Done and the founding member mark on Progress.</span><span data-lang="ar">أظهر علامات تقدمي: نجمة الأسبوع، وسطر المدرب بعد تم، وعلامة العضو المؤسس في صفحة التقدم.</span></span></label>
     </fieldset>
-    <div class="field"><label for="p-inj" data-t="pInj"></label><span class="hint" data-t="pInjH"></span><textarea class="ta" id="p-inj" maxlength="2000"></textarea></div>
     <p class="err" id="profErr" role="alert"></p>
     <div class="ck-cta"><button class="btn" type="submit" data-t="save"></button></div>
     <p class="ok-msg" id="profOk" data-t="profOk"></p>
   </form>
 
   <div class="card" id="fitCard">
-    <div data-lang="en"><p class="micro">Fitness tests and training zones</p><p>Optional. A fitness test lets your coach set your heart rate, pace and power zones more precisely, and you can do one on any day you choose. Your plan includes threshold and interval sessions either way, guided by effort until a test or race result is in. Enter a test, or a race you ran in the last six weeks.</p></div>
-    <div data-lang="ar" dir="rtl" lang="ar"><p class="micro">اختبارات اللياقة ومناطق التدريب</p><p>اختياري. يتيح اختبار اللياقة لمدربك ضبط مناطق النبض والسرعة والقدرة بدقة أكبر، ويمكنك إجراؤه في أي يوم تختاره. تتضمن خطتك حصص العتبة والفترات في كل الأحوال، ويُحدد جهدها بالإحساس إلى أن تتوفر نتيجة اختبار أو سباق. أدخل نتيجة اختبار، أو سباقا ركضته في الأسابيع الستة الأخيرة.</p></div>
+    <div data-lang="en"><p class="micro" data-toch>Fitness tests and training zones</p><p>Optional. A fitness test lets your coach set your heart rate, pace and power zones more precisely, and you can do one on any day you choose. Your plan includes threshold and interval sessions either way, guided by effort until a test or race result is in. Enter a test, or a race you ran in the last six weeks.</p></div>
+    <div data-lang="ar" dir="rtl" lang="ar"><p class="micro" data-toch>اختبارات اللياقة ومناطق التدريب</p><p>اختياري. يتيح اختبار اللياقة لمدربك ضبط مناطق النبض والسرعة والقدرة بدقة أكبر، ويمكنك إجراؤه في أي يوم تختاره. تتضمن خطتك حصص العتبة والفترات في كل الأحوال، ويُحدد جهدها بالإحساس إلى أن تتوفر نتيجة اختبار أو سباق. أدخل نتيجة اختبار، أو سباقا ركضته في الأسابيع الستة الأخيرة.</p></div>
     <div id="zonesView"></div>
     <form id="fitForm" novalidate>
       <div class="row2">
@@ -1564,8 +1589,8 @@ html.onlp footer.site{margin-top:0;padding-top:24px;}
   </div>
 
   <div class="card" id="sweatCard">
-    <div data-lang="en"><p class="micro">Sweat rate test</p><p>Weigh yourself in the same minimal clothing before and after a 60 minute session at race effort, in conditions close to race day, and towel dry before the second weigh-in. The result sets the fluid target in your race plan. We keep only your sweat rate, your weight at the test and the date.</p></div>
-    <div data-lang="ar" dir="rtl" lang="ar"><p class="micro">اختبار معدل التعرق</p><p>زن نفسك بالملابس الخفيفة نفسها قبل حصة مدتها ٦٠ دقيقة بجهد السباق وبعدها، في ظروف قريبة من يوم السباق، وجفف جسمك قبل الوزن الثاني. تحدد النتيجة هدف السوائل في خطة سباقك. نحتفظ فقط بمعدل تعرقك ووزنك عند الاختبار وتاريخه.</p></div>
+    <div data-lang="en"><p class="micro" data-toch>Sweat rate test</p><p>Weigh yourself in the same minimal clothing before and after a 60 minute session at race effort, in conditions close to race day, and towel dry before the second weigh-in. The result sets the fluid target in your race plan. We keep only your sweat rate, your weight at the test and the date.</p></div>
+    <div data-lang="ar" dir="rtl" lang="ar"><p class="micro" data-toch>اختبار معدل التعرق</p><p>زن نفسك بالملابس الخفيفة نفسها قبل حصة مدتها ٦٠ دقيقة بجهد السباق وبعدها، في ظروف قريبة من يوم السباق، وجفف جسمك قبل الوزن الثاني. تحدد النتيجة هدف السوائل في خطة سباقك. نحتفظ فقط بمعدل تعرقك ووزنك عند الاختبار وتاريخه.</p></div>
     <form id="sweatForm" novalidate>
       <div class="row2">
         <div class="field"><label for="sw-before"><span data-lang="en">Weight before (kg)</span><span data-lang="ar">الوزن قبل (كغ)</span></label><input class="in" id="sw-before" type="number" step="0.1" min="30" max="200" inputmode="decimal" dir="ltr"></div>
@@ -1583,7 +1608,7 @@ html.onlp footer.site{margin-top:0;padding-top:24px;}
   </div>
 
   <div class="card diarycard" id="diaryCard">
-    <p class="micro" data-t="dyH"></p>
+    <p class="micro" data-t="dyH" data-toch></p>
     <p data-t="dyP"></p>
     <details class="howto"><summary data-t="dyHowH"></summary>
       <p data-t="dyHowG"></p><p data-t="dyHowO"></p><p data-t="dyHowA"></p>
@@ -1602,13 +1627,13 @@ html.onlp footer.site{margin-top:0;padding-top:24px;}
 
   <div class="rights">
     <p class="eyebrow" data-t="rightsEyebrow"></p>
-    <h2 data-t="rightsH"></h2>
+    <h2 data-toch data-t="rightsH"></h2>
     <p class="lead" data-t="rightsLead"></p>
     <div class="grid two">
-      <div class="card conn"><div class="body"><h3 data-t="dlH"></h3><p data-t="dlP"></p></div><button class="btn ghost" type="button" id="dlBtn" data-t="dlBtn"></button></div>
-      <div class="card conn"><div class="body"><h3 data-t="consH"></h3><p data-t="consP"></p><ul class="files" id="consList"></ul></div></div>
-      <div class="card conn"><div class="body"><h3 data-t="delH"></h3><p data-t="delP"></p><div class="field"><label for="delConfirm" data-t="delLabel"></label><input class="in" id="delConfirm" dir="ltr"></div><p class="err" id="delErr" role="alert"></p></div><button class="btn danger" type="button" id="delBtn" data-t="delBtn"></button></div>
-      <div class="card conn"><div class="body"><h3 data-t="outH"></h3><p data-t="outP"></p></div><button class="btn ghost" type="button" id="outBtn" data-t="signout"></button></div>
+      <div class="card conn" data-notoc><div class="body"><h3 data-t="dlH"></h3><p data-t="dlP"></p></div><button class="btn ghost" type="button" id="dlBtn" data-t="dlBtn"></button></div>
+      <div class="card conn" data-notoc><div class="body"><h3 data-t="consH"></h3><p data-t="consP"></p><ul class="files" id="consList"></ul></div></div>
+      <div class="card conn" data-notoc><div class="body"><h3 data-t="delH"></h3><p data-t="delP"></p><div class="field"><label for="delConfirm" data-t="delLabel"></label><input class="in" id="delConfirm" dir="ltr"></div><p class="err" id="delErr" role="alert"></p></div><button class="btn danger" type="button" id="delBtn" data-t="delBtn"></button></div>
+      <div class="card conn" data-notoc><div class="body"><h3 data-t="outH"></h3><p data-t="outP"></p></div><button class="btn ghost" type="button" id="outBtn" data-t="signout"></button></div>
     </div>
   </div>
 </div></div></section>
@@ -1711,7 +1736,7 @@ html.onlp footer.site{margin-top:0;padding-top:24px;}
 <h2>How Arabian Method handles your personal data</h2>
 <p class="note">Version 2026-12-10 (2).</p>
 
-<h3>1. Who is responsible for your data</h3>
+<nav class="ptoc" data-toc hidden></nav><h3>1. Who is responsible for your data</h3>
 <p>The data controller is Dr. Saqer AlKhalifa, an individual resident in the Kingdom of Bahrain, who runs Arabian Method (the Arabian Method service) at arabianmethod.com. For any question or request about your data, email <a href="mailto:contact@arabianmethod.com">contact@arabianmethod.com</a>. This notice is given under the Personal Data Protection Law, Law No. (30) of 2018, and the resolutions issued under it.</p>
 
 <h3>2. What data is collected</h3>
@@ -1768,7 +1793,7 @@ html.onlp footer.site{margin-top:0;padding-top:24px;}
 <h2>كيف يتعامل المنهج العربي مع بياناتك الشخصية</h2>
 <p class="note">إصدار ٢٠٢٦-١٢-١٠ (٢).</p>
 
-<h3>١. المسؤول عن بياناتك</h3>
+<nav class="ptoc" data-toc hidden></nav><h3>١. المسؤول عن بياناتك</h3>
 <p>مدير البيانات هو د. صقر بن سلمان آل خليفة، وهو شخص طبيعي مقيم في مملكة البحرين، ويدير خدمة المنهج العربي على الموقع arabianmethod.com. لأي سؤال أو طلب يتعلق ببياناتك، راسلنا على <a href="mailto:contact@arabianmethod.com" dir="ltr">contact@arabianmethod.com</a>. يصدر هذا الإشعار وفقا لقانون حماية البيانات الشخصية الصادر بالقانون رقم (٣٠) لسنة ٢٠١٨ والقرارات الصادرة تنفيذا له.</p>
 
 <h3>٢. البيانات التي تُجمع</h3>
@@ -1828,7 +1853,7 @@ html.onlp footer.site{margin-top:0;padding-top:24px;}
 <h2>Terms of membership and medical disclaimer</h2>
 <p class="note">Version 2026-12-04.</p>
 
-<h3>1. The service</h3>
+<nav class="ptoc" data-toc hidden></nav><h3>1. The service</h3>
 <p>Arabian Method provides running and triathlon training plans written by an AI system within fixed training rules, supervised by Dr. Saqer AlKhalifa. It is a training service. It is not a medical service and does not diagnose, treat or advise on any medical condition.</p>
 
 <h3>2. Who may register</h3>
@@ -1860,7 +1885,7 @@ html.onlp footer.site{margin-top:0;padding-top:24px;}
 <h2>شروط الاشتراك وإخلاء المسؤولية الطبية</h2>
 <p class="note">إصدار ٢٠٢٦-١٢-٠٤.</p>
 
-<h3>١. الخدمة</h3>
+<nav class="ptoc" data-toc hidden></nav><h3>١. الخدمة</h3>
 <p>يقدم المنهج العربي خطط تدريب للجري والترايثلون يعدها نظام ذكاء اصطناعي وفق قواعد تدريب ثابتة، تحت إشراف د. صقر بن سلمان آل خليفة. وهي خدمة تدريب رياضي، وليست خدمة طبية، ولا تشخص أي حالة طبية ولا تعالجها ولا تقدم المشورة بشأنها.</p>
 
 <h3>٢. من يحق له التسجيل</h3>
@@ -1916,6 +1941,6 @@ html.onlp footer.site{margin-top:0;padding-top:24px;}
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261217h"></script>
+<script src="coach.js?v=20261217i"></script>
 </body>
 </html>

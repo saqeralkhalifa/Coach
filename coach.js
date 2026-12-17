@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261217h", // must match /version.json; a different published build shows the reload prompt
+  build: "20261217i", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -419,7 +419,7 @@ function applyI18n(){
   if(STATE.view) render(STATE.view);
 }
 var lt = $("langToggle");
-function flipLang(e){ if(e && e.preventDefault) e.preventDefault(); LANG = LANG === "ar" ? "en" : "ar"; try{ localStorage.setItem("mc-lang", LANG); }catch(err){} applyI18n(); syncLangLink(); }
+function flipLang(e){ if(e && e.preventDefault) e.preventDefault(); LANG = LANG === "ar" ? "en" : "ar"; try{ localStorage.setItem("mc-lang", LANG); }catch(err){} applyI18n(); syncLangLink(); tocSoon(); }
 function syncLangLink(){ var a = $("langToggle2"); if(!a || a.tagName !== "A") return; var o = LANG === "ar" ? "en" : "ar"; a.setAttribute("href", "?lang=" + o + "#" + (STATE.view || "overview")); a.setAttribute("hreflang", o); }
 if(lt) lt.addEventListener("click", flipLang);
 if($("langToggle2")) $("langToggle2").addEventListener("click", flipLang);
@@ -444,6 +444,11 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+  {"id":"2026-12-17-pages","date":"2026-12-17",
+   "title_en":"Find things faster on the long pages",
+   "title_ar":"اعثر على ما تريد أسرع في الصفحات الطويلة",
+   "en":["Profile, Progress, Check-in and watch, the rules, the privacy notice and the terms now open with a list of what is on the page, and one tap takes you to that part.","Your Profile answers are grouped under five headings: your race, your training week, equipment and strength, heat and recovery, and your coach.","The guide is in a new order, with one card for each watch showing how it connects."],
+   "ar":["صفحات الملف والتقدم والتسجيل اليومي والساعة والقواعد وإشعار الخصوصية والشروط تبدأ الآن بقائمة بما في الصفحة، وبضغطة واحدة تنتقل إلى ذلك الجزء.","إجاباتك في صفحة الملف مرتبة تحت خمسة عناوين: سباقك، وأسبوعك التدريبي، والمعدات وتمارين القوة، والحرارة والتعافي، ومدربك.","الدليل بترتيب جديد، وفيه بطاقة لكل ساعة توضح طريقة ربطها."]},
   {"id":"2026-12-17-twice","date":"2026-12-17",
    "title_en":"Choose which record counts when a workout was recorded twice",
    "title_ar":"اختر السجل الذي يُحتسب عندما يُسجل التمرين مرتين",
@@ -577,6 +582,44 @@ function setTabs(){
   document.documentElement.classList.toggle("tabsbar", signed); // phones: the four tabs sit at the bottom of the screen (step G1)
   ["navCta","memCta","closeCta","pvSave"].forEach(function(id){ var x = $(id); if(x) x.hidden = !!STATE.user; });
 }
+/* Contents list on long pages (17 December 2026): every [data-toc] slot lists the visible h3 headings of its page
+   (or of its language block) as buttons that scroll to them. It hides itself below four headings. */
+var tocTimer = null, tocObs = null;
+function tocText(h){ return ((h.innerText || h.textContent || "") + "").replace(/\s+/g, " ").trim(); } // innerText leaves out the hidden language
+function tocBuild(){
+  var v = $("v-" + STATE.view); if(!v) return;
+  v.querySelectorAll("[data-toc]").forEach(function(slot){
+    var scope = slot.closest("[data-lang]") || v, hs = [];
+    if(scope.getClientRects().length) scope.querySelectorAll("h3, [data-toch]").forEach(function(h){
+      if(h.closest("[data-toc]") || h.closest("[data-notoc]")) return;
+      if(tocText(h) && h.getClientRects().length) hs.push(h);
+    });
+    var sig = hs.length < 4 ? "" : LANG + "|" + hs.map(tocText).join("|");
+    if(slot.dataset.sig === sig) return;
+    slot.dataset.sig = sig; slot.textContent = ""; slot.hidden = !sig; if(!sig) return;
+    slot.setAttribute("aria-label", L("On this page", "في هذه الصفحة"));
+    slot.appendChild(el("p",{cls:"tocl", text:L("On this page", "في هذه الصفحة")}));
+    var ul = el("ul",{cls:"toc"});
+    hs.forEach(function(h){
+      var b = el("button",{type:"button", text:tocText(h)});
+      b.addEventListener("click", function(){
+        var nav = $("pnav"), calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var off = nav && getComputedStyle(nav).position !== "static" && window.innerWidth >= 1024 ? nav.offsetHeight : 0;
+        window.scrollTo({ top: h.getBoundingClientRect().top + window.pageYOffset - off - 14, behavior: calm ? "auto" : "smooth" });
+        h.setAttribute("tabindex", "-1"); try{ h.focus({ preventScroll:true }); }catch(e){}
+      });
+      ul.appendChild(el("li", null, [b]));
+    });
+    slot.appendChild(ul);
+  });
+}
+function tocSoon(){ clearTimeout(tocTimer); tocTimer = setTimeout(tocBuild, 150); }
+function tocWatch(){
+  if(tocObs) tocObs.disconnect();
+  var v = $("v-" + STATE.view); if(!v || !v.querySelector("[data-toc]")) return;
+  tocBuild();
+  if(window.MutationObserver){ tocObs = new MutationObserver(tocSoon); tocObs.observe(v, { childList:true, subtree:true, attributes:true, attributeFilter:["hidden"] }); }
+}
 function go(v, push){
   var hash = v.split("?")[0];
   if(hash === "progress") hash = "raceplan"; // the Progress page keeps the #raceplan address (step G1)
@@ -600,6 +643,7 @@ function go(v, push){
   if(push !== false){ try{ history.replaceState(null, "", "#" + hash); }catch(e){} }
   render(hash);
   syncLangLink();
+  tocWatch();
 }
 document.addEventListener("click", function(e){
   var sc = e.target.closest("[data-scroll]");
