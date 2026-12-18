@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261218i", // must match /version.json; a different published build shows the reload prompt
+  build: "20261218j", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -1812,7 +1812,7 @@ async function loadHr(id){
   if(!out.none) HRDATA[id] = out;
   return out;
 }
-/* The chart of one workout (build 20261218i): heart rate, pace or speed, power and elevation, each only when the workout has it.
+/* The chart of one workout (build 20261218j): heart rate, pace or speed, power and elevation, each only when the workout has it.
    One line shows at a time, chosen with the buttons above the chart, and the line of numbers reads every value at the chosen moment. */
 function last20Of(d){
   var T = d.t, H = d.hr; if(!H) return null; var n = H.length, t1 = T[n - 1]; if(t1 - T[0] < 1800) return null;
@@ -1935,7 +1935,7 @@ function drawHrChart(box, d, sport, wid){
         routeDot._pts = pts;
         box.appendChild(el("p",{cls:"hrsum rth", text:L("Route. Green is the start, the ring is the finish, and the dot follows the chart.", "المسار. الأخضر هو البداية، والحلقة هي النهاية، والنقطة تتبع الرسم.")}));
         box.appendChild(rs);
-        /* The street map (build 20261218i) is the member's own choice: the tiles come from OpenStreetMap, whose servers then see
+        /* The street map (build 20261218j) is the member's own choice: the tiles come from OpenStreetMap, whose servers then see
            the area of this route, so nothing is asked of them until the member turns the map on. The choice is remembered on this
            device (localStorage am-map). Tiles are placed by hand, with no map library, at the zoom nearest the route's scale. */
         var mapOn = false, mapLine = el("p",{cls:"note maprow"}), mapBtn = el("button",{type:"button", cls:"linkbtn"}), credit = el("span",{cls:"mapcredit"});
@@ -2030,6 +2030,8 @@ async function autoRaceTest(){
     var l20 = last20Of(d), res = l20 ? testFromWorkout(d, "run", wk[0].id, l20, "race") : null; if(!res) return;
     var r = await sb.from("fitness_results").insert({ user_id:STATE.user.id, day:day, kind:res.kind, data:res.data });
     if(r.error) return;
+    // the race itself, with its real distance and time, which the finish time estimate reads in place of the 30 minute form
+    if(res.data.race_distance_m >= 3000 && res.data.race_distance_m < 42000) await sb.from("fitness_results").insert({ user_id:STATE.user.id, day:day, kind:"race", data:{ distance_m:res.data.race_distance_m, time_s:res.data.race_time_s, source:"race", workout_id:res.data.workout_id } });
     FITUSED = null;
     try{ localStorage.setItem(key, "1"); }catch(e){}
     banner(L("Your training zones now come from your race on " + shortDate(day) + ": threshold heart rate " + l20 + ", the average of its last 20 minutes. Your zones update within the hour. You can delete this under Fitness tests in Training settings.", "مناطق تدريبك مأخوذة الآن من سباقك بتاريخ " + shortDate(day) + ": عتبة النبض " + arD(l20) + "، وهي متوسط آخر 20 دقيقة منه. تتحدث مناطقك خلال ساعة. يمكنك حذف النتيجة من اختبارات اللياقة في إعدادات التدريب."));
@@ -3016,11 +3018,14 @@ async function drawPrediction(){
   var pr = (await sb.from("predictions").select("*").eq("user_id", STATE.user.id).maybeSingle()).data;
   c.hidden = true; c.innerHTML = "";
   if(!pr) return;
-  c.appendChild(el("p",{cls:"micro", text:L("Race time estimate", "الزمن المتوقع للسباق")}));
+  // The card names the race it is about and gives the range in hours and minutes (18 December 2026: the bare range with seconds
+  // read as a puzzle, and seconds claim a precision the estimate does not have).
+  var prRace = (STATE.profile && STATE.profile.race_name) ? shortRace(STATE.profile.race_name) : distName(pr.race_distance), prLab = el("p",{cls:"micro"});
+  isoText(prLab, L("Estimated finish time for \u2068" + prRace + "\u2069", "الزمن المتوقع لإنهاء \u2068" + prRace + "\u2069")); c.appendChild(prLab);
   if(pr.mid_s){
     // Arabic shows the range in Arabic words with Arabic-Indic digits; each time is isolated so it keeps its order (final audit, 10 December 2026).
-    c.appendChild(LANG === "ar" ? el("h3",{text:"\u2066" + mmss(pr.low_s) + "\u2069 إلى \u2066" + mmss(pr.high_s) + "\u2069"}) : el("h3",{dir:"ltr", text:mmss(pr.low_s) + " to " + mmss(pr.high_s)}));
-    c.appendChild(el("p",{text:L("An estimate from your recent results and training, not a target. It assumes a cool, flat course.", "تقدير مبني على نتائجك وتدريبك الأخير، وليس هدفا، ويفترض مسارا مستويا وجوا معتدلا.")}));
+    c.appendChild(el("h3",{text:hm(Math.round(pr.low_s / 60)) + L(" to ", " إلى ") + hm(Math.round(pr.high_s / 60))}));
+    c.appendChild(el("p",{text:L("This is where your latest race or test result and your recent running point, not a target. It assumes a cool, flat road course, so a result from a trail, sand or hot race makes it slower than you are on the road. It updates when you add a newer result.", "هذا ما تشير إليه آخر نتيجة سباق أو اختبار لك وجريك الأخير، وليس هدفا. يفترض مسارا مستويا معبدا وجوا معتدلا، لذلك تجعله نتيجة من سباق على مسار ترابي أو رملي أو في الحر أبطأ من مستواك على الطريق. يتحدث عند إضافة نتيجة أحدث.")}));
     if(pr.heat_low_s) c.appendChild(el("p",{text:L("With the race-day forecast (WBGT about " + pr.heat_wbgt + " degrees): " + mmss(pr.heat_low_s) + " to " + mmss(pr.heat_high_s) + ".", "مع توقعات طقس يوم السباق (مؤشر الحرارة الرطبة حوالي " + pr.heat_wbgt + " درجة): من " + mmss(pr.heat_low_s) + " إلى " + mmss(pr.heat_high_s) + ".")}));
     var h = (pr.history || []).slice(-8);
     if(h.length > 1) c.appendChild(LANG === "ar" ? el("p",{cls:"note", text:h.map(function(x){ return dayMonth(x.day) + " \u2066" + mmss(x.mid_s) + "\u2069"; }).join("، ")}) : el("p",{cls:"note", dir:"ltr", text:h.map(function(x){ return dayMonth(x.day) + " " + mmss(x.mid_s); }).join("   ")}));
