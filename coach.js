@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261218c", // must match /version.json; a different published build shows the reload prompt
+  build: "20261218d", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -445,10 +445,10 @@ function pageView(hash){
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
   {"id":"2026-12-18-heart","date":"2026-12-18",
-   "title_en":"See your heart rate through every workout",
-   "title_ar":"شاهد نبضك خلال كل تمرين",
-   "en":["Open a workout under Recent workouts on Progress, or a workout from your watch on My week, to see your heart rate from start to finish.","Drag across the chart or move the slider to read the heart rate, the time and the distance at any moment.","The chart also gives the average, the highest value and the average of the last 20 minutes."],
-   "ar":["افتح تمرينا في آخر التمارين بصفحة التقدم، أو تمرينا من ساعتك في صفحة أسبوعي، لترى نبضك من البداية إلى النهاية.","اسحب على الرسم أو حرك المؤشر لقراءة النبض والزمن والمسافة في أي لحظة.","يعرض الرسم أيضا المتوسط وأعلى قيمة ومتوسط آخر 20 دقيقة."]},
+   "title_en":"Heart rate, pace, power and elevation through every workout",
+   "title_ar":"النبض والوتيرة والقدرة والارتفاع خلال كل تمرين",
+   "en":["Open a workout under Recent workouts on Progress, or a workout from your watch on My week, to see it from start to finish.","Choose heart rate, pace or speed, power or elevation, then drag across the chart or move the slider to read every value at any moment.","A race of about an hour that you entered now sets your training zones by itself, from the average heart rate of its last 20 minutes, and the page tells you when it does.","Any all out workout can be your fitness test: open it and choose Use this workout as my fitness test."],
+   "ar":["افتح تمرينا في آخر التمارين بصفحة التقدم، أو تمرينا من ساعتك في صفحة أسبوعي، لتراه من البداية إلى النهاية.","اختر النبض أو الوتيرة أو السرعة أو القدرة أو الارتفاع، ثم اسحب على الرسم أو حرك المؤشر لقراءة كل القيم في أي لحظة.","السباق الذي أدخلته ومدته نحو ساعة يحدد الآن مناطق تدريبك تلقائيا، من متوسط النبض في آخر 20 دقيقة منه، وتخبرك الصفحة بذلك.","أي تمرين بأقصى جهد يمكن أن يكون اختبار لياقتك: افتحه واختر استخدم هذا التمرين كاختبار لياقة."]},
   {"id":"2026-12-18-remove","date":"2026-12-18",
    "title_en":"You can remove a workout that should not count",
    "title_ar":"يمكنك حذف تمرين لا ينبغي احتسابه",
@@ -1312,7 +1312,7 @@ function drawWeek(sessions, meta, view){
       var wiX = el("span",{cls:"wwatch", role:"img", "aria-label":L("from your watch", "من ساعتك"), title:L("From your watch, not in the plan", "من ساعتك، خارج الخطة")}); wiX.innerHTML = WATCH; stX.appendChild(wiX);
       lineX.appendChild(stX);
       var rowX = el("details",{cls:"wrow extra"}); rowX.appendChild(lineX);
-      var hrX = el("div",{cls:"hrbox"}); rowX.addEventListener("toggle", (function(r, hb, wid){ return function(){ if(r.open && sb) hrInto(hb, wid); }; })(rowX, hrX, w.id));
+      var hrX = el("div",{cls:"hrbox"}); rowX.addEventListener("toggle", (function(r, hb, wid, sp, dy){ return function(){ if(r.open && sb) hrInto(hb, wid, sp, dy); }; })(rowX, hrX, w.id, w.sport, w.day));
       rowX.appendChild(el("div",{cls:"wbody"},[el("p",{cls:"note", text:L("From your watch, not in the plan.", "من ساعتك، خارج الخطة.")}), hrX, removeControl(w.ids || [w.id], function(){ renderWeek(); })]));
       dayBox.appendChild(rowX);
     });
@@ -1491,7 +1491,7 @@ async function renderWeek(){
     var hist = (await sb.from("plans").select("id").eq("user_id", STATE.user.id).in("status",["approved","sent"]).limit(2)).data || [];
     if(hist.length <= 1) trackOnce("first_plan_shown", "week"); // the athlete's first plan, once per page load
   }
-  drawRacePlanCard(); drawCityCard(); drawRaceDoneCard(); drawTestCard(); drawNewCard();
+  drawRacePlanCard(); drawCityCard(); drawRaceDoneCard(); drawTestCard(); drawNewCard(); autoRaceTest();
   if(plan && g3On()) returnLine(WEEKCTX && WEEKCTX.sessions || [], plan, today, st);
   loadProg().then(function(){ if(WEEKCTX) drawStar(null); drawPushAsk(); });
 }
@@ -1773,71 +1773,160 @@ function hmsClock(sec){ sec = Math.max(0, Math.round(sec)); var h = Math.floor(s
 async function loadHr(id){
   if(HRDATA[id]) return HRDATA[id];
   var out = { none:"unavailable" };
-  try{ var r = await callFn("workout-stream", { id:id }); if(r && r.ok){ var j = await r.json(); if(j && j.hr && j.t) out = j; else if(j && j.none) out = { none:j.none }; } }catch(e){}
+  try{ var r = await callFn("workout-stream", { id:id }); if(r && r.ok){ var j = await r.json(); if(j && j.t && (j.hr || j.v || j.w || j.alt)) out = j; else if(j && j.none) out = { none:j.none }; } }catch(e){}
   if(!out.none) HRDATA[id] = out;
   return out;
 }
-function drawHrChart(box, d){
-  box.innerHTML = "";
-  var T = d.t, H = d.hr, D = d.d, n = H.length, ar = LANG === "ar";
-  var idx = []; for(var i = 0; i < n; i++) if(H[i] != null) idx.push(i);
-  if(idx.length < 10){ box.appendChild(el("p",{cls:"note", text:L("This workout has no heart rate record.", "لا يوجد سجل نبض لهذا التمرين.")})); return; }
-  var t0 = T[0], t1 = T[n - 1], span = Math.max(1, t1 - t0), lo = 300, hi = 0, sum = 0;
-  idx.forEach(function(i){ if(H[i] < lo) lo = H[i]; if(H[i] > hi) hi = H[i]; sum += H[i]; });
-  var avg = Math.round(sum / idx.length), yLo = Math.floor((lo - 5) / 10) * 10, yHi = Math.ceil((hi + 3) / 10) * 10;
-  var last = idx.filter(function(i){ return T[i] >= t1 - 1200; }), last20 = span >= 1800 && last.length ? Math.round(last.reduce(function(a, i){ return a + H[i]; }, 0) / last.length) : null;
-  var W = Math.max(280, Math.min(900, Math.round(box.getBoundingClientRect().width) || 640)), Hh = W < 500 ? 200 : 240, padL = 36, padR = 10, padT = 10, padB = 24, pw = W - padL - padR, ph = Hh - padT - padB;
-  function X(t){ var f = (t - t0) / span; return padL + (ar ? 1 - f : f) * pw; }
-  function Y(v){ return padT + (1 - (v - yLo) / (yHi - yLo)) * ph; }
-  var NS = "http://www.w3.org/2000/svg";
-  function sv(tag, a, text){ var e = document.createElementNS(NS, tag); for(var k in a) e.setAttribute(k, a[k]); if(text != null) e.textContent = text; return e; }
-  var svg = sv("svg",{ viewBox:"0 0 " + W + " " + Hh, class:"hrsvg", role:"img", direction:"ltr", "aria-label":L("Heart rate through the workout. Average " + avg + ", highest " + hi + " beats a minute.", "النبض خلال التمرين. المتوسط " + arD(avg) + " والأعلى " + arD(hi) + " نبضة في الدقيقة.") });
-  for(var g = 0; g <= 4; g++){
-    var v = yLo + (yHi - yLo) * g / 4, y = Y(v);
-    svg.appendChild(sv("line",{ x1:padL, x2:W - padR, y1:y, y2:y, stroke:"#E5DED2", "stroke-width":"1" }));
-    svg.appendChild(sv("text",{ x:padL - 6, y:y + 4, "text-anchor":"end", "font-size":"11", fill:"#5B6472" }, arD(Math.round(v))));
-  }
-  for(var q = 0; q <= 4; q++){
-    var tt = t0 + span * q / 4;
-    svg.appendChild(sv("text",{ x:X(tt), y:Hh - 6, "text-anchor": q === 0 ? (ar ? "end" : "start") : q === 4 ? (ar ? "start" : "end") : "middle", "font-size":"11", fill:"#5B6472" }, arD(hmsClock(tt - t0))));
-  }
-  var stride = Math.max(1, Math.ceil(n / 1600)), path = "", pen = false;
-  for(var j = 0; j < n; j += stride){
-    var mx = null; for(var k2 = j; k2 < Math.min(n, j + stride); k2++){ if(H[k2] != null && (mx == null || H[k2] > mx)) mx = H[k2]; }
-    if(mx == null){ pen = false; continue; }
-    path += (pen ? "L" : "M") + X(T[j]).toFixed(1) + " " + Y(mx).toFixed(1); pen = true;
-  }
-  svg.appendChild(sv("line",{ x1:padL, x2:W - padR, y1:Y(avg), y2:Y(avg), stroke:"#8A5A00", "stroke-width":"1", "stroke-dasharray":"4 4" }));
-  svg.appendChild(sv("path",{ d:path, fill:"none", stroke:"#B5532F", "stroke-width":"1.6", "stroke-linejoin":"round" }));
-  var cur = sv("line",{ y1:padT, y2:padT + ph, stroke:"#0F1B2D", "stroke-width":"1" }), dot = sv("circle",{ r:"4.5", fill:"#0F1B2D", stroke:"#FFFFFF", "stroke-width":"1.5" });
-  svg.appendChild(cur); svg.appendChild(dot);
-  var read = el("p",{cls:"hrread", role:"status", "aria-live":"polite"}), slider = el("input",{type:"range", cls:"hrrange", min:"0", max:String(n - 1), step:"1", value:String(idx[idx.length - 1]), "aria-label":L("Move through the workout", "تنقل خلال التمرين")});
-  if(ar) slider.setAttribute("dir", "rtl");
-  function show(i){
-    i = Math.max(0, Math.min(n - 1, Math.round(i)));
-    var near = i; if(H[near] == null){ near = idx.reduce(function(b, c){ return Math.abs(c - i) < Math.abs(b - i) ? c : b; }, idx[0]); }
-    var x = X(T[near]), y = Y(H[near]);
-    cur.setAttribute("x1", x); cur.setAttribute("x2", x); dot.setAttribute("cx", x); dot.setAttribute("cy", y);
-    slider.value = String(near);
-    read.textContent = arD(hmsClock(T[near] - t0)) + sep() + arD(H[near]) + L(" beats a minute", " نبضة في الدقيقة") + (D && D[near] != null && D[near] >= 100 ? sep() + (ar ? arD((D[near] / 1000).toFixed(2)).replace(".", "٫") + " كم" : (D[near] / 1000).toFixed(2) + " km") : "");
-  }
-  function fromPointer(ev){
-    var r = svg.getBoundingClientRect(), cx = (ev.touches && ev.touches[0] ? ev.touches[0].clientX : ev.clientX), f = ((cx - r.left) / r.width * W - padL) / pw;
-    f = Math.max(0, Math.min(1, ar ? 1 - f : f));
-    var target = t0 + f * span, a = 0, b = n - 1; while(b - a > 1){ var m = (a + b) >> 1; if(T[m] < target) a = m; else b = m; }
-    show(Math.abs(T[a] - target) <= Math.abs(T[b] - target) ? a : b);
-  }
-  var down = false;
-  svg.addEventListener("pointerdown", function(ev){ down = true; try{ svg.setPointerCapture(ev.pointerId); }catch(e){} fromPointer(ev); });
-  svg.addEventListener("pointermove", function(ev){ if(down || ev.pointerType === "mouse") fromPointer(ev); });
-  svg.addEventListener("pointerup", function(){ down = false; }); svg.addEventListener("pointercancel", function(){ down = false; });
-  slider.addEventListener("input", function(){ show(Number(slider.value)); });
-  box.appendChild(el("p",{cls:"hrsum", text:L("Average ", "المتوسط ") + arD(avg) + sep() + L("highest ", "الأعلى ") + arD(hi) + (last20 ? sep() + L("average of the last 20 minutes ", "متوسط آخر 20 دقيقة ") + arD(last20) : "")}));
-  box.appendChild(read); box.appendChild(svg); box.appendChild(slider);
-  box.appendChild(el("p",{cls:"note", text:L("Drag across the chart or move the slider to read your heart rate at any moment. The dashed line is the average.", "اسحب على الرسم أو حرك المؤشر لقراءة نبضك في أي لحظة. الخط المتقطع هو المتوسط.")}));
-  show(idx[idx.length - 1]);
+/* The chart of one workout (build 20261218d): heart rate, pace or speed, power and elevation, each only when the workout has it.
+   One line shows at a time, chosen with the buttons above the chart, and the line of numbers reads every value at the chosen moment. */
+function last20Of(d){
+  var T = d.t, H = d.hr; if(!H) return null; var n = H.length, t1 = T[n - 1]; if(t1 - T[0] < 1800) return null;
+  var sum = 0, c = 0; for(var i = n - 1; i >= 0 && T[i] >= t1 - 1200; i--){ if(H[i] != null){ sum += H[i]; c++; } }
+  return c >= 300 ? Math.round(sum / c) : null;
 }
-async function hrInto(box, id){
+function paceOf(v, sport){ // speed in meters a second, written the way the sport is read
+  if(v == null || v <= 0.2) return null; var k = sportKey(sport);
+  if(k === "bike") return (v * 3.6).toFixed(1) + L(" km/h", " كم/س");
+  if(k === "swim") return clock(100 / v) + L(" per 100 m", " لكل 100 م");
+  return v < 0.9 ? null : clock(1000 / v) + L(" per km", " لكل كم");
+}
+function drawHrChart(box, d, sport, wid){
+  box.innerHTML = "";
+  var T = d.t, n = T.length, ar = LANG === "ar", k = sportKey(sport);
+  function smooth(a, win){ if(!a) return null; var out = new Array(n), sum = 0, c = 0, q = []; for(var i = 0; i < n; i++){ var x = a[i]; q.push(x); if(x != null){ sum += x; c++; } if(q.length > win){ var y = q.shift(); if(y != null){ sum -= y; c--; } } out[i] = c ? sum / c : null; } return out; }
+  var M = [];
+  if(d.hr) M.push({ key:"hr", name:L("Heart rate", "النبض"), color:"#B5532F", a:d.hr, fmt:function(v){ return arD(Math.round(v)) + L(" beats a minute", " نبضة في الدقيقة"); }, tick:function(v){ return arD(Math.round(v)); }, pad:5 });
+  if(d.v) M.push({ key:"v", name: k === "bike" ? L("Speed", "السرعة") : L("Pace", "الوتيرة"), color:"#2E6B47", a:smooth(d.v, 8), fmt:function(v){ var x = paceOf(v, sport); return x ? arD(x) : L("stopped", "توقف"); }, tick:function(v){ var x = k === "bike" ? (v * 3.6).toFixed(0) : v > 0.5 ? clock((k === "swim" ? 100 : 1000) / v) : ""; return arD(x); }, robust:true });
+  if(d.w) M.push({ key:"w", name:L("Power", "القدرة"), color:"#6B3FA0", a:smooth(d.w, 10), fmt:function(v){ return arD(Math.round(v)) + L(" watts", " واط"); }, tick:function(v){ return arD(Math.round(v)); }, robust:true, zero:true });
+  if(d.alt) M.push({ key:"alt", name:L("Elevation", "الارتفاع"), color:"#2F6F9F", a:d.alt, fmt:function(v){ return arD(Math.round(v)) + L(" m", " م"); }, tick:function(v){ return arD(Math.round(v)); }, pad:3, area:true });
+  M = M.filter(function(m){ var c = 0; for(var i = 0; i < n; i++) if(m.a[i] != null) c++; m.count = c; return c >= 10; });
+  if(!M.length){ box.appendChild(el("p",{cls:"note", text:L("This workout has no record to draw.", "لا يوجد سجل لهذا التمرين.")})); return; }
+  var t0 = T[0], t1 = T[n - 1], span = Math.max(1, t1 - t0), NS = "http://www.w3.org/2000/svg";
+  function sv(tag, a, text){ var e = document.createElementNS(NS, tag); for(var q in a) e.setAttribute(q, a[q]); if(text != null) e.textContent = text; return e; }
+  var W = Math.max(280, Math.min(900, Math.round(box.getBoundingClientRect().width) || 640)), Hh = W < 500 ? 200 : 240, padL = 40, padR = 10, padT = 10, padB = 24, pw = W - padL - padR, ph = Hh - padT - padB;
+  function X(t){ var f = (t - t0) / span; return padL + (ar ? 1 - f : f) * pw; }
+  var sumP = el("p",{cls:"hrsum"}), tabs = el("div",{cls:"hrtabs", role:"group", "aria-label":L("Choose what the chart shows", "اختر ما يعرضه الرسم")}), read = el("p",{cls:"hrread", role:"status", "aria-live":"polite"}), holder = el("div",{}), slider = el("input",{type:"range", cls:"hrrange", min:"0", max:String(n - 1), step:"1", value:String(n - 1), "aria-label":L("Move through the workout", "تنقل خلال التمرين")});
+  if(ar) slider.setAttribute("dir", "rtl");
+  var cur = null, dot = null, Y = null, active = M[0], at = n - 1, svg = null;
+  function stats(m){ var lo = Infinity, hi = -Infinity, sum = 0, c = 0, vals = []; for(var i = 0; i < n; i++){ var x = m.a[i]; if(x == null) continue; vals.push(x); sum += x; c++; if(x < lo) lo = x; if(x > hi) hi = x; }
+    if(m.robust){ vals.sort(function(a, b){ return a - b; }); lo = vals[Math.floor(vals.length * 0.03)]; hi = vals[Math.min(vals.length - 1, Math.floor(vals.length * 0.995))]; if(m.zero) lo = 0; }
+    return { lo:lo, hi:hi, avg:sum / c }; }
+  function near(m, i){ if(m.a[i] != null) return i; for(var s = 1; s < 120; s++){ if(i - s >= 0 && m.a[i - s] != null) return i - s; if(i + s < n && m.a[i + s] != null) return i + s; } return -1; }
+  function show(i){
+    at = Math.max(0, Math.min(n - 1, Math.round(i))); slider.value = String(at);
+    var parts = [arD(hmsClock(T[at] - t0))];
+    M.forEach(function(m){ var q = near(m, at); if(q >= 0) parts.push(m.fmt(m.a[q])); });
+    if(d.d && d.d[at] != null && d.d[at] >= 100) parts.push(ar ? arD((d.d[at] / 1000).toFixed(2)).replace(".", "٫") + " كم" : (d.d[at] / 1000).toFixed(2) + " km");
+    read.textContent = parts.join(sep());
+    var q2 = near(active, at); if(q2 < 0 || !cur) return;
+    var x = X(T[at]), st = active._st, y = Y(Math.max(st.lo, Math.min(st.hi, active.a[q2])));
+    cur.setAttribute("x1", x); cur.setAttribute("x2", x); dot.setAttribute("cx", x); dot.setAttribute("cy", y);
+  }
+  function draw(m){
+    active = m; holder.innerHTML = "";
+    var st = m._st || (m._st = stats(m)), lo = st.lo, hi = st.hi, padv = m.pad || (hi - lo) * 0.06 || 1;
+    var yLo = m.zero ? 0 : lo - padv, yHi = hi + padv; if(yHi - yLo < 1e-6) yHi = yLo + 1; st.lo = yLo; st.hi = yHi;
+    Y = function(v){ return padT + (1 - (v - yLo) / (yHi - yLo)) * ph; };
+    svg = sv("svg",{ viewBox:"0 0 " + W + " " + Hh, class:"hrsvg", role:"img", direction:"ltr", "aria-label":m.name + L(" through the workout", " خلال التمرين") });
+    for(var g = 0; g <= 4; g++){ var v = yLo + (yHi - yLo) * g / 4, y = Y(v); svg.appendChild(sv("line",{ x1:padL, x2:W - padR, y1:y, y2:y, stroke:"#E5DED2", "stroke-width":"1" })); svg.appendChild(sv("text",{ x:padL - 6, y:y + 4, "text-anchor":"end", "font-size":"11", fill:"#5B6472" }, m.tick(v))); }
+    for(var q = 0; q <= 4; q++){ var tt = t0 + span * q / 4; svg.appendChild(sv("text",{ x:X(tt), y:Hh - 6, "text-anchor": q === 0 ? (ar ? "end" : "start") : q === 4 ? (ar ? "start" : "end") : "middle", "font-size":"11", fill:"#5B6472" }, arD(hmsClock(tt - t0)))); }
+    var stride = Math.max(1, Math.ceil(n / 1600)), path = "", pen = false, firstX = null, lastX = null;
+    for(var j = 0; j < n; j += stride){
+      var mx = null; for(var k2 = j; k2 < Math.min(n, j + stride); k2++){ if(m.a[k2] != null && (mx == null || m.a[k2] > mx)) mx = m.a[k2]; }
+      if(mx == null){ pen = false; continue; }
+      var px = X(T[j]); if(firstX == null) firstX = px; lastX = px;
+      path += (pen ? "L" : "M") + px.toFixed(1) + " " + Y(Math.max(yLo, Math.min(yHi, mx))).toFixed(1); pen = true;
+    }
+    if(m.area && firstX != null) svg.appendChild(sv("path",{ d:path.replace(/M/g, "L").replace(/^L/, "M") + "L" + lastX.toFixed(1) + " " + (padT + ph) + "L" + firstX.toFixed(1) + " " + (padT + ph) + "Z", fill:m.color, "fill-opacity":"0.14", stroke:"none" }));
+    if(m.key === "hr") svg.appendChild(sv("line",{ x1:padL, x2:W - padR, y1:Y(st.avg), y2:Y(st.avg), stroke:"#8A5A00", "stroke-width":"1", "stroke-dasharray":"4 4" }));
+    svg.appendChild(sv("path",{ d:path, fill:"none", stroke:m.color, "stroke-width":"1.6", "stroke-linejoin":"round" }));
+    cur = sv("line",{ y1:padT, y2:padT + ph, stroke:"#0F1B2D", "stroke-width":"1" }); dot = sv("circle",{ r:"4.5", fill:"#0F1B2D", stroke:"#FFFFFF", "stroke-width":"1.5" });
+    svg.appendChild(cur); svg.appendChild(dot);
+    function fromPointer(ev){
+      var r = svg.getBoundingClientRect(), f = ((ev.clientX - r.left) / r.width * W - padL) / pw; f = Math.max(0, Math.min(1, ar ? 1 - f : f));
+      var target = t0 + f * span, a = 0, b = n - 1; while(b - a > 1){ var mid = (a + b) >> 1; if(T[mid] < target) a = mid; else b = mid; }
+      show(Math.abs(T[a] - target) <= Math.abs(T[b] - target) ? a : b);
+    }
+    var down = false;
+    svg.addEventListener("pointerdown", function(ev){ down = true; try{ svg.setPointerCapture(ev.pointerId); }catch(e){} fromPointer(ev); });
+    svg.addEventListener("pointermove", function(ev){ if(down || ev.pointerType === "mouse") fromPointer(ev); });
+    svg.addEventListener("pointerup", function(){ down = false; }); svg.addEventListener("pointercancel", function(){ down = false; });
+    holder.appendChild(svg);
+    Array.prototype.forEach.call(tabs.children, function(b){ var on = b.getAttribute("data-k") === m.key; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    show(at);
+  }
+  M.forEach(function(m){ var b = el("button",{type:"button", cls:"hrtab", "data-k":m.key},[el("span",{cls:"hrsw", style:"background:" + m.color, "aria-hidden":"true"}), m.name]); b.addEventListener("click", function(ev){ ev.stopPropagation(); draw(m); }); tabs.appendChild(b); });
+  var bits = [], l20 = last20Of(d);
+  if(d.hr){ var hs = stats({ a:d.hr }); bits.push(L("Heart rate: average ", "النبض: المتوسط ") + arD(Math.round(hs.avg)) + sep() + L("highest ", "الأعلى ") + arD(Math.round(hs.hi)) + (l20 ? sep() + L("average of the last 20 minutes ", "متوسط آخر 20 دقيقة ") + arD(l20) : "")); }
+  if(d.w){ var ws = stats({ a:d.w }); bits.push(L("Power: average ", "القدرة: المتوسط ") + arD(Math.round(ws.avg)) + L(" watts", " واط")); }
+  if(d.alt){ var up = 0, al = smooth(d.alt, 15), prev = null; for(var z = 0; z < n; z += 5){ if(al[z] == null) continue; if(prev != null && al[z] > prev) up += al[z] - prev; prev = al[z]; } if(up >= 5) bits.push(L("Climbing: about ", "الصعود: نحو ") + arD(Math.round(up)) + L(" m", " م")); }
+  sumP.textContent = bits.join(". ") + (bits.length ? "." : "");
+  box.appendChild(sumP); if(M.length > 1) box.appendChild(tabs); box.appendChild(read); box.appendChild(holder); box.appendChild(slider);
+  box.appendChild(el("p",{cls:"note", text:L("Drag across the chart or move the slider to read every value at any moment." + (d.hr ? " On the heart rate line, the dashed line is the average." : ""), "اسحب على الرسم أو حرك المؤشر لقراءة كل القيم في أي لحظة." + (d.hr ? " في خط النبض، الخط المتقطع هو المتوسط." : ""))}));
+  slider.addEventListener("input", function(){ show(Number(slider.value)); });
+  draw(M[0]);
+  var tb = testControl(d, sport, wid, l20); if(tb) box.appendChild(tb);
+}
+/* A workout as the fitness test (18 December 2026, Dr. Saqer's decision): the threshold heart rate is the average of the last 20
+   minutes of an all out effort (Friel; inside a race the effort lasts about an hour). The member confirms it was all out. A run
+   saves as run_test, with the threshold pace as the average pace for an effort up to 40 minutes and Riegel's formula to one hour
+   for a longer one, written as the distance covered in 30 minutes, which is the form the insights function reads. A ride saves as
+   bike_hr_test. data.source says where it came from. */
+function testFromWorkout(d, sport, wid, l20, source){
+  var k = sportKey(sport), T = d.t, n = T.length, secs = T[n - 1] - T[0], dist = d.d ? d.d[n - 1] : 0;
+  if(k === "bike") return { kind:"bike_hr_test", data:{ hr_last20:l20, source:source, workout_id:wid } };
+  if(k !== "run" || !dist || dist < 3000) return null;
+  var tp = secs <= 2400 ? secs / (dist / 1000) : 3600 / ((dist * Math.pow(3600 / secs, 1 / 1.06)) / 1000);
+  if(!(tp > 150 && tp < 720)) return null;
+  return { kind:"run_test", data:{ hr_last20:l20, distance_m:Math.round(1800 / tp * 1000), source:source, workout_id:wid, race_distance_m:Math.round(dist), race_time_s:Math.round(secs) }, tp:tp };
+}
+function testControl(d, sport, wid, l20){
+  if(!sb || !STATE.user || !wid || !l20 || (d._day && d._day < addDays(todayStr(), -42))) return null; // the same six weeks as the test form
+  var res = testFromWorkout(d, sport, wid, l20, "workout"); if(!res) return null;
+  var box = el("div",{cls:"wrem"}), ask = el("button",{type:"button", cls:"linkbtn", text:L("Use this workout as my fitness test", "استخدم هذا التمرين كاختبار لياقة")});
+  ask.addEventListener("click", function(ev){
+    ev.stopPropagation(); box.innerHTML = "";
+    box.appendChild(el("p",{cls:"note", text:L("Use it only if this was an all out effort: 30 minutes or more on your own as hard as you could hold, or a race of about an hour. Your threshold heart rate becomes " + l20 + ", the average of the last 20 minutes" + (res.tp ? ", and your threshold pace " + clock(res.tp) + " per km" : "") + ". Your zones update within the hour, and you can delete the result under Fitness tests.", "استخدمه فقط إذا كان مجهودا بأقصى ما تستطيع: 30 دقيقة أو أكثر وحدك بأقصى جهد تتحمله، أو سباقا مدته نحو ساعة. تصبح عتبة نبضك " + arD(l20) + "، وهي متوسط آخر 20 دقيقة" + (res.tp ? "، وعتبة وتيرتك " + arD(clock(res.tp)) + " لكل كم" : "") + ". تتحدث مناطقك خلال ساعة، ويمكنك حذف النتيجة من اختبارات اللياقة.")}));
+    var yes = el("button",{type:"button", cls:"btn ghost small", text:L("Yes, it was all out", "نعم، كان بأقصى جهد")}), no = el("button",{type:"button", cls:"btn ghost small", text:L("No", "لا")}), msg = el("p",{cls:"note", role:"status"});
+    box.appendChild(el("div",{cls:"wremb"},[yes, no])); box.appendChild(msg);
+    no.addEventListener("click", function(e){ e.stopPropagation(); box.innerHTML = ""; box.appendChild(ask); });
+    yes.addEventListener("click", async function(e){
+      e.stopPropagation(); yes.disabled = no.disabled = true;
+      var r = await sb.from("fitness_results").insert({ user_id:STATE.user.id, day:d._day || todayStr(), kind:res.kind, data:res.data });
+      if(r.error){ yes.disabled = no.disabled = false; msg.textContent = t("eNet"); return; }
+      box.innerHTML = ""; box.appendChild(el("p",{cls:"note", role:"status", text:L("Saved. Your zones update within the hour.", "تم الحفظ. تتحدث مناطقك خلال ساعة.")}));
+    });
+  });
+  box.appendChild(ask); return box;
+}
+/* The race standard (18 December 2026, Dr. Saqer's decision "keep this way as a standard for all"): when a member entered a race
+   on a day of the last 14 days and the watch sent a run of 50 to 90 minutes from that day, the threshold comes from that run
+   without the member entering anything, and one message says where it came from. Friel: an effort inside a race gives a threshold
+   heart rate when it lasts about an hour. It runs once a visit, never replaces a result saved on or after the race day, and
+   localStorage am-race-test-<day> keeps it from saving the same race twice on one device. */
+var RACE_AUTO = false;
+async function autoRaceTest(){
+  if(RACE_AUTO || !sb || !STATE.user) return; RACE_AUTO = true;
+  try{
+    var today = todayStr(), day = null;
+    for(var i = 0; i <= 14 && !day; i++){ var dd = addDays(today, -i); if(raceOn(dd)) day = dd; }
+    if(!day) return;
+    var key = "am-race-test-" + day; try{ if(localStorage.getItem(key)) return; }catch(e){}
+    var have = await sb.from("fitness_results").select("id").eq("user_id", STATE.user.id).gte("day", day).in("kind", ["run_test", "race"]).limit(1);
+    if(have.error) return;
+    if((have.data || []).length){ try{ localStorage.setItem(key, "1"); }catch(e){} return; }
+    var wk = (await sb.from("workouts").select("id,started_at,sport,duration_s,duplicate_of").eq("user_id", STATE.user.id).eq("sport", "run").gte("started_at", addDays(day, -1) + "T12:00:00Z").lte("started_at", addDays(day, 1) + "T12:00:00Z")).data || [];
+    wk = wk.filter(function(w){ return !w.duplicate_of && bahrainDay(w.started_at) === day && w.duration_s >= 3000 && w.duration_s <= 5400; }).sort(function(a, b){ return b.duration_s - a.duration_s; });
+    if(!wk.length) return;
+    var d = await loadHr(wk[0].id); if(d.none) return;
+    var l20 = last20Of(d), res = l20 ? testFromWorkout(d, "run", wk[0].id, l20, "race") : null; if(!res) return;
+    var r = await sb.from("fitness_results").insert({ user_id:STATE.user.id, day:day, kind:res.kind, data:res.data });
+    if(r.error) return;
+    try{ localStorage.setItem(key, "1"); }catch(e){}
+    banner(L("Your training zones now come from your race on " + shortDate(day) + ": threshold heart rate " + l20 + ", the average of its last 20 minutes. Your zones update within the hour. You can delete this under Fitness tests in Training settings.", "مناطق تدريبك مأخوذة الآن من سباقك بتاريخ " + shortDate(day) + ": عتبة النبض " + arD(l20) + "، وهي متوسط آخر 20 دقيقة منه. تتحدث مناطقك خلال ساعة. يمكنك حذف النتيجة من اختبارات اللياقة في إعدادات التدريب."));
+  }catch(e){}
+}
+async function hrInto(box, id, sport, day){
   if(box.getAttribute("data-done")) return; box.setAttribute("data-done", "1");
   box.appendChild(el("p",{cls:"note", text:L("Loading the heart rate record.", "جار تحميل سجل النبض.")}));
   var d = await loadHr(id);
@@ -1846,7 +1935,8 @@ async function hrInto(box, id){
     box.appendChild(el("p",{cls:"note", text: d.none === "no_heart_rate" || d.none === "no_record" ? L("This workout has no heart rate record.", "لا يوجد سجل نبض لهذا التمرين.") : d.none === "not_connected" ? L("The heart rate chart needs your Intervals.icu connection. Connect it on the Check-in and watch page.", "رسم النبض يحتاج إلى اتصال Intervals.icu. فعّل الاتصال من صفحة التسجيل اليومي والساعة.") : L("The heart rate record could not be loaded just now. Close this workout and open it again to retry.", "تعذر تحميل سجل النبض الآن. أغلق هذا التمرين وافتحه مجددا للمحاولة.")}));
     return;
   }
-  drawHrChart(box, d);
+  d._day = day || todayStr();
+  drawHrChart(box, d, sport, id);
 }
 function drawBests(wk){
   var box = $("pgBests"); if(!box) return;
@@ -1971,7 +2061,7 @@ async function drawProgressData(){
     {
       var hrBox = el("div",{cls:"hrbox"}); var dl = el("li",{cls:"wnote wdet", hidden:"hidden"},[det ? el("span",{text:det}) : null, hrBox, removeControl(rawWk.filter(function(x){ return x.sport === w.sport && Math.abs(Date.parse(x.started_at) - Date.parse(w.started_at)) < 600000; }).map(function(x){ return x.id; }), function(){ drawProgressData(); })]);
       row.setAttribute("role", "button"); row.setAttribute("tabindex", "0"); row.setAttribute("aria-expanded", "false"); row.setAttribute("title", t("wdMore")); row.style.cursor = "pointer";
-      var tog = (function(r, d, hb, wid){ return function(ev){ if(ev.type === "keydown" && ev.key !== "Enter" && ev.key !== " ") return; if(ev.type === "keydown") ev.preventDefault(); d.hidden = !d.hidden; r.setAttribute("aria-expanded", d.hidden ? "false" : "true"); if(!d.hidden && sb) hrInto(hb, wid); }; })(row, dl, hrBox, w.id);
+      var sp = w.sport, dy = bahrainDay(w.started_at); var tog = (function(r, d, hb, wid){ return function(ev){ if(ev.type === "keydown" && ev.key !== "Enter" && ev.key !== " ") return; if(ev.type === "keydown") ev.preventDefault(); d.hidden = !d.hidden; r.setAttribute("aria-expanded", d.hidden ? "false" : "true"); if(!d.hidden && sb) hrInto(hb, wid, sp, dy); }; })(row, dl, hrBox, w.id);
       row.addEventListener("click", tog); row.addEventListener("keydown", tog);
       rl.appendChild(dl);
     }
@@ -3361,7 +3451,8 @@ async function drawFitness(){
   rs.forEach(function(r){
     var del = el("button",{cls:"btn ghost small", type:"button", text:L("Delete", "حذف")});
     del.addEventListener("click", async function(){ if(!confirm(L("Delete this result?", "هل تريد حذف هذه النتيجة؟"))) return; await sb.from("fitness_results").delete().eq("id", r.id); drawFitness(); });
-    list.appendChild(el("li",{},[el("span",{text:r.day + sep() + (names[r.kind] || r.kind)}), del]));
+    var src = r.data && r.data.source === "race" ? L("from your race", "من سباقك") : r.data && r.data.source === "workout" ? L("from a workout", "من تمرين") : "";
+    list.appendChild(el("li",{},[el("span",{text:r.day + sep() + (names[r.kind] || r.kind) + (src ? sep() + src : "")}), del]));
   });
 }
 $("fitForm").addEventListener("submit", async function(e){
