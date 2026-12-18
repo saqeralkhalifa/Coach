@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261218j", // must match /version.json; a different published build shows the reload prompt
+  build: "20261218k", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -1812,7 +1812,7 @@ async function loadHr(id){
   if(!out.none) HRDATA[id] = out;
   return out;
 }
-/* The chart of one workout (build 20261218j): heart rate, pace or speed, power and elevation, each only when the workout has it.
+/* The chart of one workout (build 20261218k): heart rate, pace or speed, power and elevation, each only when the workout has it.
    One line shows at a time, chosen with the buttons above the chart, and the line of numbers reads every value at the chosen moment. */
 function last20Of(d){
   var T = d.t, H = d.hr; if(!H) return null; var n = H.length, t1 = T[n - 1]; if(t1 - T[0] < 1800) return null;
@@ -1935,7 +1935,7 @@ function drawHrChart(box, d, sport, wid){
         routeDot._pts = pts;
         box.appendChild(el("p",{cls:"hrsum rth", text:L("Route. Green is the start, the ring is the finish, and the dot follows the chart.", "المسار. الأخضر هو البداية، والحلقة هي النهاية، والنقطة تتبع الرسم.")}));
         box.appendChild(rs);
-        /* The street map (build 20261218j) is the member's own choice: the tiles come from OpenStreetMap, whose servers then see
+        /* The street map (build 20261218k) is the member's own choice: the tiles come from OpenStreetMap, whose servers then see
            the area of this route, so nothing is asked of them until the member turns the map on. The choice is remembered on this
            device (localStorage am-map). Tiles are placed by hand, with no map library, at the zoom nearest the route's scale. */
         var mapOn = false, mapLine = el("p",{cls:"note maprow"}), mapBtn = el("button",{type:"button", cls:"linkbtn"}), credit = el("span",{cls:"mapcredit"});
@@ -2002,6 +2002,7 @@ function testControl(d, sport, wid, l20){
       e.stopPropagation(); yes.disabled = no.disabled = true;
       var r = await sb.from("fitness_results").insert({ user_id:STATE.user.id, day:d._day || todayStr(), kind:res.kind, data:res.data });
       if(r.error){ yes.disabled = no.disabled = false; msg.textContent = t("eNet"); return; }
+      if(res.kind === "run_test" && res.data.race_distance_m >= 3000 && res.data.race_distance_m < 42000) await sb.from("fitness_results").insert({ user_id:STATE.user.id, day:d._day || todayStr(), kind:"race", data:{ distance_m:res.data.race_distance_m, time_s:res.data.race_time_s, source:"workout", workout_id:wid } });
       FITUSED = null; usedLine();
     });
   });
@@ -3020,11 +3021,13 @@ async function drawPrediction(){
   if(!pr) return;
   // The card names the race it is about and gives the range in hours and minutes (18 December 2026: the bare range with seconds
   // read as a puzzle, and seconds claim a precision the estimate does not have).
-  var prRace = (STATE.profile && STATE.profile.race_name) ? shortRace(STATE.profile.race_name) : distName(pr.race_distance), prLab = el("p",{cls:"micro"});
-  isoText(prLab, L("Estimated finish time for \u2068" + prRace + "\u2069", "الزمن المتوقع لإنهاء \u2068" + prRace + "\u2069")); c.appendChild(prLab);
+  // The heading says what the number is (a finish time estimate), for which distance and for which race, in the size of a heading,
+  // after Dr. Saqer found a bare range with a small label above it unreadable (18 December 2026).
+  var prRace = (STATE.profile && STATE.profile.race_name) ? shortRace(STATE.profile.race_name) : "", prDist = distName(pr.race_distance), prLab = el("h3",{cls:"predh"});
+  isoText(prLab, L(prDist + " finish time estimate" + (prRace ? ": \u2068" + prRace + "\u2069" : ""), "تقدير زمن إنهاء " + prDist + (prRace ? ": \u2068" + prRace + "\u2069" : ""))); c.appendChild(prLab);
   if(pr.mid_s){
     // Arabic shows the range in Arabic words with Arabic-Indic digits; each time is isolated so it keeps its order (final audit, 10 December 2026).
-    c.appendChild(el("h3",{text:hm(Math.round(pr.low_s / 60)) + L(" to ", " إلى ") + hm(Math.round(pr.high_s / 60))}));
+    c.appendChild(el("p",{cls:"predv", text:hm(Math.round(pr.low_s / 60)) + L(" to ", " إلى ") + hm(Math.round(pr.high_s / 60))}));
     c.appendChild(el("p",{text:L("This is where your latest race or test result and your recent running point, not a target. It assumes a cool, flat road course, so a result from a trail, sand or hot race makes it slower than you are on the road. It updates when you add a newer result.", "هذا ما تشير إليه آخر نتيجة سباق أو اختبار لك وجريك الأخير، وليس هدفا. يفترض مسارا مستويا معبدا وجوا معتدلا، لذلك تجعله نتيجة من سباق على مسار ترابي أو رملي أو في الحر أبطأ من مستواك على الطريق. يتحدث عند إضافة نتيجة أحدث.")}));
     if(pr.heat_low_s) c.appendChild(el("p",{text:L("With the race-day forecast (WBGT about " + pr.heat_wbgt + " degrees): " + mmss(pr.heat_low_s) + " to " + mmss(pr.heat_high_s) + ".", "مع توقعات طقس يوم السباق (مؤشر الحرارة الرطبة حوالي " + pr.heat_wbgt + " درجة): من " + mmss(pr.heat_low_s) + " إلى " + mmss(pr.heat_high_s) + ".")}));
     var h = (pr.history || []).slice(-8);
