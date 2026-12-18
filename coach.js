@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261217x", // must match /version.json; a different published build shows the reload prompt
+  build: "20261218a", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -444,6 +444,11 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+  {"id":"2026-12-18-remove","date":"2026-12-18",
+   "title_en":"You can remove a workout that should not count",
+   "title_ar":"يمكنك حذف تمرين لا ينبغي احتسابه",
+   "en":["Open a workout under Recent workouts on Progress, or a workout from your watch on My week, and choose Remove this workout.","A removed workout leaves your week, your charts and what your coach reads, and a later sync from your watch does not bring it back.","Removal cannot be undone, so the page asks you to confirm first."],
+   "ar":["افتح تمرينا في آخر التمارين بصفحة التقدم، أو تمرينا من ساعتك في صفحة أسبوعي، واختر حذف هذا التمرين.","التمرين المحذوف يختفي من أسبوعك ومن الرسوم ومما يقرؤه مدربك، ولا تعيده مزامنة لاحقة من ساعتك.","لا يمكن التراجع عن الحذف، لذلك تطلب الصفحة تأكيدك أولا."]},
   {"id":"2026-12-17-settings","date":"2026-12-17",
    "title_en":"Profile is now about you, and Training settings holds your plan answers",
    "title_ar":"صفحة الملف صارت عنك، وإعدادات التدريب تضم إجابات خطتك",
@@ -1293,7 +1298,7 @@ function drawWeek(sessions, meta, view){
     });
     // A workout from the watch that matches no planned session of that day (an extra run on a rest day, say) is still shown.
     extra.forEach(function(w, xn){
-      var lineX = el("div",{cls:"wline"});
+      var lineX = el("summary",{cls:"wline"});
       lineX.appendChild(sportDot(w.sport));
       lineX.appendChild(noRestRow && xn === 0 ? dayLabel(day) : el("span",{cls:"wdn"}));
       var dist = w.km >= 0.1 ? (LANG === "ar" ? arD(w.km.toFixed(1)).replace(".", "٫") + " كم" : w.km.toFixed(1) + " km") : "";
@@ -1301,7 +1306,9 @@ function drawWeek(sessions, meta, view){
       var stX = el("span",{cls:"wst done"}); stX.innerHTML = TICK; stX.appendChild(el("span",{text:L("Done", "تم")}));
       var wiX = el("span",{cls:"wwatch", role:"img", "aria-label":L("from your watch", "من ساعتك"), title:L("From your watch, not in the plan", "من ساعتك، خارج الخطة")}); wiX.innerHTML = WATCH; stX.appendChild(wiX);
       lineX.appendChild(stX);
-      dayBox.appendChild(el("div",{cls:"wrow extra"},[lineX]));
+      var rowX = el("details",{cls:"wrow extra"}); rowX.appendChild(lineX);
+      rowX.appendChild(el("div",{cls:"wbody"},[el("p",{cls:"note", text:L("From your watch, not in the plan. Pace and heart rate are under Recent workouts on Progress.", "من ساعتك، خارج الخطة. الوتيرة والنبض في آخر التمارين بصفحة التقدم.")}), removeControl(w.ids || [w.id], function(){ renderWeek(); })]));
+      dayBox.appendChild(rowX);
     });
     grid.appendChild(dayBox);
     // The cell of this day in the strip: a filled dot for training done, a ring for training still to come, the word Race on a race day.
@@ -1458,8 +1465,8 @@ async function renderWeek(){
     wk.forEach(function(w){
       var t0 = Date.parse(w.started_at), d0 = bahrainDay(w.started_at);
       // The same workout recorded by two devices (an Apple Watch and a Garmin band, say) counts once.
-      if(wks.some(function(x){ return x.sport === w.sport && Math.abs(x.t - t0) < 600000; })) return;
-      wks.push({ id:w.id, sport:w.sport, day:d0, t:t0, minutes:Math.round((w.duration_s || 0) / 60), km:w.distance_m ? Number(w.distance_m) / 1000 : 0 });
+      var twin = wks.filter(function(x){ return x.sport === w.sport && Math.abs(x.t - t0) < 600000; })[0]; if(twin){ twin.ids.push(w.id); return; }
+      wks.push({ id:w.id, ids:[w.id], sport:w.sport, day:d0, t:t0, minutes:Math.round((w.duration_s || 0) / 60), km:w.distance_m ? Number(w.distance_m) / 1000 : 0 });
     });
     var notes = {};
     var todays = wks.filter(function(w){ return w.day === today; });
@@ -1732,6 +1739,26 @@ function workoutDetail(w){
   if(z[0] + z[1] + z[2] > 0) parts.push([t("znLow") + " " + hm(z[0]), t("znMod") + " " + hm(z[1]), t("znHigh") + " " + hm(z[2])].join(sep()));
   return parts.filter(Boolean).join(sep());
 }
+/* Remove a workout (18 December 2026): a recording started by mistake can be taken out. The database function workout_remove deletes
+   the athlete's own row and remembers its source id, so the next sync does not bring it back. Two taps, and it cannot be undone. */
+function removeControl(ids, after){
+  var box = el("div",{cls:"wrem"}), ask = el("button",{type:"button", cls:"linkbtn", text:L("Remove this workout", "حذف هذا التمرين")});
+  ask.addEventListener("click", function(ev){
+    ev.stopPropagation(); box.innerHTML = "";
+    box.appendChild(el("p",{cls:"note", text:L("Remove this workout? It leaves your week, your charts and what your coach reads, and it will not come back from your watch. This cannot be undone.", "هل تريد حذف هذا التمرين؟ سيختفي من أسبوعك ومن الرسوم ومما يقرؤه مدربك، ولن يعود من ساعتك. لا يمكن التراجع عن الحذف.")}));
+    var yes = el("button",{type:"button", cls:"btn ghost small", text:L("Yes, remove it", "نعم، احذفه")}), no = el("button",{type:"button", cls:"btn ghost small", text:L("Keep it", "أبقه")}), msg = el("p",{cls:"note", role:"status"});
+    box.appendChild(el("div",{cls:"wremb"},[yes, no])); box.appendChild(msg);
+    no.addEventListener("click", function(e){ e.stopPropagation(); box.innerHTML = ""; box.appendChild(ask); });
+    yes.addEventListener("click", async function(e){
+      e.stopPropagation(); yes.disabled = no.disabled = true;
+      var r = null, bad = false;
+      for(var i = 0; i < ids.length; i++){ try{ r = await sb.rpc("workout_remove", { p_id:ids[i] }); }catch(x){ r = { error:x }; } if(!r || r.error || r.data !== true) bad = true; }
+      if(bad){ yes.disabled = no.disabled = false; msg.textContent = L("The workout could not be removed. Please try again.", "تعذر حذف التمرين. حاول مرة أخرى."); return; }
+      if(after) after();
+    });
+  });
+  box.appendChild(ask); return box;
+}
 function drawBests(wk){
   var box = $("pgBests"); if(!box) return;
   var rows = [["run", "bestRun"], ["bike", "bestBike"], ["swim", "bestSwim"]].map(function(k){
@@ -1841,6 +1868,7 @@ async function drawProgressData(){
   var plannedBy = {}; weeks.forEach(function(w){ plannedBy[w.week_start] = w.minutes; });
   await drawWatchCharts(plannedBy);
   var wk = (await sb.from("workouts").select("id,started_at,sport,duration_s,distance_m,device_name,avg_hr,minutes_z1,minutes_z2,minutes_z3,duplicate_of,dup_reviewed_at").eq("user_id", STATE.user.id).order("started_at",{ascending:false}).limit(24)).data || [];
+  var rawWk = wk.slice(); // the same effort from a second device is removed together with the one listed
   wk = onceEach(wk).reverse().slice(0, 8); // one effort recorded by two devices is listed once
   var notes = wk.length ? ((await sb.from("workout_notes").select("workout_id,text_en,text_ar").in("workout_id", wk.map(function(x){ return x.id; }))).data || []) : [];
   var rl = $("recentList"); rl.innerHTML = ""; $("recent").hidden = !wk.length;
@@ -1851,8 +1879,8 @@ async function drawProgressData(){
     var det = workoutDetail(w), row = el("li",{},[el("span",{},[sportDot(w.sport), document.createTextNode(" " + left)]), el("span",{cls:"attrib", dir:"ltr", text:right})]);
     rl.appendChild(row);
     // Tapping a workout opens its pace or speed, average heart rate and time at each intensity (17 December 2026).
-    if(det){
-      var dl = el("li",{cls:"wnote wdet", hidden:"hidden"},[el("span",{text:det})]);
+    {
+      var dl = el("li",{cls:"wnote wdet", hidden:"hidden"},[det ? el("span",{text:det}) : null, removeControl(rawWk.filter(function(x){ return x.sport === w.sport && Math.abs(Date.parse(x.started_at) - Date.parse(w.started_at)) < 600000; }).map(function(x){ return x.id; }), function(){ drawProgressData(); })]);
       row.setAttribute("role", "button"); row.setAttribute("tabindex", "0"); row.setAttribute("aria-expanded", "false"); row.setAttribute("title", t("wdMore")); row.style.cursor = "pointer";
       var tog = (function(r, d){ return function(ev){ if(ev.type === "keydown" && ev.key !== "Enter" && ev.key !== " ") return; if(ev.type === "keydown") ev.preventDefault(); d.hidden = !d.hidden; r.setAttribute("aria-expanded", d.hidden ? "false" : "true"); }; })(row, dl);
       row.addEventListener("click", tog); row.addEventListener("keydown", tog);

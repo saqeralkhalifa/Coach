@@ -678,7 +678,9 @@ html[lang="ar"] .wn-plan li,html[lang="ar"] .wn-entry li,html[lang="ar"] .wn-ent
 .wrow{margin:0;}
 .wline{display:grid;grid-template-columns:12px 44px minmax(0,1fr) auto 14px;align-items:center;gap:0 10px;min-height:48px;padding:6px 0;list-style:none;cursor:pointer;color:var(--ink);font-size:15px;}
 html[lang="ar"] .wline{grid-template-columns:12px 56px minmax(0,1fr) auto 14px;gap:0 8px;}
-.wrow.extra .wline{cursor:default;}
+.wrow.extra .wline{cursor:pointer;}
+.wrem{margin-top:10px;}.wrem .wremb{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 0;}
+#recentList li.wdet .wrem{margin-top:8px;}
 .wrow.rest.race .wline{color:var(--ink);font-weight:500;}
 .wrow.rest .wline{cursor:default;grid-template-columns:12px 44px minmax(0,1fr);color:var(--muted);}
 html[lang="ar"] .wrow.rest .wline{grid-template-columns:12px 56px minmax(0,1fr);gap:0 8px;}
@@ -2060,6 +2062,6 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261217x"></script>
+<script src="coach.js?v=20261218a"></script>
 </body>
 </html>
