@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261218m", // must match /version.json; a different published build shows the reload prompt
+  build: "20261218n", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -452,6 +452,11 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+  {"id":"2026-12-18-history","date":"2026-12-18",
+   "title_en":"Bring in one to two years of your training history",
+   "title_ar":"أحضر سنة إلى سنتين من سجل تدريبك",
+   "en":["You can bring your older workouts in from the Check-in and watch page, so your coach knows your past races and best efforts.","The guide lists the four steps for bringing old Garmin data in through Intervals.icu."],
+   "ar":["يمكنك إحضار تمارينك الأقدم من صفحة التسجيل اليومي والساعة ليعرف مدربك سباقاتك السابقة وأفضل نتائجك.","يسرد الدليل الخطوات الأربع لإحضار بيانات Garmin القديمة عبر Intervals.icu."]},
   {"id":"2026-12-18-heart","date":"2026-12-18",
    "title_en":"Heart rate, pace, power, elevation and the route of every workout",
    "title_ar":"النبض والوتيرة والقدرة والارتفاع ومسار كل تمرين",
@@ -2725,7 +2730,7 @@ async function renderConnect(){
   var hs = $("g-history");
   if(!hs && rs && rs.parentNode){
     hs = el("div",{id:"g-history", cls:"gresend"}); var hb = el("button",{type:"button", cls:"btn ghost small", text:L("Bring in my training history", "أحضر سجل تدريبي السابق")}), hm2 = el("p",{cls:"note", role:"status"});
-    var hn = el("p",{cls:"note", text:L("This reads up to three years of your workouts from Intervals.icu, so your coach knows your past races and best efforts. If Intervals.icu shows less than you have on Garmin, open Settings in Intervals.icu, find the Garmin box and choose to download your old data there first. Arabian Method never asks for your Garmin password.", "يقرأ هذا ما يصل إلى ثلاث سنوات من تمارينك في Intervals.icu ليعرف مدربك سباقاتك السابقة وأفضل نتائجك. إذا كان ما يظهر في Intervals.icu أقل مما لديك في Garmin فافتح الإعدادات في Intervals.icu واختر من مربع Garmin تنزيل بياناتك القديمة أولا. المنهج العربي لا يطلب كلمة مرور Garmin أبدا.")});
+    var hn = el("p",{cls:"note"}); hn.appendChild(document.createTextNode(L("Bring one to two years of your training in, so your coach knows your past races and best efforts. First bring your old Garmin data into Intervals.icu, then press this button. Arabian Method never asks for your Garmin password. ", "أحضر سنة إلى سنتين من تدريبك ليعرف مدربك سباقاتك السابقة وأفضل نتائجك. أحضر بيانات Garmin القديمة إلى Intervals.icu أولا ثم اضغط هذا الزر. المنهج العربي لا يطلب كلمة مرور Garmin أبدا. "))); hn.appendChild(el("a",{href:"/guide.html?lang=" + (LANG === "ar" ? "ar" : "en") + "#history", text:L("Show me the four steps", "أرني الخطوات الأربع")}));
     hb.addEventListener("click", async function(){
       hb.disabled = true; hm2.textContent = L("Reading your history. This can take a minute.", "جار قراءة سجلك. قد يستغرق ذلك دقيقة."); var j = null;
       try{ var r = await callFn("history-import", { years: 3 }); if(r && r.ok) j = await r.json(); }catch(e){}
