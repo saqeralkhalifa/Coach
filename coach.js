@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261218n", // must match /version.json; a different published build shows the reload prompt
+  build: "20261218o", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -452,6 +452,11 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+  {"id":"2026-12-18-estimate","date":"2026-12-18",
+   "title_en":"A marathon estimate from your own marathons",
+   "title_ar":"تقدير الماراثون من ماراثوناتك أنت",
+   "en":["If you ran a marathon in the last 12 months, your estimate now starts from it, adjusted for the weather that day and for your fitness since.","Your threshold is now worked out from your recorded runs by one published method, once a week."],
+   "ar":["إذا خضت ماراثونا خلال آخر 12 شهرا فإن تقديرك ينطلق منه الآن، بعد تعديله بحسب طقس ذلك اليوم ولياقتك منذ ذلك الحين.","تُحسب عتبتك الآن من تمارينك المسجلة بطريقة منشورة واحدة، مرة كل أسبوع."]},
   {"id":"2026-12-18-history","date":"2026-12-18",
    "title_en":"Bring in one to two years of your training history",
    "title_ar":"أحضر سنة إلى سنتين من سجل تدريبك",
@@ -3059,12 +3064,41 @@ function zoneHint(sport, zone){
   if(sport === "swim" && z.swim && z.swim.pace) out.push(paceTxt(z.swim.pace[i]) + L(" per 100 m", " لكل 100 م"));
   return out.length ? " (" + out.join(sep()) + ")" : "";
 }
+// The runner's own marathon as the base of a marathon estimate (18 December 2026, AI Coach doc
+// claude/Arabian_Method_Threshold_Algorithm_AM-CS1.md, part "Marathon estimate"). The same rule is written for insights in
+// fn-applied/insights-v14.ts (ownMarathon); keep the two the same. Marathons are fitness_results rows of kind race, 42 km, saved by
+// threshold-auto with the WBGT of the day and the critical speed of the 16 weeks before. Each time is brought to neutral weather
+// (Ely 2007 slope per degree above 15 degrees WBGT, the top of the best band in Mantzios 2022), the newest one is scaled by critical
+// speed then against now (held within 5 percent), and the range is half the spread of the runner's own marathons, between 2 and 5
+// percent, or 3 percent with one marathon.
+function ownHeatSlope(sec){ var a = 7800, b = 10800; return sec <= a ? 0.002 : sec >= b ? 0.006 : 0.002 + (sec - a) / (b - a) * 0.004; }
+async function ownMarathonEstimate(){
+  try{
+    var from = addDays(todayStr(), -365);
+    var rows = (await sb.from("fitness_results").select("day,kind,data").eq("user_id", STATE.user.id).in("kind", ["race", "run_test"]).gte("day", from)).data || [];
+    var ms = rows.filter(function(r){ return r.kind === "race" && r.data && Number(r.data.distance_m) >= 42000 && Number(r.data.time_s) > 7000 && !r.data.excluded; }).map(function(r){
+      var raw = Number(r.data.time_s), w = r.data.wbgt;
+      return { day:r.day, neutral: typeof w === "number" && w > 15 ? raw / (1 + ownHeatSlope(raw) * (w - 15)) : raw, cs: Number(r.data.cs_then_ms) || null };
+    }).sort(function(a, b){ return a.day < b.day ? 1 : -1; });
+    if(!ms.length) return null;
+    var base = ms[0];
+    var tests = rows.filter(function(r){ return r.kind === "run_test" && r.data && Number(r.data.critical_speed_ms) > 0; }).sort(function(a, b){ return a.day < b.day ? 1 : -1; });
+    var csNow = tests.length ? Number(tests[0].data.critical_speed_ms) : null;
+    var f = base.cs && csNow ? base.cs / csNow : 1; f = Math.max(0.95, Math.min(1.05, f));
+    var times = ms.map(function(m){ return m.neutral; });
+    var band = ms.length > 1 ? Math.max(0.02, Math.min(0.05, (Math.max.apply(null, times) - Math.min.apply(null, times)) / 2 / base.neutral)) : 0.03;
+    var mid = base.neutral * f;
+    return { low: mid * (1 - band), high: mid * (1 + band), day: base.day, n: ms.length };
+  }catch(e){ return null; }
+}
 async function drawPrediction(){
   var c = $("predCard"); c.hidden = true; c.innerHTML = "";
   if(!sb || !STATE.user) return;
   var pr = (await sb.from("predictions").select("*").eq("user_id", STATE.user.id).maybeSingle()).data;
   c.hidden = true; c.innerHTML = "";
   if(!pr) return;
+  var own = pr.race_distance === "marathon" ? await ownMarathonEstimate() : null;
+  c.hidden = true; c.innerHTML = "";
   // The card names the race it is about and gives the range in hours and minutes (18 December 2026: the bare range with seconds
   // read as a puzzle, and seconds claim a precision the estimate does not have).
   // The heading says what the number is (a finish time estimate), for which distance and for which race, in the size of a heading,
@@ -3073,11 +3107,12 @@ async function drawPrediction(){
   isoText(prLab, L(prDist + " finish time estimate" + (prRace ? ": \u2068" + prRace + "\u2069" : ""), "تقدير زمن إنهاء " + prDist + (prRace ? ": \u2068" + prRace + "\u2069" : ""))); c.appendChild(prLab);
   if(pr.mid_s){
     // Arabic shows the range in Arabic words with Arabic-Indic digits; each time is isolated so it keeps its order (final audit, 10 December 2026).
-    c.appendChild(el("p",{cls:"predv", text:hm(Math.round(pr.low_s / 60)) + L(" to ", " إلى ") + hm(Math.round(pr.high_s / 60))}));
-    c.appendChild(el("p",{text:L("This is where your latest race or test result and your recent running point, not a target. It assumes a cool, flat road course, so a result from a trail, sand or hot race makes it slower than you are on the road. It updates when you add a newer result.", "هذا ما تشير إليه آخر نتيجة سباق أو اختبار لك وجريك الأخير، وليس هدفا. يفترض مسارا مستويا معبدا وجوا معتدلا، لذلك تجعله نتيجة من سباق على مسار ترابي أو رملي أو في الحر أبطأ من مستواك على الطريق. يتحدث عند إضافة نتيجة أحدث.")}));
-    if(pr.heat_low_s) c.appendChild(el("p",{text:L("With the race-day forecast (WBGT about " + pr.heat_wbgt + " degrees): " + mmss(pr.heat_low_s) + " to " + mmss(pr.heat_high_s) + ".", "مع توقعات طقس يوم السباق (مؤشر الحرارة الرطبة حوالي " + pr.heat_wbgt + " درجة): من " + mmss(pr.heat_low_s) + " إلى " + mmss(pr.heat_high_s) + ".")}));
+    c.appendChild(el("p",{cls:"predv", text:hm(Math.round((own ? own.low : pr.low_s) / 60)) + L(" to ", " إلى ") + hm(Math.round((own ? own.high : pr.high_s) / 60))}));
+    if(own) c.appendChild(el("p",{text:L("This starts from your own marathon of " + shortDate(own.day) + ", adjusted for the weather that day and for how your critical speed has changed since. The range comes from " + (own.n > 1 ? "the spread of your own marathons" : "the one marathon on record") + ". It is an estimate for a cool, flat road course, not a target.", "ينطلق هذا التقدير من ماراثونك بتاريخ " + shortDate(own.day) + "، بعد تعديله بحسب طقس ذلك اليوم وبحسب تغير سرعتك الحرجة منذ ذلك الحين. والمدى مأخوذ من " + (own.n > 1 ? "تفاوت أزمنة ماراثوناتك" : "الماراثون الوحيد المسجل") + ". وهو تقدير لمسار مستو معبد في جو معتدل، وليس هدفا.")}));
+    else c.appendChild(el("p",{text:L("This is where your latest race or test result and your recent running point, not a target. It assumes a cool, flat road course, so a result from a trail, sand or hot race makes it slower than you are on the road. It updates when you add a newer result.", "هذا ما تشير إليه آخر نتيجة سباق أو اختبار لك وجريك الأخير، وليس هدفا. يفترض مسارا مستويا معبدا وجوا معتدلا، لذلك تجعله نتيجة من سباق على مسار ترابي أو رملي أو في الحر أبطأ من مستواك على الطريق. يتحدث عند إضافة نتيجة أحدث.")}));
+    if(pr.heat_low_s && !own) c.appendChild(el("p",{text:L("With the race-day forecast (WBGT about " + pr.heat_wbgt + " degrees): " + mmss(pr.heat_low_s) + " to " + mmss(pr.heat_high_s) + ".", "مع توقعات طقس يوم السباق (مؤشر الحرارة الرطبة حوالي " + pr.heat_wbgt + " درجة): من " + mmss(pr.heat_low_s) + " إلى " + mmss(pr.heat_high_s) + ".")}));
     var h = (pr.history || []).slice(-8);
-    if(h.length > 1) c.appendChild(LANG === "ar" ? el("p",{cls:"note", text:h.map(function(x){ return dayMonth(x.day) + " \u2066" + mmss(x.mid_s) + "\u2069"; }).join("، ")}) : el("p",{cls:"note", dir:"ltr", text:h.map(function(x){ return dayMonth(x.day) + " " + mmss(x.mid_s); }).join("   ")}));
+    if(h.length > 1 && !own) c.appendChild(LANG === "ar" ? el("p",{cls:"note", text:h.map(function(x){ return dayMonth(x.day) + " \u2066" + mmss(x.mid_s) + "\u2069"; }).join("، ")}) : el("p",{cls:"note", dir:"ltr", text:h.map(function(x){ return dayMonth(x.day) + " " + mmss(x.mid_s); }).join("   ")}));
   } else {
     var why = {triathlon:L("There is no finish time estimate for triathlon, because no tested method predicts it well. Your race plan gives targets for each discipline instead.", "لا نقدم زمنا متوقعا للترايثلون لعدم وجود طريقة مجربة تتنبأ به بدقة، وتعطيك خطة السباق أهدافا لكل رياضة بدلا من ذلك."), result:L("Add a race from the last eight weeks or a 30 minute running test in Training settings to see an estimate.", "أضف سباقا من الأسابيع الثمانية الأخيرة أو اختبار جري لمدة 30 دقيقة في إعدادات التدريب لترى التقدير."), four_weeks:L("A marathon estimate needs four weeks of training data. It will appear once that is in.", "يحتاج تقدير الماراثون إلى أربعة أسابيع من بيانات التدريب، وسيظهر عند توفرها."), ultra:L("There is no finish time estimate for ultramarathons, because no tested method predicts one well from training data. Your race plan gives effort, fuel and fluid targets instead.", "لا نقدم زمنا متوقعا لسباقات الألترا ماراثون لعدم وجود طريقة مجربة تتنبأ به بدقة من بيانات التدريب، وتعطيك خطة السباق أهدافا للجهد والوقود والسوائل بدلا من ذلك.")}[pr.missing];
     if(!why) return;

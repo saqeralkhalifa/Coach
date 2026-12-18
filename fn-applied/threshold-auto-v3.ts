@@ -1,9 +1,11 @@
-// threshold-auto v1 (algorithm AM-CS1), written 18 December 2026 from the AI Coach project at Dr. Saqer AlKhalifa's direct request.
+// threshold-auto v3 (algorithm AM-CS1), written 18 December 2026 from the AI Coach project at Dr. Saqer AlKhalifa's direct request.
 // Works out a runner's critical speed and threshold from the runs the watch recorded, and saves it as a fitness result so that
 // insights sets the zones from it. The method and the source of every figure are in the AI Coach project doc
 // claude/Arabian_Method_Threshold_Algorithm_AM-CS1.md. Change that doc and this file together.
 // Modes: service role key: every connected athlete (or ?user=<id>), oldest estimate first, inside a time budget.
 //        member token: the member's own account. ?dry=1 works everything out and saves nothing.
+//        ?marathons=1 (service role): saves each marathon of the last 12 months as a race result with the weather of its day and
+//        the critical speed of the 16 weeks before it, which insights uses for the marathon estimate.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const env = (k: string, f?: string) => { const v = Deno.env.get(k) ?? f; if (v === undefined) throw new Error(`Missing secret ${k}`); return v; };
@@ -48,11 +50,11 @@ async function weather(lat: number, lng: number, iso: string): Promise<number | 
   } catch { return null; }
 }
 
-async function analyse(db: any, uid: string, dry: boolean) {
-  const since = new Date(Date.now() - P.windowDays * 86400000).toISOString();
+async function analyse(db: any, uid: string, dry: boolean, endMs = Date.now(), csOnly = false) {
+  const since = new Date(endMs - P.windowDays * 86400000).toISOString();
   const { data: tk } = await db.from("intervals_tokens").select("access_token").eq("user_id", uid).maybeSingle();
   if (!tk?.access_token) return { user: uid, status: "not_connected" };
-  const { data: wk } = await db.from("workouts").select("id,external_id,started_at,duration_s,distance_m").eq("user_id", uid).eq("source", "intervals").eq("sport", "run").is("duplicate_of", null).gte("started_at", since).gte("duration_s", 300).order("started_at", { ascending: false }).limit(200);
+  const { data: wk } = await db.from("workouts").select("id,external_id,started_at,duration_s,distance_m").eq("user_id", uid).eq("source", "intervals").eq("sport", "run").is("duplicate_of", null).gte("started_at", since).lt("started_at", new Date(endMs).toISOString()).gte("duration_s", 300).order("started_at", { ascending: false }).limit(200);
   const runs: Run[] = (wk ?? []).filter((w: any) => Number(w.distance_m) >= 1000);
   if (runs.length < P.minRuns) return { user: uid, status: "too_few_runs", runs: runs.length, needed: P.minRuns };
   const best: Record<number, Best[]> = {}; const best30: (Best & { dist: number })[] = [];
@@ -112,6 +114,7 @@ async function analyse(db: any, uid: string, dry: boolean) {
   const out: any = { user: uid, version: P.version, runs: runs.length, read, model, cs_ms: round(cs), cs_pace_s_km: Math.round(1000 / cs), dprime_m: Math.round(dprime),
     bests: Object.fromEntries(have.map((D) => [D, { s: Math.round(pick[D].t), adj_s: Math.round(pick[D].tAdj!), day: pick[D].day, run: pick[D].run, wbgt: pick[D].wbgt ?? null }])) };
   if (!(cs > 1.5 && cs < 6.5)) return { ...out, status: "implausible" };
+  if (csOnly) return { ...out, status: "cs_only" };
   if (!t30) return { ...out, status: "no_30_minute_run" };
   const v30 = t30.distAdj / P.testSeconds;
   out.effort30 = { day: t30.day, run: t30.run, dist_m: Math.round(t30.dist), dist_adj_m: Math.round(t30.distAdj), pace_s_km: Math.round(1000 / v30), hr_last20: t30.hr ?? null, wbgt: t30.wbgt ?? null, share_of_cs: round(v30 / cs) };
@@ -121,7 +124,7 @@ async function analyse(db: any, uid: string, dry: boolean) {
   // a member's own test or race of the last six weeks stands
   const cut = new Date(Date.now() - P.ownTestDays * 86400000).toISOString().slice(0, 10);
   const { data: fr } = await db.from("fitness_results").select("id,day,kind,data").eq("user_id", uid).in("kind", ["run_test", "race"]).order("day", { ascending: false }).limit(20);
-  const own = (fr ?? []).find((r: any) => r.day >= cut && r.data?.source !== "auto");
+  const own = (fr ?? []).find((r: any) => r.day >= cut && r.data?.source !== "auto" && r.data?.source !== "auto_marathon");
   if (own) return { ...out, status: "own_result_stands", own_day: own.day };
   const last = (fr ?? []).find((r: any) => r.kind === "run_test");
   if (last?.data?.distance_m && Math.abs(Number(last.data.distance_m) - t30.distAdj) / Number(last.data.distance_m) < P.minChange) return { ...out, status: "unchanged" };
@@ -132,6 +135,31 @@ async function analyse(db: any, uid: string, dry: boolean) {
     if (error) out.status = "save_failed";
   }
   return out;
+}
+
+// Marathons of the last 12 months, saved once each as a race result (source auto_marathon) for the marathon estimate in insights.
+async function marathons(db: any, uid: string, dry: boolean) {
+  const { data: tk } = await db.from("intervals_tokens").select("access_token").eq("user_id", uid).maybeSingle();
+  if (!tk?.access_token) return { user: uid, status: "not_connected" };
+  const since = new Date(Date.now() - 365 * 86400000).toISOString();
+  const { data: wk } = await db.from("workouts").select("id,external_id,started_at,duration_s,distance_m").eq("user_id", uid).eq("source", "intervals").eq("sport", "run").is("duplicate_of", null).gte("started_at", since).gte("distance_m", 41000).lte("distance_m", 43500).order("started_at", { ascending: true });
+  const { data: fr } = await db.from("fitness_results").select("day,data").eq("user_id", uid).eq("kind", "race");
+  const found: any[] = [];
+  for (const w of wk ?? []) {
+    const day = String(w.started_at).slice(0, 10);
+    if ((fr ?? []).some((r: any) => r.day === day && Number(r.data?.distance_m) >= 42000) || found.some((f) => f.day === day)) continue;
+    let wbgt: number | null = null;
+    try {
+      const r = await fetch(`https://intervals.icu/api/v1/activity/${w.external_id}/streams.json?types=latlng`, { headers: { Authorization: `Bearer ${tk.access_token}` } });
+      if (r.ok) { const st: any[] = (await r.json().catch(() => [])) || []; const ll = st.find((x) => x.type === "latlng"); const lat = ll?.data?.find((x: any) => typeof x === "number"), lng = ll?.data2?.find((x: any) => typeof x === "number"); if (typeof lat === "number" && typeof lng === "number") wbgt = await weather(lat, lng, new Date(new Date(w.started_at).getTime() + 3600000).toISOString()); } else await r.text();
+    } catch { wbgt = null; }
+    const cs: any = await analyse(db, uid, true, new Date(w.started_at).getTime(), true);
+    const dist = Number(w.distance_m), dur = Number(w.duration_s);
+    const row = { day, time_s: dist >= 42195 ? Math.round(dur) : Math.round(dur * 42195 / dist), watch_distance_m: Math.round(dist), workout_id: w.id, wbgt, cs_then_ms: cs?.cs_ms ?? null };
+    found.push(row);
+    if (!dry) await db.from("fitness_results").insert({ user_id: uid, day, kind: "race", data: { source: "auto_marathon", algorithm: P.version, distance_m: 42195, time_s: row.time_s, watch_distance_m: row.watch_distance_m, workout_id: w.id, wbgt, cs_then_ms: row.cs_then_ms } });
+  }
+  return { user: uid, status: dry ? "would_save" : "saved", marathons: found };
 }
 
 Deno.serve(async (req: Request) => {
@@ -148,7 +176,7 @@ Deno.serve(async (req: Request) => {
       const { data: tk } = await db.from("intervals_tokens").select("user_id"); let ids: string[] = (tk ?? []).map((x: any) => x.user_id);
       if (one) ids = ids.filter((x) => x === one);
       const start = Date.now(), results: any[] = [];
-      for (const id of ids) { if (Date.now() - start > P.budgetMs) { results.push({ user: id, status: "next_run" }); continue; } try { results.push(await analyse(db, id, dry)); } catch (e) { results.push({ user: id, status: "failed", why: String((e as Error)?.message).slice(0, 80) }); } }
+      for (const id of ids) { if (Date.now() - start > P.budgetMs) { results.push({ user: id, status: "next_run" }); continue; } try { results.push(url.searchParams.get("marathons") === "1" ? await marathons(db, id, dry) : await analyse(db, id, dry)); } catch (e) { results.push({ user: id, status: "failed", why: String((e as Error)?.message).slice(0, 80) }); } }
       console.log("threshold-auto", JSON.stringify(results));
       return json({ dry, results });
     }
