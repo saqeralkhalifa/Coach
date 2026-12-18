@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261218e", // must match /version.json; a different published build shows the reload prompt
+  build: "20261218f", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -455,8 +455,8 @@ var WHATSNEW = /*WHATSNEW-START*/[
   {"id":"2026-12-18-heart","date":"2026-12-18",
    "title_en":"Heart rate, pace, power, elevation and the route of every workout",
    "title_ar":"النبض والوتيرة والقدرة والارتفاع ومسار كل تمرين",
-   "en":["Open a workout under Recent workouts on Progress, or a workout from your watch on My week, to see it from start to finish.","Choose heart rate, pace or speed, power or elevation, then drag across the chart or move the slider to read every value at any moment, while a dot follows your route.","On a race day, open the workout from your watch and choose This was my race to save your result with the time your watch recorded.","A race of about an hour now sets your training zones by itself, and any all out workout can be your fitness test from its chart."],
-   "ar":["افتح تمرينا في آخر التمارين بصفحة التقدم، أو تمرينا من ساعتك في صفحة أسبوعي، لتراه من البداية إلى النهاية.","اختر النبض أو الوتيرة أو السرعة أو القدرة أو الارتفاع، ثم اسحب على الرسم أو حرك المؤشر لقراءة كل القيم في أي لحظة، بينما تتبع نقطة مسارك.","في يوم السباق، افتح التمرين القادم من ساعتك واختر هذا كان سباقي لحفظ نتيجتك بالزمن الذي سجلته ساعتك.","السباق الذي مدته نحو ساعة يحدد الآن مناطق تدريبك تلقائيا، وأي تمرين بأقصى جهد يمكن أن يكون اختبار لياقتك من رسمه."]},
+   "en":["Open a workout under Recent workouts on Progress, or a workout from your watch on My week, to see it from start to finish.","Choose heart rate, pace or speed, power or elevation, then drag across the chart or move the slider to read every value at any moment, while a dot follows your route, with a street map behind it when you choose Show the street map.","On a race day, open the workout from your watch and choose This was my race to save your result with the time your watch recorded.","A race of about an hour now sets your training zones by itself, and any all out workout can be your fitness test from its chart."],
+   "ar":["افتح تمرينا في آخر التمارين بصفحة التقدم، أو تمرينا من ساعتك في صفحة أسبوعي، لتراه من البداية إلى النهاية.","اختر النبض أو الوتيرة أو السرعة أو القدرة أو الارتفاع، ثم اسحب على الرسم أو حرك المؤشر لقراءة كل القيم في أي لحظة، بينما تتبع نقطة مسارك، ومع خريطة شوارع خلفه إذا اخترت إظهار خريطة الشوارع.","في يوم السباق، افتح التمرين القادم من ساعتك واختر هذا كان سباقي لحفظ نتيجتك بالزمن الذي سجلته ساعتك.","السباق الذي مدته نحو ساعة يحدد الآن مناطق تدريبك تلقائيا، وأي تمرين بأقصى جهد يمكن أن يكون اختبار لياقتك من رسمه."]},
   {"id":"2026-12-18-remove","date":"2026-12-18",
    "title_en":"You can remove a workout that should not count",
    "title_ar":"يمكنك حذف تمرين لا ينبغي احتسابه",
@@ -1808,7 +1808,7 @@ async function loadHr(id){
   if(!out.none) HRDATA[id] = out;
   return out;
 }
-/* The chart of one workout (build 20261218e): heart rate, pace or speed, power and elevation, each only when the workout has it.
+/* The chart of one workout (build 20261218f): heart rate, pace or speed, power and elevation, each only when the workout has it.
    One line shows at a time, chosen with the buttons above the chart, and the line of numbers reads every value at the chosen moment. */
 function last20Of(d){
   var T = d.t, H = d.hr; if(!H) return null; var n = H.length, t1 = T[n - 1]; if(t1 - T[0] < 1800) return null;
@@ -1898,29 +1898,62 @@ function drawHrChart(box, d, sport, wid){
   // from the record alone, with no map behind it, so no outside map service sees where the member trained.
   var routeDot = null, RX = null, RY = null;
   if(d.lat && d.lng){
-    var pts = []; for(var ri = 0; ri < n; ri++) if(d.lat[ri] != null && d.lng[ri] != null) pts.push(ri);
+    var pts = []; for(var ri = 0; ri < n; ri++) if(d.lat[ri] != null && d.lng[ri] != null && Math.abs(d.lat[ri]) < 85) pts.push(ri);
     if(pts.length >= 20){
-      var la0 = Infinity, la1 = -Infinity, lo0 = Infinity, lo1 = -Infinity;
-      pts.forEach(function(q){ if(d.lat[q] < la0) la0 = d.lat[q]; if(d.lat[q] > la1) la1 = d.lat[q]; if(d.lng[q] < lo0) lo0 = d.lng[q]; if(d.lng[q] > lo1) lo1 = d.lng[q]; });
-      var kx = Math.cos((la0 + la1) / 2 * Math.PI / 180), wM = Math.max(1, (lo1 - lo0) * 111320 * kx), hM = Math.max(1, (la1 - la0) * 110540);
+      // Web Mercator, the projection of the street map tiles, in world units of 256 at zoom 0
+      var mx = function(lng){ return (lng + 180) / 360 * 256; }, my = function(lat){ var r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 256; };
+      var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, latMid = 0;
+      pts.forEach(function(q){ var x = mx(d.lng[q]), y = my(d.lat[q]); if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; latMid += d.lat[q]; });
+      latMid /= pts.length;
+      var mPerUnit = 40075016.686 * Math.cos(latMid * Math.PI / 180) / 256, wM = (x1 - x0) * mPerUnit, hM = (y1 - y0) * mPerUnit;
       if(wM > 60 || hM > 60){
-        var RW = W, RH = Math.round(Math.max(160, Math.min(W < 500 ? 300 : 380, RW * hM / wM + 40))), pad = 18, sc = Math.min((RW - 2 * pad) / wM, (RH - 2 * pad) / hM), ox = (RW - wM * sc) / 2, oy = (RH - hM * sc) / 2;
-        RX = function(q){ return ox + (d.lng[q] - lo0) * 111320 * kx * sc; }; RY = function(q){ return oy + (la1 - d.lat[q]) * 110540 * sc; };
+        var RW = W, pad = 22, RH = Math.round(Math.max(180, Math.min(W < 500 ? 320 : 400, (RW - 2 * pad) * (y1 - y0) / Math.max(1e-9, x1 - x0) + 2 * pad)));
+        var sc = Math.min((RW - 2 * pad) / Math.max(1e-9, x1 - x0), (RH - 2 * pad) / Math.max(1e-9, y1 - y0)); sc = Math.min(sc, Math.pow(2, 17)); // pixels for one world unit, never closer than zoom 17
+        var ox = (x0 + x1) / 2 - RW / 2 / sc, oy = (y0 + y1) / 2 - RH / 2 / sc; // world position of the top left corner
+        RX = function(q){ return (mx(d.lng[q]) - ox) * sc; }; RY = function(q){ return (my(d.lat[q]) - oy) * sc; };
+        var cid = "rc" + Math.random().toString(36).slice(2, 8);
         var rs = sv("svg",{ viewBox:"0 0 " + RW + " " + RH, class:"hrsvg route", role:"img", direction:"ltr", "aria-label":L("The route of this workout, north at the top", "مسار هذا التمرين، والشمال في الأعلى") });
+        var defs = sv("defs",{}), cp = sv("clipPath",{ id:cid }); cp.appendChild(sv("rect",{ x:"0", y:"0", width:RW, height:RH, rx:"10" })); defs.appendChild(cp); rs.appendChild(defs);
         rs.appendChild(sv("rect",{ x:"0.5", y:"0.5", width:RW - 1, height:RH - 1, rx:"10", fill:"#FFFFFF", "fill-opacity":"0.55", stroke:"#E5DED2" }));
+        var tiles = sv("g",{ "clip-path":"url(#" + cid + ")" }); rs.appendChild(tiles);
         var rstride = Math.max(1, Math.ceil(pts.length / 1500)), rp = "";
         for(var rj = 0; rj < pts.length; rj += rstride) rp += (rj ? "L" : "M") + RX(pts[rj]).toFixed(1) + " " + RY(pts[rj]).toFixed(1);
-        rs.appendChild(sv("path",{ d:rp, fill:"none", stroke:"#0F1B2D", "stroke-width":"2.4", "stroke-linejoin":"round", "stroke-linecap":"round" }));
+        var casing = sv("path",{ d:rp, fill:"none", stroke:"#FFFFFF", "stroke-width":"5.5", "stroke-linejoin":"round", "stroke-linecap":"round", "stroke-opacity":"0" }); rs.appendChild(casing);
+        rs.appendChild(sv("path",{ d:rp, fill:"none", stroke:"#0F1B2D", "stroke-width":"2.6", "stroke-linejoin":"round", "stroke-linecap":"round" }));
         var pA = pts[0], pZ = pts[pts.length - 1];
         rs.appendChild(sv("circle",{ cx:RX(pA), cy:RY(pA), r:"6", fill:"#2E6B47", stroke:"#FFFFFF", "stroke-width":"2" }));
         rs.appendChild(sv("circle",{ cx:RX(pZ), cy:RY(pZ), r:"6", fill:"#FFFFFF", stroke:"#0F1B2D", "stroke-width":"2.5" }));
-        var nice = [50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].filter(function(m){ return m * sc <= RW * 0.4; }).pop() || 50;
-        rs.appendChild(sv("line",{ x1:pad, x2:pad + nice * sc, y1:RH - 12, y2:RH - 12, stroke:"#5B6472", "stroke-width":"2" }));
-        rs.appendChild(sv("text",{ x:pad + nice * sc + 6, y:RH - 8, "font-size":"11", fill:"#5B6472" }, arD(nice >= 1000 ? nice / 1000 : nice) + (nice >= 1000 ? L(" km", " كم") : L(" m", " م"))));
+        var mPerPx = mPerUnit / sc, nice = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].filter(function(m){ return m / mPerPx <= RW * 0.4; }).pop() || 20;
+        var barBg = sv("rect",{ x:pad - 6, y:RH - 24, width:nice / mPerPx + 60, height:18, rx:"4", fill:"#FFFFFF", "fill-opacity":"0" }); rs.appendChild(barBg);
+        rs.appendChild(sv("line",{ x1:pad, x2:pad + nice / mPerPx, y1:RH - 12, y2:RH - 12, stroke:"#3B4451", "stroke-width":"2" }));
+        rs.appendChild(sv("text",{ x:pad + nice / mPerPx + 6, y:RH - 8, "font-size":"11", fill:"#3B4451" }, arD(nice >= 1000 ? nice / 1000 : nice) + (nice >= 1000 ? L(" km", " كم") : L(" m", " م"))));
         routeDot = sv("circle",{ r:"6", fill:"#B5532F", stroke:"#FFFFFF", "stroke-width":"2" }); rs.appendChild(routeDot);
         routeDot._pts = pts;
         box.appendChild(el("p",{cls:"hrsum rth", text:L("Route. Green is the start, the ring is the finish, and the dot follows the chart.", "المسار. الأخضر هو البداية، والحلقة هي النهاية، والنقطة تتبع الرسم.")}));
         box.appendChild(rs);
+        /* The street map (build 20261218f) is the member's own choice: the tiles come from OpenStreetMap, whose servers then see
+           the area of this route, so nothing is asked of them until the member turns the map on. The choice is remembered on this
+           device (localStorage am-map). Tiles are placed by hand, with no map library, at the zoom nearest the route's scale. */
+        var mapOn = false, mapLine = el("p",{cls:"note maprow"}), mapBtn = el("button",{type:"button", cls:"linkbtn"}), credit = el("span",{cls:"mapcredit"});
+        function drawTiles(on){
+          mapOn = on; tiles.innerHTML = ""; casing.setAttribute("stroke-opacity", on ? "0.9" : "0"); barBg.setAttribute("fill-opacity", on ? "0.8" : "0");
+          mapBtn.textContent = on ? L("Hide the street map", "إخفاء خريطة الشوارع") : L("Show the street map", "إظهار خريطة الشوارع");
+          credit.innerHTML = "";
+          if(on){ credit.appendChild(document.createTextNode(" " + L("Map data", "بيانات الخريطة") + " \u00A9 ")); credit.appendChild(el("a",{href:"https://www.openstreetmap.org/copyright", target:"_blank", rel:"noopener", text:"OpenStreetMap"})); }
+          else credit.textContent = " " + L("The map comes from OpenStreetMap, which then sees the area of this route.", "الخريطة من OpenStreetMap، وسيرى عندها منطقة هذا المسار.");
+          if(!on) return;
+          var z = Math.max(1, Math.min(18, Math.round(Math.log(sc) / Math.LN2))), ts = sc * 256 / Math.pow(2, z), nt = Math.pow(2, z); // ts: one tile in pixels on screen
+          var tx0 = Math.floor(ox * nt / 256), ty0 = Math.floor(oy * nt / 256), tx1 = Math.floor((ox + RW / sc) * nt / 256), ty1 = Math.floor((oy + RH / sc) * nt / 256);
+          if((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > 48) return;
+          for(var ty = ty0; ty <= ty1; ty++) for(var tx = tx0; tx <= tx1; tx++){
+            if(ty < 0 || ty >= nt) continue; var wx = ((tx % nt) + nt) % nt;
+            tiles.appendChild(sv("image",{ href:"https://tile.openstreetmap.org/" + z + "/" + wx + "/" + ty + ".png", x:((tx * 256 / nt - ox) * sc).toFixed(2), y:((ty * 256 / nt - oy) * sc).toFixed(2), width:(ts + 0.6).toFixed(2), height:(ts + 0.6).toFixed(2), preserveAspectRatio:"none" }));
+          }
+        }
+        mapBtn.addEventListener("click", function(ev){ ev.stopPropagation(); var on = !mapOn; try{ localStorage.setItem("am-map", on ? "1" : "0"); }catch(e){} drawTiles(on); });
+        mapLine.appendChild(mapBtn); mapLine.appendChild(credit); box.appendChild(mapLine);
+        var want = false; try{ want = localStorage.getItem("am-map") === "1"; }catch(e){}
+        drawTiles(want);
       }
     }
   }
