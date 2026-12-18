@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261218f", // must match /version.json; a different published build shows the reload prompt
+  build: "20261218g", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -1320,7 +1320,7 @@ function drawWeek(sessions, meta, view){
       lineX.appendChild(noRestRow && xn === 0 ? dayLabel(day) : el("span",{cls:"wdn"}));
       var dist = w.km >= 0.1 ? (LANG === "ar" ? arD(w.km.toFixed(1)).replace(".", "٫") + " كم" : w.km.toFixed(1) + " km") : "";
       lineX.appendChild(el("span",{cls:"wtt"},[(w === raceW ? L("Race: ", "سباق: ") + shortRace(rSaved.race_name) : sportWord(w.sport)) + (dist ? sep() : ""), dist ? el("span",{cls:"nb", text:dist}) : null, w.minutes ? sep() : null, w.minutes ? durSpan(w.minutes) : null]));
-      var stX = el("span",{cls:"wst done"}); stX.innerHTML = TICK; stX.appendChild(el("span",{text:L("Done", "تم")}));
+      var stX = el("span",{cls:"wst done" + (w === raceW ? " raced" : "")}); stX.innerHTML = TICK; stX.appendChild(el("span",{text: w === raceW ? L("Race done", "أُنجز السباق") : L("Done", "تم")}));
       var wiX = el("span",{cls:"wwatch", role:"img", "aria-label":L("from your watch", "من ساعتك"), title:L("From your watch, not in the plan", "من ساعتك، خارج الخطة")}); wiX.innerHTML = WATCH; stX.appendChild(wiX);
       lineX.appendChild(stX);
       var rowX = el("details",{cls:"wrow extra"}); rowX.appendChild(lineX);
@@ -1328,7 +1328,7 @@ function drawWeek(sessions, meta, view){
       var raceBtn = null;
       if(rEntry && !rSaved && sb){
         raceBtn = el("div",{cls:"wrem"}); var rb = el("button",{type:"button", cls:"btn ghost small"}); isoText(rb, L("This was my race: \u2068" + shortRace(rEntry.name) + "\u2069", "هذا كان سباقي: \u2068" + shortRace(rEntry.name) + "\u2069"));
-        rb.addEventListener("click", (function(w, box, btn){ return function(ev){
+        rb.addEventListener("click", (function(w, box, btn, dayX, entry){ return function(ev){ // dayX and entry: the days are drawn in a for loop, so its variables must be captured here
           ev.stopPropagation(); box.innerHTML = "";
           box.appendChild(el("p",{cls:"note", text:L("Save this workout as your result for the race, with a finish time of " + hmsFull(w.secs) + "? Your medal goes on your Progress page.", "هل تريد حفظ هذا التمرين نتيجة لسباقك، بزمن وصول " + arD(hmsFull(w.secs)) + "؟ ميداليتك ستظهر في صفحة التقدم.")}));
           var y = el("button",{type:"button", cls:"btn ghost small", text:L("Yes, save it", "نعم، احفظه")}), nn = el("button",{type:"button", cls:"btn ghost small", text:L("No", "لا")}), ms = el("p",{cls:"note", role:"status"});
@@ -1336,14 +1336,15 @@ function drawWeek(sessions, meta, view){
           nn.addEventListener("click", function(e){ e.stopPropagation(); box.innerHTML = ""; box.appendChild(btn); });
           y.addEventListener("click", async function(e){
             e.stopPropagation(); y.disabled = nn.disabled = true;
-            var r = await sb.from("race_results").insert({ user_id:STATE.user.id, race_name:rEntry.name, race_day:day, distance:rEntry.distance, finished:true, finish_time:hmsFull(w.secs) });
+            var r = await sb.from("race_results").insert({ user_id:STATE.user.id, race_name:entry.name, race_day:dayX, distance:entry.distance, finished:true, finish_time:hmsFull(w.secs) });
             if(r.error){ y.disabled = nn.disabled = false; ms.textContent = t("eNet"); return; }
+            box.innerHTML = ""; box.appendChild(el("p",{cls:"note", role:"status", text:L("Saved. Your medal is on your Progress page.", "تم الحفظ. ميداليتك في صفحة التقدم.")}));
             loadProg(); await renderWeek(); [12000, 30000].forEach(function(msx){ setTimeout(refreshNote, msx); });
           });
-        }; })(w, raceBtn, rb));
+        }; })(w, raceBtn, rb, day, rEntry));
         raceBtn.appendChild(rb);
       }
-      rowX.appendChild(el("div",{cls:"wbody"},[el("p",{cls:"note", text: w === raceW ? L("Your race, recorded by your watch.", "سباقك، كما سجلته ساعتك.") : L("From your watch, not in the plan.", "من ساعتك، خارج الخطة.")}), raceBtn, hrX, removeControl(w.ids || [w.id], function(){ renderWeek(); })]));
+      rowX.appendChild(el("div",{cls:"wbody"},[el("p",{cls:"note", text: w === raceW ? L("Race done. Your race, recorded by your watch", "أُنجز السباق. سباقك كما سجلته ساعتك") + (rSaved.finish_time ? L(", finish time ", "، زمن الوصول ") + arD(rSaved.finish_time) : "") + L(". Your medal is on your Progress page.", ". ميداليتك في صفحة التقدم.") : L("From your watch, not in the plan.", "من ساعتك، خارج الخطة.")}), raceBtn, hrX, removeControl(w.ids || [w.id], function(){ renderWeek(); })]));
       dayBox.appendChild(rowX);
     });
     grid.appendChild(dayBox);
@@ -1359,7 +1360,10 @@ function drawWeek(sessions, meta, view){
         else if(d >= today){ var r = sportDot(s.sport); r.className += " ring"; marks.appendChild(r); said.push(sportWord(s.sport) + sep() + L("planned", "مخططة")); }
       });
       extra.forEach(function(w){ marks.appendChild(sportDot(w.sport)); said.push(sportWord(w.sport) + sep() + L("done", "تمت")); });
-      if(!list.some(isWork) && raceOn(d)){ marks.appendChild(el("span",{cls:"cr", text:L("Race", "سباق")})); said.push(L("race", "سباق")); }
+      if(!list.some(isWork) && raceOn(d)){
+        var rDone = WEEKCTX && (WEEKCTX.races || []).some(function(x){ return x.race_day === d && x.finished; });
+        var crx = el("span",{cls:"cr" + (rDone ? " done" : ""), text: rDone ? L("Race done", "أُنجز السباق") : L("Race", "سباق")}); marks.appendChild(crx); said.push(rDone ? L("race done", "أُنجز السباق") : L("race", "سباق"));
+      }
       cell.appendChild(marks);
       cell.setAttribute("aria-label", wd + " " + Number(d.slice(8)) + (said.length ? ": " + said.join(sep()) : ""));
       // Tapping a day shows that day alone; tapping it again, or the button under it, shows the whole week.
@@ -1808,7 +1812,7 @@ async function loadHr(id){
   if(!out.none) HRDATA[id] = out;
   return out;
 }
-/* The chart of one workout (build 20261218f): heart rate, pace or speed, power and elevation, each only when the workout has it.
+/* The chart of one workout (build 20261218g): heart rate, pace or speed, power and elevation, each only when the workout has it.
    One line shows at a time, chosen with the buttons above the chart, and the line of numbers reads every value at the chosen moment. */
 function last20Of(d){
   var T = d.t, H = d.hr; if(!H) return null; var n = H.length, t1 = T[n - 1]; if(t1 - T[0] < 1800) return null;
@@ -1931,7 +1935,7 @@ function drawHrChart(box, d, sport, wid){
         routeDot._pts = pts;
         box.appendChild(el("p",{cls:"hrsum rth", text:L("Route. Green is the start, the ring is the finish, and the dot follows the chart.", "المسار. الأخضر هو البداية، والحلقة هي النهاية، والنقطة تتبع الرسم.")}));
         box.appendChild(rs);
-        /* The street map (build 20261218f) is the member's own choice: the tiles come from OpenStreetMap, whose servers then see
+        /* The street map (build 20261218g) is the member's own choice: the tiles come from OpenStreetMap, whose servers then see
            the area of this route, so nothing is asked of them until the member turns the map on. The choice is remembered on this
            device (localStorage am-map). Tiles are placed by hand, with no map library, at the zoom nearest the route's scale. */
         var mapOn = false, mapLine = el("p",{cls:"note maprow"}), mapBtn = el("button",{type:"button", cls:"linkbtn"}), credit = el("span",{cls:"mapcredit"});

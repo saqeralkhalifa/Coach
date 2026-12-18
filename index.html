@@ -679,7 +679,7 @@ html[lang="ar"] .wn-plan li,html[lang="ar"] .wn-entry li,html[lang="ar"] .wn-ent
 .wline{display:grid;grid-template-columns:12px 44px minmax(0,1fr) auto 14px;align-items:center;gap:0 10px;min-height:48px;padding:6px 0;list-style:none;cursor:pointer;color:var(--ink);font-size:15px;}
 html[lang="ar"] .wline{grid-template-columns:12px 56px minmax(0,1fr) auto 14px;gap:0 8px;}
 .wrow.extra .wline{cursor:pointer;}
-.hrbox{margin:10px 0 4px;}.hrsvg.route{cursor:default;margin-top:4px;}.maprow{margin:6px 0 0;}.mapcredit{color:var(--muted,#5B6472);font-size:13px;}.mapcredit a{color:inherit;}.hrsum.rth{margin-top:14px;}.hrtabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px;}.hrtab{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1px solid var(--line-strong);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;}.hrtab.on{background:#0F1B2D;color:#fff;border-color:#0F1B2D;}.hrsw{width:10px;height:10px;border-radius:50%;display:inline-block;}.hrsvg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none;}
+.hrbox{margin:10px 0 4px;}.hrsvg.route{cursor:default;margin-top:4px;}.maprow{margin:6px 0 0;}.wcell .cr.done{color:#2E6B47;font-weight:600;}.wcell.sel .cr.done{color:#fff;}.wst.raced{color:#2E6B47;font-weight:600;}.mapcredit{color:var(--muted,#5B6472);font-size:13px;}.mapcredit a{color:inherit;}.hrsum.rth{margin-top:14px;}.hrtabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px;}.hrtab{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1px solid var(--line-strong);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;}.hrtab.on{background:#0F1B2D;color:#fff;border-color:#0F1B2D;}.hrsw{width:10px;height:10px;border-radius:50%;display:inline-block;}.hrsvg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none;}
 .hrread{margin:4px 0 6px;font-weight:600;font-size:16px;color:var(--ink);min-height:1.5em;}.hrsum{margin:0;font-size:14px;color:var(--text);}
 .hrrange{display:block;width:100%;min-height:44px;margin:2px 0 0;accent-color:#0F1B2D;}
 .wrem{margin-top:10px;}.wrem .wremb{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 0;}
@@ -1858,7 +1858,7 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <section class="legal" id="privacy-en" data-lang="en">
 <p class="eyebrow">Privacy notice</p>
 <h2>How Arabian Method handles your personal data</h2>
-<p class="note">Version 2026-12-10 (2).</p>
+<p class="note">Version 2026-12-18.</p>
 
 <nav class="ptoc" data-toc hidden></nav><h3>1. Who is responsible for your data</h3>
 <p>The data controller is Dr. Saqer AlKhalifa, an individual resident in the Kingdom of Bahrain, who runs Arabian Method (the Arabian Method service) at arabianmethod.com. For any question or request about your data, email <a href="mailto:contact@arabianmethod.com">contact@arabianmethod.com</a>. This notice is given under the Personal Data Protection Law, Law No. (30) of 2018, and the resolutions issued under it.</p>
@@ -1893,7 +1893,8 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <li><b>Resend, Inc.:</b> email delivery, a United States company whose servers in Ireland send the emails. It receives your email address and the content of each email.</li>
 <li><b>Open-Meteo:</b> provides the weather, dust and sea temperature forecasts. When you add a city, your browser sends its name once to the Open-Meteo geocoding service to find its coordinates. Otherwise Open-Meteo receives only coordinates, those of your city or of your country's capital city or its coast, and never your name or any other information about you.</li> <li><b>Push notification services (Apple, Google or Mozilla, depending on your device):</b> deliver notifications if you turn them on. Each notification is encrypted so that only your device can read it.</li> <li><b>Your calendar provider (Google, Microsoft or Apple):</b> only if you connect a calendar. Arabian Method reads the calendar from the address you give; the provider handles your calendar under its own terms.</li> <li><b>GitHub, Inc.:</b> hosts the website pages, in the United States. It does not receive your account or health data.</li>
 <li><b>PostHog</b> (PostHog Inc., visit counting, data stored in the European Union, Frankfurt).</li>
-<li><b>Intervals.icu:</b> only if you connect it. Data passes between Arabian Method and your own Intervals.icu account at your request, and Intervals.icu handles it under its own terms and privacy policy. If your workouts come from a Garmin device, Garmin's own terms also apply.</li>
+<li><b>Intervals.icu:</b> only if you connect it. Data passes between Arabian Method and your own Intervals.icu account at your request, and Intervals.icu handles it under its own terms and privacy policy. If your workouts come from a Garmin device, Garmin's own terms also apply. When you open a workout, its record (heart rate, pace, power, elevation and route) is read from Intervals.icu at that moment to draw the chart, and Arabian Method does not store it.</li>
+<li><b>OpenStreetMap:</b> only if you turn the map on. When you choose to show the street map behind a workout route, your browser loads map images for that area from OpenStreetMap, which receives your internet address and the area shown. The map stays off until you turn it on.</li>
 </ul>
 <p>Germany, Ireland and the United States are on the list of countries the Personal Data Protection Authority has recognized as providing adequate protection (Resolution No. (42) of 2022). Transfers to Intervals.icu are made at your request and with your explicit consent. Your data is not disclosed to anyone else unless the law requires it.</p>
 
@@ -1915,7 +1916,7 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <section class="legal" id="privacy-ar" data-lang="ar" dir="rtl" lang="ar">
 <p class="eyebrow">إشعار الخصوصية</p>
 <h2>كيف يتعامل المنهج العربي مع بياناتك الشخصية</h2>
-<p class="note">إصدار ٢٠٢٦-١٢-١٠ (٢).</p>
+<p class="note">إصدار ٢٠٢٦-١٢-١٨.</p>
 
 <nav class="ptoc" data-toc hidden></nav><h3>١. المسؤول عن بياناتك</h3>
 <p>مدير البيانات هو د. صقر بن سلمان آل خليفة، وهو شخص طبيعي مقيم في مملكة البحرين، ويدير خدمة المنهج العربي على الموقع arabianmethod.com. لأي سؤال أو طلب يتعلق ببياناتك، راسلنا على <a href="mailto:contact@arabianmethod.com" dir="ltr">contact@arabianmethod.com</a>. يصدر هذا الإشعار وفقا لقانون حماية البيانات الشخصية الصادر بالقانون رقم (٣٠) لسنة ٢٠١٨ والقرارات الصادرة تنفيذا له.</p>
@@ -1950,7 +1951,8 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <li><b>Resend, Inc.:</b> إرسال البريد الإلكتروني، وهي شركة أمريكية ترسل الرسائل من خوادمها في أيرلندا. وتتلقى بريدك الإلكتروني ومحتوى كل رسالة.</li>
 <li><b>Open-Meteo:</b> يقدم توقعات الطقس والغبار وحرارة البحر. وعندما تضيف مدينة، يرسل متصفحك اسمها مرة واحدة إلى خدمة تحديد المواقع في Open-Meteo لمعرفة إحداثياتها. وفيما عدا ذلك لا يتلقى Open-Meteo إلا إحداثيات مدينتك أو عاصمة بلدك أو ساحلها، ولا يتلقى اسمك أو أي معلومة أخرى عنك.</li> <li><b>خدمات الإشعارات (Apple أو Google أو Mozilla بحسب جهازك):</b> تُوصل الإشعارات إذا فعّلتها، وكل إشعار مشفر بحيث لا يقرؤه إلا جهازك.</li> <li><b>مزود تقويمك (Google أو Microsoft أو Apple):</b> في حال ربط تقويم فقط. يقرأ المنهج العربي التقويم من العنوان الذي تقدمه، ويتعامل المزود مع تقويمك وفق شروطه.</li> <li><b>GitHub, Inc.:</b> استضافة صفحات الموقع، في الولايات المتحدة. ولا تتلقى بيانات حسابك أو بياناتك الصحية.</li>
 <li><b>PostHog</b> (شركة PostHog Inc.، لإحصاء الزيارات، وتُخزن البيانات في الاتحاد الأوروبي، في فرانكفورت).</li>
-<li><b>Intervals.icu:</b> في حال ربطه فقط. تنتقل البيانات بين المنهج العربي وحسابك الخاص في Intervals.icu بطلب منك، ويتعامل معها Intervals.icu وفق شروطه وسياسة الخصوصية الخاصة به. وإذا كانت تمارينك مسجلة بجهاز من Garmin، تسري شروط Garmin أيضا.</li>
+<li><b>Intervals.icu:</b> في حال ربطه فقط. تنتقل البيانات بين المنهج العربي وحسابك الخاص في Intervals.icu بطلب منك، ويتعامل معها Intervals.icu وفق شروطه وسياسة الخصوصية الخاصة به. وإذا كانت تمارينك مسجلة بجهاز من Garmin، تسري شروط Garmin أيضا. وعند فتح تمرين، يُقرأ سجله (النبض والوتيرة والقدرة والارتفاع والمسار) من Intervals.icu في تلك اللحظة لرسم المخطط، ولا يخزنه المنهج العربي.</li>
+<li><b>OpenStreetMap:</b> في حال تفعيل الخريطة فقط. عندما تختار إظهار خريطة الشوارع خلف مسار التمرين، يحمّل متصفحك صور الخريطة لتلك المنطقة من OpenStreetMap، الذي يستقبل عنوانك على الإنترنت والمنطقة المعروضة. تبقى الخريطة مغلقة حتى تفعّلها.</li>
 </ul>
 <p>ألمانيا وأيرلندا والولايات المتحدة مدرجة في قائمة الدول التي اعتمدتها هيئة حماية البيانات الشخصية بوصفها توفر حماية كافية (القرار رقم (٤٢) لسنة ٢٠٢٢). وتتم عمليات النقل إلى Intervals.icu بطلبك وبموافقتك الصريحة. ولا تُفصح بياناتك لأي جهة أخرى إلا إذا اقتضى القانون ذلك.</p>
 
@@ -2065,6 +2067,6 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261218f"></script>
+<script src="coach.js?v=20261218g"></script>
 </body>
 </html>
