@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261218l", // must match /version.json; a different published build shows the reload prompt
+  build: "20261218m", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -2720,6 +2720,24 @@ async function renderConnect(){
     rs.appendChild(rb); rs.appendChild(rm); $("g-off").parentNode.appendChild(rs);
   }
   if(rs) rs.hidden = !p.intervals_connected_at;
+  // Bring older training in (18 December 2026): the function history-import reads up to three years of the member's activities
+  // from Intervals.icu into workouts. It reads only what Intervals.icu holds, so the note says how to bring Garmin history there first.
+  var hs = $("g-history");
+  if(!hs && rs && rs.parentNode){
+    hs = el("div",{id:"g-history", cls:"gresend"}); var hb = el("button",{type:"button", cls:"btn ghost small", text:L("Bring in my training history", "أحضر سجل تدريبي السابق")}), hm2 = el("p",{cls:"note", role:"status"});
+    var hn = el("p",{cls:"note", text:L("This reads up to three years of your workouts from Intervals.icu, so your coach knows your past races and best efforts. If Intervals.icu shows less than you have on Garmin, open Settings in Intervals.icu, find the Garmin box and choose to download your old data there first. Arabian Method never asks for your Garmin password.", "يقرأ هذا ما يصل إلى ثلاث سنوات من تمارينك في Intervals.icu ليعرف مدربك سباقاتك السابقة وأفضل نتائجك. إذا كان ما يظهر في Intervals.icu أقل مما لديك في Garmin فافتح الإعدادات في Intervals.icu واختر من مربع Garmin تنزيل بياناتك القديمة أولا. المنهج العربي لا يطلب كلمة مرور Garmin أبدا.")});
+    hb.addEventListener("click", async function(){
+      hb.disabled = true; hm2.textContent = L("Reading your history. This can take a minute.", "جار قراءة سجلك. قد يستغرق ذلك دقيقة."); var j = null;
+      try{ var r = await callFn("history-import", { years: 3 }); if(r && r.ok) j = await r.json(); }catch(e){}
+      hb.disabled = false;
+      hm2.textContent = !j || j.error || j.none === "unavailable" || j.none === "busy" ? L("Your history could not be read just now. Please try again in a few minutes.", "تعذرت قراءة سجلك الآن. حاول مجددا بعد دقائق.")
+        : j.none === "not_connected" ? L("Connect Intervals.icu first.", "اربط Intervals.icu أولا.")
+        : !j.read ? L("Intervals.icu holds no workouts for you yet.", "لا توجد تمارين لك في Intervals.icu بعد.")
+        : L("Read " + j.read + " workouts, the earliest from " + shortDate(j.earliest) + ". They now show on Progress.", "تمت قراءة " + arD(j.read) + " تمرينا، أقدمها بتاريخ " + shortDate(j.earliest) + ". تظهر الآن في صفحة التقدم.");
+    });
+    hs.appendChild(hb); hs.appendChild(hm2); hs.appendChild(hn); rs.parentNode.appendChild(hs);
+  }
+  if(hs) hs.hidden = !p.intervals_connected_at;
   $("clearCard").hidden = !(p.status === "paused" && /pain|illness|warning|resting_hr/.test(p.pause_reason || ""));
   var c = (await sb.from("checkins").select("*").eq("user_id", STATE.user.id).eq("day", todayStr()).eq("source","checkin").maybeSingle()).data;
   if(c){ var cs = $("c-status"); cs.textContent = t("ciSent"); cs.className = "badge ok"; }
