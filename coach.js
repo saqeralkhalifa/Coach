@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261218g", // must match /version.json; a different published build shows the reload prompt
+  build: "20261218h", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -1280,7 +1280,7 @@ function drawWeek(sessions, meta, view){
     if(!list.length) list = [{sport:"rest", minutes:0, title_en:"Rest", title_ar:"راحة", intensity:"rest", steps:[], day:day}];
     var dayBox = el("div",{cls:"wday" + (day === today ? " today" : ""), "data-day":day});
     var extra = WEEKCTX && !WEEKCTX.sample ? WEEKCTX.workouts.filter(function(w){ return w.day === day && !list.some(function(s){ return isWork(s) && sportMatch(s.sport, w.sport); }); }) : [];
-    var noRestRow = extra.length && !list.some(isWork) && !raceOn(day); // the workout rows speak for the day
+    var noRestRow = extra.length && !list.some(isWork) && (!raceOn(day) || (WEEKCTX && (WEEKCTX.races || []).some(function(x){ return x.race_day === day && x.finished; }))); // the workout rows speak for the day; on a race day only once the result is saved, when a workout row carries the race
     list.forEach(function(s, n){
       var rest = !isWork(s), st = rowState(s, day, today);
       if(rest && noRestRow) return;
@@ -1812,7 +1812,7 @@ async function loadHr(id){
   if(!out.none) HRDATA[id] = out;
   return out;
 }
-/* The chart of one workout (build 20261218g): heart rate, pace or speed, power and elevation, each only when the workout has it.
+/* The chart of one workout (build 20261218h): heart rate, pace or speed, power and elevation, each only when the workout has it.
    One line shows at a time, chosen with the buttons above the chart, and the line of numbers reads every value at the chosen moment. */
 function last20Of(d){
   var T = d.t, H = d.hr; if(!H) return null; var n = H.length, t1 = T[n - 1]; if(t1 - T[0] < 1800) return null;
@@ -1935,7 +1935,7 @@ function drawHrChart(box, d, sport, wid){
         routeDot._pts = pts;
         box.appendChild(el("p",{cls:"hrsum rth", text:L("Route. Green is the start, the ring is the finish, and the dot follows the chart.", "المسار. الأخضر هو البداية، والحلقة هي النهاية، والنقطة تتبع الرسم.")}));
         box.appendChild(rs);
-        /* The street map (build 20261218g) is the member's own choice: the tiles come from OpenStreetMap, whose servers then see
+        /* The street map (build 20261218h) is the member's own choice: the tiles come from OpenStreetMap, whose servers then see
            the area of this route, so nothing is asked of them until the member turns the map on. The choice is remembered on this
            device (localStorage am-map). Tiles are placed by hand, with no map library, at the zoom nearest the route's scale. */
         var mapOn = false, mapLine = el("p",{cls:"note maprow"}), mapBtn = el("button",{type:"button", cls:"linkbtn"}), credit = el("span",{cls:"mapcredit"});
