@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261218h", // must match /version.json; a different published build shows the reload prompt
+  build: "20261218i", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -1812,7 +1812,7 @@ async function loadHr(id){
   if(!out.none) HRDATA[id] = out;
   return out;
 }
-/* The chart of one workout (build 20261218h): heart rate, pace or speed, power and elevation, each only when the workout has it.
+/* The chart of one workout (build 20261218i): heart rate, pace or speed, power and elevation, each only when the workout has it.
    One line shows at a time, chosen with the buttons above the chart, and the line of numbers reads every value at the chosen moment. */
 function last20Of(d){
   var T = d.t, H = d.hr; if(!H) return null; var n = H.length, t1 = T[n - 1]; if(t1 - T[0] < 1800) return null;
@@ -1935,7 +1935,7 @@ function drawHrChart(box, d, sport, wid){
         routeDot._pts = pts;
         box.appendChild(el("p",{cls:"hrsum rth", text:L("Route. Green is the start, the ring is the finish, and the dot follows the chart.", "المسار. الأخضر هو البداية، والحلقة هي النهاية، والنقطة تتبع الرسم.")}));
         box.appendChild(rs);
-        /* The street map (build 20261218h) is the member's own choice: the tiles come from OpenStreetMap, whose servers then see
+        /* The street map (build 20261218i) is the member's own choice: the tiles come from OpenStreetMap, whose servers then see
            the area of this route, so nothing is asked of them until the member turns the map on. The choice is remembered on this
            device (localStorage am-map). Tiles are placed by hand, with no map library, at the zoom nearest the route's scale. */
         var mapOn = false, mapLine = el("p",{cls:"note maprow"}), mapBtn = el("button",{type:"button", cls:"linkbtn"}), credit = el("span",{cls:"mapcredit"});
@@ -2677,6 +2677,23 @@ async function renderConnect(){
   var gs = $("g-status"); gs.textContent = p.intervals_connected_at ? t("gOk") : t("gNot"); gs.className = "badge" + (p.intervals_connected_at ? " ok" : "");
   $("g-btn").textContent = p.intervals_connected_at ? t("gAgain") : t("gBtn");
   $("g-off").hidden = !(p.intervals_connected_at || p.intervals_athlete_id);
+  // Send the week to the watch again (18 December 2026): the function resend-week writes the member's sessions from today onward
+  // to Intervals.icu again with the current zones, for use after a fitness test changes the zones or a session looks out of date.
+  var rs = $("g-resend");
+  if(!rs && $("g-off") && $("g-off").parentNode){
+    rs = el("div",{id:"g-resend", cls:"gresend"}); var rb = el("button",{type:"button", cls:"btn ghost small", text:L("Send my week to my watch again", "أرسل أسبوعي إلى ساعتي مجددا")}), rm = el("p",{cls:"note", role:"status"});
+    rb.addEventListener("click", async function(){
+      rb.disabled = true; rm.textContent = L("Sending.", "جار الإرسال."); var j = null;
+      try{ var r = await callFn("resend-week", {}); if(r && r.ok) j = await r.json(); }catch(e){}
+      rb.disabled = false;
+      rm.textContent = !j || j.error || j.none === "unavailable" || j.none === "busy" ? L("The week could not be sent just now. Please try again in a few minutes.", "تعذر إرسال الأسبوع الآن. حاول مجددا بعد دقائق.")
+        : j.none === "not_connected" ? L("Connect Intervals.icu first.", "اربط Intervals.icu أولا.")
+        : !j.sent ? L("There are no sessions to send yet. Next week's plan arrives on Wednesday night.", "لا توجد حصص لإرسالها بعد. خطة الأسبوع القادم تصل ليلة الأربعاء.")
+        : L("Sent " + j.sent + " sessions with your current zones. They reach a Garmin watch at its next sync.", "تم إرسال " + arD(j.sent) + " حصص بمناطقك الحالية. تصل إلى ساعة Garmin عند مزامنتها التالية.");
+    });
+    rs.appendChild(rb); rs.appendChild(rm); $("g-off").parentNode.appendChild(rs);
+  }
+  if(rs) rs.hidden = !p.intervals_connected_at;
   $("clearCard").hidden = !(p.status === "paused" && /pain|illness|warning|resting_hr/.test(p.pause_reason || ""));
   var c = (await sb.from("checkins").select("*").eq("user_id", STATE.user.id).eq("day", todayStr()).eq("source","checkin").maybeSingle()).data;
   if(c){ var cs = $("c-status"); cs.textContent = t("ciSent"); cs.className = "badge ok"; }
