@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261218a", // must match /version.json; a different published build shows the reload prompt
+  build: "20261218b", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -3097,9 +3097,15 @@ async function drawGroups(){
   c.hidden = false;
 }
 /* b. The fitness test challenge in the notice slot, for an athlete with no test recorded. Tests stay optional (20 November 2026). */
+/* The test notice shows on one visit a week at most (18 December 2026, at Dr. Saqer's request: it must not ask at every sign in).
+   localStorage am-test-asked holds the time it was last shown or answered with Not now. */
+var TEST_SHOWN = false;
+function testAskDue(){ try{ var v = Number(localStorage.getItem("am-test-asked") || 0); return !v || Date.now() - v >= 7 * 864e5; }catch(e){ return true; } }
+function testAsked(){ try{ localStorage.setItem("am-test-asked", String(Date.now())); }catch(e){} }
 async function drawTestCard(){
   var c = $("testCard"); if(!c) return; c.hidden = true; c.innerHTML = "";
   if(!g3On() || SLOT_DISMISSED.testCard) return;
+  if(!TEST_SHOWN && !testAskDue()) return;
   var p = STATE.profile || {};
   if(sb){
     if(!p.race_distance || !p.years_training) return;
@@ -3112,8 +3118,9 @@ async function drawTestCard(){
     : L("A fitness test takes one session and gives you personal training zones and a race estimate. It is optional, and you can do it whenever it suits you.", "يستغرق اختبار اللياقة حصة واحدة، ويمنحك مناطق تدريب شخصية وتقديرا لزمن سباقك. وهو اختياري، ويمكنك إجراؤه متى ناسبك.")}));
   var b1 = el("button",{cls:"btn small", type:"button", text:L("Choose a test", "اختر اختبارا")}), b2 = el("button",{cls:"btn ghost small slotx", type:"button", text:L("Not now", "ليس الآن")});
   b1.addEventListener("click", function(){ go("training"); setTimeout(function(){ tocBuild(); tocReveal("fitCard"); }, 250); });
-  b2.addEventListener("click", function(){ SLOT_DISMISSED.testCard = true; c.hidden = true; });
+  b2.addEventListener("click", function(){ SLOT_DISMISSED.testCard = true; c.hidden = true; testAsked(); });
   c.appendChild(el("div",{cls:"ck-cta", style:"margin-top:10px"},[b1, b2])); c.hidden = false;
+  if(!TEST_SHOWN){ TEST_SHOWN = true; testAsked(); }
 }
 /* d. The request to allow push notifications, shown once in the notice slot at the moment an athlete first keeps a week. */
 var PUSH_ASK_VISIT = false;
