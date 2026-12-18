@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261218d", // must match /version.json; a different published build shows the reload prompt
+  build: "20261218e", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -342,6 +342,14 @@ function iso(d){ return d.toISOString().slice(0,10); }
 function todayStr(){ return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bahrain",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); }
 function addDays(s, n){ var d = new Date(s + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return iso(d); }
 // A race the athlete entered (target race or one of profiles.other_races) on a day no plan covers yet.
+// The race entered for a day, with the name the race question uses, so a saved result answers that question too.
+function raceEntry(day){
+  var p = STATE.profile || {};
+  if(p.race_date === day) return { name:p.race_name || distName(p.race_distance), distance:p.race_distance || null };
+  var r = (Array.isArray(p.other_races) ? p.other_races : []).filter(function(x){ return x && x.day === day; })[0];
+  return r ? { name:r.name || distName(r.distance), distance:r.distance || null } : null;
+}
+function hmsFull(sec){ sec = Math.max(0, Math.round(sec)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return h + ":" + (m < 10 ? "0" : "") + m + ":" + (x < 10 ? "0" : "") + x; }
 function raceOn(day){
   var p = STATE.profile || {};
   if(p.race_date === day) return p.race_name || L("Your target race", "سباقك المستهدف");
@@ -445,10 +453,10 @@ function pageView(hash){
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
   {"id":"2026-12-18-heart","date":"2026-12-18",
-   "title_en":"Heart rate, pace, power and elevation through every workout",
-   "title_ar":"النبض والوتيرة والقدرة والارتفاع خلال كل تمرين",
-   "en":["Open a workout under Recent workouts on Progress, or a workout from your watch on My week, to see it from start to finish.","Choose heart rate, pace or speed, power or elevation, then drag across the chart or move the slider to read every value at any moment.","A race of about an hour that you entered now sets your training zones by itself, from the average heart rate of its last 20 minutes, and the page tells you when it does.","Any all out workout can be your fitness test: open it and choose Use this workout as my fitness test."],
-   "ar":["افتح تمرينا في آخر التمارين بصفحة التقدم، أو تمرينا من ساعتك في صفحة أسبوعي، لتراه من البداية إلى النهاية.","اختر النبض أو الوتيرة أو السرعة أو القدرة أو الارتفاع، ثم اسحب على الرسم أو حرك المؤشر لقراءة كل القيم في أي لحظة.","السباق الذي أدخلته ومدته نحو ساعة يحدد الآن مناطق تدريبك تلقائيا، من متوسط النبض في آخر 20 دقيقة منه، وتخبرك الصفحة بذلك.","أي تمرين بأقصى جهد يمكن أن يكون اختبار لياقتك: افتحه واختر استخدم هذا التمرين كاختبار لياقة."]},
+   "title_en":"Heart rate, pace, power, elevation and the route of every workout",
+   "title_ar":"النبض والوتيرة والقدرة والارتفاع ومسار كل تمرين",
+   "en":["Open a workout under Recent workouts on Progress, or a workout from your watch on My week, to see it from start to finish.","Choose heart rate, pace or speed, power or elevation, then drag across the chart or move the slider to read every value at any moment, while a dot follows your route.","On a race day, open the workout from your watch and choose This was my race to save your result with the time your watch recorded.","A race of about an hour now sets your training zones by itself, and any all out workout can be your fitness test from its chart."],
+   "ar":["افتح تمرينا في آخر التمارين بصفحة التقدم، أو تمرينا من ساعتك في صفحة أسبوعي، لتراه من البداية إلى النهاية.","اختر النبض أو الوتيرة أو السرعة أو القدرة أو الارتفاع، ثم اسحب على الرسم أو حرك المؤشر لقراءة كل القيم في أي لحظة، بينما تتبع نقطة مسارك.","في يوم السباق، افتح التمرين القادم من ساعتك واختر هذا كان سباقي لحفظ نتيجتك بالزمن الذي سجلته ساعتك.","السباق الذي مدته نحو ساعة يحدد الآن مناطق تدريبك تلقائيا، وأي تمرين بأقصى جهد يمكن أن يكون اختبار لياقتك من رسمه."]},
   {"id":"2026-12-18-remove","date":"2026-12-18",
    "title_en":"You can remove a workout that should not count",
    "title_ar":"يمكنك حذف تمرين لا ينبغي احتسابه",
@@ -1302,18 +1310,40 @@ function drawWeek(sessions, meta, view){
       dayBox.appendChild(row);
     });
     // A workout from the watch that matches no planned session of that day (an extra run on a rest day, say) is still shown.
+    // A race day (18 December 2026): once the member's result is saved, the workout that was the race shows as the race. Until then
+    // each workout from the watch on that day offers "This was my race", which saves the result with the time the watch recorded.
+    var rEntry = extra.length && day <= today ? raceEntry(day) : null, rSaved = rEntry ? (WEEKCTX.races || []).filter(function(x){ return x.race_day === day && x.finished; })[0] : null;
+    var raceW = rSaved ? (extra.filter(function(w){ return hmsFull(w.secs) === rSaved.finish_time; })[0] || extra.slice().sort(function(a, b){ return b.secs - a.secs; })[0]) : null;
     extra.forEach(function(w, xn){
       var lineX = el("summary",{cls:"wline"});
       lineX.appendChild(sportDot(w.sport));
       lineX.appendChild(noRestRow && xn === 0 ? dayLabel(day) : el("span",{cls:"wdn"}));
       var dist = w.km >= 0.1 ? (LANG === "ar" ? arD(w.km.toFixed(1)).replace(".", "٫") + " كم" : w.km.toFixed(1) + " km") : "";
-      lineX.appendChild(el("span",{cls:"wtt"},[sportWord(w.sport) + (dist ? sep() : ""), dist ? el("span",{cls:"nb", text:dist}) : null, w.minutes ? sep() : null, w.minutes ? durSpan(w.minutes) : null]));
+      lineX.appendChild(el("span",{cls:"wtt"},[(w === raceW ? L("Race: ", "سباق: ") + shortRace(rSaved.race_name) : sportWord(w.sport)) + (dist ? sep() : ""), dist ? el("span",{cls:"nb", text:dist}) : null, w.minutes ? sep() : null, w.minutes ? durSpan(w.minutes) : null]));
       var stX = el("span",{cls:"wst done"}); stX.innerHTML = TICK; stX.appendChild(el("span",{text:L("Done", "تم")}));
       var wiX = el("span",{cls:"wwatch", role:"img", "aria-label":L("from your watch", "من ساعتك"), title:L("From your watch, not in the plan", "من ساعتك، خارج الخطة")}); wiX.innerHTML = WATCH; stX.appendChild(wiX);
       lineX.appendChild(stX);
       var rowX = el("details",{cls:"wrow extra"}); rowX.appendChild(lineX);
       var hrX = el("div",{cls:"hrbox"}); rowX.addEventListener("toggle", (function(r, hb, wid, sp, dy){ return function(){ if(r.open && sb) hrInto(hb, wid, sp, dy); }; })(rowX, hrX, w.id, w.sport, w.day));
-      rowX.appendChild(el("div",{cls:"wbody"},[el("p",{cls:"note", text:L("From your watch, not in the plan.", "من ساعتك، خارج الخطة.")}), hrX, removeControl(w.ids || [w.id], function(){ renderWeek(); })]));
+      var raceBtn = null;
+      if(rEntry && !rSaved && sb){
+        raceBtn = el("div",{cls:"wrem"}); var rb = el("button",{type:"button", cls:"btn ghost small"}); isoText(rb, L("This was my race: \u2068" + shortRace(rEntry.name) + "\u2069", "هذا كان سباقي: \u2068" + shortRace(rEntry.name) + "\u2069"));
+        rb.addEventListener("click", (function(w, box, btn){ return function(ev){
+          ev.stopPropagation(); box.innerHTML = "";
+          box.appendChild(el("p",{cls:"note", text:L("Save this workout as your result for the race, with a finish time of " + hmsFull(w.secs) + "? Your medal goes on your Progress page.", "هل تريد حفظ هذا التمرين نتيجة لسباقك، بزمن وصول " + arD(hmsFull(w.secs)) + "؟ ميداليتك ستظهر في صفحة التقدم.")}));
+          var y = el("button",{type:"button", cls:"btn ghost small", text:L("Yes, save it", "نعم، احفظه")}), nn = el("button",{type:"button", cls:"btn ghost small", text:L("No", "لا")}), ms = el("p",{cls:"note", role:"status"});
+          box.appendChild(el("div",{cls:"wremb"},[y, nn])); box.appendChild(ms);
+          nn.addEventListener("click", function(e){ e.stopPropagation(); box.innerHTML = ""; box.appendChild(btn); });
+          y.addEventListener("click", async function(e){
+            e.stopPropagation(); y.disabled = nn.disabled = true;
+            var r = await sb.from("race_results").insert({ user_id:STATE.user.id, race_name:rEntry.name, race_day:day, distance:rEntry.distance, finished:true, finish_time:hmsFull(w.secs) });
+            if(r.error){ y.disabled = nn.disabled = false; ms.textContent = t("eNet"); return; }
+            loadProg(); await renderWeek(); [12000, 30000].forEach(function(msx){ setTimeout(refreshNote, msx); });
+          });
+        }; })(w, raceBtn, rb));
+        raceBtn.appendChild(rb);
+      }
+      rowX.appendChild(el("div",{cls:"wbody"},[el("p",{cls:"note", text: w === raceW ? L("Your race, recorded by your watch.", "سباقك، كما سجلته ساعتك.") : L("From your watch, not in the plan.", "من ساعتك، خارج الخطة.")}), raceBtn, hrX, removeControl(w.ids || [w.id], function(){ renderWeek(); })]));
       dayBox.appendChild(rowX);
     });
     grid.appendChild(dayBox);
@@ -1472,7 +1502,7 @@ async function renderWeek(){
       var t0 = Date.parse(w.started_at), d0 = bahrainDay(w.started_at);
       // The same workout recorded by two devices (an Apple Watch and a Garmin band, say) counts once.
       var twin = wks.filter(function(x){ return x.sport === w.sport && Math.abs(x.t - t0) < 600000; })[0]; if(twin){ twin.ids.push(w.id); return; }
-      wks.push({ id:w.id, ids:[w.id], sport:w.sport, day:d0, t:t0, minutes:Math.round((w.duration_s || 0) / 60), km:w.distance_m ? Number(w.distance_m) / 1000 : 0 });
+      wks.push({ id:w.id, ids:[w.id], secs:w.duration_s || 0, sport:w.sport, day:d0, t:t0, minutes:Math.round((w.duration_s || 0) / 60), km:w.distance_m ? Number(w.distance_m) / 1000 : 0 });
     });
     var notes = {};
     var todays = wks.filter(function(w){ return w.day === today; });
@@ -1481,7 +1511,8 @@ async function renderWeek(){
     // Post race note (17 December 2026): once a race of this plan week is over, or its result is saved, a note written before it no longer
     // shows. The function post-race-note writes the new one the next morning, or within seconds of a saved result.
     if(await raceOverUnnoted(plan, today)){ meta.note_en = ""; meta.note_ar = ""; }
-    WEEKCTX = { sessions:sessions, workouts:wks, notes:notes, ws:pws, today:today, meta:meta, view:view };
+    var races = []; try{ races = (await sb.from("race_results").select("race_name,race_day,finished,finish_time").eq("user_id", STATE.user.id).gte("race_day", addDays(wFrom, -1)).lte("race_day", addDays(wTo, 1))).data || []; }catch(e){}
+    WEEKCTX = { sessions:sessions, workouts:wks, notes:notes, ws:pws, today:today, meta:meta, view:view, races:races };
     $("wkH").textContent = t("wkH")(plan.week_index || 1, t("phases")[plan.phase] || plan.phase || "");
     if(p.race_date && (p.race_date < today || (p.race_date === today && plan.post_race && plan.post_race.day === today))) isoText(lead, L("Your race, \u2068" + (p.race_name || distName(p.race_distance)) + "\u2069, was on " + fmtDate(p.race_date) + ".", "كان سباقك \u2068" + (p.race_name || distName(p.race_distance)) + "\u2069 في " + fmtDate(p.race_date) + "."));
     else isoText(lead, p.race_name || p.race_date ? t("wkLead")("\u2068" + (p.race_name || "") + "\u2069", p.race_date ? fmtDate(p.race_date) : "", (p.race_date ? weeksToRace(p.race_date) : plan.weeks_to_race) || "") : "");
@@ -1777,7 +1808,7 @@ async function loadHr(id){
   if(!out.none) HRDATA[id] = out;
   return out;
 }
-/* The chart of one workout (build 20261218d): heart rate, pace or speed, power and elevation, each only when the workout has it.
+/* The chart of one workout (build 20261218e): heart rate, pace or speed, power and elevation, each only when the workout has it.
    One line shows at a time, chosen with the buttons above the chart, and the line of numbers reads every value at the chosen moment. */
 function last20Of(d){
   var T = d.t, H = d.hr; if(!H) return null; var n = H.length, t1 = T[n - 1]; if(t1 - T[0] < 1800) return null;
@@ -1818,6 +1849,7 @@ function drawHrChart(box, d, sport, wid){
     M.forEach(function(m){ var q = near(m, at); if(q >= 0) parts.push(m.fmt(m.a[q])); });
     if(d.d && d.d[at] != null && d.d[at] >= 100) parts.push(ar ? arD((d.d[at] / 1000).toFixed(2)).replace(".", "٫") + " كم" : (d.d[at] / 1000).toFixed(2) + " km");
     read.textContent = parts.join(sep());
+    if(routeDot && RX){ var rq = at, rpts = routeDot._pts; if(d.lat[rq] == null){ rq = rpts.reduce(function(b, c){ return Math.abs(c - at) < Math.abs(b - at) ? c : b; }, rpts[0]); } routeDot.setAttribute("cx", RX(rq)); routeDot.setAttribute("cy", RY(rq)); }
     var q2 = near(active, at); if(q2 < 0 || !cur) return;
     var x = X(T[at]), st = active._st, y = Y(Math.max(st.lo, Math.min(st.hi, active.a[q2])));
     cur.setAttribute("x1", x); cur.setAttribute("x2", x); dot.setAttribute("cx", x); dot.setAttribute("cy", y);
@@ -1862,6 +1894,36 @@ function drawHrChart(box, d, sport, wid){
   if(d.alt){ var up = 0, al = smooth(d.alt, 15), prev = null; for(var z = 0; z < n; z += 5){ if(al[z] == null) continue; if(prev != null && al[z] > prev) up += al[z] - prev; prev = al[z]; } if(up >= 5) bits.push(L("Climbing: about ", "الصعود: نحو ") + arD(Math.round(up)) + L(" m", " م")); }
   sumP.textContent = bits.join(". ") + (bits.length ? "." : "");
   box.appendChild(sumP); if(M.length > 1) box.appendChild(tabs); box.appendChild(read); box.appendChild(holder); box.appendChild(slider);
+  // The route (18 December 2026): the line the workout followed, north at the top, with a dot that moves with the chart. It is drawn
+  // from the record alone, with no map behind it, so no outside map service sees where the member trained.
+  var routeDot = null, RX = null, RY = null;
+  if(d.lat && d.lng){
+    var pts = []; for(var ri = 0; ri < n; ri++) if(d.lat[ri] != null && d.lng[ri] != null) pts.push(ri);
+    if(pts.length >= 20){
+      var la0 = Infinity, la1 = -Infinity, lo0 = Infinity, lo1 = -Infinity;
+      pts.forEach(function(q){ if(d.lat[q] < la0) la0 = d.lat[q]; if(d.lat[q] > la1) la1 = d.lat[q]; if(d.lng[q] < lo0) lo0 = d.lng[q]; if(d.lng[q] > lo1) lo1 = d.lng[q]; });
+      var kx = Math.cos((la0 + la1) / 2 * Math.PI / 180), wM = Math.max(1, (lo1 - lo0) * 111320 * kx), hM = Math.max(1, (la1 - la0) * 110540);
+      if(wM > 60 || hM > 60){
+        var RW = W, RH = Math.round(Math.max(160, Math.min(W < 500 ? 300 : 380, RW * hM / wM + 40))), pad = 18, sc = Math.min((RW - 2 * pad) / wM, (RH - 2 * pad) / hM), ox = (RW - wM * sc) / 2, oy = (RH - hM * sc) / 2;
+        RX = function(q){ return ox + (d.lng[q] - lo0) * 111320 * kx * sc; }; RY = function(q){ return oy + (la1 - d.lat[q]) * 110540 * sc; };
+        var rs = sv("svg",{ viewBox:"0 0 " + RW + " " + RH, class:"hrsvg route", role:"img", direction:"ltr", "aria-label":L("The route of this workout, north at the top", "مسار هذا التمرين، والشمال في الأعلى") });
+        rs.appendChild(sv("rect",{ x:"0.5", y:"0.5", width:RW - 1, height:RH - 1, rx:"10", fill:"#FFFFFF", "fill-opacity":"0.55", stroke:"#E5DED2" }));
+        var rstride = Math.max(1, Math.ceil(pts.length / 1500)), rp = "";
+        for(var rj = 0; rj < pts.length; rj += rstride) rp += (rj ? "L" : "M") + RX(pts[rj]).toFixed(1) + " " + RY(pts[rj]).toFixed(1);
+        rs.appendChild(sv("path",{ d:rp, fill:"none", stroke:"#0F1B2D", "stroke-width":"2.4", "stroke-linejoin":"round", "stroke-linecap":"round" }));
+        var pA = pts[0], pZ = pts[pts.length - 1];
+        rs.appendChild(sv("circle",{ cx:RX(pA), cy:RY(pA), r:"6", fill:"#2E6B47", stroke:"#FFFFFF", "stroke-width":"2" }));
+        rs.appendChild(sv("circle",{ cx:RX(pZ), cy:RY(pZ), r:"6", fill:"#FFFFFF", stroke:"#0F1B2D", "stroke-width":"2.5" }));
+        var nice = [50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].filter(function(m){ return m * sc <= RW * 0.4; }).pop() || 50;
+        rs.appendChild(sv("line",{ x1:pad, x2:pad + nice * sc, y1:RH - 12, y2:RH - 12, stroke:"#5B6472", "stroke-width":"2" }));
+        rs.appendChild(sv("text",{ x:pad + nice * sc + 6, y:RH - 8, "font-size":"11", fill:"#5B6472" }, arD(nice >= 1000 ? nice / 1000 : nice) + (nice >= 1000 ? L(" km", " كم") : L(" m", " م"))));
+        routeDot = sv("circle",{ r:"6", fill:"#B5532F", stroke:"#FFFFFF", "stroke-width":"2" }); rs.appendChild(routeDot);
+        routeDot._pts = pts;
+        box.appendChild(el("p",{cls:"hrsum rth", text:L("Route. Green is the start, the ring is the finish, and the dot follows the chart.", "المسار. الأخضر هو البداية، والحلقة هي النهاية، والنقطة تتبع الرسم.")}));
+        box.appendChild(rs);
+      }
+    }
+  }
   box.appendChild(el("p",{cls:"note", text:L("Drag across the chart or move the slider to read every value at any moment." + (d.hr ? " On the heart rate line, the dashed line is the average." : ""), "اسحب على الرسم أو حرك المؤشر لقراءة كل القيم في أي لحظة." + (d.hr ? " في خط النبض، الخط المتقطع هو المتوسط." : ""))}));
   slider.addEventListener("input", function(){ show(Number(slider.value)); });
   draw(M[0]);
@@ -1880,10 +1942,19 @@ function testFromWorkout(d, sport, wid, l20, source){
   if(!(tp > 150 && tp < 720)) return null;
   return { kind:"run_test", data:{ hr_last20:l20, distance_m:Math.round(1800 / tp * 1000), source:source, workout_id:wid, race_distance_m:Math.round(dist), race_time_s:Math.round(secs) }, tp:tp };
 }
+var FITUSED = null; // the member's saved results, read once and again after a save, so a workout already used says so
+async function fitUsed(){
+  if(!FITUSED) FITUSED = (async function(){ try{ var r = await sb.from("fitness_results").select("id,day,kind,data").eq("user_id", STATE.user.id).order("day",{ascending:false}).limit(40); return (r && r.data) || []; }catch(e){ return []; } })();
+  return FITUSED;
+}
 function testControl(d, sport, wid, l20){
   if(!sb || !STATE.user || !wid || !l20 || (d._day && d._day < addDays(todayStr(), -42))) return null; // the same six weeks as the test form
   var res = testFromWorkout(d, sport, wid, l20, "workout"); if(!res) return null;
-  var box = el("div",{cls:"wrem"}), ask = el("button",{type:"button", cls:"linkbtn", text:L("Use this workout as my fitness test", "استخدم هذا التمرين كاختبار لياقة")});
+  var box = el("div",{cls:"wrem"});
+  function usedLine(){ box.innerHTML = ""; box.appendChild(el("p",{cls:"note", role:"status", text:L("This workout is your fitness test. Threshold heart rate " + l20 + (res.tp ? ", threshold pace " + clock(res.tp) + " per km" : "") + ". You can delete it under Fitness tests in Training settings.", "هذا التمرين هو اختبار لياقتك. عتبة النبض " + arD(l20) + (res.tp ? "، وعتبة الوتيرة " + arD(clock(res.tp)) + " لكل كم" : "") + ". يمكنك حذفه من اختبارات اللياقة في إعدادات التدريب.")})); }
+  // the same effort from a second device counts as the same test: same day, same kind and the same last 20 minutes
+  fitUsed().then(function(rows){ if(rows.some(function(r){ return r.kind === res.kind && r.data && (r.data.workout_id === wid || (r.day === d._day && Number(r.data.hr_last20) === l20)); })) usedLine(); else box.appendChild(ask); });
+  var ask = el("button",{type:"button", cls:"linkbtn", text:L("Use this workout as my fitness test", "استخدم هذا التمرين كاختبار لياقة")});
   ask.addEventListener("click", function(ev){
     ev.stopPropagation(); box.innerHTML = "";
     box.appendChild(el("p",{cls:"note", text:L("Use it only if this was an all out effort: 30 minutes or more on your own as hard as you could hold, or a race of about an hour. Your threshold heart rate becomes " + l20 + ", the average of the last 20 minutes" + (res.tp ? ", and your threshold pace " + clock(res.tp) + " per km" : "") + ". Your zones update within the hour, and you can delete the result under Fitness tests.", "استخدمه فقط إذا كان مجهودا بأقصى ما تستطيع: 30 دقيقة أو أكثر وحدك بأقصى جهد تتحمله، أو سباقا مدته نحو ساعة. تصبح عتبة نبضك " + arD(l20) + "، وهي متوسط آخر 20 دقيقة" + (res.tp ? "، وعتبة وتيرتك " + arD(clock(res.tp)) + " لكل كم" : "") + ". تتحدث مناطقك خلال ساعة، ويمكنك حذف النتيجة من اختبارات اللياقة.")}));
@@ -1894,10 +1965,10 @@ function testControl(d, sport, wid, l20){
       e.stopPropagation(); yes.disabled = no.disabled = true;
       var r = await sb.from("fitness_results").insert({ user_id:STATE.user.id, day:d._day || todayStr(), kind:res.kind, data:res.data });
       if(r.error){ yes.disabled = no.disabled = false; msg.textContent = t("eNet"); return; }
-      box.innerHTML = ""; box.appendChild(el("p",{cls:"note", role:"status", text:L("Saved. Your zones update within the hour.", "تم الحفظ. تتحدث مناطقك خلال ساعة.")}));
+      FITUSED = null; usedLine();
     });
   });
-  box.appendChild(ask); return box;
+  return box;
 }
 /* The race standard (18 December 2026, Dr. Saqer's decision "keep this way as a standard for all"): when a member entered a race
    on a day of the last 14 days and the watch sent a run of 50 to 90 minutes from that day, the threshold comes from that run
@@ -1922,6 +1993,7 @@ async function autoRaceTest(){
     var l20 = last20Of(d), res = l20 ? testFromWorkout(d, "run", wk[0].id, l20, "race") : null; if(!res) return;
     var r = await sb.from("fitness_results").insert({ user_id:STATE.user.id, day:day, kind:res.kind, data:res.data });
     if(r.error) return;
+    FITUSED = null;
     try{ localStorage.setItem(key, "1"); }catch(e){}
     banner(L("Your training zones now come from your race on " + shortDate(day) + ": threshold heart rate " + l20 + ", the average of its last 20 minutes. Your zones update within the hour. You can delete this under Fitness tests in Training settings.", "مناطق تدريبك مأخوذة الآن من سباقك بتاريخ " + shortDate(day) + ": عتبة النبض " + arD(l20) + "، وهي متوسط آخر 20 دقيقة منه. تتحدث مناطقك خلال ساعة. يمكنك حذف النتيجة من اختبارات اللياقة في إعدادات التدريب."));
   }catch(e){}
@@ -3450,7 +3522,7 @@ async function drawFitness(){
   var names = {}; t("opts").fitkind.forEach(function(o){ names[o[0]] = o[1]; });
   rs.forEach(function(r){
     var del = el("button",{cls:"btn ghost small", type:"button", text:L("Delete", "حذف")});
-    del.addEventListener("click", async function(){ if(!confirm(L("Delete this result?", "هل تريد حذف هذه النتيجة؟"))) return; await sb.from("fitness_results").delete().eq("id", r.id); drawFitness(); });
+    del.addEventListener("click", async function(){ if(!confirm(L("Delete this result?", "هل تريد حذف هذه النتيجة؟"))) return; await sb.from("fitness_results").delete().eq("id", r.id); FITUSED = null; drawFitness(); });
     var src = r.data && r.data.source === "race" ? L("from your race", "من سباقك") : r.data && r.data.source === "workout" ? L("from a workout", "من تمرين") : "";
     list.appendChild(el("li",{},[el("span",{text:r.day + sep() + (names[r.kind] || r.kind) + (src ? sep() + src : "")}), del]));
   });
