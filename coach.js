@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261218k", // must match /version.json; a different published build shows the reload prompt
+  build: "20261218l", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -647,6 +647,27 @@ function tocSeen(h){ // a heading counts when it shows, or when only the menu it
   var lg = h.closest("[data-lang]"); return !lg || lg.getAttribute("data-lang") === LANG;
 }
 function tocLabel(h){ var nm = h.getAttribute(LANG === "ar" ? "data-tocname-ar" : "data-tocname"); if(nm) return nm; var x = tocText(h); if(x) return x; var k = h.getAttribute("data-t"); try{ return k && typeof t(k) === "string" ? t(k) : (h.textContent || "").trim(); }catch(e){ return ""; } }
+/* Menu groups (18 December 2026): a page with many sections shows a few tabs, each holding several sections, so the menu is one
+   short row. A section joins a group through the id of the element that holds its heading; a section in no group keeps a tab of
+   its own. Progress went from fifteen buttons in three rows to five tabs. */
+var TOC_GROUPS = { "v-raceplan": [
+  { en:"Race", ar:"السباق", ids:["pgRoad", "rpH", "predCard"] },
+  { en:"Charts", ar:"الرسوم", ids:["loadChart", "fitChart", "hoursChart", "zonesChart"] },
+  { en:"Workouts", ar:"التمارين", ids:["pgDups", "pgMonth", "recentFold", "pgBests"] },
+  { en:"Goals and medals", ar:"الأهداف والميداليات", ids:["pgGoals", "pgMarks", "pgShare"] },
+  { en:"Groups", ar:"المجموعات", ids:["pgGroups"] }
+] };
+function tocKey(v, h){ // the tab a heading belongs to: its group, or its own name
+  var gs = TOC_GROUPS[v.id];
+  if(gs) for(var i = 0; i < gs.length; i++){ var g = gs[i]; if(g.ids.some(function(id){ return h.id === id || !!h.closest("#" + id); })) return LANG === "ar" ? g.ar : g.en; }
+  return tocLabel(h);
+}
+function tocKeys(v, hs){ // the tabs in order: groups as the table lists them, then any section outside a group in page order
+  var seen = [], gs = TOC_GROUPS[v.id] || [], ks = hs.map(function(h){ return tocKey(v, h); });
+  gs.forEach(function(g){ var k = LANG === "ar" ? g.ar : g.en; if(ks.indexOf(k) > -1) seen.push(k); });
+  ks.forEach(function(k){ if(seen.indexOf(k) < 0) seen.push(k); });
+  return seen;
+}
 function tocParts(v, hs){ // the elements that belong to each heading: its own block and what follows it up to the next heading
   return hs.map(function(h){
     var A = h;
@@ -657,14 +678,14 @@ function tocParts(v, hs){ // the elements that belong to each heading: its own b
   });
 }
 function tocShow(v, slot, hs){
-  var parts = tocParts(v, hs), labels = hs.map(tocLabel), sel = TOCSEL[v.id];
+  var parts = tocParts(v, hs), labels = hs.map(function(h){ return tocKey(v, h); }), sel = TOCSEL[v.id];
   if(sel !== "all" && labels.indexOf(sel) < 0) sel = TOCSEL[v.id] = window.innerWidth >= 1024 ? "all" : labels[0]; // a computer screen opens on the whole page, a phone on the first part
   var mine = []; parts.forEach(function(els){ els.forEach(function(e){ mine.push(e); }); });
   (slot.closest("[data-lang]") || v).querySelectorAll(".tochide").forEach(function(e){ if(mine.indexOf(e) < 0 && !e.hasAttribute("data-tocall")) e.classList.remove("tochide"); }); // a block hidden under an earlier list of headings, such as the charts group before its charts were drawn, must not stay hidden once it belongs to no part
   parts.forEach(function(els, n){ els.forEach(function(e){ e.classList.toggle("tochide", sel !== "all" && labels[n] !== sel); }); });
   v.querySelectorAll("[data-tocall]").forEach(function(e){ e.classList.toggle("tochide", sel !== "all"); });
   var i = labels.indexOf(sel);
-  if(i > -1) parts[i].forEach(function(e){ var d = e.matches && e.matches("details.fold") ? [e] : e.querySelectorAll ? e.querySelectorAll("details.fold") : []; if(d.length === 1) d[0].open = true; });
+  if(i > -1 && labels.lastIndexOf(sel) === i) parts[i].forEach(function(e){ var d = e.matches && e.matches("details.fold") ? [e] : e.querySelectorAll ? e.querySelectorAll("details.fold") : []; if(d.length === 1) d[0].open = true; });
   slot.querySelectorAll(".toc button").forEach(function(b){ var on = b.getAttribute("data-k") === sel; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
   var now = slot.querySelector(".tocnow"); if(now) now.textContent = sel === "all" ? L("The whole page", "الصفحة كاملة") : sel;
 }
@@ -677,7 +698,7 @@ function tocBuild(){
       if(h.closest("[data-toc]") || h.closest("[data-notoc]")) return;
       if(tocLabel(h) && tocSeen(h)) hs.push(h);
     });
-    var sig = hs.length < 4 ? "" : LANG + "|" + hs.map(tocLabel).join("|");
+    var sig = hs.length < 4 ? "" : LANG + "|" + hs.map(function(h){ return menu ? tocKey(v, h) : tocLabel(h); }).join("|");
     slot._hs = hs;
     if(slot.dataset.sig === sig){ if(sig && menu) tocShow(v, slot, hs); return; }
     slot.dataset.sig = sig; slot.textContent = ""; slot.hidden = !sig;
@@ -693,27 +714,29 @@ function tocBuild(){
       if(!slot.getAttribute("data-wired")){ slot.setAttribute("data-wired", "1"); document.addEventListener("click", function(e){ if(!slot.contains(e.target)) shut(); }); }
     }
     function top(e){ return e.getBoundingClientRect().top + window.pageYOffset - (nav && getComputedStyle(nav).position !== "static" ? nav.offsetHeight : 0); }
-    hs.forEach(function(h){
+    if(menu){
+      var allB = el("button",{type:"button", text:L("Whole page", "الصفحة كاملة"), "data-k":"all"});
+      allB.addEventListener("click", function(){ TOCSEL[v.id] = "all"; tocShow(v, slot, hs); shut(); });
+      ul.appendChild(el("li", null, [allB]));
+      tocKeys(v, hs).forEach(function(k){
+        var b = el("button",{type:"button", text:k, "data-k":k});
+        b.addEventListener("click", function(){
+          TOCSEL[v.id] = k; tocShow(v, slot, hs); shut();
+          if(window.pageYOffset > top(slot)) window.scrollTo({ top: top(slot), behavior:"auto" }); // the chosen part starts right under the menu
+        });
+        ul.appendChild(el("li", null, [b]));
+      });
+      slot.style.top = (nav && getComputedStyle(nav).position !== "static" ? nav.offsetHeight : 0) + "px";
+    } else hs.forEach(function(h){
       var b = el("button",{type:"button", text:tocLabel(h), "data-k":tocLabel(h)});
       b.addEventListener("click", function(){
         var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if(menu){
-          TOCSEL[v.id] = tocLabel(h); tocShow(v, slot, hs); shut();
-          if(window.pageYOffset > top(slot)) window.scrollTo({ top: top(slot), behavior:"auto" }); // the chosen part starts right under the menu
-          return;
-        }
         window.scrollTo({ top: top(h) - 14, behavior: calm ? "auto" : "smooth" });
         var fd = h.closest("details"); if(fd) fd.open = true;
         h.setAttribute("tabindex", "-1"); try{ h.focus({ preventScroll:true }); }catch(e){}
       });
       ul.appendChild(el("li", null, [b]));
     });
-    if(menu){
-      var allB = el("button",{type:"button", text:L("Show the whole page", "عرض الصفحة كاملة"), "data-k":"all"});
-      allB.addEventListener("click", function(){ TOCSEL[v.id] = "all"; tocShow(v, slot, hs); shut(); });
-      ul.appendChild(el("li", null, [allB]));
-      slot.style.top = (nav && getComputedStyle(nav).position !== "static" ? nav.offsetHeight : 0) + "px";
-    }
     slot.appendChild(ul);
     if(menu) tocShow(v, slot, hs);
   });
@@ -726,7 +749,7 @@ function tocReveal(target){
   if(slot && slot._hs && e.closest(".tochide")){
     var parts = tocParts(v, slot._hs), hit = -1;
     parts.forEach(function(els, n){ if(els.some(function(x){ return x === e || x.contains(e); })) hit = n; });
-    TOCSEL[v.id] = hit > -1 ? tocLabel(slot._hs[hit]) : "all"; tocShow(v, slot, slot._hs);
+    TOCSEL[v.id] = hit > -1 ? tocKey(v, slot._hs[hit]) : "all"; tocShow(v, slot, slot._hs);
   }
   var fd = e.closest("details"); if(fd) fd.open = true;
   try{ e.scrollIntoView({ block:"center" }); }catch(x){}
@@ -1812,7 +1835,7 @@ async function loadHr(id){
   if(!out.none) HRDATA[id] = out;
   return out;
 }
-/* The chart of one workout (build 20261218k): heart rate, pace or speed, power and elevation, each only when the workout has it.
+/* The chart of one workout (build 20261218l): heart rate, pace or speed, power and elevation, each only when the workout has it.
    One line shows at a time, chosen with the buttons above the chart, and the line of numbers reads every value at the chosen moment. */
 function last20Of(d){
   var T = d.t, H = d.hr; if(!H) return null; var n = H.length, t1 = T[n - 1]; if(t1 - T[0] < 1800) return null;
@@ -1935,7 +1958,7 @@ function drawHrChart(box, d, sport, wid){
         routeDot._pts = pts;
         box.appendChild(el("p",{cls:"hrsum rth", text:L("Route. Green is the start, the ring is the finish, and the dot follows the chart.", "المسار. الأخضر هو البداية، والحلقة هي النهاية، والنقطة تتبع الرسم.")}));
         box.appendChild(rs);
-        /* The street map (build 20261218k) is the member's own choice: the tiles come from OpenStreetMap, whose servers then see
+        /* The street map (build 20261218l) is the member's own choice: the tiles come from OpenStreetMap, whose servers then see
            the area of this route, so nothing is asked of them until the member turns the map on. The choice is remembered on this
            device (localStorage am-map). Tiles are placed by hand, with no map library, at the zoom nearest the route's scale. */
         var mapOn = false, mapLine = el("p",{cls:"note maprow"}), mapBtn = el("button",{type:"button", cls:"linkbtn"}), credit = el("span",{cls:"mapcredit"});
@@ -3023,7 +3046,7 @@ async function drawPrediction(){
   // read as a puzzle, and seconds claim a precision the estimate does not have).
   // The heading says what the number is (a finish time estimate), for which distance and for which race, in the size of a heading,
   // after Dr. Saqer found a bare range with a small label above it unreadable (18 December 2026).
-  var prRace = (STATE.profile && STATE.profile.race_name) ? shortRace(STATE.profile.race_name) : "", prDist = distName(pr.race_distance), prLab = el("h3",{cls:"predh"});
+  var prRace = (STATE.profile && STATE.profile.race_name) ? shortRace(STATE.profile.race_name) : "", prDist = (function(x){ x = String(x || "").split(/, |، /).pop(); return x.charAt(0).toUpperCase() + x.slice(1); })(distName(pr.race_distance)), prLab = el("h3",{cls:"predh"});
   isoText(prLab, L(prDist + " finish time estimate" + (prRace ? ": \u2068" + prRace + "\u2069" : ""), "تقدير زمن إنهاء " + prDist + (prRace ? ": \u2068" + prRace + "\u2069" : ""))); c.appendChild(prLab);
   if(pr.mid_s){
     // Arabic shows the range in Arabic words with Arabic-Indic digits; each time is isolated so it keeps its order (final audit, 10 December 2026).
