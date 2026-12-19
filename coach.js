@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261218o", // must match /version.json; a different published build shows the reload prompt
+  build: "20261219a", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -1613,7 +1613,9 @@ function onceEach(wk, found){
     if(w.duplicate_of) return;
     var s0 = Date.parse(w.started_at) / 1000, d0 = w.duration_s || 0, hit = null;
     if(!w.dup_reviewed_at) kept.some(function(k){ var ov = Math.min(s0 + d0, k.s + k.d) - Math.max(s0, k.s); if(ov > Math.min(d0, k.d) / 2){ hit = k; return true; } return false; });
-    if(hit){ if(found) found.push({drop:w, of:hit.w}); return; }
+    // A record shorter than a minute (a watch started and stopped by mistake) that falls inside a longer workout is left out without
+    // asking: the review card never lists such a record, so it used to keep its day on the card for good (19 December 2026).
+    if(hit){ if(found && d0 >= 60) found.push({drop:w, of:hit.w}); return; }
     kept.push({s:s0, d:d0, w:w});
   });
   return kept.map(function(k){ return k.w; });
