@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261219c", // must match /version.json; a different published build shows the reload prompt
+  build: "20261219d", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -452,6 +452,11 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+  {"id":"2026-12-19-weeks","date":"2026-12-19",
+   "title_en":"See next week and earlier weeks on My week",
+   "title_ar":"شاهد الأسبوع القادم والأسابيع السابقة في صفحة أسبوعي",
+   "en":["My week now has Previous and Next, so you can see the coming days of your plan and look back at earlier weeks.","The page opens on the whole week again. Tap a day to see that day alone."],
+   "ar":["في صفحة أسبوعي الآن زرّا السابق والتالي، لترى الأيام القادمة من خطتك وتعود إلى الأسابيع السابقة.","تفتح الصفحة على الأسبوع كاملا من جديد. اضغط على يوم لتراه وحده."]},
   {"id":"2026-12-18-estimate","date":"2026-12-18",
    "title_en":"A marathon estimate from your own marathons",
    "title_ar":"تقدير الماراثون من ماراثوناتك أنت",
@@ -1291,7 +1296,8 @@ function rowState(s, day, today){
 function durSpan(min){ return el("span",{cls:"nb", text:hm(min)}); }
 function shortRace(n){ var s = String(n || "").split(/[,(،]/)[0].trim(); return s || n; }
 // Week calendar (17 December 2026): the day name over the date in each row, and a strip of seven day cells above the list.
-var WEEKSEL = null; // the day chosen in the week calendar: null is today, "all" is the whole week
+var WEEKSEL = null; // the day chosen in the week calendar: null is the whole week (19 December 2026: My week opens on the whole week again)
+var WEEKOFF = 0; // the week on screen, counted in weeks from this one: 1 is next week, -1 is last week
 function weekSelect(day){
   var grid = $("weekGrid"); if(!grid) return;
   grid.querySelectorAll(".wday").forEach(function(b){ b.hidden = !!day && b.getAttribute("data-day") !== day; });
@@ -1304,8 +1310,22 @@ function dayLabel(day){ return el("span",{cls:"wdn"},[el("span",{cls:"wdw", text
 function drawWeek(sessions, meta, view){
   var today = todayStr(), grid = $("weekGrid"); grid.innerHTML = "";
   var cal = el("div",{cls:"wcal", role:"group", "aria-label":L("Choose a day of this week", "اختر يوما من هذا الأسبوع")}); grid.appendChild(cal);
-  var tc = $("todayCard"); tc.hidden = true; tc.innerHTML = "";
+  var off = view && view.off ? view.off : 0;
+  var tc = $("todayCard"); if(!off){ tc.hidden = true; tc.innerHTML = ""; } // today's session stays in the top block while another week is on screen
   var ws = view ? view.start : (meta && meta.week_start) || weekStartOf(today);
+  // Earlier and later weeks (19 December 2026): on a Saturday the Sunday to Saturday week has no day left, so the coming days were out of reach.
+  if(view){
+    var nav = el("div",{cls:"wnav"}), goWeek = function(n){ WEEKOFF = n; WEEKSEL = null; renderWeek(); };
+    var pv = el("button",{type:"button", cls:"btn ghost small", text:L("Previous", "السابق"), "aria-label":L("Previous week", "الأسبوع السابق")}), nx = el("button",{type:"button", cls:"btn ghost small", text:L("Next", "التالي"), "aria-label":L("Next week", "الأسبوع التالي")});
+    pv.disabled = off <= -8; nx.disabled = off >= 1;
+    pv.addEventListener("click", function(){ goWeek(off - 1); }); nx.addEventListener("click", function(){ goWeek(off + 1); });
+    var nm = off === 0 ? L("This week", "هذا الأسبوع") : off === 1 ? L("Next week", "الأسبوع القادم") : off === -1 ? L("Last week", "الأسبوع الماضي") : "";
+    nav.appendChild(pv);
+    nav.appendChild(el("p",{cls:"wnl"},[nm ? el("strong",{text:nm}) : null, el("span",{text:dayMonth(ws) + L(" to ", " إلى ") + dayMonth(addDays(ws, 6))})]));
+    nav.appendChild(nx);
+    grid.insertBefore(nav, cal);
+    if(off){ var bk = el("button",{type:"button", cls:"btn ghost small", text:L("Back to this week", "العودة إلى هذا الأسبوع")}); bk.addEventListener("click", function(){ goWeek(0); }); grid.insertBefore(el("p",{cls:"wall wback"},[bk]), cal); }
+  }
   if(view) sessions = view.sessions;
   for(var i = 0; i < 7; i++){
     var day = addDays(ws, i), list = sessions.filter(function(s){ return s.day === day; });
@@ -1400,7 +1420,7 @@ function drawWeek(sessions, meta, view){
       cell.appendChild(marks);
       cell.setAttribute("aria-label", wd + " " + Number(d.slice(8)) + (said.length ? ": " + said.join(sep()) : ""));
       // Tapping a day shows that day alone; tapping it again, or the button under it, shows the whole week.
-      cell.addEventListener("click", function(){ WEEKSEL = WEEKSEL !== "all" && cell.classList.contains("sel") ? "all" : d; weekSelect(WEEKSEL === "all" ? null : d); });
+      cell.addEventListener("click", function(){ WEEKSEL = cell.classList.contains("sel") ? null : d; weekSelect(WEEKSEL); });
       cal.appendChild(cell);
     })(dayBox, day);
     var work0 = list.filter(isWork);
@@ -1421,10 +1441,10 @@ function drawWeek(sessions, meta, view){
     }
   }
   var allBtn = el("button",{type:"button", cls:"btn ghost small", text:L("Show the whole week", "عرض الأسبوع كاملا")});
-  allBtn.addEventListener("click", function(){ WEEKSEL = "all"; weekSelect(null); });
+  allBtn.addEventListener("click", function(){ WEEKSEL = null; weekSelect(null); });
   grid.appendChild(el("p",{cls:"wall"},[allBtn]));
   var has = function(d){ return !!d && !!grid.querySelector('.wday[data-day="' + d + '"]'); };
-  weekSelect(WEEKSEL === "all" ? null : has(WEEKSEL) ? WEEKSEL : has(today) ? today : null);
+  weekSelect(WEEKSEL && WEEKSEL !== "all" && has(WEEKSEL) ? WEEKSEL : null); // the whole week first; a tap on a day shows that day alone
   // A post race note already carries Arabic-Indic digits and keeps the race name as written, so it is shown as it is.
   var note = LANG === "ar" ? (meta.note_ar && !meta.post_race ? arD(meta.note_ar) : meta.note_ar) : meta.note_en;
   $("coachNote").hidden = !note;
@@ -1523,7 +1543,7 @@ async function renderWeek(){
     var pws = plan.week_start;
     // My week is shown Sunday to Saturday, the GCC work week (Dr. Saqer, 15 December 2026). Plans, the star and the
     // tally still follow the Friday to Thursday training week, so the list reads sessions from every approved plan in range.
-    var vs = sundayOf(today), view = { start:vs, sessions:[], coveredTo: plans.reduce(function(m, x){ var e = addDays(x.week_start, 6); return e > m ? e : m; }, addDays(pws, 6)) };
+    var vs = addDays(sundayOf(today), 7 * WEEKOFF), view = { start:vs, off:WEEKOFF, sessions:[], coveredTo: plans.reduce(function(m, x){ var e = addDays(x.week_start, 6); return e > m ? e : m; }, addDays(pws, 6)) };
     var vr = (await sb.from("sessions").select("*, plans!inner(status, week_start)").eq("user_id", STATE.user.id).gte("day", vs).lte("day", addDays(vs, 6)).in("plans.status", ["approved","sent"]).order("day")).data || [];
     var latest = {}; vr.forEach(function(x){ var w = x.plans && x.plans.week_start; if(!latest[x.day] || w > latest[x.day]) latest[x.day] = w; });
     view.sessions = vr.filter(function(x){ return !x.plans || x.plans.week_start === latest[x.day]; });
