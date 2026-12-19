@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261219b", // must match /version.json; a different published build shows the reload prompt
+  build: "20261219c", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -124,7 +124,7 @@ en:{
   easy:"Easy", moderate:"Moderate", hard:"Hard", zone:"zone", made_easier:"Made easier",
   chH:"Talk to your coach", chLead:"Ask about a session, travel or how you feel.",
   chDo:"Your coach can move, shorten or change sessions within the safety rules, and changes go to your watch and calendar.",
-  chAi:"Your coach is an AI. Dr. Saqer AlKhalifa reviews anything flagged and can reply here himself. Report pain or illness here or in the daily check-in, and your plan will pause until a doctor clears you.",
+  chAi:"Your coach is an AI that follows a scientifically designed algorithm, built on published research. Anything it flags is reviewed by the Arabian Method team, who can reply here. Report pain or illness here or in the daily check-in, and your plan will pause until a doctor clears you.",
   chLabel:"Your message", chSend:"Send", chEmpty:"Write a message first.", chYou:"You", chCoach:"Coach", chDr:"Dr. Saqer AlKhalifa", chThinking:"Your coach is replying.", chHello:"Your conversation with your coach will appear here.",
   chMic:"Speak", chMicStop:"Stop", chMicHint:"Speak now. Check the words before you send them.", chMicNo:"Voice input is not available in this browser. On an iPhone it works in Safari, and on a computer or Android phone it works in Chrome. You can also type your message.", chListen:"Listen", chMicErr:"Voice input stopped. Check that the site may use your microphone, or type your message.",
   pHeatH:"Heat", pHeat:"I am new to hot weather, or just back from a cooler climate. Your coach takes extra care with heat for the next two weeks.",
@@ -262,7 +262,7 @@ ar:{
   easy:"سهلة", moderate:"متوسطة", hard:"شاقة", zone:"منطقة", made_easier:"خُففت",
   chH:"تحدث مع مدربك", chLead:"اسأل عن حصة أو سفر، أو صف شعورك.",
   chDo:"يستطيع مدربك نقل الحصص أو تقصيرها أو تغييرها ضمن قواعد السلامة، وتصل التغييرات إلى ساعتك وتقويمك.",
-  chAi:"مدربك نظام ذكاء اصطناعي. يراجع د. صقر بن سلمان آل خليفة أي حالة يُبلَّغ عنها ويستطيع الرد هنا بنفسه. أبلغ عن أي ألم أو مرض هنا أو في التسجيل اليومي، وستتوقف خطتك مؤقتا حتى يأذن لك الطبيب.",
+  chAi:"مدربك نظام ذكاء اصطناعي يعمل وفق خوارزمية مصممة علميا ومبنية على أبحاث منشورة. ويراجع فريق المنهج العربي أي حالة ينبه إليها النظام ويستطيع الرد هنا. أبلغ عن أي ألم أو مرض هنا أو في التسجيل اليومي، وستتوقف خطتك مؤقتا حتى يأذن لك الطبيب.",
   chLabel:"رسالتك", chSend:"إرسال", chEmpty:"اكتب رسالة أولا.", chYou:"أنت", chCoach:"المدرب", chDr:"د. صقر بن سلمان آل خليفة", chThinking:"مدربك يكتب الرد.", chHello:"ستظهر هنا محادثتك مع مدربك.",
   chMic:"تحدث", chMicStop:"إيقاف", chMicHint:"تحدث الآن، وراجع الكلمات قبل الإرسال.", chMicNo:"الإدخال الصوتي غير متاح في هذا المتصفح. يعمل في Safari على iPhone، وفي Chrome على الحاسوب وهواتف Android، ويمكنك أيضا كتابة رسالتك.", chListen:"استمع", chMicErr:"توقف الإدخال الصوتي. تأكد من السماح للموقع باستخدام الميكروفون، أو اكتب رسالتك.",
   pHeatH:"الحرارة", pHeat:"أنا جديد على الطقس الحار، أو عدت للتو من مناخ أبرد. سيأخذ مدربك الحرارة بحذر إضافي خلال الأسبوعين القادمين.",
