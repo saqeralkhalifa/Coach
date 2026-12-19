@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261219a", // must match /version.json; a different published build shows the reload prompt
+  build: "20261219b", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -443,7 +443,7 @@ function track(ev, view){
 function trackOnce(ev, view){ if(TRACKED[ev]) return; TRACKED[ev] = 1; track(ev, view); }
 function pageView(hash){
   var v = {privacy:"legal", terms:"legal"}[hash] || hash;
-  if(["overview","register","signin","setup","week","coach","raceplan","connect","profile","membership","app","legal","new","rules","coaches"].indexOf(v) < 0 || v === LAST_PV) return;
+  if(["overview","register","signin","setup","week","coach","raceplan","connect","profile","membership","app","legal","new","rules","coaches","about"].indexOf(v) < 0 || v === LAST_PV) return;
   LAST_PV = v; track("page_view", v);
 }
 
@@ -614,7 +614,7 @@ function drawNewCard(){
 
 /* ---------- state and routing ---------- */
 var STATE = { view:null, user:null, profile:null, admin:false };
-var VIEWS = ["overview","register","signin","setup","week","raceplan","coach","connect","profile","membership","sponsor","admin","privacy","terms","app","new","rules","coaches"];
+var VIEWS = ["overview","register","signin","setup","week","raceplan","coach","connect","profile","membership","sponsor","admin","privacy","terms","app","new","rules","coaches","about"];
 var NEEDS_IN = {setup:1, week:1, raceplan:1, coach:1, connect:1, profile:1, admin:1};
 
 function setTabs(){
