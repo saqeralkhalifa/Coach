@@ -443,6 +443,10 @@ html[lang="ar"] .msg .mb{line-height:1.8;}
 .msg .spk{width:44px;height:32px;margin:-4px -8px -4px 0;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--muted);border-radius:8px;}
 .msg .spk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .msg .spk:focus-visible{outline:2px solid var(--acc);}
+.msg .votes{display:inline-flex;margin-inline-end:auto;}
+.msg .vote.down svg{transform:scaleY(-1);}
+.msg .vote[aria-pressed="true"]{color:#0F1B2D;}
+.msg .vote[aria-pressed="true"] svg{fill:#F5E3C1;}
 .msg.auto{align-self:center;max-width:min(560px,94%);background:transparent;box-shadow:none;border:1px dashed #CFC6B6;border-radius:12px;padding:8px 12px;}
 .msg.auto .mb{font-size:14px;color:var(--muted);}
 .msg.hit{box-shadow:0 0 0 2px #8A5A00;}
@@ -2169,6 +2173,6 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261220c"></script>
+<script src="coach.js?v=20261220d"></script>
 </body>
 </html>

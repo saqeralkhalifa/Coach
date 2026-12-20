@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261220c", // must match /version.json; a different published build shows the reload prompt
+  build: "20261220d", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -2552,8 +2552,29 @@ function chatBubble(m){
     sp.addEventListener("click", function(){ speak(body.textContent); });
     f.appendChild(sp);
   }
+  if(!me && !auto && !admin && m.id && sb && STATE.user) f.insertBefore(voteBox(m.id), f.firstChild);
   if(f.childNodes.length) b.appendChild(f);
   return b;
+}
+// A thumbs up or down on each coach reply (20 December 2026, table coach_feedback). Tapping the same thumb again removes it.
+var THUMB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9h3zm0 0l4-8a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 16.8 20H7"/></svg>';
+function voteBox(id){
+  var w = el("span",{cls:"votes"});
+  [1, -1].forEach(function(v){
+    var bt = el("button",{cls:"spk vote" + (v < 0 ? " down" : ""), type:"button", "aria-pressed":String((CHAT.fb || {})[id] === v), "aria-label": v > 0 ? L("Helpful reply", "رد مفيد") : L("Not helpful", "رد غير مفيد")});
+    bt.innerHTML = THUMB;
+    bt.addEventListener("click", async function(){
+      var cur = (CHAT.fb || {})[id], r;
+      if(cur === v) r = await sb.from("coach_feedback").delete().eq("user_id", STATE.user.id).eq("message_id", id);
+      else r = await sb.from("coach_feedback").upsert({ user_id:STATE.user.id, message_id:id, vote:v }, { onConflict:"user_id,message_id" });
+      if(r.error){ banner(t("eNet"), true); return; }
+      CHAT.fb = CHAT.fb || {}; if(cur === v) delete CHAT.fb[id]; else CHAT.fb[id] = v;
+      w.querySelectorAll("button").forEach(function(x, i){ x.setAttribute("aria-pressed", String(CHAT.fb[id] === (i ? -1 : 1))); });
+      if(cur !== v && v < 0) banner(L("Thank you. Tell your coach in a message what would have helped more.", "شكرا لك. أخبر مدربك في رسالة بما كان سيساعدك أكثر."));
+    });
+    w.appendChild(bt);
+  });
+  return w;
 }
 function drawChat(msgs){
   CHAT.msgs = msgs || [];
@@ -2616,8 +2637,10 @@ async function renderCoach(){
   drawPush(); drawChatToday(); chatToolsLabels();
   if(!sb){ drawChat([]); return; }
   var r = await sb.from("coach_messages").select("id,created_at,role,body,source,pending").eq("user_id", STATE.user.id).order("created_at",{ascending:false}).limit(120);
+  await loadVotes();
   drawChat((r.data || []).reverse());
 }
+async function loadVotes(){ CHAT.fb = {}; try{ var f = await sb.from("coach_feedback").select("message_id,vote").eq("user_id", STATE.user.id).order("created_at",{ascending:false}).limit(300); (f.data || []).forEach(function(x){ CHAT.fb[x.message_id] = x.vote; }); }catch(e){} }
 function typingBubble(){ var w = el("div",{cls:"msg them typing", "aria-label":t("chThinking")}); var d = el("span",{cls:"dots"}); d.innerHTML = "<i></i><i></i><i></i>"; w.appendChild(d); return w; }
 async function sendCoach(text, source, extra){
   err("chatErr");
