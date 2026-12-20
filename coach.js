@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261220f", // must match /version.json; a different published build shows the reload prompt
+  build: "20261220g", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -155,7 +155,7 @@ en:{
   znH:"Time by intensity, last 8 weeks", znLow:"Low", znMod:"Moderate", znHigh:"High", znNote:"Each bar divides a week of training into low, moderate and high intensity, from the heart rate zones recorded with each workout. The number is the share at low intensity.",
   bestH:"Your longest so far", bestRun:"Longest run", bestBike:"Longest ride", bestSwim:"Longest swim",
   wdPace:"Pace", wdSpeed:"Speed", wdHr:"Average heart rate", wdMore:"Show details",
-  moH:"Your month", moPrev:"Previous month", moNext:"Next month", moDone:"Done", moPlan:"Planned", moNone:"Nothing recorded or planned on this day.", moKey:"A filled dot is a workout from your watch or a session you marked Done. A ring is a session still to come.",
+  moH:"Your calendar", moPrev:"Previous month", moNext:"Next month", moDone:"Done", moPlan:"Planned", moNone:"Nothing recorded or planned on this day.", moKey:"A filled dot is a workout from your watch or a session you marked Done. A ring is a session still to come.",
   dupH:"Workouts recorded twice", dupLead:function(n){ return n === 1 ? "One of your workouts looks like it was recorded twice, for example by a watch and a bike computer. Choose which records count. Until you choose, your charts count each effort once." : n + " of your workouts look like they were recorded twice, for example by a watch and a bike computer. Choose which records count. Until you choose, your charts count each effort once."; },
   dupUse:function(n){ return n === 1 ? "Use the suggested choice" : "Use the suggested choice for all " + n + " days"; }, dupMore:function(n){ return n === 1 ? "Check that day myself" : "Check the " + n + " days myself"; },
   dupSave:"Save my choice", dupAll:"They are all separate workouts", dupCount:"Count this one", dupSaved:"Saved. Your charts now follow your choice.", dupErr:"That could not be saved. Please try again.", dupOne:"Choose at least one record to count.",
@@ -293,7 +293,7 @@ ar:{
   znH:"الوقت حسب الشدة خلال آخر 8 أسابيع", znLow:"منخفضة", znMod:"متوسطة", znHigh:"عالية", znNote:"يقسم كل عمود أسبوعا من التدريب إلى شدة منخفضة ومتوسطة وعالية، بحسب مناطق النبض المسجلة مع كل تمرين. والرقم هو نسبة الشدة المنخفضة.",
   bestH:"أطول ما أنجزته حتى الآن", bestRun:"أطول جري", bestBike:"أطول ركوب دراجة", bestSwim:"أطول سباحة",
   wdPace:"الوتيرة", wdSpeed:"السرعة", wdHr:"متوسط النبض", wdMore:"عرض التفاصيل",
-  moH:"شهرك", moPrev:"الشهر السابق", moNext:"الشهر التالي", moDone:"تم", moPlan:"مخططة", moNone:"لا شيء مسجل أو مخطط في هذا اليوم.", moKey:"النقطة الممتلئة تمرين من ساعتك أو حصة ضغطت لها تم. والحلقة حصة لم يحن وقتها بعد.",
+  moH:"تقويمك", moPrev:"الشهر السابق", moNext:"الشهر التالي", moDone:"تم", moPlan:"مخططة", moNone:"لا شيء مسجل أو مخطط في هذا اليوم.", moKey:"النقطة الممتلئة تمرين من ساعتك أو حصة ضغطت لها تم. والحلقة حصة لم يحن وقتها بعد.",
   dupH:"تمارين مسجلة مرتين", dupLead:function(n){ return n === 1 ? "يبدو أن أحد تمارينك سُجل مرتين، مثلا بالساعة وبحاسوب الدراجة. اختر السجلات التي تُحتسب. وإلى أن تختار، تحتسب رسومك كل مجهود مرة واحدة." : "يبدو أن " + n + " من تمارينك سُجلت مرتين، مثلا بالساعة وبحاسوب الدراجة. اختر السجلات التي تُحتسب. وإلى أن تختار، تحتسب رسومك كل مجهود مرة واحدة."; },
   dupUse:function(n){ return n === 1 ? "استخدم الاختيار المقترح" : "استخدم الاختيار المقترح لكل الأيام وعددها " + n; }, dupMore:function(n){ return n === 1 ? "أراجع ذلك اليوم بنفسي" : "أراجع الأيام بنفسي وعددها " + n; },
   dupSave:"احفظ اختياري", dupAll:"كلها تمارين مختلفة", dupCount:"احتسب هذا السجل", dupSaved:"تم الحفظ. رسومك الآن تتبع اختيارك.", dupErr:"تعذر الحفظ. يرجى المحاولة من جديد.", dupOne:"اختر سجلا واحدا على الأقل ليُحتسب.",
@@ -452,130 +452,332 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
-{"id":"2026-12-20-workout","date":"2026-12-20","title_en":"Every workout has its own page","title_ar":"لكل تمرين صفحته","en":["Tap any workout on Progress to open its own page, with distance, time, pace, heart rate, climbing, power, cadence and calories.","See the chart, the route, splits every kilometer (every 100 m in the pool) and the laps from your watch."],"ar":["اضغط على أي تمرين في صفحة التقدم لتفتح صفحته، مع المسافة والوقت والوتيرة والنبض والصعود والقدرة والإيقاع والسعرات.","شاهد الرسم والمسار والتقسيم لكل كيلومتر (كل ١٠٠ م في المسبح) والأشواط من ساعتك."]},
-{"id":"2026-12-20-coach","date":"2026-12-20","title_en":"A new Coach page","title_ar":"صفحة المدرب الجديدة","en":["The conversation now fills the page and opens on the newest message, with the date and time of every message.","The typing bar stays at the bottom of the screen, and quick buttons help you start, such as Explain today's session.","Today's session shows at the top, and you can search the conversation."],"ar":["تملأ المحادثة الصفحة الآن وتفتح على أحدث رسالة، مع تاريخ كل رسالة ووقتها.","يبقى شريط الكتابة أسفل الشاشة، وتساعدك أزرار سريعة على البدء، مثل: اشرح حصة اليوم.","تظهر حصة اليوم في الأعلى، ويمكنك البحث في المحادثة."]},
-{"id":"2026-12-20-effort","date":"2026-12-20","title_en":"Your effort rating now shows that it saved","title_ar":"تقييم الجهد يظهر الآن أنه حُفظ","en":["After you choose how hard a session felt, it reads as one line, for example Effort 5 of 10, moderate, saved.","Change opens the list again, and a new choice replaces the old one."],"ar":["بعد أن تختار مدى صعوبة الحصة يظهر سطر واحد، مثل: الجهد ٥ من ١٠، متوسطة، تم الحفظ.","يفتح زر تغيير القائمة من جديد، ويحل اختيارك الجديد محل السابق."]},
-  {"id":"2026-12-19-weeks","date":"2026-12-19",
-   "title_en":"See next week and earlier weeks on My week",
-   "title_ar":"شاهد الأسبوع القادم والأسابيع السابقة في صفحة أسبوعي",
-   "en":["My week now has Previous and Next, so you can see the coming days of your plan and look back at earlier weeks.","The page opens on the whole week again. Tap a day to see that day alone."],
-   "ar":["في صفحة أسبوعي الآن زرّا السابق والتالي، لترى الأيام القادمة من خطتك وتعود إلى الأسابيع السابقة.","تفتح الصفحة على الأسبوع كاملا من جديد. اضغط على يوم لتراه وحده."]},
-  {"id":"2026-12-18-estimate","date":"2026-12-18",
-   "title_en":"A marathon estimate from your own marathons",
-   "title_ar":"تقدير الماراثون من ماراثوناتك أنت",
-   "en":["If you ran a marathon in the last 12 months, your estimate now starts from it, adjusted for the weather that day and for your fitness since.","Your threshold is now worked out from your recorded runs by one published method, once a week."],
-   "ar":["إذا خضت ماراثونا خلال آخر 12 شهرا فإن تقديرك ينطلق منه الآن، بعد تعديله بحسب طقس ذلك اليوم ولياقتك منذ ذلك الحين.","تُحسب عتبتك الآن من تمارينك المسجلة بطريقة منشورة واحدة، مرة كل أسبوع."]},
-  {"id":"2026-12-18-history","date":"2026-12-18",
-   "title_en":"Bring in one to two years of your training history",
-   "title_ar":"أحضر سنة إلى سنتين من سجل تدريبك",
-   "en":["You can bring your older workouts in from the Check-in and watch page, so your coach knows your past races and best efforts.","The guide lists the four steps for bringing old Garmin data in through Intervals.icu."],
-   "ar":["يمكنك إحضار تمارينك الأقدم من صفحة التسجيل اليومي والساعة ليعرف مدربك سباقاتك السابقة وأفضل نتائجك.","يسرد الدليل الخطوات الأربع لإحضار بيانات Garmin القديمة عبر Intervals.icu."]},
-  {"id":"2026-12-18-heart","date":"2026-12-18",
-   "title_en":"Heart rate, pace, power, elevation and the route of every workout",
-   "title_ar":"النبض والوتيرة والقدرة والارتفاع ومسار كل تمرين",
-   "en":["Open a workout under Recent workouts on Progress, or a workout from your watch on My week, to see it from start to finish.","Choose heart rate, pace or speed, power or elevation, then drag across the chart or move the slider to read every value at any moment, while a dot follows your route, with a street map behind it when you choose Show the street map.","On a race day, open the workout from your watch and choose This was my race to save your result with the time your watch recorded.","A race of about an hour now sets your training zones by itself, and any all out workout can be your fitness test from its chart."],
-   "ar":["افتح تمرينا في آخر التمارين بصفحة التقدم، أو تمرينا من ساعتك في صفحة أسبوعي، لتراه من البداية إلى النهاية.","اختر النبض أو الوتيرة أو السرعة أو القدرة أو الارتفاع، ثم اسحب على الرسم أو حرك المؤشر لقراءة كل القيم في أي لحظة، بينما تتبع نقطة مسارك، ومع خريطة شوارع خلفه إذا اخترت إظهار خريطة الشوارع.","في يوم السباق، افتح التمرين القادم من ساعتك واختر هذا كان سباقي لحفظ نتيجتك بالزمن الذي سجلته ساعتك.","السباق الذي مدته نحو ساعة يحدد الآن مناطق تدريبك تلقائيا، وأي تمرين بأقصى جهد يمكن أن يكون اختبار لياقتك من رسمه."]},
-  {"id":"2026-12-18-remove","date":"2026-12-18",
-   "title_en":"You can remove a workout that should not count",
-   "title_ar":"يمكنك حذف تمرين لا ينبغي احتسابه",
-   "en":["Open a workout under Recent workouts on Progress, or a workout from your watch on My week, and choose Remove this workout.","A removed workout leaves your week, your charts and what your coach reads, and a later sync from your watch does not bring it back.","Removal cannot be undone, so the page asks you to confirm first."],
-   "ar":["افتح تمرينا في آخر التمارين بصفحة التقدم، أو تمرينا من ساعتك في صفحة أسبوعي، واختر حذف هذا التمرين.","التمرين المحذوف يختفي من أسبوعك ومن الرسوم ومما يقرؤه مدربك، ولا تعيده مزامنة لاحقة من ساعتك.","لا يمكن التراجع عن الحذف، لذلك تطلب الصفحة تأكيدك أولا."]},
-  {"id":"2026-12-17-settings","date":"2026-12-17",
-   "title_en":"Profile is now about you, and Training settings holds your plan answers",
-   "title_ar":"صفحة الملف صارت عنك، وإعدادات التدريب تضم إجابات خطتك",
-   "en":["Profile shows your name, email, country, city, notifications and your data.","Your race, training days, equipment, heat settings and fitness tests moved to Training settings, which you open from My week, from Profile or from the menu.","Long pages now have a menu at the top that shows one part at a time, so there is less scrolling."],
-   "ar":["صفحة الملف تعرض اسمك وبريدك وبلدك ومدينتك وإشعاراتك وبياناتك.","سباقك وأيام تدريبك ومعداتك وإعدادات الحرارة واختبارات اللياقة انتقلت إلى إعدادات التدريب، وتفتحها من صفحة أسبوعي أو من الملف أو من القائمة.","الصفحات الطويلة فيها الآن قائمة في الأعلى تعرض جزءا واحدا في كل مرة، فيقل التمرير."]},
-  {"id":"2026-12-17-week","date":"2026-12-17",
-   "title_en":"A tidier My week",
-   "title_ar":"صفحة أسبوعي أكثر ترتيبا",
-   "en":["Today's session now sits higher on the page, and once it is done its steps fold away until you ask for them.","A day with a race shows the race, and a day when you trained outside the plan shows that workout in place of Rest day."],
-   "ar":["حصة اليوم صارت أعلى في الصفحة، وبعد إنجازها تُطوى خطواتها إلى أن تطلب عرضها.","اليوم الذي فيه سباق يعرض السباق، واليوم الذي تدربت فيه خارج الخطة يعرض ذلك التمرين بدلا من يوم راحة."]},
-  {"id":"2026-12-17-pages","date":"2026-12-17",
-   "title_en":"Find things faster on the long pages",
-   "title_ar":"اعثر على ما تريد أسرع في الصفحات الطويلة",
-   "en":["Profile, Progress, Check-in and watch, the rules, the privacy notice and the terms now open with a list of what is on the page, and one tap takes you to that part.","Your Profile answers are grouped under five headings: your race, your training week, equipment and strength, heat and recovery, and your coach.","The guide is in a new order, with one card for each watch showing how it connects."],
-   "ar":["صفحات الملف والتقدم والتسجيل اليومي والساعة والقواعد وإشعار الخصوصية والشروط تبدأ الآن بقائمة بما في الصفحة، وبضغطة واحدة تنتقل إلى ذلك الجزء.","إجاباتك في صفحة الملف مرتبة تحت خمسة عناوين: سباقك، وأسبوعك التدريبي، والمعدات وتمارين القوة، والحرارة والتعافي، ومدربك.","الدليل بترتيب جديد، وفيه بطاقة لكل ساعة توضح طريقة ربطها."]},
-  {"id":"2026-12-17-twice","date":"2026-12-17",
-   "title_en":"Choose which record counts when a workout was recorded twice",
-   "title_ar":"اختر السجل الذي يُحتسب عندما يُسجل التمرين مرتين",
-   "en":["If a workout reached us twice, for example from your watch and your bike computer, Progress now shows both records and lets you choose which ones count.",
-         "Until you choose, your charts count each effort once, and you can change your choice later."],
-   "ar":["إذا وصلنا تمرين مرتين، مثلا من ساعتك ومن حاسوب دراجتك، تعرض صفحة التقدم الآن السجلين وتدعك تختار ما يُحتسب.",
-         "وإلى أن تختار، تحتسب رسومك كل مجهود مرة واحدة، ويمكنك تغيير اختيارك لاحقا."]},
-  {"id":"2026-12-17-progress","date":"2026-12-17",
-   "title_en":"More of your training on Progress, and a plan check on My week",
-   "title_ar":"المزيد من تدريبك في صفحة التقدم، ومقارنة مع الخطة في صفحة أسبوعي",
-   "en":["You can now see each week's planned time beside the time you trained, and how each week divided into low, moderate and high intensity.",
-         "Tap a recent workout to see its pace or speed, your average heart rate and the time at each intensity.",
-         "Progress now has a month view with your workouts and the sessions still to come, and it lists your longest run, ride and swim.",
-         "On My week, a session done with your watch shows whether its time matched the plan."],
-   "ar":["يمكنك الآن أن ترى الوقت المخطط لكل أسبوع بجانب الوقت الذي تدربته، وكيف توزع كل أسبوع بين الشدة المنخفضة والمتوسطة والعالية.",
-         "اضغط على تمرين حديث لترى وتيرته أو سرعته ومتوسط نبضك والوقت في كل شدة.",
-         "في صفحة التقدم الآن عرض شهري لتمارينك والحصص القادمة، وقائمة بأطول جري وركوب دراجة وسباحة أنجزتها.",
-         "وفي صفحة أسبوعي تبين الحصة المنجزة بساعتك هل طابق وقتها الخطة."]},
-  {"id":"2026-12-17-charts","date":"2026-12-17",
-   "title_en":"Two new charts on Progress",
-   "title_ar":"رسمان بيانيان جديدان في صفحة التقدم",
-   "en":["If your watch is connected, Progress now shows your fitness, fatigue and form over the last twelve weeks, with one plain sentence that explains them.",
-         "A second chart shows the hours you trained in each of the last eight weeks, divided into swim, bike and run."],
-   "ar":["إذا كانت ساعتك موصولة، تعرض صفحة التقدم الآن لياقتك وتعبك وجاهزيتك خلال آخر اثني عشر أسبوعا، مع جملة واضحة تشرحها.",
-         "ويعرض رسم ثان الساعات التي تدربتها في كل أسبوع من آخر ثمانية أسابيع، مقسمة إلى سباحة ودراجة وجري."]},
-  {"id":"2026-12-17-preview","date":"2026-12-17",
-   "title_en":"See a first week before you register, and a coach note that knows your race is over",
-   "title_ar":"شاهد أسبوعا أول قبل التسجيل، وملاحظة مدرب تعرف أن سباقك انتهى",
-   "en":["Anyone can now see a first training week on the front page by choosing a race, the days they can train and their weekly hours, with no account. You can send the page to a friend who is thinking of starting.",
-         "After a race, the coach note on My week names the race, shows your result if you saved one, and gives the dates when easy running and hard sessions return.",
-         "You can read all the training rules with their sources on their own page, linked from the bottom of the site."],
-   "ar":["يمكن لأي شخص الآن أن يرى أسبوعا أول من التدريب في الصفحة الرئيسية باختيار السباق والأيام المتاحة وساعات التدريب الأسبوعية، دون حساب. ويمكنك إرسال الصفحة إلى صديق يفكر في البدء.",
-         "بعد السباق، تذكر ملاحظة المدرب في صفحة أسبوعي اسم السباق ونتيجتك إن حفظتها، وتحدد موعد عودة الجري السهل والحصص الشاقة.",
-         "يمكنك قراءة قواعد التدريب كلها مع مصادرها في صفحة خاصة بها، ورابطها في أسفل الموقع."]},
-  {"id":"2026-12-15-shell","date":"2026-12-15",
-   "title_en":"One clear opening for the app pages",
-   "title_ar":"بداية واضحة لصفحات التطبيق",
-   "en":["You can now tell at a glance where you are, because Coach and What is new open with the same dark blue heading as My week and Progress.",
-         "On a phone, your training pages end with one small line in place of the long footer. It holds the version number and the links to the privacy notice and the terms, and the full footer stays on the public pages such as Overview."],
-   "ar":["يمكنك الآن معرفة الصفحة التي أنت فيها من النظرة الأولى، لأن صفحتي المدرب وما الجديد تبدآن بالعنوان الأزرق الداكن نفسه الموجود في أسبوعي والتقدم.",
-         "على الهاتف، تنتهي صفحات تدريبك بسطر صغير واحد بدل التذييل الطويل، وفيه رقم الإصدار ورابطا إشعار الخصوصية والشروط، ويبقى التذييل الكامل في الصفحات العامة مثل نظرة عامة."]},
-  {"id":"2026-12-12-look","date":"2026-12-12",
-   "title_en":"Easier reading on Progress and My week",
-   "title_ar":"قراءة أسهل في صفحتي التقدم وأسبوعي",
-   "en":["You can now read the full name of every badge and medal on Progress, and each part of the page opens with the same kind of heading.",
-         "You can choose what to share from a labeled list, with the same buttons as the rest of the page.",
-         "In Arabic, an English race name keeps its place in the target race line on My week, and session titles take less room in the week list."],
-   "ar":["يمكنك الآن قراءة الاسم الكامل لكل شارة وميدالية في صفحة التقدم، ويبدأ كل قسم من الصفحة بعنوان من النوع نفسه.",
-         "يمكنك اختيار ما تشاركه من قائمة لها عنوان، بأزرار مثل بقية أزرار الصفحة.",
-         "في العربية، يبقى اسم السباق المكتوب بالإنجليزية في مكانه في سطر السباق المستهدف في صفحة أسبوعي، وتأخذ عناوين الحصص مساحة أقل في قائمة الأسبوع."]},
-  {"id":"2026-12-10-t1","date":"2026-12-10",
-   "title_en":"Your first plan from a short conversation",
-   "title_ar":"خطتك الأولى من محادثة قصيرة",
-   "en":["After you confirm your email, your coach asks a few short questions and you answer in your own words, in English or Arabic.",
-         "Your coach shows a short summary for you to confirm, and your first week is written straight away, without waiting for Wednesday or for a watch.",
-         "If you prefer a form, the same screen offers a short form with the same questions, and you can change any answer later on your Profile page."],
-   "ar":["بعد تأكيد بريدك الإلكتروني، يطرح عليك مدربك أسئلة قصيرة وتجيب بكلماتك، بالعربية أو الإنجليزية.",
-         "يعرض مدربك ملخصا قصيرا لتؤكده، ويُكتب أسبوعك الأول مباشرة دون انتظار يوم الأربعاء أو ربط ساعة.",
-         "وإن كنت تفضل نموذجا، فالشاشة نفسها تعرض نموذجا قصيرا بالأسئلة نفسها، ويمكنك تغيير أي إجابة لاحقا من صفحة ملفك."]},
-  {"id":"2026-12-10","date":"2026-12-10",
-   "title_en":"Done, the week star, Progress and groups",
-   "title_ar":"زر تم ونجمة الأسبوع وصفحة التقدم والمجموعات",
-   "en":["You can mark each session on My week with Done, and a session from your watch counts on its own.",
-         "The star on My week lights a point for each day you keep, and your week is kept at four in five planned sessions. A rest day or an eased session counts the same as any other.",
-         "Your Progress page shows your weeks in a row, your level, your badges and medals and the road to your race, and you can join a group through its invitation link.",
-         "You can add your city on your Profile page so the plan reads the forecast where you live, and the Overview page now explains why it is called Arabian Method."],
-   "ar":["يمكنك تسجيل كل حصة في صفحة أسبوعي بزر تم، والحصة القادمة من ساعتك تُحسب وحدها.",
-         "تضيء نجمة أسبوعي نقطة عن كل يوم تكمله، ويكتمل أسبوعك عند أربع من كل خمس حصص مخططة. ويوم الراحة والحصة المخففة يُحسبان مثل أي حصة أخرى.",
-         "تعرض صفحة التقدم أسابيعك المتتالية ومستواك وشاراتك وميدالياتك والطريق إلى سباقك، ويمكنك الانضمام إلى مجموعة عبر رابط دعوتها.",
-         "يمكنك إضافة مدينتك في صفحة ملفك لتقرأ الخطة توقعات الطقس حيث تعيش، وتشرح صفحة نظرة عامة الآن سبب تسمية المنهج العربي."]},
-  {"id":"2026-12-08","date":"2026-12-08",
-   "title_en":"A quicker setup and an easier day when you are unwell",
-   "title_ar":"إعداد أسرع ويوم أخف عندما لا تكون بخير",
-   "en":["After you confirm your email, five short questions set up your plan, and you can answer them later from My week.",
-         "The Not feeling 100% button on My week tells your coach in one tap, so a tired day makes your next sessions easier.",
-         "You can choose an ultramarathon as your race and give its length, and the race date is now optional.",
-         "When a newer version of the site is ready, a prompt at the bottom of the screen asks you to reload."],
-   "ar":["بعد تأكيد بريدك الإلكتروني، تُعدّ خمسة أسئلة قصيرة خطتك، ويمكنك الإجابة عنها لاحقا من صفحة أسبوعي.",
-         "يُبلغ زر «لست في أفضل حالاتك؟» في صفحة أسبوعي مدربك بلمسة واحدة، فيجعل اليوم المتعب حصصك التالية أسهل.",
-         "يمكنك اختيار سباق ألترا ماراثون وتحديد طوله، وصار تاريخ السباق اختياريا.",
-         "عندما يصبح إصدار أحدث من الموقع جاهزا، تطلب منك رسالة أسفل الشاشة إعادة التحميل."]}
+ {
+  "id": "2026-12-20-calendar",
+  "date": "2026-12-20",
+  "title_en": "Your calendar shows a month, a week or a day",
+  "title_ar": "تقويمك يعرض شهرا أو أسبوعا أو يوما",
+  "en": [
+   "On Progress, open Workouts: your calendar now comes first.",
+   "Choose Month, Week or Day, and move back or forward with the arrows.",
+   "Workouts recorded twice now sit below your recent workouts."
+  ],
+  "ar": [
+   "في صفحة التقدم افتح التمارين: تقويمك يأتي الآن أولا.",
+   "اختر شهرا أو أسبوعا أو يوما، وتنقل بالأسهم إلى الخلف أو الأمام.",
+   "التمارين المسجلة مرتين صارت تحت تمارينك الأخيرة."
+  ]
+ },
+ {
+  "id": "2026-12-20-workout",
+  "date": "2026-12-20",
+  "title_en": "Every workout has its own page",
+  "title_ar": "لكل تمرين صفحته",
+  "en": [
+   "Tap any workout on Progress to open its own page, with distance, time, pace, heart rate, climbing, power, cadence and calories.",
+   "See the chart, the route, splits every kilometer (every 100 m in the pool) and the laps from your watch."
+  ],
+  "ar": [
+   "اضغط على أي تمرين في صفحة التقدم لتفتح صفحته، مع المسافة والوقت والوتيرة والنبض والصعود والقدرة والإيقاع والسعرات.",
+   "شاهد الرسم والمسار والتقسيم لكل كيلومتر (كل ١٠٠ م في المسبح) والأشواط من ساعتك."
+  ]
+ },
+ {
+  "id": "2026-12-20-coach",
+  "date": "2026-12-20",
+  "title_en": "A new Coach page",
+  "title_ar": "صفحة المدرب الجديدة",
+  "en": [
+   "The conversation now fills the page and opens on the newest message, with the date and time of every message.",
+   "The typing bar stays at the bottom of the screen, and quick buttons help you start, such as Explain today's session.",
+   "Today's session shows at the top, and you can search the conversation."
+  ],
+  "ar": [
+   "تملأ المحادثة الصفحة الآن وتفتح على أحدث رسالة، مع تاريخ كل رسالة ووقتها.",
+   "يبقى شريط الكتابة أسفل الشاشة، وتساعدك أزرار سريعة على البدء، مثل: اشرح حصة اليوم.",
+   "تظهر حصة اليوم في الأعلى، ويمكنك البحث في المحادثة."
+  ]
+ },
+ {
+  "id": "2026-12-20-effort",
+  "date": "2026-12-20",
+  "title_en": "Your effort rating now shows that it saved",
+  "title_ar": "تقييم الجهد يظهر الآن أنه حُفظ",
+  "en": [
+   "After you choose how hard a session felt, it reads as one line, for example Effort 5 of 10, moderate, saved.",
+   "Change opens the list again, and a new choice replaces the old one."
+  ],
+  "ar": [
+   "بعد أن تختار مدى صعوبة الحصة يظهر سطر واحد، مثل: الجهد ٥ من ١٠، متوسطة، تم الحفظ.",
+   "يفتح زر تغيير القائمة من جديد، ويحل اختيارك الجديد محل السابق."
+  ]
+ },
+ {
+  "id": "2026-12-19-weeks",
+  "date": "2026-12-19",
+  "title_en": "See next week and earlier weeks on My week",
+  "title_ar": "شاهد الأسبوع القادم والأسابيع السابقة في صفحة أسبوعي",
+  "en": [
+   "My week now has Previous and Next, so you can see the coming days of your plan and look back at earlier weeks.",
+   "The page opens on the whole week again. Tap a day to see that day alone."
+  ],
+  "ar": [
+   "في صفحة أسبوعي الآن زرّا السابق والتالي، لترى الأيام القادمة من خطتك وتعود إلى الأسابيع السابقة.",
+   "تفتح الصفحة على الأسبوع كاملا من جديد. اضغط على يوم لتراه وحده."
+  ]
+ },
+ {
+  "id": "2026-12-18-estimate",
+  "date": "2026-12-18",
+  "title_en": "A marathon estimate from your own marathons",
+  "title_ar": "تقدير الماراثون من ماراثوناتك أنت",
+  "en": [
+   "If you ran a marathon in the last 12 months, your estimate now starts from it, adjusted for the weather that day and for your fitness since.",
+   "Your threshold is now worked out from your recorded runs by one published method, once a week."
+  ],
+  "ar": [
+   "إذا خضت ماراثونا خلال آخر 12 شهرا فإن تقديرك ينطلق منه الآن، بعد تعديله بحسب طقس ذلك اليوم ولياقتك منذ ذلك الحين.",
+   "تُحسب عتبتك الآن من تمارينك المسجلة بطريقة منشورة واحدة، مرة كل أسبوع."
+  ]
+ },
+ {
+  "id": "2026-12-18-history",
+  "date": "2026-12-18",
+  "title_en": "Bring in one to two years of your training history",
+  "title_ar": "أحضر سنة إلى سنتين من سجل تدريبك",
+  "en": [
+   "You can bring your older workouts in from the Check-in and watch page, so your coach knows your past races and best efforts.",
+   "The guide lists the four steps for bringing old Garmin data in through Intervals.icu."
+  ],
+  "ar": [
+   "يمكنك إحضار تمارينك الأقدم من صفحة التسجيل اليومي والساعة ليعرف مدربك سباقاتك السابقة وأفضل نتائجك.",
+   "يسرد الدليل الخطوات الأربع لإحضار بيانات Garmin القديمة عبر Intervals.icu."
+  ]
+ },
+ {
+  "id": "2026-12-18-heart",
+  "date": "2026-12-18",
+  "title_en": "Heart rate, pace, power, elevation and the route of every workout",
+  "title_ar": "النبض والوتيرة والقدرة والارتفاع ومسار كل تمرين",
+  "en": [
+   "Open a workout under Recent workouts on Progress, or a workout from your watch on My week, to see it from start to finish.",
+   "Choose heart rate, pace or speed, power or elevation, then drag across the chart or move the slider to read every value at any moment, while a dot follows your route, with a street map behind it when you choose Show the street map.",
+   "On a race day, open the workout from your watch and choose This was my race to save your result with the time your watch recorded.",
+   "A race of about an hour now sets your training zones by itself, and any all out workout can be your fitness test from its chart."
+  ],
+  "ar": [
+   "افتح تمرينا في آخر التمارين بصفحة التقدم، أو تمرينا من ساعتك في صفحة أسبوعي، لتراه من البداية إلى النهاية.",
+   "اختر النبض أو الوتيرة أو السرعة أو القدرة أو الارتفاع، ثم اسحب على الرسم أو حرك المؤشر لقراءة كل القيم في أي لحظة، بينما تتبع نقطة مسارك، ومع خريطة شوارع خلفه إذا اخترت إظهار خريطة الشوارع.",
+   "في يوم السباق، افتح التمرين القادم من ساعتك واختر هذا كان سباقي لحفظ نتيجتك بالزمن الذي سجلته ساعتك.",
+   "السباق الذي مدته نحو ساعة يحدد الآن مناطق تدريبك تلقائيا، وأي تمرين بأقصى جهد يمكن أن يكون اختبار لياقتك من رسمه."
+  ]
+ },
+ {
+  "id": "2026-12-18-remove",
+  "date": "2026-12-18",
+  "title_en": "You can remove a workout that should not count",
+  "title_ar": "يمكنك حذف تمرين لا ينبغي احتسابه",
+  "en": [
+   "Open a workout under Recent workouts on Progress, or a workout from your watch on My week, and choose Remove this workout.",
+   "A removed workout leaves your week, your charts and what your coach reads, and a later sync from your watch does not bring it back.",
+   "Removal cannot be undone, so the page asks you to confirm first."
+  ],
+  "ar": [
+   "افتح تمرينا في آخر التمارين بصفحة التقدم، أو تمرينا من ساعتك في صفحة أسبوعي، واختر حذف هذا التمرين.",
+   "التمرين المحذوف يختفي من أسبوعك ومن الرسوم ومما يقرؤه مدربك، ولا تعيده مزامنة لاحقة من ساعتك.",
+   "لا يمكن التراجع عن الحذف، لذلك تطلب الصفحة تأكيدك أولا."
+  ]
+ },
+ {
+  "id": "2026-12-17-settings",
+  "date": "2026-12-17",
+  "title_en": "Profile is now about you, and Training settings holds your plan answers",
+  "title_ar": "صفحة الملف صارت عنك، وإعدادات التدريب تضم إجابات خطتك",
+  "en": [
+   "Profile shows your name, email, country, city, notifications and your data.",
+   "Your race, training days, equipment, heat settings and fitness tests moved to Training settings, which you open from My week, from Profile or from the menu.",
+   "Long pages now have a menu at the top that shows one part at a time, so there is less scrolling."
+  ],
+  "ar": [
+   "صفحة الملف تعرض اسمك وبريدك وبلدك ومدينتك وإشعاراتك وبياناتك.",
+   "سباقك وأيام تدريبك ومعداتك وإعدادات الحرارة واختبارات اللياقة انتقلت إلى إعدادات التدريب، وتفتحها من صفحة أسبوعي أو من الملف أو من القائمة.",
+   "الصفحات الطويلة فيها الآن قائمة في الأعلى تعرض جزءا واحدا في كل مرة، فيقل التمرير."
+  ]
+ },
+ {
+  "id": "2026-12-17-week",
+  "date": "2026-12-17",
+  "title_en": "A tidier My week",
+  "title_ar": "صفحة أسبوعي أكثر ترتيبا",
+  "en": [
+   "Today's session now sits higher on the page, and once it is done its steps fold away until you ask for them.",
+   "A day with a race shows the race, and a day when you trained outside the plan shows that workout in place of Rest day."
+  ],
+  "ar": [
+   "حصة اليوم صارت أعلى في الصفحة، وبعد إنجازها تُطوى خطواتها إلى أن تطلب عرضها.",
+   "اليوم الذي فيه سباق يعرض السباق، واليوم الذي تدربت فيه خارج الخطة يعرض ذلك التمرين بدلا من يوم راحة."
+  ]
+ },
+ {
+  "id": "2026-12-17-pages",
+  "date": "2026-12-17",
+  "title_en": "Find things faster on the long pages",
+  "title_ar": "اعثر على ما تريد أسرع في الصفحات الطويلة",
+  "en": [
+   "Profile, Progress, Check-in and watch, the rules, the privacy notice and the terms now open with a list of what is on the page, and one tap takes you to that part.",
+   "Your Profile answers are grouped under five headings: your race, your training week, equipment and strength, heat and recovery, and your coach.",
+   "The guide is in a new order, with one card for each watch showing how it connects."
+  ],
+  "ar": [
+   "صفحات الملف والتقدم والتسجيل اليومي والساعة والقواعد وإشعار الخصوصية والشروط تبدأ الآن بقائمة بما في الصفحة، وبضغطة واحدة تنتقل إلى ذلك الجزء.",
+   "إجاباتك في صفحة الملف مرتبة تحت خمسة عناوين: سباقك، وأسبوعك التدريبي، والمعدات وتمارين القوة، والحرارة والتعافي، ومدربك.",
+   "الدليل بترتيب جديد، وفيه بطاقة لكل ساعة توضح طريقة ربطها."
+  ]
+ },
+ {
+  "id": "2026-12-17-twice",
+  "date": "2026-12-17",
+  "title_en": "Choose which record counts when a workout was recorded twice",
+  "title_ar": "اختر السجل الذي يُحتسب عندما يُسجل التمرين مرتين",
+  "en": [
+   "If a workout reached us twice, for example from your watch and your bike computer, Progress now shows both records and lets you choose which ones count.",
+   "Until you choose, your charts count each effort once, and you can change your choice later."
+  ],
+  "ar": [
+   "إذا وصلنا تمرين مرتين، مثلا من ساعتك ومن حاسوب دراجتك، تعرض صفحة التقدم الآن السجلين وتدعك تختار ما يُحتسب.",
+   "وإلى أن تختار، تحتسب رسومك كل مجهود مرة واحدة، ويمكنك تغيير اختيارك لاحقا."
+  ]
+ },
+ {
+  "id": "2026-12-17-progress",
+  "date": "2026-12-17",
+  "title_en": "More of your training on Progress, and a plan check on My week",
+  "title_ar": "المزيد من تدريبك في صفحة التقدم، ومقارنة مع الخطة في صفحة أسبوعي",
+  "en": [
+   "You can now see each week's planned time beside the time you trained, and how each week divided into low, moderate and high intensity.",
+   "Tap a recent workout to see its pace or speed, your average heart rate and the time at each intensity.",
+   "Progress now has a month view with your workouts and the sessions still to come, and it lists your longest run, ride and swim.",
+   "On My week, a session done with your watch shows whether its time matched the plan."
+  ],
+  "ar": [
+   "يمكنك الآن أن ترى الوقت المخطط لكل أسبوع بجانب الوقت الذي تدربته، وكيف توزع كل أسبوع بين الشدة المنخفضة والمتوسطة والعالية.",
+   "اضغط على تمرين حديث لترى وتيرته أو سرعته ومتوسط نبضك والوقت في كل شدة.",
+   "في صفحة التقدم الآن عرض شهري لتمارينك والحصص القادمة، وقائمة بأطول جري وركوب دراجة وسباحة أنجزتها.",
+   "وفي صفحة أسبوعي تبين الحصة المنجزة بساعتك هل طابق وقتها الخطة."
+  ]
+ },
+ {
+  "id": "2026-12-17-charts",
+  "date": "2026-12-17",
+  "title_en": "Two new charts on Progress",
+  "title_ar": "رسمان بيانيان جديدان في صفحة التقدم",
+  "en": [
+   "If your watch is connected, Progress now shows your fitness, fatigue and form over the last twelve weeks, with one plain sentence that explains them.",
+   "A second chart shows the hours you trained in each of the last eight weeks, divided into swim, bike and run."
+  ],
+  "ar": [
+   "إذا كانت ساعتك موصولة، تعرض صفحة التقدم الآن لياقتك وتعبك وجاهزيتك خلال آخر اثني عشر أسبوعا، مع جملة واضحة تشرحها.",
+   "ويعرض رسم ثان الساعات التي تدربتها في كل أسبوع من آخر ثمانية أسابيع، مقسمة إلى سباحة ودراجة وجري."
+  ]
+ },
+ {
+  "id": "2026-12-17-preview",
+  "date": "2026-12-17",
+  "title_en": "See a first week before you register, and a coach note that knows your race is over",
+  "title_ar": "شاهد أسبوعا أول قبل التسجيل، وملاحظة مدرب تعرف أن سباقك انتهى",
+  "en": [
+   "Anyone can now see a first training week on the front page by choosing a race, the days they can train and their weekly hours, with no account. You can send the page to a friend who is thinking of starting.",
+   "After a race, the coach note on My week names the race, shows your result if you saved one, and gives the dates when easy running and hard sessions return.",
+   "You can read all the training rules with their sources on their own page, linked from the bottom of the site."
+  ],
+  "ar": [
+   "يمكن لأي شخص الآن أن يرى أسبوعا أول من التدريب في الصفحة الرئيسية باختيار السباق والأيام المتاحة وساعات التدريب الأسبوعية، دون حساب. ويمكنك إرسال الصفحة إلى صديق يفكر في البدء.",
+   "بعد السباق، تذكر ملاحظة المدرب في صفحة أسبوعي اسم السباق ونتيجتك إن حفظتها، وتحدد موعد عودة الجري السهل والحصص الشاقة.",
+   "يمكنك قراءة قواعد التدريب كلها مع مصادرها في صفحة خاصة بها، ورابطها في أسفل الموقع."
+  ]
+ },
+ {
+  "id": "2026-12-15-shell",
+  "date": "2026-12-15",
+  "title_en": "One clear opening for the app pages",
+  "title_ar": "بداية واضحة لصفحات التطبيق",
+  "en": [
+   "You can now tell at a glance where you are, because Coach and What is new open with the same dark blue heading as My week and Progress.",
+   "On a phone, your training pages end with one small line in place of the long footer. It holds the version number and the links to the privacy notice and the terms, and the full footer stays on the public pages such as Overview."
+  ],
+  "ar": [
+   "يمكنك الآن معرفة الصفحة التي أنت فيها من النظرة الأولى، لأن صفحتي المدرب وما الجديد تبدآن بالعنوان الأزرق الداكن نفسه الموجود في أسبوعي والتقدم.",
+   "على الهاتف، تنتهي صفحات تدريبك بسطر صغير واحد بدل التذييل الطويل، وفيه رقم الإصدار ورابطا إشعار الخصوصية والشروط، ويبقى التذييل الكامل في الصفحات العامة مثل نظرة عامة."
+  ]
+ },
+ {
+  "id": "2026-12-12-look",
+  "date": "2026-12-12",
+  "title_en": "Easier reading on Progress and My week",
+  "title_ar": "قراءة أسهل في صفحتي التقدم وأسبوعي",
+  "en": [
+   "You can now read the full name of every badge and medal on Progress, and each part of the page opens with the same kind of heading.",
+   "You can choose what to share from a labeled list, with the same buttons as the rest of the page.",
+   "In Arabic, an English race name keeps its place in the target race line on My week, and session titles take less room in the week list."
+  ],
+  "ar": [
+   "يمكنك الآن قراءة الاسم الكامل لكل شارة وميدالية في صفحة التقدم، ويبدأ كل قسم من الصفحة بعنوان من النوع نفسه.",
+   "يمكنك اختيار ما تشاركه من قائمة لها عنوان، بأزرار مثل بقية أزرار الصفحة.",
+   "في العربية، يبقى اسم السباق المكتوب بالإنجليزية في مكانه في سطر السباق المستهدف في صفحة أسبوعي، وتأخذ عناوين الحصص مساحة أقل في قائمة الأسبوع."
+  ]
+ },
+ {
+  "id": "2026-12-10-t1",
+  "date": "2026-12-10",
+  "title_en": "Your first plan from a short conversation",
+  "title_ar": "خطتك الأولى من محادثة قصيرة",
+  "en": [
+   "After you confirm your email, your coach asks a few short questions and you answer in your own words, in English or Arabic.",
+   "Your coach shows a short summary for you to confirm, and your first week is written straight away, without waiting for Wednesday or for a watch.",
+   "If you prefer a form, the same screen offers a short form with the same questions, and you can change any answer later on your Profile page."
+  ],
+  "ar": [
+   "بعد تأكيد بريدك الإلكتروني، يطرح عليك مدربك أسئلة قصيرة وتجيب بكلماتك، بالعربية أو الإنجليزية.",
+   "يعرض مدربك ملخصا قصيرا لتؤكده، ويُكتب أسبوعك الأول مباشرة دون انتظار يوم الأربعاء أو ربط ساعة.",
+   "وإن كنت تفضل نموذجا، فالشاشة نفسها تعرض نموذجا قصيرا بالأسئلة نفسها، ويمكنك تغيير أي إجابة لاحقا من صفحة ملفك."
+  ]
+ },
+ {
+  "id": "2026-12-10",
+  "date": "2026-12-10",
+  "title_en": "Done, the week star, Progress and groups",
+  "title_ar": "زر تم ونجمة الأسبوع وصفحة التقدم والمجموعات",
+  "en": [
+   "You can mark each session on My week with Done, and a session from your watch counts on its own.",
+   "The star on My week lights a point for each day you keep, and your week is kept at four in five planned sessions. A rest day or an eased session counts the same as any other.",
+   "Your Progress page shows your weeks in a row, your level, your badges and medals and the road to your race, and you can join a group through its invitation link.",
+   "You can add your city on your Profile page so the plan reads the forecast where you live, and the Overview page now explains why it is called Arabian Method."
+  ],
+  "ar": [
+   "يمكنك تسجيل كل حصة في صفحة أسبوعي بزر تم، والحصة القادمة من ساعتك تُحسب وحدها.",
+   "تضيء نجمة أسبوعي نقطة عن كل يوم تكمله، ويكتمل أسبوعك عند أربع من كل خمس حصص مخططة. ويوم الراحة والحصة المخففة يُحسبان مثل أي حصة أخرى.",
+   "تعرض صفحة التقدم أسابيعك المتتالية ومستواك وشاراتك وميدالياتك والطريق إلى سباقك، ويمكنك الانضمام إلى مجموعة عبر رابط دعوتها.",
+   "يمكنك إضافة مدينتك في صفحة ملفك لتقرأ الخطة توقعات الطقس حيث تعيش، وتشرح صفحة نظرة عامة الآن سبب تسمية المنهج العربي."
+  ]
+ },
+ {
+  "id": "2026-12-08",
+  "date": "2026-12-08",
+  "title_en": "A quicker setup and an easier day when you are unwell",
+  "title_ar": "إعداد أسرع ويوم أخف عندما لا تكون بخير",
+  "en": [
+   "After you confirm your email, five short questions set up your plan, and you can answer them later from My week.",
+   "The Not feeling 100% button on My week tells your coach in one tap, so a tired day makes your next sessions easier.",
+   "You can choose an ultramarathon as your race and give its length, and the race date is now optional.",
+   "When a newer version of the site is ready, a prompt at the bottom of the screen asks you to reload."
+  ],
+  "ar": [
+   "بعد تأكيد بريدك الإلكتروني، تُعدّ خمسة أسئلة قصيرة خطتك، ويمكنك الإجابة عنها لاحقا من صفحة أسبوعي.",
+   "يُبلغ زر «لست في أفضل حالاتك؟» في صفحة أسبوعي مدربك بلمسة واحدة، فيجعل اليوم المتعب حصصك التالية أسهل.",
+   "يمكنك اختيار سباق ألترا ماراثون وتحديد طوله، وصار تاريخ السباق اختياريا.",
+   "عندما يصبح إصدار أحدث من الموقع جاهزا، تطلب منك رسالة أسفل الشاشة إعادة التحميل."
+  ]
+ }
 ]/*WHATSNEW-END*/;
 var WN_PLAN = {
   now:{en:["My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation","Your first plan from a short conversation with the coach","A preview of a first week before registration","Charts of fitness, fatigue and form, planned and done time, and intensity","A month view and the details of each workout"],
@@ -671,7 +873,7 @@ function tocLabel(h){ var nm = h.getAttribute(LANG === "ar" ? "data-tocname-ar" 
 var TOC_GROUPS = { "v-raceplan": [
   { en:"Race", ar:"السباق", ids:["pgRoad", "rpH", "predCard"] },
   { en:"Charts", ar:"الرسوم", ids:["loadChart", "fitChart", "hoursChart", "zonesChart"] },
-  { en:"Workouts", ar:"التمارين", ids:["pgDups", "pgMonth", "recentFold", "pgBests"] },
+  { en:"Workouts", ar:"التمارين", ids:["pgMonth", "recentFold", "pgDups", "pgBests"] },
   { en:"Goals and medals", ar:"الأهداف والميداليات", ids:["pgGoals", "pgMarks", "pgShare"] },
   { en:"Groups", ar:"المجموعات", ids:["pgGroups"] }
 ] };
@@ -2282,11 +2484,27 @@ function drawBests(wk){
 }
 /* The month: one cell a day, Sunday first. A filled dot is a workout from the watch or a session marked Done, a ring is a session
    still to come. A past session that was not done gets no mark at all (game layer rule 9). */
-var MONTH = { off:0, wk:[], sel:"" };
+/* The calendar on Progress (Workouts tab). Month, Week or Day, chosen with three buttons (20 December 2026, at Dr. Saqer's request).
+   MONTH.ref is a day inside the period on screen; Previous and Next move by a month, a week (Sunday to Saturday) or a day. */
+var MONTH = { mode:"month", ref:"", wk:[], sel:"" };
+function calRange(){
+  var r = MONTH.ref || todayStr(), first, last;
+  if(MONTH.mode === "week"){ first = sundayOf(r); last = addDays(first, 6); }
+  else if(MONTH.mode === "day"){ first = last = r; }
+  else { first = r.slice(0, 8) + "01"; var d = new Date(first + "T00:00:00Z"); last = iso(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0))); }
+  return { first:first, last:last };
+}
+function calStep(n){
+  var r = MONTH.ref || todayStr();
+  if(MONTH.mode === "week") MONTH.ref = addDays(r, 7 * n);
+  else if(MONTH.mode === "day") MONTH.ref = addDays(r, n);
+  else { var d = new Date(r.slice(0, 8) + "01T00:00:00Z"); MONTH.ref = iso(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1))); }
+  MONTH.sel = ""; drawMonth();
+}
 async function drawMonth(){
   var box = $("pgMonth"); if(!box || !sb) return;
-  var today = todayStr(), d0 = new Date(Date.UTC(Number(today.slice(0,4)), Number(today.slice(5,7)) - 1 + MONTH.off, 1));
-  var first = iso(d0), last = iso(new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 0)));
+  var today = todayStr(); if(!MONTH.ref) MONTH.ref = today;
+  var R = calRange(), first = R.first, last = R.last, mode = MONTH.mode;
   var ses = [], done = {};
   try{
     var vr = (await sb.from("sessions").select("id,day,sport,minutes,title_en,title_ar,intensity,plans!inner(status,week_start)").eq("user_id", STATE.user.id).gte("day", first).lte("day", last).in("plans.status", ["approved","sent"]).order("day")).data || [];
@@ -2295,15 +2513,25 @@ async function drawMonth(){
     var ids = ses.filter(function(x){ return x.day <= today; }).map(function(x){ return x.id; });
     if(ids.length) ((await sb.from("session_done").select("session_id").in("session_id", ids)).data || []).forEach(function(d){ done[d.session_id] = true; });
   }catch(e){}
+  if(MONTH.mode !== mode || calRange().first !== first) return; // the choice changed while this was loading
   var wk = MONTH.wk.filter(function(w){ var d = bahrainDay(w.started_at); return d >= first && d <= last && (w.duration_s || 0) >= 300; });
-  var any = wk.length || ses.length;
-  if(!any && MONTH.off === 0 && !MONTH.wk.length){ box.hidden = true; return; }
+  if(!MONTH.wk.length && !ses.length && first <= today && today <= last && mode === "month"){ box.hidden = true; return; }
   var COL = {swim:"#2F6F9F", bike:"#B5532F", run:"#2E6B47", other:"#5B6472"};
-  var title = ""; try{ title = new Intl.DateTimeFormat(LANG === "ar" ? "ar-BH-u-nu-latn" : "en-GB",{month:"long", year:"numeric", timeZone:"UTC"}).format(d0); }catch(e){ title = first.slice(0,7); }
+  var fmt = function(o, d){ try{ return new Intl.DateTimeFormat(LANG === "ar" ? "ar-BH-u-nu-latn" : "en-GB", Object.assign({timeZone:"UTC"}, o)).format(new Date(d + "T00:00:00Z")); }catch(e){ return d; } };
+  var title = mode === "month" ? fmt({month:"long", year:"numeric"}, first)
+    : mode === "week" ? fmt({day:"numeric", month:"short"}, first) + L(" to ", " إلى ") + fmt({day:"numeric", month:"short"}, last)
+    : fmt({weekday:"long", day:"numeric", month:"long"}, first);
   $("moTitle").textContent = title;
-  var grid = $("moGrid"); grid.innerHTML = "";
-  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(function(k){ grid.appendChild(el("span",{cls:"mh", text: LANG === "ar" ? t("dayShort")[k] : t("dayShort")[k].slice(0,1), title:t("dayShort")[k]})); });
-  for(var b = 0; b < d0.getUTCDay(); b++) grid.appendChild(el("span",{}));
+  // The three buttons
+  var modes = $("moModes"); modes.innerHTML = ""; modes.setAttribute("aria-label", L("Show a month, a week or a day", "اعرض شهرا أو أسبوعا أو يوما"));
+  [["month", L("Month", "شهر")], ["week", L("Week", "أسبوع")], ["day", L("Day", "يوم")]].forEach(function(m){
+    var b = el("button",{type:"button", cls:"hrtab" + (mode === m[0] ? " on" : ""), "aria-pressed": mode === m[0] ? "true" : "false", text:m[1]});
+    b.addEventListener("click", function(){ if(MONTH.mode === m[0]) return; MONTH.ref = MONTH.sel || ((today >= first && today <= last) ? today : first); MONTH.mode = m[0]; MONTH.sel = ""; drawMonth(); });
+    modes.appendChild(b);
+  });
+  var back = $("moToday"), onNow = first <= today && today <= last;
+  back.textContent = mode === "month" ? L("Back to this month", "العودة إلى هذا الشهر") : mode === "week" ? L("Back to this week", "العودة إلى هذا الأسبوع") : L("Back to today", "العودة إلى اليوم");
+  back.hidden = onNow;
   var byDay = {};
   for(var d = first; d <= last; d = addDays(d, 1)){
     var dn = wk.filter(function(w){ return bahrainDay(w.started_at) === d; });
@@ -2312,31 +2540,60 @@ async function drawMonth(){
     var tapped = pl.filter(function(x){ return done[x.id] && !dn.some(function(w){ return sportMatch(x.sport, sportKey(w.sport)); }); });
     var coming = d >= today ? pl.filter(function(x){ return !done[x.id] && !dn.some(function(w){ return sportMatch(x.sport, sportKey(w.sport)); }); }) : [];
     byDay[d] = {done:dn, tapped:tapped, coming:coming};
-    var dots = el("span",{cls:"md"});
-    dn.slice(0, 4).forEach(function(w){ dots.appendChild(el("i",{style:"background:" + COL[sportKey(w.sport)]})); });
-    tapped.slice(0, 2).forEach(function(x){ dots.appendChild(el("i",{style:"background:" + (COL[x.sport] || COL.other)})); });
-    coming.slice(0, 3).forEach(function(x){ dots.appendChild(el("i",{cls:"pl", style:"color:" + (COL[x.sport] || COL.other)})); });
-    var cell = el("button",{type:"button", cls:"mc" + (d === today ? " today" : "") + (d === MONTH.sel ? " sel" : ""), "data-day":d, "aria-label":fmtDate(d)},[el("span",{cls:"mn", text:String(Number(d.slice(8,10)))}), dots]);
-    cell.addEventListener("click", function(){ MONTH.sel = this.getAttribute("data-day"); Array.prototype.forEach.call(grid.querySelectorAll("button.sel"), function(x){ x.classList.remove("sel"); }); this.classList.add("sel"); showDay(MONTH.sel); });
-    grid.appendChild(cell);
   }
-  function showDay(day){
-    var out = $("moDay"); out.innerHTML = ""; var x = byDay[day]; if(!x){ out.hidden = true; return; }
-    out.appendChild(el("p",{cls:"mdh", text:fmtDate(day)}));
-    var ul = el("ul",{cls:"files"});
+  var grid = $("moGrid"); grid.innerHTML = ""; grid.hidden = mode === "day";
+  if(mode !== "day"){
+    ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(function(k){ grid.appendChild(el("span",{cls:"mh", text: LANG === "ar" ? t("dayShort")[k] : t("dayShort")[k].slice(0,1), title:t("dayShort")[k]})); });
+    for(var b0 = 0; b0 < new Date(first + "T00:00:00Z").getUTCDay(); b0++) grid.appendChild(el("span",{}));
+    for(var d2 = first; d2 <= last; d2 = addDays(d2, 1)){
+      var x0 = byDay[d2], dots = el("span",{cls:"md"});
+      x0.done.slice(0, 4).forEach(function(w){ dots.appendChild(el("i",{style:"background:" + COL[sportKey(w.sport)]})); });
+      x0.tapped.slice(0, 2).forEach(function(x){ dots.appendChild(el("i",{style:"background:" + (COL[x.sport] || COL.other)})); });
+      x0.coming.slice(0, 3).forEach(function(x){ dots.appendChild(el("i",{cls:"pl", style:"color:" + (COL[x.sport] || COL.other)})); });
+      var cell = el("button",{type:"button", cls:"mc" + (d2 === today ? " today" : "") + (d2 === MONTH.sel ? " sel" : ""), "data-day":d2, "aria-label":fmtDate(d2)},[el("span",{cls:"mn", text:String(Number(d2.slice(8,10)))}), dots]);
+      cell.addEventListener("click", function(){
+        var day = this.getAttribute("data-day");
+        Array.prototype.forEach.call(grid.querySelectorAll("button.sel"), function(x){ x.classList.remove("sel"); });
+        if(mode === "week" && MONTH.sel === day){ MONTH.sel = ""; showWeek(); return; } // a second tap shows the whole week again
+        MONTH.sel = day; this.classList.add("sel"); showDays([day], true);
+      });
+      grid.appendChild(cell);
+    }
+  }
+  function dayList(day){
+    var x = byDay[day], ul = el("ul",{cls:"files"});
     x.done.forEach(function(w){ var li = el("li",{cls:"wopen", role:"button", tabindex:"0", title:t("wdMore")},[el("span",{},[sportDot(w.sport), document.createTextNode(" " + sportWord(sportKey(w.sport) === "other" ? "other" : w.sport) + sep() + hm((w.duration_s || 0) / 60) + (Number(w.distance_m) > 0 ? sep() + kmText(Number(w.distance_m)) : ""))]), el("span",{cls:"attrib", text:L("Details", "التفاصيل")})]); wireOpen(li, w, DUPS.all || MONTH.wk); ul.appendChild(li); });
     x.tapped.forEach(function(q){ ul.appendChild(el("li",{},[el("span",{},[sportDot(q.sport), document.createTextNode(" " + (LANG === "ar" ? q.title_ar : q.title_en) + sep() + hm(q.minutes))]), el("span",{cls:"attrib", text:t("moDone")})])); });
     x.coming.forEach(function(q){ ul.appendChild(el("li",{},[el("span",{},[sportDot(q.sport), document.createTextNode(" " + (LANG === "ar" ? q.title_ar : q.title_en) + sep() + hm(q.minutes))]), el("span",{cls:"attrib", text:t("moPlan")})])); });
-    if(!ul.children.length) out.appendChild(el("p",{cls:"note", text:t("moNone")})); else out.appendChild(ul);
+    return ul;
+  }
+  // One or more days below the grid. Days with nothing are left out of a week list; a single day says that it has nothing.
+  function showDays(list, single){
+    var out = $("moDay"); out.innerHTML = ""; var any = false;
+    list.forEach(function(day){
+      var ul = dayList(day);
+      if(!ul.children.length && !single) return;
+      if(!single || mode !== "day") out.appendChild(el("p",{cls:"mdh", text:fmtDate(day)}));
+      if(ul.children.length){ out.appendChild(ul); any = true; } else out.appendChild(el("p",{cls:"note", text:t("moNone")}));
+    });
+    if(!single && !any) out.appendChild(el("p",{cls:"note", text:L("Nothing recorded or planned in this week.", "لا شيء مسجل أو مخطط في هذا الأسبوع.")}));
+    if(mode === "week" && single){ var wb = el("button",{type:"button", cls:"linkbtn", text:L("Show the whole week", "اعرض الأسبوع كله")}); wb.addEventListener("click", function(){ MONTH.sel = ""; Array.prototype.forEach.call(grid.querySelectorAll("button.sel"), function(x){ x.classList.remove("sel"); }); showWeek(); }); out.appendChild(wb); }
     out.hidden = false;
   }
-  if(MONTH.sel >= first && MONTH.sel <= last) showDay(MONTH.sel); else if(MONTH.off === 0){ MONTH.sel = today; showDay(today); var tc = grid.querySelector('button[data-day="' + today + '"]'); if(tc) tc.classList.add("sel"); } else { $("moDay").hidden = true; }
+  function showWeek(){ var l = []; for(var q = first; q <= last; q = addDays(q, 1)) l.push(q); showDays(l, false); }
+  if(mode === "day") showDays([first], true);
+  else if(mode === "week"){ if(MONTH.sel >= first && MONTH.sel <= last) showDays([MONTH.sel], true); else showWeek(); }
+  else if(MONTH.sel >= first && MONTH.sel <= last) showDays([MONTH.sel], true);
+  else if(onNow){ MONTH.sel = today; showDays([today], true); var tc = grid.querySelector('button[data-day="' + today + '"]'); if(tc) tc.classList.add("sel"); }
+  else $("moDay").hidden = true;
   if(!box.getAttribute("data-wired")){
     box.setAttribute("data-wired", "1");
-    $("moPrev").addEventListener("click", function(){ MONTH.off--; MONTH.sel = ""; drawMonth(); });
-    $("moNext").addEventListener("click", function(){ MONTH.off++; MONTH.sel = ""; drawMonth(); });
+    $("moPrev").addEventListener("click", function(){ calStep(-1); });
+    $("moNext").addEventListener("click", function(){ calStep(1); });
+    $("moToday").addEventListener("click", function(){ MONTH.ref = todayStr(); MONTH.sel = ""; drawMonth(); });
   }
-  $("moPrev").setAttribute("aria-label", t("moPrev")); $("moNext").setAttribute("aria-label", t("moNext"));
+  $("moPrev").setAttribute("aria-label", mode === "month" ? t("moPrev") : mode === "week" ? L("Previous week", "الأسبوع السابق") : L("Previous day", "اليوم السابق"));
+  $("moNext").setAttribute("aria-label", mode === "month" ? t("moNext") : mode === "week" ? L("Next week", "الأسبوع التالي") : L("Next day", "اليوم التالي"));
   box.hidden = false;
 }
 async function drawWatchCharts(planned){
