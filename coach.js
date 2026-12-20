@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261220t", // must match /version.json; a different published build shows the reload prompt
+  build: "20261220u", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -4414,7 +4414,9 @@ async function drawFitness(){
     var del = el("button",{cls:"linkbtn", type:"button", text:L("Delete", "حذف")});
     del.addEventListener("click", async function(){ if(!confirm(L("Delete this result?", "هل تريد حذف هذه النتيجة؟"))) return; await sb.from("fitness_results").delete().eq("id", r.id); FITUSED = null; drawFitness(); });
     var src = r.data && r.data.source === "race" ? L("from your race", "من سباقك") : r.data && r.data.source === "workout" ? L("from a workout", "من تمرين") : r.data && (r.data.source === "auto" || r.data.source === "auto_marathon") ? L("worked out from your runs", "محسوبة من جرياتك") : "";
-    list.appendChild(el("li",{},[el("div",{},[el("div",{cls:"rn", text:names[r.kind] || r.kind}), el("div",{cls:"rm", text:fmtDate(r.day) + (src ? sep() + src : "")})]), del]));
+    var d = r.data || {}, hmsT = function(x){ x = Math.round(x); var h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60), q = x % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(q).padStart(2, "0"); };
+    var what = r.kind === "race" && d.distance_m && d.time_s ? (d.distance_m / 1000).toFixed(1) + L(" km in ", " كم في ") + hmsT(d.time_s) : r.kind === "run_test" && d.distance_m ? (d.distance_m / 1000).toFixed(2) + L(" km in 30 minutes", " كم في ٣٠ دقيقة") + (d.hr_last20 ? sep() + d.hr_last20 + L(" bpm", " نبضة") : "") : "";
+    list.appendChild(el("li",{},[el("div",{},[el("div",{cls:"rn", text:(names[r.kind] || r.kind) + (what ? ": " + what : "")}), el("div",{cls:"rm", text:fmtDate(r.day) + (src ? sep() + src : "")})]), del]));
   });
 }
 function fitOpen(on){ $("fitForm").hidden = !on; $("fitAdd").parentNode.hidden = on; err("fitErr"); if(on) try{ $("f-kind").focus(); }catch(x){} }
