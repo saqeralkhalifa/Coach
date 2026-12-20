@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261220b", // must match /version.json; a different published build shows the reload prompt
+  build: "20261220c", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -2524,11 +2524,16 @@ function chatDayLabel(day){
   var d = new Date(day + "T12:00:00Z");
   return new Intl.DateTimeFormat(LANG === "ar" ? "ar-BH-u-nu-arab" : "en-GB", { weekday:"short", day:"numeric", month:"short", timeZone:"UTC" }).format(d);
 }
+// Automatic notes: the weather change for tomorrow (evening-check) and "your plan has been updated". The welcome and the
+// pause after a health report stay in the coach's own voice.
+var AUTO_WX = /^(A note on tomorrow's training:|ملاحظة لحصص الغد:)\s*/, AUTO_PLAN = /^Your plan for the week starting .* has been updated|^تم تحديث خطتك/;
+function autoKind(m){ if(m.role === "athlete" || m.role === "admin") return ""; var x = String(m.body || ""); return AUTO_WX.test(x) ? "wx" : AUTO_PLAN.test(x) ? "plan" : ""; }
 function chatBubble(m){
-  var me = m.role === "athlete", admin = m.role === "admin", auto = !me && !admin && m.source === "system";
+  var kind = autoKind(m), me = m.role === "athlete", admin = m.role === "admin", auto = !!kind;
+  if(kind === "wx") m = Object.assign({}, m, { body:String(m.body).replace(AUTO_WX, "").replace(/moves indoors \((.*)\) (because of the forecast (?:heat|dust))\./, "moves indoors $2: $1.").replace(/إلى الداخل \((.*)\) (بسبب [^.]*)\./, "إلى الداخل $2: $1.") });
   var b = el("div",{cls:"msg " + (me ? "me" : auto ? "them auto" : admin ? "them admin" : "them")});
   if(!me){
-    var h = el("div",{cls:"mh"},[el("span",{text: auto ? L("Automatic note", "ملاحظة تلقائية") : admin ? t("chDr") : t("chCoach")})]);
+    var h = el("div",{cls:"mh"},[el("span",{text: kind === "wx" ? L("Weather change for tomorrow", "تغيير بسبب طقس الغد") : kind === "plan" ? L("Plan update", "تحديث الخطة") : admin ? t("chDr") : t("chCoach")})]);
     if(admin) h.appendChild(el("span",{cls:"badge", text:L("Arabian Method team", "فريق المنهج العربي")}));
     b.appendChild(h);
   }
@@ -2565,7 +2570,8 @@ function drawChat(msgs){
   drawChips();
   if(!q) chatBottom();
 }
-function chatBottom(){ if(STATE.view === "coach") requestAnimationFrame(function(){ window.scrollTo(0, document.documentElement.scrollHeight); }); }
+// Open on the newest message: the typing bar ends at the bottom of the screen, with the footer below it out of sight.
+function chatBottom(){ if(STATE.view !== "coach") return; requestAnimationFrame(function(){ var d = document.querySelector("#v-coach .chdock"), c = $("chChips"); if(!d || !c) return; var tb = document.documentElement.classList.contains("appview") ? 68 : 0; window.scrollTo(0, Math.max(0, window.scrollY + c.getBoundingClientRect().bottom + d.offsetHeight + tb - window.innerHeight)); }); }
 // Quick buttons: a full question goes at once; one that needs details fills the typing bar so the athlete can finish it.
 function drawChips(){
   var box = $("chChips"); if(!box) return; box.innerHTML = "";
