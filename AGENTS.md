@@ -429,3 +429,11 @@ At Dr. Saqer AlKhalifa's request of 20 December 2026 (15:30 Bahrain), after the 
 - Supabase Auth "Leaked password protection" (Have I Been Pwned check): on 20 December 2026 at about 15:40 Bahrain, with Dr. Saqer's yes, the switch was turned on and Save was refused with "available on Pro Plans and up". The project is on the free plan, so the setting stays off and nothing changed. Minimum password length is already 10. It needs the Pro plan, which is Dr. Saqer's decision.
 - Earlier note: Supabase Auth "Leaked password protection" is off (checks new passwords against known leaked ones; a setting in the Supabase dashboard); pg_net sits in the public schema (low risk, moving it can break the jobs that call it).
 - Standing security check for every audit: open http://arabianmethod.com and confirm it moves to https; run the Supabase security advisor; confirm row level security on every table; compare the privacy notice with what the site does; look at the GitHub Pages settings.
+
+## Own database backup (20 December 2026, private repository saqeralkhalifa/coach-backups)
+
+At Dr. Saqer AlKhalifa's yes of 20 December 2026 (15:42 Bahrain), because the free Supabase plan keeps no backups ("Last backup: No backups" on the project page). Nothing in this repository or in Supabase changed.
+- The private repository saqeralkhalifa/coach-backups holds two GitHub Actions workflows and a README. "Nightly backup" (02:17 Bahrain) copies roles, schema and data with supabase db dump through the Session pooler, takes the row counts of eight tables from the copy itself, locks it with gpg AES-256 and keeps it as an artifact for 30 days; nothing is committed. "Restore test" (Sundays 03:47 Bahrain, also by hand) unlocks the newest copy, restores it into an empty local Supabase database inside the job and compares the row counts.
+- Secrets SUPABASE_DB_URL (Session pooler string with the database password) and BACKUP_PASSPHRASE are entered by Dr. Saqer only. No Claude session types or reads them.
+- The session's GitHub access does not reach the new repository, so the files were added through the GitHub editor in his Chrome and checked byte for byte against the local copies.
+- STILL TO DO: a sentence in the privacy notice saying that an encrypted backup is kept on GitHub, in Dr. Saqer's wording, with a new privacy version.
