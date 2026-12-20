@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261220m", // must match /version.json; a different published build shows the reload prompt
+  build: "20261220n", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -983,6 +983,7 @@ function tocBuild(){
 function tocReveal(target){
   var e = typeof target === "string" ? $(target) : target; if(!e) return;
   if(e.id === "p-city" && !CITYEDIT){ CITYEDIT = true; cityShow(); drawAboutMe(); }
+  if(e.closest && e.closest(".sethide")) setOpenFor(e);
   var v = e.closest(".view"), slot = v && v.querySelector("[data-toc].row");
   if(e.closest(".areahide")){ go(STATE.area === "training" ? "profile" : "training"); tocBuild(); } // the field is on the other of the two pages
   if(slot && slot._hs && e.closest(".tochide")){
@@ -3466,7 +3467,8 @@ function drawAboutMe(){
   });
   box.appendChild(el("div",{cls:"full", text:L("To change your name, email or country, write to contact@arabianmethod.com. The language follows the button at the top of the page.", "لتغيير اسمك أو بريدك أو بلدك، راسلنا على contact@arabianmethod.com. وتتبع اللغة الزر الموجود أعلى الصفحة.")}));
 }
-async function renderProfile(){
+async function renderProfile(){ try{ await renderProfile0(); } finally { setApply(); } }
+async function renderProfile0(){
   drawAboutMe();
   var p = STATE.profile;
   if(p){
@@ -3501,6 +3503,86 @@ async function renderProfile(){
     list.appendChild(el("li",{},[el("span",{text:t(names[c.kind]) + ", " + t("given") + " " + c.given_at.slice(0,10) + ", " + c.version}), right]));
   });
 }
+
+/* Profile and Training settings show saved answers (20 December 2026, at Dr. Saqer's request). Each section under an h3.fgroup reads
+   as a short list of what is saved, with Edit. Edit opens only that section's fields with Save and Cancel; Save sends the whole form,
+   as before, and the section closes again. About you has its own city control. */
+var SET = { open:null };
+function setSections(){
+  var form = $("profForm"); if(!form) return [];
+  var out = [], cur = null;
+  Array.prototype.forEach.call(form.children, function(k){
+    if(k.matches("h3.fgroup")){ cur = { h:k, els:[] }; out.push(cur); return; }
+    if(!cur || k.hasAttribute("data-tockeep") || k.classList.contains("setsum") || k.classList.contains("setbar")) return;
+    cur.els.push(k);
+  });
+  return out.filter(function(x){ return !x.els.some(function(e){ return e.id === "aboutMe" || e.id === "pCityRow"; }); });
+}
+function langText(node){
+  if(!node) return ""; var c = node.cloneNode(true);
+  Array.prototype.forEach.call(c.querySelectorAll('[data-lang]:not([data-lang="' + LANG + '"]),.hint,input,select,textarea,button'), function(x){ x.remove(); });
+  return (c.textContent || "").replace(/\s+/g, " ").trim();
+}
+function hiddenIn(e, stop){ for(var x = e; x && x !== stop; x = x.parentElement){ if(x.hidden) return true; } return false; }
+function setItems(sec){
+  var items = [], NS = L("Not set", "غير محدد");
+  sec.els.forEach(function(root){
+    if(root.hidden || root.id === "raceFinder" || root.id === "roleHint") return;
+    var fields = root.matches(".field") ? [root] : Array.prototype.slice.call(root.querySelectorAll(".field"));
+    fields.forEach(function(f){
+      if(hiddenIn(f, root.parentElement) || f.closest("#raceFinder") || f.parentElement.closest(".field") && f.parentElement.closest(".field") !== f && fields.indexOf(f.parentElement.closest(".field")) > -1) return;
+      var lab = langText(f.querySelector(":scope > label, :scope > legend")), checks = Array.prototype.filter.call(f.querySelectorAll('input[type="checkbox"]'), function(i){ return !hiddenIn(i, f); });
+      var sel = f.querySelector(":scope > select, :scope > .sel"), inp = f.querySelector(':scope > input:not([type="checkbox"]), :scope > textarea'), val = null;
+      if(sel && !hiddenIn(sel, f)){ var o = sel.options[sel.selectedIndex]; val = o && sel.value !== "" ? o.textContent.trim() : NS; }
+      else if(inp){ var v = (inp.value || "").trim(); val = !v ? (inp.tagName === "TEXTAREA" ? L("None", "لا شيء") : NS) : inp.type === "date" ? fmtDate(v) : v; }
+      if(val !== null) items.push([lab, val]);
+      if(checks.length && !(sel && checks.length === 0)){
+        var on = checks.filter(function(i){ return i.checked; }).map(function(i){ return langText(i.closest("label") || i.parentElement); });
+        if(checks.length === 1 && !lab) items.push([langText(checks[0].closest("label")), checks[0].checked ? L("Yes", "نعم") : L("No", "لا")]);
+        else if(checks.length === 1) items.push([lab, checks[0].checked ? L("Yes", "نعم") : L("No", "لا")]);
+        else items.push([lab, on.length ? on.join(L(", ", "، ")) : L("None", "لا شيء")]);
+      }
+    });
+  });
+  if(sec.els.some(function(e){ return e.id === "raceFinder"; })){
+    var extra = Array.prototype.map.call(document.querySelectorAll("#myRaces li"), function(li){ return langText(li.firstElementChild || li); }).filter(Boolean);
+    items.push([L("Extra races", "سباقات إضافية"), extra.length ? extra.join(L("; ", "؛ ")) : L("None", "لا شيء")]);
+  }
+  return items.filter(function(it){ return it[0]; });
+}
+function setApply(){
+  setSections().forEach(function(sec, n){
+    var h = sec.h, sum = h.nextElementSibling && h.nextElementSibling.classList.contains("setsum") ? h.nextElementSibling : null;
+    if(!sum){ sum = el("div",{cls:"setsum"}); h.parentNode.insertBefore(sum, h.nextSibling); }
+    var last = sec.els[sec.els.length - 1], bar = last && last.nextElementSibling && last.nextElementSibling.classList.contains("setbar") ? last.nextElementSibling : null;
+    if(!bar && last){ bar = el("div",{cls:"setbar ck-cta"}); last.parentNode.insertBefore(bar, last.nextSibling); }
+    var editing = SET.open === n;
+    sec.els.forEach(function(e){ e.classList.toggle("sethide", !editing); });
+    sum.hidden = editing; sum.innerHTML = "";
+    var dl = el("dl",{cls:"aboutme"});
+    setItems(sec).forEach(function(it){ dl.appendChild(el("div",{},[el("dt",{text:it[0]}), el("dd",{text:it[1]})])); });
+    sum.appendChild(dl);
+    var eb = el("button",{type:"button", cls:"btn ghost small", text:L("Edit", "تعديل")});
+    eb.addEventListener("click", function(){ SET.open = n; setApply(); try{ h.scrollIntoView({ block:"start" }); }catch(x){} });
+    if(SET.open === null) sum.appendChild(eb);
+    if(bar){
+      bar.hidden = !editing; bar.innerHTML = "";
+      if(editing){
+        var sv = el("button",{type:"button", cls:"btn small", text:L("Save", "حفظ")}), cn = el("button",{type:"button", cls:"btn ghost small", text:L("Cancel", "إلغاء")});
+        sv.addEventListener("click", function(){ $("profForm").requestSubmit(); });
+        cn.addEventListener("click", function(){ SET.open = null; err("profErr"); renderProfile(); });
+        bar.appendChild(sv); bar.appendChild(cn);
+        var pe = $("profErr"); if(pe) bar.parentNode.insertBefore(pe, bar.nextSibling);
+      }
+    }
+  });
+  var form = $("profForm"), pe2 = $("profErr"), ok2 = $("profOk"), saveRow = form && form.querySelector(".ck-cta[data-tockeep]");
+  if(SET.open === null && pe2 && saveRow && pe2.nextElementSibling !== saveRow) form.insertBefore(pe2, saveRow);
+  if(saveRow) saveRow.hidden = true; // each section saves with its own button
+  if(ok2 && SET.open !== null) ok2.textContent = "";
+}
+// A save error names a field: open that field's section for editing first.
+function setOpenFor(e){ var secs = setSections(); for(var i = 0; i < secs.length; i++){ if(secs[i].els.some(function(x){ return x === e || x.contains(e); })){ if(SET.open !== i){ SET.open = i; setApply(); } return; } } }
 /* Show my progress marks (step G1): saved as soon as it changes, on by default. */
 $("p-marks").addEventListener("change", async function(){
   var on = $("p-marks").checked;
@@ -3536,7 +3618,8 @@ $("profForm").addEventListener("submit", async function(e){
   var r = await sb.from("profiles").update(row).eq("user_id", STATE.user.id);
   if(r.error) return err("profErr", t("eNet"));
   track("profile_saved", "profile");
-  await loadUser(); CITYEDIT = false; cityShow(); drawAboutMe(); $("profOk").textContent = t("profOk"); ok("profOk");
+  var wasOpen = SET.open; await loadUser(); CITYEDIT = false; cityShow(); drawAboutMe(); SET.open = null; setApply(); $("profOk").textContent = t("profOk"); ok("profOk");
+  if(wasOpen !== null){ var sx = setSections()[wasOpen]; if(sx){ var sm = sx.h.nextElementSibling; if(sm && sm.classList.contains("setsum")) sm.insertBefore(el("p",{cls:"setok", role:"status", text:L("Saved.", "تم الحفظ.")}), sm.firstChild); try{ sx.h.scrollIntoView({ block:"start" }); }catch(x){} } }
 });
 if($("citySave")) $("citySave").addEventListener("click", async function(){
   err("cityErr"); if(!sb || !STATE.user) return;
