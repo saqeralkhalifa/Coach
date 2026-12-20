@@ -410,7 +410,7 @@ fieldset{border:0;}
 #v-coach .chtop h2{margin:2px 0 2px;}
 #v-coach .chtop .lead{margin:0;}
 #v-coach .chbody{padding-top:14px;}
-#v-coach .chtools{display:flex;gap:20px;flex-wrap:wrap;}
+#v-coach .chtools{display:flex;gap:20px;flex-wrap:wrap;justify-content:flex-end;margin-top:-4px;}.chtools .linkbtn{color:var(--muted);}@media (max-width:600px){.chtop .lead{display:none;}.chhead{padding-bottom:16px;}}
 #v-coach .chtools .linkbtn{min-height:44px;font-size:15px;}
 #v-coach .chhow{margin:4px 0 12px;padding:14px 16px;background:var(--surface);border-radius:var(--r-m);}
 #v-coach .chhow p{margin:0 0 8px;font-size:15px;line-height:1.6;color:var(--ink);}
@@ -488,10 +488,10 @@ html[dir="rtl"] .wsback::before{content:"\203A";}
 .wsname{margin:0;font-size:26px;line-height:1.2;}
 .wsmeta{margin:4px 0 0;color:var(--muted);font-size:14px;}
 .wstiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:18px 0 6px;}
-.wst{background:var(--surface);border-radius:var(--r-m);padding:12px 14px;display:flex;flex-direction:column;gap:2px;}
-.wst .l{font-size:13px;color:var(--muted);}
-.wst .v{font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
-html[dir="rtl"] .wst .v{text-align:right;}
+.wtile{background:var(--surface);border-radius:var(--r-m);padding:12px 14px;display:flex;flex-direction:column;gap:2px;}
+.wtile .l{font-size:13px;color:var(--muted);}
+.wtile .v{font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+html[dir="rtl"] .wtile .v{text-align:right;}
 .wsnote{margin:14px 0 0;padding:12px 16px;background:#0F1B2D;color:#fff;border-radius:var(--r-m);}
 .wsnote p{margin:0;font-size:15px;line-height:1.6;color:#fff;}
 .wsnote .micro{color:#E2A93B;margin-bottom:4px;font-size:13px;}
@@ -1198,7 +1198,7 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 .prswitch a{font-weight:600;}
 .wkset{margin:8px 0 0;font-size:14px;}
 .wkset a{color:var(--on-night);text-decoration:underline;text-underline-offset:.2em;}
-.chhist{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;margin:6px 0 10px;padding:10px 16px;border:1px solid #E5DED2;border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-align:start;}.chhist::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px;flex:none;}.chhist[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:4px;}.chq{font-size:20px;font-weight:600;color:var(--ink);margin:18px 0 10px;}</style>
+.chhist{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;margin:6px 0 10px;padding:10px 16px;border:1px solid #E5DED2;border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-align:start;}.chhist::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px;flex:none;}.chhist[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:4px;}.chq{font-size:20px;font-weight:600;color:var(--ink);margin:18px 0 10px;}.section.afterhead{padding-top:18px;}.topblock .wnfold summary{color:var(--gold);}.topblock .wnfold .wnote{margin-top:8px;}</style>
 <script type="application/ld+json" id="faqLd">[{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://arabianmethod.com/?lang=en","mainEntity":[{"@type":"Question","name":"Why is it called Arabian Method?","acceptedAnswer":{"@type":"Answer","text":"It was built in Arabia, where athletes train in heat and humidity at sea level, and it plans your training around the conditions where you live."}},{"@type":"Question","name":"Is there a fee?","acceptedAnswer":{"@type":"Answer","text":"Membership is free, and no payment details are needed."}},{"@type":"Question","name":"Can I stop at any time?","acceptedAnswer":{"@type":"Answer","text":"Yes. There is no contract, and you can delete your account at any time from your profile page."}},{"@type":"Question","name":"Can I use it like an app on my phone?","acceptedAnswer":{"@type":"Answer","text":"You can add it to your Home Screen from Safari on an iPhone or from Chrome on Android, and it then opens full screen like an app. The steps for both phones are on the app page."}},{"@type":"Question","name":"Which watches work?","acceptedAnswer":{"@type":"Answer","text":"Garmin watches receive each session through a free Intervals.icu account, which also brings your workouts back to your coach. Workouts from Coros, Polar and Suunto reach your coach through Intervals.icu as well. An Apple Watch connects through an iPhone app, as the Check-in and watch page explains, and any other watch can upload workout files."}},{"@type":"Question","name":"Is it suitable for beginners?","acceptedAnswer":{"@type":"Answer","text":"Yes, for adults aged 18 and over. Your first two weeks never go above what you have been doing already, and athletes with less than a year of endurance training get no interval sessions in their first four weeks."}},{"@type":"Question","name":"What if I get injured or ill?","acceptedAnswer":{"@type":"Answer","text":"Tick the pain or illness box in your daily check-in, or tell the coach. Your plan pauses straight away, you are told to see a doctor, and Dr. Saqer AlKhalifa, who runs Arabian Method, reviews the case. The plan restarts only when you confirm that you have been cleared."}},{"@type":"Question","name":"Who can see my health data?","acceptedAnswer":{"@type":"Answer","text":"Your data is used only to provide the coaching service. The AI system never receives your name, your email address or what you write about injuries or health conditions, and you can download or delete all of your data from your profile at any time."}},{"@type":"Question","name":"Is this medical advice?","acceptedAnswer":{"@type":"Answer","text":"No. Arabian Method is a training service and not a medical one. If you have a medical condition, check with your doctor before you start, and see a doctor about any pain or illness."}}]},{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ar","url":"https://arabianmethod.com/?lang=ar","mainEntity":[{"@type":"Question","name":"لماذا سُمّي المنهج العربي؟","acceptedAnswer":{"@type":"Answer","text":"لأنه بُني في الجزيرة العربية، حيث يتدرب الرياضيون في الحر والرطوبة عند مستوى سطح البحر، ولأنه يخطط تدريبك وفق ظروف المكان الذي تعيش فيه."}},{"@type":"Question","name":"هل هناك رسوم؟","acceptedAnswer":{"@type":"Answer","text":"الاشتراك مجاني، ولا حاجة إلى أي بيانات دفع."}},{"@type":"Question","name":"هل يمكنني التوقف في أي وقت؟","acceptedAnswer":{"@type":"Answer","text":"نعم، لا يوجد عقد، ويمكنك حذف حسابك في أي وقت من صفحة ملفك."}},{"@type":"Question","name":"هل يمكنني استخدامه كتطبيق على هاتفي؟","acceptedAnswer":{"@type":"Answer","text":"يمكنك إضافته إلى الشاشة الرئيسية من سفاري على آيفون أو من كروم على أندرويد، فيفتح بعدها بملء الشاشة كتطبيق. خطوات الهاتفين موجودة في صفحة التطبيق."}},{"@type":"Question","name":"ما الساعات التي تعمل مع الخدمة؟","acceptedAnswer":{"@type":"Answer","text":"تستقبل ساعات Garmin كل حصة عبر حساب مجاني في Intervals.icu، وهو يعيد تمارينك أيضا إلى مدربك. وتصل تمارين Coros وPolar وSuunto إلى مدربك عبر Intervals.icu كذلك. وترتبط ساعة Apple عبر تطبيق على الآيفون كما تشرح صفحة التسجيل اليومي والساعة، ويمكن رفع ملفات التمارين من أي ساعة أخرى."}},{"@type":"Question","name":"هل تناسب المبتدئين؟","acceptedAnswer":{"@type":"Answer","text":"نعم، للبالغين من ١٨ عاما فأكثر. فلا يتجاوز أول أسبوعين ما كنت تتدربه بالفعل، ولا يحصل من تقل خبرته في رياضات التحمل عن سنة على حصص تدريب متقطع في أسابيعه الأربعة الأولى."}},{"@type":"Question","name":"ماذا لو أصبت أو مرضت؟","acceptedAnswer":{"@type":"Answer","text":"ضع علامة في خانة الألم أو المرض في تسجيلك اليومي، أو أخبر المدرب. فتتوقف خطتك فورا، وتُنصح بمراجعة الطبيب، ويراجع حالتك د. صقر بن سلمان آل خليفة، القائم على المنهج العربي. ولا تُستأنف الخطة إلا بعد أن تؤكد حصولك على الإذن."}},{"@type":"Question","name":"من يستطيع رؤية بياناتي الصحية؟","acceptedAnswer":{"@type":"Answer","text":"تُستخدم بياناتك لتقديم خدمة التدريب فقط. ولا يتلقى نظام الذكاء الاصطناعي اسمك ولا بريدك الإلكتروني ولا ما تكتبه عن الإصابات أو الحالات الصحية، ويمكنك تنزيل بياناتك كلها أو حذفها من ملفك في أي وقت."}},{"@type":"Question","name":"هل هذه نصيحة طبية؟","acceptedAnswer":{"@type":"Answer","text":"لا، فالمنهج العربي خدمة تدريب وليست خدمة طبية. وإن كانت لديك حالة صحية فاستشر طبيبك قبل أن تبدأ، وراجع الطبيب عند أي ألم أو مرض."}}]}]</script>
 </head>
 <body>
@@ -1621,8 +1621,8 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
   <nav class="ptoc row" data-toc hidden></nav>
   <div class="pggroup pgroad" id="pgRoad" hidden></div>
   <div class="pggroup">
-    <h3 id="rpH" data-tocname="Race plan and estimate" data-tocname-ar="خطة السباق وتقديره"></h3>
     <div class="card" id="predCard" hidden></div>
+    <h3 id="rpH" data-tocname="Race plan and estimate" data-tocname-ar="خطة السباق وتقديره"></h3>
     <div id="rpBody"></div>
   </div>
   <div class="pggroup" id="pgGoals" hidden></div>
@@ -1656,12 +1656,12 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
   <div class="chtools"><button class="linkbtn" type="button" id="chHowBtn" aria-expanded="false" aria-controls="chHow"></button><button class="linkbtn" type="button" id="chFindBtn" aria-expanded="false" aria-controls="chFind"></button></div>
   <div class="chhow" id="chHow" hidden><p data-t="chDo"></p><p data-t="chAi"></p></div>
   <div class="chfind" id="chFind" hidden><input class="in" type="search" id="chFindIn" maxlength="60"><p class="note" id="chFindN"></p></div>
-  <div class="pushline" id="pushCard" hidden><p id="pushText"></p><button class="btn small ghost" type="button" id="pushBtn" data-t="puBtn"></button></div>
   <a class="chtoday" id="chToday" href="#week" data-go="week" hidden></a>
   <button type="button" class="chhist" id="chHistBtn" aria-expanded="false" aria-controls="chatLog" hidden></button>
   <div class="chat" id="chatLog" aria-live="polite" hidden></div>
   <p class="chq" id="chStart"><span data-lang="en">What would you like to ask your coach?</span><span data-lang="ar">ماذا تريد أن تسأل مدربك؟</span></p>
   <div class="chips" id="chChips"></div>
+  <div class="pushline" id="pushCard" hidden><p id="pushText"></p><button class="btn small ghost" type="button" id="pushBtn" data-t="puBtn"></button></div>
 </div></div>
 <div class="chdock"><div class="ck-wrap chwrap">
   <form class="chatform" id="chatForm" novalidate>
@@ -1677,10 +1677,11 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 </div></div>
 </section>
 
-<section class="view" id="v-connect"><div class="section"><div class="ck-wrap">
+<section class="view" id="v-connect"><div class="topblock pghead"><div class="ck-wrap">
   <p class="eyebrow" data-t="tabConnect"></p>
   <h2 data-t="connH"></h2>
   <p class="lead" data-t="connLead"></p>
+</div></div><div class="section afterhead"><div class="ck-wrap">
   <p class="note" id="appLink"><span data-lang="en">To open Arabian Method from your Home Screen like an app, follow the steps on the <a href="#app" data-go="app">Use it as an app</a> page.</span><span data-lang="ar">لفتح المنهج العربي من الشاشة الرئيسية كتطبيق، اتبع الخطوات في صفحة <a href="#app" data-go="app">استخدمه كتطبيق</a>.</span></p>
   <nav class="ptoc row" data-toc hidden></nav>
   <div class="grid two">
@@ -1758,10 +1759,11 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 </div></div></section>
 
 <!-- PROFILE -->
-<section class="view" id="v-profile"><div class="section"><div class="ck-wrap">
+<section class="view" id="v-profile"><div class="topblock pghead"><div class="ck-wrap">
   <p class="eyebrow" id="prEyebrow"></p>
   <h2 id="prH"></h2>
   <p class="lead" id="prLead"></p>
+</div></div><div class="section afterhead"><div class="ck-wrap">
   <p class="note prswitch" id="prSwitch"></p>
   <nav class="ptoc row" data-toc hidden></nav>
   <form class="form formcard" id="profForm" novalidate>
@@ -2216,6 +2218,6 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261220j"></script>
+<script src="coach.js?v=20261220k"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261220j", // must match /version.json; a different published build shows the reload prompt
+  build: "20261220k", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -69,7 +69,7 @@ en:{
   signinH:"Sign in to your account", forgot:"Forgot password", resetH:"Choose a new password",
   eSignin:"The email or password is not correct, or the email address has not been confirmed yet.",
   forgotSent:"If an account exists for that address, an email with a link to set a new password has been sent.", resetDone:"Your password has been changed.", eLinkOld:"This reset link has expired or was already used. Go back, choose Forgot password, and open the newest email in this same browser.", eSamePass:"Choose a password that is different from your old one.",
-  connH:"Your daily check-in and your watch", connLead:"Send the check-in every morning. With Garmin connected through Intervals.icu, you do not need to upload anything.",
+  connH:"Connect your watch", connLead:"Connect once, and your workouts, sleep and resting heart rate come in by themselves. Without a watch, send the check-in each morning.",
   ciH:"Today's check-in", ciNot:"Not sent", ciSent:"Sent", ciPausedBadge:"Plan paused",
   ciSleep:"Hours slept last night", ciRhr:"Resting heart rate this morning", ciFeel:"How you feel",
   ciPain:"I have pain or an injury", ciIll:"I feel unwell or have cold or flu symptoms", ciFever:"I have a fever",
@@ -207,7 +207,7 @@ ar:{
   signinH:"سجّل الدخول إلى حسابك", forgot:"نسيت كلمة المرور", resetH:"اختر كلمة مرور جديدة",
   eSignin:"البريد الإلكتروني أو كلمة المرور غير صحيحة، أو لم يُؤكد البريد الإلكتروني بعد.",
   forgotSent:"إذا كان هناك حساب بهذا العنوان، فقد أُرسل إليه بريد يتضمن رابطا لتعيين كلمة مرور جديدة.", resetDone:"تم تغيير كلمة المرور.", eLinkOld:"انتهت صلاحية رابط إعادة التعيين أو استُخدم من قبل. ارجع واختر نسيت كلمة المرور، ثم افتح أحدث رسالة في المتصفح نفسه.", eSamePass:"اختر كلمة مرور مختلفة عن كلمة المرور القديمة.",
-  connH:"تسجيلك اليومي وساعتك", connLead:"أرسل التسجيل اليومي كل صباح. وإذا ربطت Garmin عبر Intervals.icu فلن تحتاج إلى رفع أي ملف.",
+  connH:"اربط ساعتك", connLead:"اربطها مرة واحدة، فتصل تمارينك ونومك ونبضك في الراحة من تلقاء نفسها. ومن دون ساعة، أرسل التسجيل اليومي كل صباح.",
   ciH:"تسجيل اليوم", ciNot:"لم يُرسل", ciSent:"أُرسل", ciPausedBadge:"الخطة متوقفة",
   ciSleep:"عدد ساعات النوم الليلة الماضية", ciRhr:"نبض الراحة هذا الصباح", ciFeel:"كيف تشعر",
   ciPain:"أشعر بألم أو لدي إصابة", ciIll:"أشعر بتوعك أو لدي أعراض زكام أو إنفلونزا", ciFever:"لدي حمى",
@@ -452,6 +452,22 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+ {
+  "id": "2026-12-20-tidy",
+  "date": "2026-12-20",
+  "title_en": "A cleaner Coach page and tidier pages",
+  "title_ar": "صفحة مدرب أنظف وصفحات أكثر ترتيبا",
+  "en": [
+   "Coach opens on a clean page: ask a question or tap an option, and your conversation opens when you send.",
+   "Show our conversation opens the whole history whenever you want it.",
+   "Profile and Check-in and watch now open with the same dark blue heading as the other pages."
+  ],
+  "ar": [
+   "صفحة المدرب تفتح نظيفة: اطرح سؤالا أو اختر خيارا، وتظهر محادثتك عندما ترسل.",
+   "زر اعرض محادثتنا يفتح السجل كله متى أردت.",
+   "صفحتا الملف والتسجيل والساعة تفتحان الآن بالعنوان الأزرق الداكن نفسه كبقية الصفحات."
+  ]
+ },
  {
   "id": "2026-12-20-calendar",
   "date": "2026-12-20",
@@ -1672,7 +1688,7 @@ function drawWeek(sessions, meta, view){
         if(n === 0 && !kept0) tc.appendChild(el("p",{cls:"sent", text: s0.sent_at ? t("sentGarmin") : t("notSent")}));
         tc.appendChild(doneControl(s0, true));
         var w = deviceWorkout(s0), wn = w && WEEKCTX.notes[w.id];
-        if(wn) tc.appendChild(el("p",{cls:"wnote", text: LANG === "ar" ? wn.text_ar : wn.text_en}));
+        if(wn) tc.appendChild(el("details",{cls:"tsteps wnfold"},[el("summary",{text:L("Coach's note on this workout", "ملاحظة المدرب على هذا التمرين")}), el("p",{cls:"wnote", text: LANG === "ar" ? wn.text_ar : wn.text_en})]));
       });
       tc.hidden = false;
     }
@@ -2350,7 +2366,7 @@ async function hrInto(box, id, sport, day){
    heart rate, pace, power, elevation and cadence, the route, splits every kilometer (every 100 m in the pool, every 5 km on the
    bike), the laps from the watch and the time at each intensity. The record comes from workout-stream v4 and is not stored. */
 var WSHEET = null;
-function wsTile(label, val){ return val ? el("div",{cls:"wst"},[el("span",{cls:"l", text:label}), el("span",{cls:"v", dir:"ltr", text:val})]) : null; }
+function wsTile(label, val){ return val ? el("div",{cls:"wtile"},[el("span",{cls:"l", text:label}), el("span",{cls:"v", dir:"ltr", text:val})]) : null; }
 function wsPace(v, k){ if(!v || v <= 0.2) return "-"; if(k === "bike") return (v * 3.6).toFixed(1); if(k === "swim") return clock(100 / v); return v < 0.9 ? "-" : clock(1000 / v); }
 function wsSplits(d, k){
   if(!d.d) return [];
@@ -3080,8 +3096,8 @@ $("chatIn").addEventListener("keydown", function(e){
 });
 function chatToolsLabels(){
   var hb = $("chHowBtn"), fb = $("chFindBtn"), fi = $("chFindIn"), ci = $("chatIn");
-  if(hb) hb.textContent = $("chHow").hidden ? L("How your coach works", "كيف يعمل مدربك") : L("Hide how your coach works", "إخفاء كيف يعمل مدربك");
-  if(fb) fb.textContent = $("chFind").hidden ? L("Search the conversation", "ابحث في المحادثة") : L("Close search", "إغلاق البحث");
+  if(hb) hb.textContent = $("chHow").hidden ? L("How it works", "كيف يعمل") : L("Hide", "إخفاء");
+  if(fb) fb.textContent = $("chFind").hidden ? L("Search", "بحث") : L("Close search", "إغلاق البحث");
   if(fi){ fi.placeholder = L("Words to find", "كلمات للبحث"); fi.setAttribute("aria-label", L("Search the conversation", "ابحث في المحادثة")); }
   if(ci) ci.placeholder = L("Message your coach", "اكتب رسالة لمدربك");
 }
@@ -4252,7 +4268,7 @@ async function renderRacePlan(){
   var b = $("rpBody");
   var rp = await latestRacePlan();
   b.innerHTML = "";
-  if(!rp){ $("rpH").textContent = L("No race plan yet", "لا توجد خطة سباق بعد"); b.appendChild(el("p",{cls:"lead", text:L("Your race plan appears here two weeks before your race, and is updated three days before with the latest forecast.", "تظهر خطة سباقك هنا قبل السباق بأسبوعين، وتُحدث قبله بثلاثة أيام بآخر توقعات الطقس.")})); return; }
+  if(!rp){ $("rpH").textContent = L("Your race plan", "خطة سباقك"); b.appendChild(el("p",{cls:"lead", text:L("Your race plan appears here two weeks before your race, and is updated three days before with the latest forecast.", "تظهر خطة سباقك هنا قبل السباق بأسبوعين، وتُحدث قبله بثلاثة أيام بآخر توقعات الطقس.")})); return; }
   $("rpH").textContent = L("Race day, ", "يوم السباق، ") + fmtDate(rp.race_date);
   var lines = (LANG === "ar" ? rp.content.ar : rp.content.en) || [];
   var card = el("div",{cls:"card"}); lines.forEach(function(l){ card.appendChild(el("p",{text:l})); }); b.appendChild(card);
