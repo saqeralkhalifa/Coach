@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261220d", // must match /version.json; a different published build shows the reload prompt
+  build: "20261220e", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -452,6 +452,7 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+{"id":"2026-12-20-workout","date":"2026-12-20","title_en":"Every workout has its own page","title_ar":"لكل تمرين صفحته","en":["Tap any workout on Progress to open its own page, with distance, time, pace, heart rate, climbing, power, cadence and calories.","See the chart, the route, splits every kilometer (every 100 m in the pool) and the laps from your watch."],"ar":["اضغط على أي تمرين في صفحة التقدم لتفتح صفحته، مع المسافة والوقت والوتيرة والنبض والصعود والقدرة والإيقاع والسعرات.","شاهد الرسم والمسار والتقسيم لكل كيلومتر (كل ١٠٠ م في المسبح) والأشواط من ساعتك."]},
 {"id":"2026-12-20-coach","date":"2026-12-20","title_en":"A new Coach page","title_ar":"صفحة المدرب الجديدة","en":["The conversation now fills the page and opens on the newest message, with the date and time of every message.","The typing bar stays at the bottom of the screen, and quick buttons help you start, such as Explain today's session.","Today's session shows at the top, and you can search the conversation."],"ar":["تملأ المحادثة الصفحة الآن وتفتح على أحدث رسالة، مع تاريخ كل رسالة ووقتها.","يبقى شريط الكتابة أسفل الشاشة، وتساعدك أزرار سريعة على البدء، مثل: اشرح حصة اليوم.","تظهر حصة اليوم في الأعلى، ويمكنك البحث في المحادثة."]},
 {"id":"2026-12-20-effort","date":"2026-12-20","title_en":"Your effort rating now shows that it saved","title_ar":"تقييم الجهد يظهر الآن أنه حُفظ","en":["After you choose how hard a session felt, it reads as one line, for example Effort 5 of 10, moderate, saved.","Change opens the list again, and a new choice replaces the old one."],"ar":["بعد أن تختار مدى صعوبة الحصة يظهر سطر واحد، مثل: الجهد ٥ من ١٠، متوسطة، تم الحفظ.","يفتح زر تغيير القائمة من جديد، ويحل اختيارك الجديد محل السابق."]},
   {"id":"2026-12-19-weeks","date":"2026-12-19",
@@ -1428,7 +1429,7 @@ function drawWeek(sessions, meta, view){
         }; })(w, raceBtn, rb, day, rEntry));
         raceBtn.appendChild(rb);
       }
-      rowX.appendChild(el("div",{cls:"wbody"},[el("p",{cls:"note", text: w === raceW ? L("Race done. Your race, recorded by your watch", "أُنجز السباق. سباقك كما سجلته ساعتك") + (rSaved.finish_time ? L(", finish time ", "، زمن الوصول ") + arD(rSaved.finish_time) : "") + L(". Your medal is on your Progress page.", ". ميداليتك في صفحة التقدم.") : L("From your watch, not in the plan.", "من ساعتك، خارج الخطة.")}), raceBtn, hrX, removeControl(w.ids || [w.id], function(){ renderWeek(); })]));
+      rowX.appendChild(el("div",{cls:"wbody"},[el("p",{cls:"note", text: w === raceW ? L("Race done. Your race, recorded by your watch", "أُنجز السباق. سباقك كما سجلته ساعتك") + (rSaved.finish_time ? L(", finish time ", "، زمن الوصول ") + arD(rSaved.finish_time) : "") + L(". Your medal is on your Progress page.", ". ميداليتك في صفحة التقدم.") : L("From your watch, not in the plan.", "من ساعتك، خارج الخطة.")}), raceBtn, (function(wx){ var b = el("button",{type:"button", cls:"btn ghost small wsfull", text:L("Open the full workout", "افتح التمرين كاملا")}); b.addEventListener("click", function(){ openWorkout({ id:wx.id, sport:wx.sport, started_at:new Date(wx.t).toISOString(), duration_s:wx.secs, distance_m:wx.km ? wx.km * 1000 : 0 }, null); }); return b; })(w), hrX, removeControl(w.ids || [w.id], function(){ renderWeek(); })]));
       dayBox.appendChild(rowX);
     });
     grid.appendChild(dayBox);
@@ -1920,6 +1921,8 @@ function drawHrChart(box, d, sport, wid){
   if(d.v) M.push({ key:"v", name: k === "bike" ? L("Speed", "السرعة") : L("Pace", "الوتيرة"), color:"#2E6B47", a:smooth(d.v, 8), fmt:function(v){ var x = paceOf(v, sport); return x ? arD(x) : L("stopped", "توقف"); }, tick:function(v){ var x = k === "bike" ? (v * 3.6).toFixed(0) : v > 0.5 ? clock((k === "swim" ? 100 : 1000) / v) : ""; return arD(x); }, robust:true });
   if(d.w) M.push({ key:"w", name:L("Power", "القدرة"), color:"#6B3FA0", a:smooth(d.w, 10), fmt:function(v){ return arD(Math.round(v)) + L(" watts", " واط"); }, tick:function(v){ return arD(Math.round(v)); }, robust:true, zero:true });
   if(d.alt) M.push({ key:"alt", name:L("Elevation", "الارتفاع"), color:"#2F6F9F", a:d.alt, fmt:function(v){ return arD(Math.round(v)) + L(" m", " م"); }, tick:function(v){ return arD(Math.round(v)); }, pad:3, area:true });
+  if(d.cad){ var cm = k === "run" ? 2 : 1, cu = k === "run" ? L(" steps a minute", " خطوة في الدقيقة") : k === "swim" ? L(" strokes a minute", " ضربة في الدقيقة") : L(" turns a minute", " دورة في الدقيقة");
+    M.push({ key:"cad", name:L("Cadence", "الإيقاع"), color:"#8A5A00", a:smooth(d.cad.map(function(x){ return x == null ? null : x * cm; }), 6), fmt:function(v){ return arD(Math.round(v)) + cu; }, tick:function(v){ return arD(Math.round(v)); }, robust:true }); }
   M = M.filter(function(m){ var c = 0; for(var i = 0; i < n; i++) if(m.a[i] != null) c++; m.count = c; return c >= 10; });
   if(!M.length){ box.appendChild(el("p",{cls:"note", text:L("This workout has no record to draw.", "لا يوجد سجل لهذا التمرين.")})); return; }
   var t0 = T[0], t1 = T[n - 1], span = Math.max(1, t1 - t0), NS = "http://www.w3.org/2000/svg";
@@ -2136,6 +2139,121 @@ async function hrInto(box, id, sport, day){
   d._day = day || todayStr();
   drawHrChart(box, d, sport, id);
 }
+/* ---------- one workout, full page (20 December 2026) ----------
+   At Dr. Saqer's request: tapping a workout anywhere on Progress opens its own page, the way Garmin Connect does: the summary
+   (distance, time, pace or speed, heart rate, climbing, power, cadence, calories, load), the coach's note on it, the chart with
+   heart rate, pace, power, elevation and cadence, the route, splits every kilometer (every 100 m in the pool, every 5 km on the
+   bike), the laps from the watch and the time at each intensity. The record comes from workout-stream v4 and is not stored. */
+var WSHEET = null;
+function wsTile(label, val){ return val ? el("div",{cls:"wst"},[el("span",{cls:"l", text:label}), el("span",{cls:"v", dir:"ltr", text:val})]) : null; }
+function wsPace(v, k){ if(!v || v <= 0.2) return "-"; if(k === "bike") return (v * 3.6).toFixed(1); if(k === "swim") return clock(100 / v); return v < 0.9 ? "-" : clock(1000 / v); }
+function wsSplits(d, k){
+  if(!d.d) return [];
+  var unit = k === "swim" ? 100 : k === "bike" ? 5000 : 1000, T = d.t, D = d.d, H = d.hr, A = d.alt, out = [], next = unit, i0 = 0, n = T.length;
+  for(var i = 0; i < n; i++){
+    if(D[i] == null) continue;
+    if(D[i] >= next || i === n - 1){
+      var dist = D[i] - (D[i0] || 0), sec = T[i] - T[i0]; if(dist < unit * 0.25 || sec <= 0){ break; }
+      var hs = 0, hc = 0; if(H) for(var j = i0; j <= i; j++) if(H[j] != null){ hs += H[j]; hc++; }
+      var el0 = A && A[i0] != null && A[i] != null ? A[i] - A[i0] : null;
+      out.push({ n:out.length + 1, dist:dist, sec:sec, v:dist / sec, hr:hc ? Math.round(hs / hc) : null, elev:el0 });
+      i0 = i; next += unit;
+    }
+  }
+  return out;
+}
+function wsTable(heads, rows){
+  var tb = el("table",{cls:"wstab"}), th = el("tr",{}); heads.forEach(function(h){ th.appendChild(el("th",{scope:"col", text:h})); }); tb.appendChild(el("thead",{},[th]));
+  var body = el("tbody",{}); rows.forEach(function(r){ var tr = el("tr",{}); r.forEach(function(c, i){ tr.appendChild(el(i ? "td" : "th", i ? {dir:"ltr", text:c == null ? "-" : String(c)} : {scope:"row", text:String(c)})); }); body.appendChild(tr); });
+  tb.appendChild(body); return el("div",{cls:"wstabw"},[tb]);
+}
+function closeWorkout(fromPop){
+  if(!WSHEET) return; WSHEET.remove(); WSHEET = null; document.documentElement.classList.remove("wsopen");
+  if(!fromPop && history.state && history.state.wsheet) history.back();
+}
+window.addEventListener("popstate", function(){ if(WSHEET) closeWorkout(true); });
+document.addEventListener("keydown", function(e){ if(e.key === "Escape" && WSHEET) closeWorkout(); });
+async function openWorkout(w, raw){
+  if(!w || !w.id) return;
+  closeWorkout(true);
+  var k = sportKey(w.sport), ar = LANG === "ar";
+  var sh = el("div",{cls:"wsheet", role:"dialog", "aria-modal":"true", "aria-label":L("Workout details", "تفاصيل التمرين")});
+  var bar = el("div",{cls:"wsbar"}), back = el("button",{type:"button", cls:"wsback", text:L("Back", "رجوع")});
+  back.addEventListener("click", function(){ closeWorkout(); });
+  bar.appendChild(back); bar.appendChild(el("span",{cls:"wsbt", text:sportWord(w.sport)}));
+  var body = el("div",{cls:"wsbody"});
+  sh.appendChild(bar); sh.appendChild(body); document.body.appendChild(sh); WSHEET = sh; document.documentElement.classList.add("wsopen");
+  try{ history.pushState({ wsheet:1 }, ""); }catch(e){}
+  back.focus();
+  var when = ""; try{ when = new Intl.DateTimeFormat(ar ? "ar-BH-u-nu-arab" : "en-GB",{ timeZone:"Asia/Bahrain", weekday:"long", day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit" }).format(new Date(w.started_at)); }catch(e){}
+  var head = el("div",{cls:"wshead"},[sportDot(w.sport), el("div",{},[el("h2",{cls:"wsname", text:sportWord(w.sport)}), el("p",{cls:"wsmeta", text:when + (w.device_name ? sep() + w.device_name : "")})])]);
+  body.appendChild(head);
+  var tiles = el("div",{cls:"wstiles"}); body.appendChild(tiles);
+  function drawTiles(sum){
+    tiles.innerHTML = ""; sum = sum || {};
+    var dist = Number(sum.distance || w.distance_m) || 0, mov = Number(sum.moving || w.duration_s) || 0, v = dist && mov ? dist / mov : 0;
+    var cm = k === "run" ? 2 : 1;
+    [ wsTile(L("Distance", "المسافة"), dist ? (k === "swim" ? Math.round(dist) + " m" : kmText(dist)) : ""),
+      wsTile(L("Time", "الوقت"), mov ? hmsClock(mov) : ""),
+      wsTile(k === "bike" ? L("Average speed", "متوسط السرعة") : L("Average pace", "متوسط الوتيرة"), v ? wsPace(v, k) + (k === "bike" ? " km/h" : k === "swim" ? " /100 m" : " /km") : ""),
+      wsTile(L("Average heart rate", "متوسط النبض"), sum.hr_avg || w.avg_hr ? Math.round(sum.hr_avg || w.avg_hr) + " bpm" : ""),
+      wsTile(L("Highest heart rate", "أعلى نبض"), sum.hr_max ? Math.round(sum.hr_max) + " bpm" : ""),
+      wsTile(L("Climbing", "الصعود"), sum.gain ? Math.round(sum.gain) + " m" : ""),
+      wsTile(L("Average power", "متوسط القدرة"), sum.watts ? Math.round(sum.watts) + " W" + (sum.np ? " (" + Math.round(sum.np) + " NP)" : "") : ""),
+      wsTile(L("Cadence", "الإيقاع"), sum.cadence ? Math.round(sum.cadence * cm) + (k === "run" ? " spm" : k === "swim" ? " spm" : " rpm") : ""),
+      wsTile(L("Calories", "السعرات"), sum.calories ? Math.round(sum.calories) + " kcal" : ""),
+      wsTile(L("Training load", "حمل التدريب"), sum.load || w.load ? String(Math.round(sum.load || w.load)) : ""),
+      wsTile(L("Pool length", "طول المسبح"), k === "swim" && sum.pool ? Math.round(sum.pool) + " m" : "")
+    ].forEach(function(x){ if(x) tiles.appendChild(x); });
+  }
+  drawTiles(null);
+  var note = el("div",{cls:"wsnote", hidden:"hidden"}); body.appendChild(note);
+  if(sb){ sb.from("workout_notes").select("text_en,text_ar").eq("workout_id", w.id).maybeSingle().then(function(r){ if(r && r.data){ note.appendChild(el("p",{cls:"micro", text:L("From your coach", "من مدربك")})); note.appendChild(el("p",{text: ar ? r.data.text_ar : r.data.text_en})); note.hidden = false; } }, function(){}); }
+  var chartH = el("h3",{text:L("Chart", "الرسم البياني")}), chart = el("div",{cls:"hrbox wschart"});
+  body.appendChild(chartH); body.appendChild(chart);
+  var splitsBox = el("div",{}), lapsBox = el("div",{}), zoneBox = el("div",{}), remBox = el("div",{cls:"wsrem"});
+  body.appendChild(splitsBox); body.appendChild(lapsBox); body.appendChild(zoneBox); body.appendChild(remBox);
+  // time at each intensity, from the row itself
+  var z = [Number(w.minutes_z1) || 0, Number(w.minutes_z2) || 0, Number(w.minutes_z3) || 0], zt = z[0] + z[1] + z[2];
+  if(zt > 0){
+    zoneBox.appendChild(el("h3",{text:L("Time at each intensity", "الوقت في كل شدة")}));
+    [[t("znLow"), z[0], "#2E6B47"], [t("znMod"), z[1], "#8A5A00"], [t("znHigh"), z[2], "#B5532F"]].forEach(function(r){
+      var pct = Math.round(r[1] / zt * 100);
+      zoneBox.appendChild(el("div",{cls:"wsz"},[el("span",{cls:"l", text:r[0]}), el("span",{cls:"b"},[el("i",{style:"width:" + pct + "%;background:" + r[2]})]), el("span",{cls:"v", dir:"ltr", text:hm(r[1]) + " (" + pct + "%)"})]));
+    });
+  }
+  if(sb && raw) remBox.appendChild(removeControl(raw.filter(function(x){ return x.sport === w.sport && Math.abs(Date.parse(x.started_at) - Date.parse(w.started_at)) < 600000; }).map(function(x){ return x.id; }), function(){ closeWorkout(); drawProgressData(); }));
+  if(!sb){ chart.appendChild(el("p",{cls:"note", text:L("The chart shows for a signed in member.", "يظهر الرسم للعضو بعد تسجيل الدخول.")})); return; }
+  chart.appendChild(el("p",{cls:"note", text:L("Loading the workout record.", "جار تحميل سجل التمرين.")}));
+  var d = await loadHr(w.id);
+  if(WSHEET !== sh) return;
+  if(d.none){ chart.innerHTML = ""; chart.appendChild(el("p",{cls:"note", text: d.none === "not_connected" ? L("The chart needs your Intervals.icu connection. Connect it on the Check-in and watch page.", "الرسم يحتاج إلى اتصال Intervals.icu. فعّله من صفحة التسجيل اليومي والساعة.") : d.none === "no_record" || d.none === "no_heart_rate" ? L("This workout has no second by second record, for example because it was uploaded as a file.", "لا يوجد سجل ثانية بثانية لهذا التمرين، مثلا لأنه رُفع كملف.") : L("The record could not be loaded just now. Close this page and open the workout again.", "تعذر تحميل السجل الآن. أغلق الصفحة وافتح التمرين مجددا.")})); return; }
+  if(d.sum){ drawTiles(d.sum); if(d.sum.name && !/^(Indoor |Outdoor )?(Running|Cycling|Swimming|Pool Swim|Run|Ride|Swim)$/i.test(d.sum.name)) $q(head, ".wsname").textContent = d.sum.name; }
+  d._day = bahrainDay(w.started_at);
+  chart.innerHTML = ""; drawHrChart(chart, d, w.sport, w.id);
+  var sp = wsSplits(d, k);
+  if(sp.length > 1){
+    var unitL = k === "swim" ? L("Splits every 100 m", "كل ١٠٠ م") : k === "bike" ? L("Splits every 5 km", "كل ٥ كم") : L("Splits every kilometer", "كل كيلومتر");
+    splitsBox.appendChild(el("h3",{text:unitL}));
+    var heads = [ k === "swim" ? "100 m" : "km", L("Time", "الوقت"), k === "bike" ? "km/h" : k === "swim" ? "/100 m" : "/km", L("Heart rate", "النبض") ];
+    if(d.alt && k !== "swim") heads.push(L("Climb", "الصعود"));
+    splitsBox.appendChild(wsTable(heads, sp.map(function(r){ var row = [ k === "swim" ? r.n * 100 : k === "bike" ? r.n * 5 : (r.dist < 990 ? (r.n - 1 + r.dist / 1000).toFixed(2) : r.n), hmsClock(r.sec), wsPace(r.v, k), r.hr ]; if(d.alt && k !== "swim") row.push(r.elev == null ? null : (r.elev > 0 ? "+" : "") + Math.round(r.elev) + " m"); return row; })));
+  }
+  if(d.laps && d.laps.length){
+    lapsBox.appendChild(el("h3",{text:L("Laps from your watch", "الأشواط من ساعتك")}));
+    var hasW = d.laps.some(function(l){ return l.w; }), hasC = d.laps.some(function(l){ return l.cad; }), cm2 = k === "run" ? 2 : 1;
+    var lh = [ "#", L("Distance", "المسافة"), L("Time", "الوقت"), k === "bike" ? "km/h" : k === "swim" ? "/100 m" : "/km", L("Heart rate", "النبض"), L("Highest", "الأعلى") ];
+    if(hasC) lh.push(L("Cadence", "الإيقاع")); if(hasW) lh.push("W");
+    lapsBox.appendChild(wsTable(lh, d.laps.map(function(l, i){
+      var row = [ String(i + 1), l.dist ? (k === "swim" ? Math.round(l.dist) + " m" : (l.dist / 1000).toFixed(2) + " km") : null, l.time ? hmsClock(l.time) : null, l.v ? wsPace(l.v, k) : (l.dist && l.time ? wsPace(l.dist / l.time, k) : null), l.hr ? Math.round(l.hr) : null, l.hr_max ? Math.round(l.hr_max) : null ];
+      if(hasC) row.push(l.cad ? Math.round(l.cad * cm2) : null); if(hasW) row.push(l.w ? Math.round(l.w) : null); return row;
+    })));
+    var labeled = d.laps.filter(function(l){ return l.label; });
+    if(labeled.length) lapsBox.appendChild(el("ol",{cls:"wslabels"}, d.laps.map(function(l){ return el("li",{text:l.label || "-"}); })));
+  }
+}
+function $q(root, sel){ return root.querySelector(sel); }
+function wireOpen(node, w, raw){ function go2(ev){ if(ev.type === "keydown" && ev.key !== "Enter" && ev.key !== " ") return; ev.preventDefault(); openWorkout(w, raw); } node.addEventListener("click", go2); node.addEventListener("keydown", go2); }
 function drawBests(wk){
   var box = $("pgBests"); if(!box) return;
   var rows = [["run", "bestRun"], ["bike", "bestBike"], ["swim", "bestSwim"]].map(function(k){
@@ -2145,7 +2263,7 @@ function drawBests(wk){
   if(!rows.length){ box.hidden = true; return; }
   var ul = $("bestList"); ul.innerHTML = "";
   rows.forEach(function(r){
-    ul.appendChild(el("li",{},[el("span",{},[sportDot(r[0]), document.createTextNode(" " + r[1] + sep() + kmText(Number(r[2].distance_m)) + sep() + hm((r[2].duration_s || 0) / 60))]), el("span",{cls:"attrib", text:shortDate(bahrainDay(r[2].started_at))})]));
+    var li = el("li",{cls:"wopen", role:"button", tabindex:"0", title:t("wdMore")},[el("span",{},[sportDot(r[0]), document.createTextNode(" " + r[1] + sep() + kmText(Number(r[2].distance_m)) + sep() + hm((r[2].duration_s || 0) / 60))]), el("span",{cls:"attrib", text:shortDate(bahrainDay(r[2].started_at))})]); wireOpen(li, r[2], DUPS.all || wk); ul.appendChild(li);
   });
   box.hidden = false;
 }
@@ -2193,7 +2311,7 @@ async function drawMonth(){
     var out = $("moDay"); out.innerHTML = ""; var x = byDay[day]; if(!x){ out.hidden = true; return; }
     out.appendChild(el("p",{cls:"mdh", text:fmtDate(day)}));
     var ul = el("ul",{cls:"files"});
-    x.done.forEach(function(w){ ul.appendChild(el("li",{},[el("span",{},[sportDot(w.sport), document.createTextNode(" " + sportWord(sportKey(w.sport) === "other" ? "other" : w.sport) + sep() + hm((w.duration_s || 0) / 60) + (Number(w.distance_m) > 0 ? sep() + kmText(Number(w.distance_m)) : ""))]), el("span",{cls:"attrib", text:t("moDone")})])); });
+    x.done.forEach(function(w){ var li = el("li",{cls:"wopen", role:"button", tabindex:"0", title:t("wdMore")},[el("span",{},[sportDot(w.sport), document.createTextNode(" " + sportWord(sportKey(w.sport) === "other" ? "other" : w.sport) + sep() + hm((w.duration_s || 0) / 60) + (Number(w.distance_m) > 0 ? sep() + kmText(Number(w.distance_m)) : ""))]), el("span",{cls:"attrib", text:L("Details", "التفاصيل")})]); wireOpen(li, w, DUPS.all || MONTH.wk); ul.appendChild(li); });
     x.tapped.forEach(function(q){ ul.appendChild(el("li",{},[el("span",{},[sportDot(q.sport), document.createTextNode(" " + (LANG === "ar" ? q.title_ar : q.title_en) + sep() + hm(q.minutes))]), el("span",{cls:"attrib", text:t("moDone")})])); });
     x.coming.forEach(function(q){ ul.appendChild(el("li",{},[el("span",{},[sportDot(q.sport), document.createTextNode(" " + (LANG === "ar" ? q.title_ar : q.title_en) + sep() + hm(q.minutes))]), el("span",{cls:"attrib", text:t("moPlan")})])); });
     if(!ul.children.length) out.appendChild(el("p",{cls:"note", text:t("moNone")})); else out.appendChild(ul);
@@ -2258,10 +2376,10 @@ async function drawProgressData(){
     // Tapping a workout opens its pace or speed, average heart rate and time at each intensity (17 December 2026).
     {
       var hrBox = el("div",{cls:"hrbox"}); var dl = el("li",{cls:"wnote wdet", hidden:"hidden"},[det ? el("span",{text:det}) : null, hrBox, removeControl(rawWk.filter(function(x){ return x.sport === w.sport && Math.abs(Date.parse(x.started_at) - Date.parse(w.started_at)) < 600000; }).map(function(x){ return x.id; }), function(){ drawProgressData(); })]);
-      row.setAttribute("role", "button"); row.setAttribute("tabindex", "0"); row.setAttribute("aria-expanded", "false"); row.setAttribute("title", t("wdMore")); row.style.cursor = "pointer";
-      var sp = w.sport, dy = bahrainDay(w.started_at); var tog = (function(r, d, hb, wid){ return function(ev){ if(ev.type === "keydown" && ev.key !== "Enter" && ev.key !== " ") return; if(ev.type === "keydown") ev.preventDefault(); d.hidden = !d.hidden; r.setAttribute("aria-expanded", d.hidden ? "false" : "true"); if(!d.hidden && sb) hrInto(hb, wid, sp, dy); }; })(row, dl, hrBox, w.id);
+      row.setAttribute("role", "button"); row.setAttribute("tabindex", "0"); row.setAttribute("title", t("wdMore")); row.classList.add("wopen");
+      // 20 December 2026: a workout opens its own page with every detail (openWorkout), like Garmin Connect.
+      var tog = (function(wx){ return function(ev){ if(ev.type === "keydown" && ev.key !== "Enter" && ev.key !== " ") return; ev.preventDefault(); openWorkout(wx, rawWk); }; })(w);
       row.addEventListener("click", tog); row.addEventListener("keydown", tog);
-      rl.appendChild(dl);
     }
     var nt = notes.filter(function(n){ return n.workout_id === w.id; })[0];
     if(nt) rl.appendChild(el("li",{cls:"wnote"},[el("span",{text: LANG === "ar" ? nt.text_ar : nt.text_en})]));

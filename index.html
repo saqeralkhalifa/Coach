@@ -474,6 +474,47 @@ html[dir="rtl"] #v-coach .chbar{padding:6px 16px 6px 6px;}
 html[dir="rtl"] #v-coach .chsend svg{transform:scaleX(-1);}
 #v-coach .chic.on{background:#F5E3C1;}
 #v-coach .chatform .note,#v-coach .chatform .err{margin:6px 8px 0;}
+/* One workout, full page (20 December 2026) */
+html.wsopen,html.wsopen body{overflow:hidden;}
+.wsheet{position:fixed;inset:0;z-index:400;background:var(--bg);display:flex;flex-direction:column;}
+.wsbar{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px max(16px,calc((100vw - 900px)/2));background:#0F1B2D;color:#fff;padding-top:calc(10px + env(safe-area-inset-top));}
+.wsback{min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:inherit;font-size:15px;cursor:pointer;}
+.wsback::before{content:"\2039";margin-inline-end:8px;font-size:20px;line-height:1;}
+html[dir="rtl"] .wsback::before{content:"\203A";}
+.wsbt{font-weight:600;}
+.wsbody{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px max(16px,calc((100vw - 900px)/2)) calc(40px + env(safe-area-inset-bottom));}
+.wshead{display:flex;gap:12px;align-items:flex-start;}
+.wshead .dot{margin-top:12px;width:12px;height:12px;}
+.wsname{margin:0;font-size:26px;line-height:1.2;}
+.wsmeta{margin:4px 0 0;color:var(--muted);font-size:14px;}
+.wstiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:18px 0 6px;}
+.wst{background:var(--surface);border-radius:var(--r-m);padding:12px 14px;display:flex;flex-direction:column;gap:2px;}
+.wst .l{font-size:13px;color:var(--muted);}
+.wst .v{font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+html[dir="rtl"] .wst .v{text-align:right;}
+.wsnote{margin:14px 0 0;padding:12px 16px;background:#0F1B2D;color:#fff;border-radius:var(--r-m);}
+.wsnote p{margin:0;font-size:15px;line-height:1.6;color:#fff;}
+.wsnote .micro{color:#E2A93B;margin-bottom:4px;font-size:13px;}
+.wsbody h3{margin:26px 0 10px;font-size:20px;font-weight:600;color:var(--ink);}
+.wstabw{overflow-x:auto;background:var(--surface);border-radius:var(--r-m);}
+.wstab{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;}
+.wstab th,.wstab td{padding:9px 12px;text-align:start;border-bottom:1px solid #E5DED2;white-space:nowrap;}
+.wstab thead th{font-size:12px;color:var(--muted);font-weight:600;background:var(--sand2);}
+.wstab tbody tr:last-child th,.wstab tbody tr:last-child td{border-bottom:0;}
+.wstab tbody th{font-weight:600;}
+.wslabels{margin:10px 0 0;padding-inline-start:22px;font-size:14px;color:var(--muted);}
+.wslabels li{margin:3px 0;}
+.wsz{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:14px;}
+.wsz .b{height:10px;background:var(--sand2);border-radius:999px;overflow:hidden;}
+.wsz .b i{display:block;height:100%;border-radius:999px;}
+.wsz .v{font-variant-numeric:tabular-nums;color:var(--muted);}
+.wsrem{margin-top:26px;}
+.wschart{margin-top:4px;}
+li.wopen{cursor:pointer;}
+li.wopen:hover{background:var(--sand2);}
+li.wopen .attrib::after{content:" \203A";}
+html[dir="rtl"] li.wopen .attrib::after{content:" \2039";}
+.wsfull{margin:8px 0;}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
 .chatform{margin-top:16px;}
 .suchat .chat{margin-top:0;max-height:52vh;}
@@ -2173,6 +2214,6 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261220d"></script>
+<script src="coach.js?v=20261220e"></script>
 </body>
 </html>
