@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261220h", // must match /version.json; a different published build shows the reload prompt
+  build: "20261220i", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -460,12 +460,14 @@ var WHATSNEW = /*WHATSNEW-START*/[
   "en": [
    "On Progress, open Workouts: your calendar now comes first.",
    "Choose Month, Week or Day, and move back or forward with the arrows.",
-   "Workouts recorded twice now sit below your recent workouts."
+   "Workouts recorded twice now sit below your recent workouts.",
+   "On Profile, your city now shows under your country once saved, with Edit to change it."
   ],
   "ar": [
    "في صفحة التقدم افتح التمارين: تقويمك يأتي الآن أولا.",
    "اختر شهرا أو أسبوعا أو يوما، وتنقل بالأسهم إلى الخلف أو الأمام.",
-   "التمارين المسجلة مرتين صارت تحت تمارينك الأخيرة."
+   "التمارين المسجلة مرتين صارت تحت تمارينك الأخيرة.",
+   "في ملفك تظهر مدينتك الآن تحت بلدك بعد حفظها، مع زر تعديل لتغييرها."
   ]
  },
  {
@@ -964,6 +966,7 @@ function tocBuild(){
 // Show the part of the page that holds an element the menu is hiding, then bring the element into view (audit of 17 December 2026).
 function tocReveal(target){
   var e = typeof target === "string" ? $(target) : target; if(!e) return;
+  if(e.id === "p-city" && !CITYEDIT){ CITYEDIT = true; cityShow(); drawAboutMe(); }
   var v = e.closest(".view"), slot = v && v.querySelector("[data-toc].row");
   if(e.closest(".areahide")){ go(STATE.area === "training" ? "profile" : "training"); tocBuild(); } // the field is on the other of the two pages
   if(slot && slot._hs && e.closest(".tochide")){
@@ -3410,12 +3413,29 @@ $("clearForm").addEventListener("submit", async function(e){
 /* ---------- profile and data rights ---------- */
 function setChecks(id, vals){ $(id).querySelectorAll("input").forEach(function(i){ i.checked = (vals || []).indexOf(i.value) > -1; }); }
 function getChecks(id){ return Array.prototype.map.call($(id).querySelectorAll("input:checked"), function(i){ return i.value; }); }
+var CITYEDIT = false;
+function cityShow(){ var r = $("pCityRow"); if(r) r.hidden = !FLAGS.city || !CITYEDIT; }
+function cityEdit(on){
+  CITYEDIT = !!on; err("cityErr");
+  if(!on && $("p-city")) $("p-city").value = (STATE.profile || {}).city || "";
+  cityShow(); drawAboutMe();
+  if(on && $("p-city")){ try{ $("p-city").focus(); $("p-city").select(); }catch(e){} }
+}
 function drawAboutMe(){
   var box = $("aboutMe"); if(!box) return; box.textContent = "";
   var p = STATE.profile || {}, u = STATE.user || {};
   [[L("Name", "الاسم"), p.full_name], [L("Email", "البريد الإلكتروني"), u.email], [L("Country", "البلد"), p.country], [L("Language", "اللغة"), LANG === "ar" ? "العربية" : "English"]].forEach(function(r){
     if(!r[1]) return; var dd = el("dd",{text:String(r[1])}); if(r[0] === L("Email", "البريد الإلكتروني")) dd.setAttribute("dir", "ltr");
     box.appendChild(el("div",{},[el("dt",{text:r[0]}), dd]));
+    // The city sits under the country as a saved line with Edit; the field opens only to change it (20 December 2026).
+    if(r[0] === L("Country", "البلد") && FLAGS.city){
+      var cd = el("dd",{cls:"citydd"});
+      cd.appendChild(p.city ? el("span",{text:p.city}) : el("span",{cls:"none", text:L("Not added", "لم تُضف")}));
+      var eb = el("button",{type:"button", cls:"linkbtn", text: p.city ? L("Edit", "تعديل") : L("Add my city", "أضف مدينتي")});
+      eb.addEventListener("click", function(){ cityEdit(true); });
+      if(!CITYEDIT) cd.appendChild(eb);
+      box.appendChild(el("div",{},[el("dt",{text:L("City", "المدينة")}), cd]));
+    }
   });
   box.appendChild(el("div",{cls:"full", text:L("To change your name, email or country, write to contact@arabianmethod.com. The language follows the button at the top of the page.", "لتغيير اسمك أو بريدك أو بلدك، راسلنا على contact@arabianmethod.com. وتتبع اللغة الزر الموجود أعلى الصفحة.")}));
 }
@@ -3489,8 +3509,17 @@ $("profForm").addEventListener("submit", async function(e){
   var r = await sb.from("profiles").update(row).eq("user_id", STATE.user.id);
   if(r.error) return err("profErr", t("eNet"));
   track("profile_saved", "profile");
-  await loadUser(); $("profOk").textContent = t("profOk"); ok("profOk");
+  await loadUser(); CITYEDIT = false; cityShow(); drawAboutMe(); $("profOk").textContent = t("profOk"); ok("profOk");
 });
+if($("citySave")) $("citySave").addEventListener("click", async function(){
+  err("cityErr"); if(!sb || !STATE.user) return;
+  var cf = await cityFields("p-city"); if(cf.error) return err("cityErr", cf.error);
+  if(!Object.keys(cf).length) return cityEdit(false);
+  var r = await sb.from("profiles").update(cf).eq("user_id", STATE.user.id);
+  if(r.error) return err("cityErr", t("eNet"));
+  track("profile_saved", "profile"); await loadUser(); cityEdit(false);
+});
+if($("cityCancel")) $("cityCancel").addEventListener("click", function(){ cityEdit(false); });
 $("dlBtn").addEventListener("click", async function(){
   if(!sb){ banner(t("ePreview")); return; }
   var r = await callFn("account", { action:"export" });
@@ -3736,7 +3765,7 @@ async function loadFlags(){
     try{ var r = await sb.from("feature_flags").select("name,enabled"); if(!r.error){ FLAGS.city = true; (r.data || []).forEach(function(f){ FLAGS[f.name] = !!f.enabled; }); } }catch(e){}
   }
   document.documentElement.classList.toggle("citylive", !!FLAGS.city);
-  document.querySelectorAll(".cityrow").forEach(function(x){ x.hidden = !FLAGS.city; });
+  document.querySelectorAll(".cityrow").forEach(function(x){ x.hidden = !FLAGS.city; }); cityShow(); drawAboutMe();
 }
 function g2On(){ return marksOn() && !!CONFIG.g2 && !!FLAGS.g2; }
 // Step G3 (the paths) is behind the database row feature_flags g3; CONFIG.g3 is a kill switch. The road, the setup steps, the test

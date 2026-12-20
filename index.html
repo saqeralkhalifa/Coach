@@ -1193,7 +1193,7 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 .aboutme div{min-width:0;}
 .aboutme dt{font-size:13px;font-weight:600;color:var(--muted);}
 .aboutme dd{margin:2px 0 0;font-size:16px;color:var(--ink);overflow-wrap:anywhere;}
-.aboutme .full{grid-column:1 / -1;font-size:14px;color:var(--muted);}
+.aboutme .citydd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;}.aboutme .citydd .linkbtn{font-size:15px;}.aboutme .citydd .none{color:var(--muted);}.aboutme .full{grid-column:1 / -1;font-size:14px;color:var(--muted);}
 .prswitch{margin-top:10px;}
 .prswitch a{font-weight:600;}
 .wkset{margin:8px 0 0;font-size:14px;}
@@ -1765,7 +1765,7 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
   <form class="form formcard" id="profForm" novalidate>
     <h3 class="fgroup" data-area="you"><span data-lang="en">About you</span><span data-lang="ar">عنك</span></h3>
     <dl class="aboutme" id="aboutMe"></dl>
-    <div class="field cityrow" hidden><label for="p-city"><span data-lang="en">Your city (optional)</span><span data-lang="ar">مدينتك (اختياري)</span></label><span class="hint"><span data-lang="en">The plan reads the weather forecast for this city. Without it, the plan uses your country's capital, and in a very large country it makes no change for the weather. English letters work best.</span><span data-lang="ar">تقرأ الخطة توقعات الطقس لهذه المدينة. ومن دونها تستخدم الخطة عاصمة بلدك، وفي البلدان الكبيرة جدا لا تغيّر شيئا بسبب الطقس. الحروف الإنجليزية أفضل.</span></span><input class="in" id="p-city" maxlength="80" autocomplete="address-level2"></div>
+    <div class="field cityrow" id="pCityRow" hidden><label for="p-city"><span data-lang="en">Your city (optional)</span><span data-lang="ar">مدينتك (اختياري)</span></label><span class="hint"><span data-lang="en">The plan reads the weather forecast for this city. Without it, the plan uses your country's capital, and in a very large country it makes no change for the weather. English letters work best.</span><span data-lang="ar">تقرأ الخطة توقعات الطقس لهذه المدينة. ومن دونها تستخدم الخطة عاصمة بلدك، وفي البلدان الكبيرة جدا لا تغيّر شيئا بسبب الطقس. الحروف الإنجليزية أفضل.</span></span><input class="in" id="p-city" maxlength="80" autocomplete="address-level2"><div class="ck-cta" style="margin-top:10px"><button type="button" class="btn small" id="citySave"><span data-lang="en">Save my city</span><span data-lang="ar">احفظ مدينتي</span></button><button type="button" class="btn ghost small" id="cityCancel"><span data-lang="en">Cancel</span><span data-lang="ar">إلغاء</span></button></div><p class="err" id="cityErr" role="alert"></p></div>
     <h3 class="fgroup" data-area="you"><span data-lang="en">Notifications</span><span data-lang="ar">الإشعارات</span></h3>
     <fieldset class="field"><legend data-t="pNudgeH"></legend>
       <label class="check"><input type="checkbox" id="p-nudge"><span data-t="pNudge"></span></label>
@@ -2214,6 +2214,6 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261220h"></script>
+<script src="coach.js?v=20261220i"></script>
 </body>
 </html>
