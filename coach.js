@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261220o", // must match /version.json; a different published build shows the reload prompt
+  build: "20261220p", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -460,12 +460,14 @@ var WHATSNEW = /*WHATSNEW-START*/[
   "en": [
    "Coach opens on a clean page: ask a question or tap an option, and your conversation opens when you send.",
    "Show our conversation opens the whole history whenever you want it.",
-   "Profile and Check-in and watch now open with the same dark blue heading as the other pages."
+   "Profile and Check-in and watch now open with the same dark blue heading as the other pages.",
+   "Training settings and Profile show what you saved, section by section, with Edit to change one section at a time."
   ],
   "ar": [
    "صفحة المدرب تفتح نظيفة: اطرح سؤالا أو اختر خيارا، وتظهر محادثتك عندما ترسل.",
    "زر اعرض محادثتنا يفتح السجل كله متى أردت.",
-   "صفحتا الملف والتسجيل والساعة تفتحان الآن بالعنوان الأزرق الداكن نفسه كبقية الصفحات."
+   "صفحتا الملف والتسجيل والساعة تفتحان الآن بالعنوان الأزرق الداكن نفسه كبقية الصفحات.",
+   "إعدادات التدريب والملف تعرض ما حفظته قسما قسما، مع زر تعديل لتغيير قسم واحد في كل مرة."
   ]
  },
  {
