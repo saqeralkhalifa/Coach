@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261220k", // must match /version.json; a different published build shows the reload prompt
+  build: "20261220l", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -1001,7 +1001,7 @@ function tocWatch(){
   if(window.MutationObserver){ tocObs = new MutationObserver(tocSoon); tocObs.observe(v, { childList:true, subtree:true, attributes:true, attributeFilter:["hidden"] }); }
 }
 function go(v, push){
-  var hash = v.split("?")[0];
+  var hash = v.split("?")[0]; if(hash === "coach" && CHAT) CHAT.fresh = true; // a visit to Coach opens clean; a redraw on a sign-in refresh keeps the choice
   if(hash === "progress") hash = "raceplan"; // the Progress page keeps the #raceplan address (step G1)
   // Profile holds the person and the account; Training settings holds the race, the week and the tests. Both are the view v-profile (17 December 2026).
   var area = hash === "training" ? "training" : hash === "profile" ? "you" : null; if(area === "training") hash = "profile";
@@ -3049,7 +3049,7 @@ async function drawChatToday(){
   }catch(e){}
 }
 async function renderCoach(){
-  CHAT.open = false; window.scrollTo(0, 0);
+  if(CHAT.fresh){ CHAT.open = false; CHAT.fresh = false; window.scrollTo(0, 0); }
   drawPush(); drawChatToday(); chatToolsLabels();
   if(!sb){ drawChat([]); return; }
   var r = await sb.from("coach_messages").select("id,created_at,role,body,source,pending").eq("user_id", STATE.user.id).order("created_at",{ascending:false}).limit(120);

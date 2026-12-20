@@ -414,3 +414,4 @@ At Dr. Saqer AlKhalifa's request of 20 December 2026 (13:21 Bahrain): the Coach 
 - Fault found and fixed: the full workout page of build 20261220e styled its summary tiles with the class wst, which the week list on My week already used for its state label, so the Done ticks and Planned labels showed as stacked white boxes. The tiles now use the class wtile. Check a new class name against coach.js and index.html before using it.
 - Seen and left for the build: My week heads Dr. Saqer's week "Week 7, recovery phase" while Progress shows Peak, four weeks before the Doha Marathon (section 21 of the rule set); "Next week's plan arrives on Wednesday night" changes with the Friday plan cycle.
 - What is new has the entry 2026-12-20-tidy.
+- Build 20261220l, the same day: the Coach page closes the conversation only on a fresh visit (CHAT.fresh, set in go()), so a redraw after a sign-in refresh keeps it open while the athlete reads.
