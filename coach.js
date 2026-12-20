@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261220n", // must match /version.json; a different published build shows the reload prompt
+  build: "20261220o", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -3546,7 +3546,7 @@ function setItems(sec){
   });
   if(sec.els.some(function(e){ return e.id === "raceFinder"; })){
     var extra = Array.prototype.map.call(document.querySelectorAll("#myRaces li"), function(li){ return langText(li.firstElementChild || li); }).filter(Boolean);
-    items.push([L("Extra races", "سباقات إضافية"), extra.length ? extra.join(L("; ", "؛ ")) : L("None", "لا شيء")]);
+    items.push([L("Extra races", "سباقات إضافية"), extra.length ? extra.join("\n") : L("None", "لا شيء")]);
   }
   return items.filter(function(it){ return it[0]; });
 }
@@ -3581,6 +3581,8 @@ function setApply(){
   if(saveRow) saveRow.hidden = true; // each section saves with its own button
   if(ok2 && SET.open !== null) ok2.textContent = "";
 }
+// The list of extra races arrives after the form is drawn, so the summary is drawn again when it changes.
+if($("myRaces")) new MutationObserver(function(){ if(STATE.view === "profile") setApply(); }).observe($("myRaces"), { childList:true });
 // A save error names a field: open that field's section for editing first.
 function setOpenFor(e){ var secs = setSections(); for(var i = 0; i < secs.length; i++){ if(secs[i].els.some(function(x){ return x === e || x.contains(e); })){ if(SET.open !== i){ SET.open = i; setApply(); } return; } } }
 /* Show my progress marks (step G1): saved as soon as it changes, on by default. */
