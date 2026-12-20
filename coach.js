@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261220e", // must match /version.json; a different published build shows the reload prompt
+  build: "20261220f", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -2230,6 +2230,19 @@ async function openWorkout(w, raw){
   if(d.none){ chart.innerHTML = ""; chart.appendChild(el("p",{cls:"note", text: d.none === "not_connected" ? L("The chart needs your Intervals.icu connection. Connect it on the Check-in and watch page.", "الرسم يحتاج إلى اتصال Intervals.icu. فعّله من صفحة التسجيل اليومي والساعة.") : d.none === "no_record" || d.none === "no_heart_rate" ? L("This workout has no second by second record, for example because it was uploaded as a file.", "لا يوجد سجل ثانية بثانية لهذا التمرين، مثلا لأنه رُفع كملف.") : L("The record could not be loaded just now. Close this page and open the workout again.", "تعذر تحميل السجل الآن. أغلق الصفحة وافتح التمرين مجددا.")})); return; }
   if(d.sum){ drawTiles(d.sum); if(d.sum.name && !/^(Indoor |Outdoor )?(Running|Cycling|Swimming|Pool Swim|Run|Ride|Swim)$/i.test(d.sum.name)) $q(head, ".wsname").textContent = d.sum.name; }
   d._day = bahrainDay(w.started_at);
+  // A treadmill run is corrected at the end (the runner enters the real distance), and the watch then saves that distance while the
+  // second by second record keeps the uncorrected one. When the two differ by more than 2 percent, the record, the splits and the
+  // laps are scaled to the saved distance, so they agree with Garmin Connect (20 December 2026).
+  if(d.sum && d.sum.distance && d.d && !d._scaled){
+    var lastD = null; for(var q = d.d.length - 1; q >= 0; q--){ if(d.d[q] != null){ lastD = d.d[q]; break; } }
+    var f = lastD ? d.sum.distance / lastD : 1;
+    if(lastD && Math.abs(f - 1) > 0.02 && f > 0.5 && f < 1.5){
+      d.d = d.d.map(function(x){ return x == null ? null : x * f; });
+      if(d.v) d.v = d.v.map(function(x){ return x == null ? null : x * f; });
+      if(d.laps) d.laps.forEach(function(l){ if(l.dist) l.dist *= f; if(l.v) l.v *= f; });
+      d._scaled = f;
+    }
+  }
   chart.innerHTML = ""; drawHrChart(chart, d, w.sport, w.id);
   var sp = wsSplits(d, k);
   if(sp.length > 1){
