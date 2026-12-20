@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261219d", // must match /version.json; a different published build shows the reload prompt
+  build: "20261220a", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -452,6 +452,7 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+{"id":"2026-12-20-effort","date":"2026-12-20","title_en":"Your effort rating now shows that it saved","title_ar":"تقييم الجهد يظهر الآن أنه حُفظ","en":["After you choose how hard a session felt, it reads as one line, for example Effort 5 of 10, moderate, saved.","Change opens the list again, and a new choice replaces the old one."],"ar":["بعد أن تختار مدى صعوبة الحصة يظهر سطر واحد، مثل: الجهد ٥ من ١٠، متوسطة، تم الحفظ.","يفتح زر تغيير القائمة من جديد، ويحل اختيارك الجديد محل السابق."]},
   {"id":"2026-12-19-weeks","date":"2026-12-19",
    "title_en":"See next week and earlier weeks on My week",
    "title_ar":"شاهد الأسبوع القادم والأسابيع السابقة في صفحة أسبوعي",
@@ -1212,19 +1213,7 @@ function doneControl(s, onDark){
       var u = el("button",{cls:"linkbtn undo", type:"button", text:L("Undo", "تراجع")});
       u.addEventListener("click", function(){ undoDone(s); }); wrap.appendChild(u);
     }
-    if(sb && STATE.user){
-      var r = el("select",{cls:"sel mini", "aria-label":L("How hard it felt", "مدى صعوبة الحصة")});
-      r.appendChild(el("option",{value:"", text:L("Effort, 1 to 10 (optional)", "الجهد من 1 إلى 10 (اختياري)")}));
-      for(var i = 1; i <= 10; i++) r.appendChild(el("option",{value:String(i), text:String(i) + (i === 1 ? L(", very easy", "، سهلة جدا") : i === 5 ? L(", moderate", "، متوسطة") : i === 10 ? L(", maximal", "، أقصى جهد") : "")}));
-      if(FEEDBACK[s.id]) r.value = String(FEEDBACK[s.id]);
-      r.addEventListener("change", async function(){
-        if(!r.value) return;
-        var res = await sb.from("session_feedback").insert({ user_id:STATE.user.id, session_id:s.id, day:s.day, rpe:Number(r.value) });
-        if(res.error){ banner(t("eNet"), true); return; }
-        FEEDBACK[s.id] = Number(r.value);
-      });
-      wrap.appendChild(r);
-    }
+    if(sb && STATE.user) wrap.appendChild(effortControl(s));
     if(s._line && marksOn()) wrap.appendChild(el("p",{cls:"coachline", text:s._line}));
     return wrap;
   }
@@ -1232,6 +1221,47 @@ function doneControl(s, onDark){
   b.addEventListener("click", function(){ markDone(s, b); });
   wrap.appendChild(b);
   return wrap;
+}
+/* The effort rating (20 December 2026, after Dr. Saqer said it did not save): the rating did save, but the page gave no sign.
+   A saved rating now reads as one line, "Effort 5 of 10, saved", with Change beside it; the list opens only to choose. A change
+   updates the session's rating in place instead of adding a row. Every copy of the session on the page (today's block and the
+   week list) shows the same rating after a save. */
+function effortWord(n){ return n <= 2 ? L("very easy", "سهلة جدا") : n <= 4 ? L("easy", "سهلة") : n <= 6 ? L("moderate", "متوسطة") : n <= 8 ? L("hard", "شاقة") : L("very hard", "شاقة جدا"); }
+function effortControl(s){
+  var box = el("div",{cls:"effort", "data-sid":String(s.id)});
+  function shown(){
+    box.innerHTML = "";
+    var v = FEEDBACK[s.id];
+    if(v){
+      box.appendChild(el("span",{cls:"effsaved", text:L("Effort " + v + " of 10, " + effortWord(v) + ", saved", "الجهد " + arD(v) + " من " + arD(10) + "، " + effortWord(v) + "، تم الحفظ")}));
+      var c = el("button",{cls:"linkbtn", type:"button", text:L("Change", "تغيير")});
+      c.addEventListener("click", choose); box.appendChild(c);
+    } else choose(true);
+  }
+  function choose(first){
+    box.innerHTML = "";
+    var lab = el("label",{cls:"efflab", text:L("How hard did it feel? (optional)", "ما مدى صعوبة الحصة؟ (اختياري)")});
+    var r = el("select",{cls:"sel mini", "aria-label":L("How hard it felt, 1 to 10", "مدى صعوبة الحصة من 1 إلى 10")});
+    r.appendChild(el("option",{value:"", text:L("Choose 1 to 10", "اختر من 1 إلى 10")}));
+    for(var i = 1; i <= 10; i++) r.appendChild(el("option",{value:String(i), text:(LANG === "ar" ? arD(i) : String(i)) + ", " + effortWord(i)}));
+    if(FEEDBACK[s.id]) r.value = String(FEEDBACK[s.id]);
+    r.addEventListener("change", async function(){
+      if(!r.value) return;
+      var n = Number(r.value); r.disabled = true;
+      var res = FEEDBACK[s.id]
+        ? await sb.from("session_feedback").update({ rpe:n }).eq("user_id", STATE.user.id).eq("session_id", s.id)
+        : await sb.from("session_feedback").insert({ user_id:STATE.user.id, session_id:s.id, day:s.day, rpe:n });
+      r.disabled = false;
+      if(res.error){ banner(t("eNet"), true); return; }
+      FEEDBACK[s.id] = n;
+      document.querySelectorAll('.effort[data-sid="' + s.id + '"]').forEach(function(b){ if(b !== box && b._shown) b._shown(); });
+      shown();
+    });
+    lab.appendChild(r); box.appendChild(lab);
+    if(first !== true && FEEDBACK[s.id]){ var k = el("button",{cls:"linkbtn", type:"button", text:L("Keep " + FEEDBACK[s.id], "إبقاء " + arD(FEEDBACK[s.id]))}); k.addEventListener("click", shown); box.appendChild(k); }
+  }
+  box._shown = shown; shown();
+  return box;
 }
 async function markDone(s, btn){
   if(btn) btn.disabled = true;
