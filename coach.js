@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261220a", // must match /version.json; a different published build shows the reload prompt
+  build: "20261220b", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -427,7 +427,7 @@ function applyI18n(){
   if(STATE.view) render(STATE.view);
 }
 var lt = $("langToggle");
-function flipLang(e){ if(e && e.preventDefault) e.preventDefault(); LANG = LANG === "ar" ? "en" : "ar"; try{ localStorage.setItem("mc-lang", LANG); }catch(err){} applyI18n(); syncLangLink(); tocSoon(); }
+function flipLang(e){ if(e && e.preventDefault) e.preventDefault(); LANG = LANG === "ar" ? "en" : "ar"; try{ localStorage.setItem("mc-lang", LANG); }catch(err){} applyI18n(); syncLangLink(); tocSoon(); if(STATE.view === "coach") renderCoach(); }
 function syncLangLink(){ var a = $("langToggle2"); if(!a || a.tagName !== "A") return; var o = LANG === "ar" ? "en" : "ar"; a.setAttribute("href", "?lang=" + o + "#" + (STATE.shown || STATE.view || "overview")); a.setAttribute("hreflang", o); }
 if(lt) lt.addEventListener("click", flipLang);
 if($("langToggle2")) $("langToggle2").addEventListener("click", flipLang);
@@ -452,6 +452,7 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+{"id":"2026-12-20-coach","date":"2026-12-20","title_en":"A new Coach page","title_ar":"صفحة المدرب الجديدة","en":["The conversation now fills the page and opens on the newest message, with the date and time of every message.","The typing bar stays at the bottom of the screen, and quick buttons help you start, such as Explain today's session.","Today's session shows at the top, and you can search the conversation."],"ar":["تملأ المحادثة الصفحة الآن وتفتح على أحدث رسالة، مع تاريخ كل رسالة ووقتها.","يبقى شريط الكتابة أسفل الشاشة، وتساعدك أزرار سريعة على البدء، مثل: اشرح حصة اليوم.","تظهر حصة اليوم في الأعلى، ويمكنك البحث في المحادثة."]},
 {"id":"2026-12-20-effort","date":"2026-12-20","title_en":"Your effort rating now shows that it saved","title_ar":"تقييم الجهد يظهر الآن أنه حُفظ","en":["After you choose how hard a session felt, it reads as one line, for example Effort 5 of 10, moderate, saved.","Change opens the list again, and a new choice replaces the old one."],"ar":["بعد أن تختار مدى صعوبة الحصة يظهر سطر واحد، مثل: الجهد ٥ من ١٠، متوسطة، تم الحفظ.","يفتح زر تغيير القائمة من جديد، ويحل اختيارك الجديد محل السابق."]},
   {"id":"2026-12-19-weeks","date":"2026-12-19",
    "title_en":"See next week and earlier weeks on My week",
@@ -2431,16 +2432,16 @@ $("dyDisconnect").addEventListener("click", async function(){
 
 /* ---------- notifications ---------- */
 function pushSupported(){ return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
+// Coach page (20 December 2026): one thin line, shown only while notifications can still be turned on.
 async function drawPush(){
-  var c = $("pushCard"); if(!sb){ c.hidden = true; return; }
-  c.hidden = false;
+  var c = $("pushCard"); c.hidden = true; if(!sb) return;
+  var av = document.querySelector("#v-coach .chav"); if(av && !av.innerHTML) av.innerHTML = STAR_ICON;
   var btnP = $("pushBtn"), txt = $("pushText");
-  if(!pushSupported()){ txt.textContent = t("puIos"); btnP.hidden = true; return; }
-  if(Notification.permission === "denied"){ txt.textContent = t("puDenied"); btnP.hidden = true; return; }
+  if(!pushSupported() || Notification.permission === "denied") return;
   var reg = await navigator.serviceWorker.getRegistration("/");
   var sub = reg ? await reg.pushManager.getSubscription() : null;
-  if(sub && Notification.permission === "granted"){ txt.textContent = t("puOn"); btnP.hidden = true; return; }
-  txt.textContent = t("puOff"); btnP.hidden = false;
+  if(sub && Notification.permission === "granted") return;
+  txt.textContent = L("Get a notification when your coach replies.", "استلم تنبيها عندما يرد مدربك."); btnP.hidden = false; c.hidden = false;
 }
 function b64uToBytes(s){ var p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); var a = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
 $("pushBtn").addEventListener("click", async function(){
@@ -2482,51 +2483,146 @@ function setupMic(){
     var before = box.value ? box.value.trim() + " " : "";
     REC.onresult = function(e){ var s = ""; for(var i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; box.value = before + s; box.dataset.source = "voice"; };
     REC.onerror = function(){ n.textContent = t("chMicErr"); n.hidden = false; };
-    REC.onend = function(){ REC = null; $("micLabel").textContent = t("chMic"); if(!n.textContent || n.textContent === t("chMicHint")) n.hidden = true; box.focus(); };
-    n.textContent = t("chMicHint"); n.hidden = false; $("micLabel").textContent = t("chMicStop");
+    REC.onend = function(){ REC = null; mb.classList.remove("on"); growBox(); $("micLabel").textContent = t("chMic"); if(!n.textContent || n.textContent === t("chMicHint")) n.hidden = true; box.focus(); };
+    n.textContent = t("chMicHint"); n.hidden = false; $("micLabel").textContent = t("chMicStop"); mb.classList.add("on");
     try{ REC.start(); }catch(err){ REC = null; n.textContent = t("chMicErr"); }
   });
 }
 setupMic();
 
 /* ---------- coach chat ---------- */
+/* Rebuilt 20 December 2026 at Dr. Saqer's request: one scroll, dates between days and a time on every message, the coach's
+   short points and bold facts shown as such, automatic notes (weather and plan changes) as small cards apart from the talk,
+   replies from the team marked with a badge, a speaker button in place of the Listen link, quick buttons to start, today's
+   session at the top, search, and a typing bar that stays at the bottom of the screen. */
 var WATCH_TALK = /Intervals\.icu|Check-in and watch page|connect (your |a )?(watch|Garmin|Apple Watch)|صفحة التسجيل اليومي والساعة|ربط (ساعتك|الساعة)|اربط ساعتك/i;
+var CHAT = { msgs:[], find:"" };
+var SPK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+function escH(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+// The coach's text: **bold** becomes bold, lines that start with "- " or "• " become a list, headings lose their marks.
+function richText(txt){
+  var lines = String(txt || "").replace(/__([^_\n]+)__/g, "**$1**").replace(/(^|\n)#{1,3} +/g, "$1").split("\n"), out = "", list = false;
+  function inl(x){ return escH(x).replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>"); }
+  lines.forEach(function(l){
+    var m = l.match(/^\s*(?:[-•*]|\d+[.)])\s+(.*)$/);
+    if(m){ if(!list){ out += "<ul>"; list = true; } out += "<li>" + inl(m[1]) + "</li>"; return; }
+    if(list){ out += "</ul>"; list = false; }
+    if(l.trim()) out += "<p>" + inl(l) + "</p>";
+  });
+  if(list) out += "</ul>";
+  return out || "<p></p>";
+}
+function chatTime(ts){
+  if(!ts) return "";
+  var x = new Intl.DateTimeFormat(LANG === "ar" ? "ar-BH-u-nu-arab" : "en-GB", { timeZone:"Asia/Bahrain", hour:"2-digit", minute:"2-digit" }).format(new Date(ts));
+  return x;
+}
+function chatDayLabel(day){
+  var td = todayStr();
+  if(day === td) return L("Today", "اليوم");
+  if(day === addDays(td, -1)) return L("Yesterday", "أمس");
+  var d = new Date(day + "T12:00:00Z");
+  return new Intl.DateTimeFormat(LANG === "ar" ? "ar-BH-u-nu-arab" : "en-GB", { weekday:"short", day:"numeric", month:"short", timeZone:"UTC" }).format(d);
+}
 function chatBubble(m){
-  var who = m.role === "athlete" ? t("chYou") : m.role === "admin" ? t("chDr") : t("chCoach");
-  // Coach replies are plain text; markdown marks such as **bold** are removed so they never show as symbols (8 December 2026).
-  var body = m.role === "athlete" ? m.body : String(m.body || "").replace(/\*\*([^*\n]+)\*\*/g, "$1").replace(/__([^_\n]+)__/g, "$1").replace(/(^|\n)#{1,3} +/g, "$1");
-  var b = el("div",{cls:"msg " + (m.role === "athlete" ? "me" : "them")},[el("p",{cls:"micro", text:who}), el("p",{text:body, dir:"auto"})]);
+  var me = m.role === "athlete", admin = m.role === "admin", auto = !me && !admin && m.source === "system";
+  var b = el("div",{cls:"msg " + (me ? "me" : auto ? "them auto" : admin ? "them admin" : "them")});
+  if(!me){
+    var h = el("div",{cls:"mh"},[el("span",{text: auto ? L("Automatic note", "ملاحظة تلقائية") : admin ? t("chDr") : t("chCoach")})]);
+    if(admin) h.appendChild(el("span",{cls:"badge", text:L("Arabian Method team", "فريق المنهج العربي")}));
+    b.appendChild(h);
+  }
+  var body = el("div",{cls:"mb", dir:"auto"});
+  if(me) body.appendChild(el("p",{text:m.body || ""})); else body.innerHTML = richText(m.body);
+  b.appendChild(body);
   // Coach replies about connecting a watch carry a button to the connection page while no watch is connected (8 December 2026).
-  if(m.role !== "athlete" && WATCH_TALK.test(m.body || "") && STATE.profile && !STATE.profile.intervals_connected_at){
-    var cw = el("a",{cls:"btn small", href:"#connect", "data-go":"connect", text:L("Connect your watch", "اربط ساعتك")});
-    b.appendChild(el("p",{style:"margin-top:8px"},[cw]));
+  if(!me && WATCH_TALK.test(m.body || "") && STATE.profile && !STATE.profile.intervals_connected_at){
+    b.appendChild(el("p",{style:"margin:8px 0 0"},[el("a",{cls:"btn small", href:"#connect", "data-go":"connect", text:L("Connect your watch", "اربط ساعتك")})]));
   }
-  if(m.role !== "athlete" && "speechSynthesis" in window){
-    var lb = el("button",{cls:"linkbtn listen", type:"button", text:t("chListen")});
-    lb.addEventListener("click", function(){ speak(body); });
-    b.appendChild(lb);
+  var f = el("div",{cls:"mf"});
+  if(m.created_at) f.appendChild(el("span",{cls:"mt", text:chatTime(m.created_at)}));
+  if(!me && "speechSynthesis" in window){
+    var sp = el("button",{cls:"spk", type:"button", "aria-label":L("Listen to this message", "استمع إلى هذه الرسالة")});
+    sp.innerHTML = SPK_SVG;
+    sp.addEventListener("click", function(){ speak(body.textContent); });
+    f.appendChild(sp);
   }
+  if(f.childNodes.length) b.appendChild(f);
   return b;
 }
 function drawChat(msgs){
+  CHAT.msgs = msgs || [];
   var log = $("chatLog"); log.innerHTML = "";
-  if(!msgs.length){ log.appendChild(el("p",{cls:"note", text:t("chHello")})); return; }
-  msgs.forEach(function(m){ log.appendChild(chatBubble(m)); });
-  log.scrollTop = log.scrollHeight;
+  if(!CHAT.msgs.length){ log.appendChild(el("p",{cls:"note", text:t("chHello")})); drawChips(); return; }
+  var last = "", q = CHAT.find.trim().toLowerCase(), hits = 0;
+  CHAT.msgs.forEach(function(m){
+    var d = m.created_at ? bahrainDay(m.created_at) : todayStr();
+    if(q && String(m.body || "").toLowerCase().indexOf(q) < 0) return;
+    if(d !== last){ log.appendChild(el("p",{cls:"chday", text:chatDayLabel(d)})); last = d; }
+    var bb = chatBubble(m); if(q){ bb.classList.add("hit"); hits++; } log.appendChild(bb);
+  });
+  if(q){ $("chFindN").textContent = hits ? L(hits + (hits === 1 ? " message found." : " messages found."), "عدد الرسائل: " + arD(hits)) : L("No message has these words.", "لا توجد رسالة بهذه الكلمات."); }
+  drawChips();
+  if(!q) chatBottom();
+}
+function chatBottom(){ if(STATE.view === "coach") requestAnimationFrame(function(){ window.scrollTo(0, document.documentElement.scrollHeight); }); }
+// Quick buttons: a full question goes at once; one that needs details fills the typing bar so the athlete can finish it.
+function drawChips(){
+  var box = $("chChips"); if(!box) return; box.innerHTML = "";
+  var list = [
+    { t:L("Explain today's session", "اشرح حصة اليوم"), send:true },
+    { t:L("I feel tired today", "أشعر بالتعب اليوم"), send:true },
+    { t:L("Shorten today's session", "قصّر حصة اليوم"), send:true },
+    { t:L("Move a session", "انقل حصة"), fill:L("Please move my session on ", "أرجو نقل حصتي يوم ") },
+    { t:L("I'm traveling", "سأسافر"), fill:L("I'm traveling from ", "سأسافر من ") },
+    { t:L("Something hurts", "أشعر بألم"), fill:L("Something hurts: ", "أشعر بألم في ") }
+  ];
+  if(CHAT.lastWorkout) list.unshift({ t:L("How did my last workout go?", "كيف كان تمريني الأخير؟"), send:true });
+  list.forEach(function(c){
+    var bt = el("button",{type:"button", text:c.t});
+    bt.addEventListener("click", function(){
+      if(c.send){ sendCoach(c.t, "chat"); return; }
+      var box2 = $("chatIn"); box2.value = c.fill; growBox(); box2.focus(); try{ box2.setSelectionRange(box2.value.length, box2.value.length); }catch(e){}
+    });
+    box.appendChild(bt);
+  });
+}
+// Today's session at the top of the chat, with a way to My week.
+async function drawChatToday(){
+  var a = $("chToday"); if(!a) return; a.hidden = true;
+  if(!sb || !STATE.user) return;
+  try{
+    var td = todayStr();
+    var r = await sb.from("sessions").select("title_en,title_ar,minutes,kind,sport,plans!inner(status,week_start)").eq("user_id", STATE.user.id).eq("day", td).in("plans.status", ["approved","sent"]);
+    var rows = r.data || [], top = rows.reduce(function(m, x){ var w = x.plans && x.plans.week_start; return w > m ? w : m; }, "");
+    rows = rows.filter(function(x){ return !x.plans || x.plans.week_start === top; }).filter(function(x){ return x.kind !== "rest"; });
+    var w = await sb.from("workouts").select("id").eq("user_id", STATE.user.id).gte("started_at", addDays(td, -2) + "T00:00:00Z").limit(1);
+    CHAT.lastWorkout = !!(w.data && w.data.length); drawChips();
+    a.innerHTML = "";
+    a.appendChild(el("span",{text:L("Today:", "اليوم:")}));
+    var txt = rows.length ? rows.map(function(x){ return (LANG === "ar" ? x.title_ar : x.title_en) + (x.minutes ? ", " + hm(x.minutes) : ""); }).join(L(" and ", " و")) : L("Rest day", "يوم راحة");
+    a.appendChild(el("b",{text:txt}));
+    a.appendChild(el("span",{cls:"go", text:L("My week", "أسبوعي")}));
+    a.hidden = false;
+  }catch(e){}
 }
 async function renderCoach(){
-  drawPush();
+  drawPush(); drawChatToday(); chatToolsLabels();
   if(!sb){ drawChat([]); return; }
-  var r = await sb.from("coach_messages").select("id,created_at,role,body,source,pending").eq("user_id", STATE.user.id).order("created_at",{ascending:false}).limit(60);
+  var r = await sb.from("coach_messages").select("id,created_at,role,body,source,pending").eq("user_id", STATE.user.id).order("created_at",{ascending:false}).limit(120);
   drawChat((r.data || []).reverse());
 }
+function typingBubble(){ var w = el("div",{cls:"msg them typing", "aria-label":t("chThinking")}); var d = el("span",{cls:"dots"}); d.innerHTML = "<i></i><i></i><i></i>"; w.appendChild(d); return w; }
 async function sendCoach(text, source, extra){
   err("chatErr");
   if(!text){ err("chatErr", t("chEmpty")); return false; }
   if(!sb){ banner(t("ePreview")); return false; }
+  if(CHAT.find){ CHAT.find = ""; $("chFindIn").value = ""; $("chFind").hidden = true; $("chFindBtn").setAttribute("aria-expanded","false"); drawChat(CHAT.msgs); }
   var log = $("chatLog"); var hello = log.querySelector(".note"); if(hello) hello.remove();
-  log.appendChild(chatBubble({role:"athlete", body:text}));
-  var wait = el("p",{cls:"note typing", text:t("chThinking")}); log.appendChild(wait); log.scrollTop = log.scrollHeight;
+  var now = new Date().toISOString();
+  if(!CHAT.msgs.length || bahrainDay(CHAT.msgs[CHAT.msgs.length - 1].created_at || now) !== bahrainDay(now)) log.appendChild(el("p",{cls:"chday", text:chatDayLabel(bahrainDay(now))}));
+  log.appendChild(chatBubble({role:"athlete", body:text, created_at:now}));
+  var wait = typingBubble(); log.appendChild(wait); chatBottom();
   $("chatSend").disabled = true;
   try{
     var res = await callFn("coach-chat", Object.assign({ text:text, source:source || "chat" }, extra || {}));
@@ -2535,15 +2631,37 @@ async function sendCoach(text, source, extra){
     if(!res.ok || !j.messages) throw new Error(j.error || res.status);
     drawChat(j.messages);
     await loadUser();
+    drawChatToday();
     return true;
-  }catch(e){ wait.remove(); err("chatErr", t("eNet")); return false; }
+  }catch(e){ wait.remove(); err("chatErr", L("The message did not go through. Your text is still in the box, so you can press send again.", "لم تُرسل الرسالة. ما زال نصك في المربع، فيمكنك الضغط على إرسال مرة أخرى.")); return false; }
   finally{ $("chatSend").disabled = false; }
 }
+function growBox(){ var x = $("chatIn"); if(!x) return; x.style.height = "auto"; x.style.height = Math.min(x.scrollHeight, 160) + "px"; }
+$("chatIn").addEventListener("input", growBox);
 $("chatForm").addEventListener("submit", async function(e){
   e.preventDefault(); var box = $("chatIn"), text = box.value.trim();
-  if(await sendCoach(text, box.dataset.source || "chat")){ box.value = ""; box.dataset.source = ""; }
+  if(await sendCoach(text, box.dataset.source || "chat")){ box.value = ""; box.dataset.source = ""; growBox(); }
 });
-$("chatIn").addEventListener("keydown", function(e){ if(e.key === "Enter" && (e.metaKey || e.ctrlKey)){ e.preventDefault(); $("chatForm").requestSubmit(); } });
+// Enter sends on a computer and Shift with Enter starts a new line; on a phone Enter starts a new line, as in messaging apps.
+var FINE_POINTER = window.matchMedia && window.matchMedia("(pointer:fine)").matches;
+$("chatIn").addEventListener("keydown", function(e){
+  if(e.key !== "Enter" || e.isComposing) return;
+  if(e.metaKey || e.ctrlKey || (FINE_POINTER && !e.shiftKey)){ e.preventDefault(); $("chatForm").requestSubmit(); }
+});
+function chatToolsLabels(){
+  var hb = $("chHowBtn"), fb = $("chFindBtn"), fi = $("chFindIn"), ci = $("chatIn");
+  if(hb) hb.textContent = $("chHow").hidden ? L("How your coach works", "كيف يعمل مدربك") : L("Hide how your coach works", "إخفاء كيف يعمل مدربك");
+  if(fb) fb.textContent = $("chFind").hidden ? L("Search the conversation", "ابحث في المحادثة") : L("Close search", "إغلاق البحث");
+  if(fi){ fi.placeholder = L("Words to find", "كلمات للبحث"); fi.setAttribute("aria-label", L("Search the conversation", "ابحث في المحادثة")); }
+  if(ci) ci.placeholder = L("Message your coach", "اكتب رسالة لمدربك");
+}
+$("chHowBtn").addEventListener("click", function(){ var h = $("chHow"); h.hidden = !h.hidden; this.setAttribute("aria-expanded", String(!h.hidden)); chatToolsLabels(); });
+$("chFindBtn").addEventListener("click", function(){
+  var f = $("chFind"); f.hidden = !f.hidden; this.setAttribute("aria-expanded", String(!f.hidden));
+  if(f.hidden){ CHAT.find = ""; $("chFindIn").value = ""; $("chFindN").textContent = ""; drawChat(CHAT.msgs); } else $("chFindIn").focus();
+  chatToolsLabels();
+});
+$("chFindIn").addEventListener("input", function(){ CHAT.find = this.value; if(!CHAT.find.trim()) $("chFindN").textContent = ""; drawChat(CHAT.msgs); });
 $("p-dist").addEventListener("change", function(){ $("p-kmRow").hidden = $("p-dist").value !== "ultra"; });
 
 /* ---------- setup (8 December 2026): five questions right after registration ---------- */

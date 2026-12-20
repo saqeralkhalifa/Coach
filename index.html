@@ -401,16 +401,80 @@ fieldset{border:0;}
 .chart{margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:22px;}
 .chart svg{display:block;width:100%;height:auto;}
 .chat{margin-top:20px;display:flex;flex-direction:column;gap:12px;max-height:60vh;overflow-y:auto;padding:4px;}
-.msg{max-width:min(560px,88%);border-radius:var(--r-m);padding:12px 16px;border:1px solid var(--line);background:var(--surface);}
-.msg.me{align-self:flex-end;background:var(--sand2);border-color:var(--sand2);}
-.msg p{margin:0;font-size:16px;line-height:1.55;white-space:pre-wrap;color:var(--ink);}
-.msg p.micro{font-size:14px;margin-bottom:4px;color:var(--muted);}
-.msg.typing p{color:var(--muted);}
+/* Coach page (20 December 2026): one scroll, bubbles without borders, dates and times, a typing bar fixed at the bottom. */
+#v-coach .chwrap{max-width:760px;}
+#v-coach .chhead{padding-bottom:22px;}
+#v-coach .chtop{display:flex;gap:14px;align-items:center;}
+#v-coach .chav{flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:#16253B;display:grid;place-items:center;}
+#v-coach .chav svg{width:30px;height:30px;}
+#v-coach .chtop h2{margin:2px 0 2px;}
+#v-coach .chtop .lead{margin:0;}
+#v-coach .chbody{padding-top:14px;}
+#v-coach .chtools{display:flex;gap:20px;flex-wrap:wrap;}
+#v-coach .chtools .linkbtn{min-height:44px;font-size:15px;}
+#v-coach .chhow{margin:4px 0 12px;padding:14px 16px;background:var(--surface);border-radius:var(--r-m);}
+#v-coach .chhow p{margin:0 0 8px;font-size:15px;line-height:1.6;color:var(--ink);}
+#v-coach .chhow p:last-child{margin:0;}
+#v-coach .chfind{margin:4px 0 8px;}
+#v-coach .chfind .note{margin:6px 0 0;}
+#v-coach .pushline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:6px 0 4px;padding:10px 14px;border-radius:var(--r-m);background:var(--sand2);}
+#v-coach .pushline p{margin:0;font-size:14px;flex:1 1 220px;}
+#v-coach .chtoday{display:flex;align-items:center;gap:10px;margin:8px 0 4px;padding:12px 16px;border-radius:var(--r-m);background:#0F1B2D;color:#fff;text-decoration:none;font-size:15px;}
+#v-coach .chtoday b{font-weight:600;}
+#v-coach .chtoday .go{margin-inline-start:auto;color:#E2A93B;font-size:14px;white-space:nowrap;}
+#v-coach .chat{max-height:none;overflow:visible;margin-top:8px;gap:6px;padding:0;}
+.chday{align-self:center;margin:14px 0 6px;font-size:13px;color:var(--muted);background:var(--sand2);border-radius:999px;padding:3px 12px;}
+.msg{align-self:flex-start;border:0;max-width:min(600px,86%);padding:10px 14px 8px;border-radius:18px;border-end-start-radius:6px;background:var(--surface);box-shadow:0 1px 1px rgba(15,27,45,.06);}
+.msg.me{align-self:flex-end;background:#0F1B2D;border-radius:18px;border-end-end-radius:6px;}
+.msg.me .mb,.msg.me .mt{color:#fff;}
+.msg.me .mt{opacity:.7;}
+.msg .mh{display:flex;align-items:center;gap:8px;margin:0 0 2px;font-size:13px;font-weight:600;color:var(--muted);}
+.msg .mh .badge{font-size:11px;padding:1px 7px;}
+.msg.admin{box-shadow:inset 3px 0 0 #0F1B2D;}
+html[dir="rtl"] .msg.admin{box-shadow:inset -3px 0 0 #0F1B2D;}
+.msg .mb{font-size:16px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere;}
+html[lang="ar"] .msg .mb{line-height:1.8;}
+.msg .mb p{margin:0 0 6px;white-space:pre-wrap;}
+.msg .mb p:last-child{margin:0;}
+.msg .mb ul{margin:4px 0 6px;padding-inline-start:20px;}
+.msg .mb li{margin:2px 0;}
+.msg .mf{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:2px;}
+.msg .mt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;}
+.msg .spk{width:44px;height:32px;margin:-4px -8px -4px 0;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--muted);border-radius:8px;}
+.msg .spk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.msg .spk:focus-visible{outline:2px solid var(--acc);}
+.msg.auto{align-self:center;max-width:min(560px,94%);background:transparent;box-shadow:none;border:1px dashed #CFC6B6;border-radius:12px;padding:8px 12px;}
+.msg.auto .mb{font-size:14px;color:var(--muted);}
+.msg.hit{box-shadow:0 0 0 2px #8A5A00;}
+.msg.typing{padding:12px 16px;}
+.dots{display:inline-flex;gap:5px;}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:chdot 1.2s infinite ease-in-out;}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes chdot{0%,80%,100%{opacity:.3}40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.dots i{animation:none}}
+#v-coach .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px;}
+#v-coach .chips button{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid #CFC6B6;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;}
+#v-coach .chips button:hover{border-color:#0F1B2D;}
+#v-coach .chdock{position:sticky;bottom:0;z-index:20;background:linear-gradient(to top,var(--bg) 75%,rgba(0,0,0,0));padding:10px 0 12px;}
+html.tabsbar.appview #v-coach .chdock{bottom:calc(68px + env(safe-area-inset-bottom));}
+#v-coach .chatform{margin:0;}
+#v-coach .chbar{display:flex;align-items:flex-end;gap:6px;background:var(--surface);border:1px solid #CFC6B6;border-radius:26px;padding:6px 6px 6px 16px;box-shadow:0 2px 8px rgba(15,27,45,.08);}
+html[dir="rtl"] #v-coach .chbar{padding:6px 16px 6px 6px;}
+#v-coach .chbar:focus-within{border-color:#0F1B2D;}
+#v-coach .chbar textarea{flex:1;border:0;outline:0;resize:none;background:transparent;font:inherit;font-size:16px;line-height:1.5;padding:8px 0;max-height:160px;color:var(--ink);}
+#v-coach .chic,#v-coach .chsend{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;}
+#v-coach .chic{background:transparent;color:var(--ink);}
+#v-coach .chsend{background:#0F1B2D;color:#fff;}
+#v-coach .chsend:disabled{opacity:.5;cursor:default;}
+#v-coach .chic svg,#v-coach .chsend svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+html[dir="rtl"] #v-coach .chsend svg{transform:scaleX(-1);}
+#v-coach .chic.on{background:#F5E3C1;}
+#v-coach .chatform .note,#v-coach .chatform .err{margin:6px 8px 0;}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
 .chatform{margin-top:16px;}
 .suchat .chat{margin-top:0;max-height:52vh;}
 .suchat .chatform{margin-top:12px;}
 .suchat .ck-cta{align-items:center;flex-wrap:wrap;gap:12px;}
-.msg .listen{font-size:14px;min-height:32px;margin-top:4px;}
 .pushcard{margin-top:16px;}
 .diarycard{margin-top:24px;}
 .sact{margin-top:10px;display:flex;flex-direction:column;gap:6px;}
@@ -1535,28 +1599,36 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 
 <!-- CHECK-IN AND CONNECTIONS -->
 <section class="view" id="v-coach">
-<!-- App shell (15 December 2026): Coach opens with the same dark blue block as My week and Progress. -->
-<div class="topblock pghead"><div class="ck-wrap">
+<!-- Coach page rebuilt 20 December 2026 at Dr. Saqer's request: a full page conversation like a messaging app. The rules sit
+     behind "How your coach works", the typing bar stays at the bottom of the screen, messages carry dates and times. -->
+<div class="topblock pghead chhead"><div class="ck-wrap chwrap">
+  <div class="chtop"><span class="chav" aria-hidden="true"></span><div>
   <p class="eyebrow" data-t="tabCoach"></p>
   <h2 data-t="chH"></h2>
-  <p class="lead" data-t="chLead"></p>
+  <p class="lead" data-t="chLead"></p></div></div>
 </div></div>
-<div class="shellbody"><div class="ck-wrap">
-  <p class="note" data-t="chDo"></p>
-  <p class="note chai" data-t="chAi"></p>
-  <div class="card pushcard" id="pushCard" hidden>
-    <p class="micro" data-t="puH"></p>
-    <p id="pushText"></p>
-    <div class="ck-cta"><button class="btn small ghost" type="button" id="pushBtn" data-t="puBtn"></button></div>
-  </div>
+<div class="shellbody chbody"><div class="ck-wrap chwrap">
+  <div class="chtools"><button class="linkbtn" type="button" id="chHowBtn" aria-expanded="false" aria-controls="chHow"></button><button class="linkbtn" type="button" id="chFindBtn" aria-expanded="false" aria-controls="chFind"></button></div>
+  <div class="chhow" id="chHow" hidden><p data-t="chDo"></p><p data-t="chAi"></p></div>
+  <div class="chfind" id="chFind" hidden><input class="in" type="search" id="chFindIn" maxlength="60"><p class="note" id="chFindN"></p></div>
+  <div class="pushline" id="pushCard" hidden><p id="pushText"></p><button class="btn small ghost" type="button" id="pushBtn" data-t="puBtn"></button></div>
+  <a class="chtoday" id="chToday" href="#week" data-go="week" hidden></a>
   <div class="chat" id="chatLog" aria-live="polite"></div>
-  <form class="form chatform" id="chatForm" novalidate>
-    <div class="field"><label for="chatIn" data-t="chLabel"></label><textarea class="ta" id="chatIn" rows="3" maxlength="2000"></textarea></div>
-    <div class="ck-cta"><button class="btn" type="submit" id="chatSend" data-t="chSend"></button><button class="btn ghost" type="button" id="micBtn" hidden><span id="micLabel" data-t="chMic"></span></button></div>
+  <div class="chips" id="chChips"></div>
+</div></div>
+<div class="chdock"><div class="ck-wrap chwrap">
+  <form class="chatform" id="chatForm" novalidate>
+    <label for="chatIn" class="sr" data-t="chLabel"></label>
+    <div class="chbar">
+      <textarea id="chatIn" rows="1" maxlength="2000"></textarea>
+      <button type="button" class="chic" id="micBtn" hidden><span id="micLabel" class="sr" data-t="chMic"></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button type="submit" class="chsend" id="chatSend"><span class="sr" data-t="chSend"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
     <p class="note" id="micNote" hidden></p>
     <p class="err" id="chatErr" role="alert"></p>
   </form>
-</div></div></section>
+</div></div>
+</section>
 
 <section class="view" id="v-connect"><div class="section"><div class="ck-wrap">
   <p class="eyebrow" data-t="tabConnect"></p>
@@ -2097,6 +2169,6 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261220a"></script>
+<script src="coach.js?v=20261220b"></script>
 </body>
 </html>
