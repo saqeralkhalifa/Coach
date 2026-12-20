@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261220i", // must match /version.json; a different published build shows the reload prompt
+  build: "20261220j", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -2887,7 +2887,7 @@ setupMic();
    replies from the team marked with a badge, a speaker button in place of the Listen link, quick buttons to start, today's
    session at the top, search, and a typing bar that stays at the bottom of the screen. */
 var WATCH_TALK = /Intervals\.icu|Check-in and watch page|connect (your |a )?(watch|Garmin|Apple Watch)|صفحة التسجيل اليومي والساعة|ربط (ساعتك|الساعة)|اربط ساعتك/i;
-var CHAT = { msgs:[], find:"" };
+var CHAT = { msgs:[], find:"", open:false };
 var SPK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
 function escH(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 // The coach's text: **bold** becomes bold, lines that start with "- " or "• " become a list, headings lose their marks.
@@ -2967,9 +2967,17 @@ function voteBox(id){
   });
   return w;
 }
+/* The Coach page opens clean (20 December 2026, at Dr. Saqer's request): a question, the quick options and the typing bar.
+   The conversation sits behind one button, and it opens by itself once the athlete sends a message or searches. */
+function chatOpenState(){
+  var n = CHAT.msgs.length, b = $("chHistBtn"), open = CHAT.open || !!CHAT.find.trim();
+  $("chatLog").hidden = !open; $("chStart").hidden = open && n > 0;
+  if(b){ b.hidden = !n; b.setAttribute("aria-expanded", String(open));
+    b.textContent = open ? L("Hide the conversation", "أخفِ المحادثة") : (L("Show our conversation", "اعرض محادثتنا") + " (" + arD(n) + ")"); }
+}
 function drawChat(msgs){
   CHAT.msgs = msgs || [];
-  var log = $("chatLog"); log.innerHTML = "";
+  var log = $("chatLog"); log.innerHTML = ""; chatOpenState();
   if(!CHAT.msgs.length){ log.appendChild(el("p",{cls:"note", text:t("chHello")})); drawChips(); return; }
   var last = "", q = CHAT.find.trim().toLowerCase(), hits = 0;
   CHAT.msgs.forEach(function(m){
@@ -2980,7 +2988,7 @@ function drawChat(msgs){
   });
   if(q){ $("chFindN").textContent = hits ? L(hits + (hits === 1 ? " message found." : " messages found."), "عدد الرسائل: " + arD(hits)) : L("No message has these words.", "لا توجد رسالة بهذه الكلمات."); }
   drawChips();
-  if(!q) chatBottom();
+  if(!q && CHAT.open) chatBottom();
 }
 // Open on the newest message: the typing bar ends at the bottom of the screen, with the footer below it out of sight.
 function chatBottom(){ if(STATE.view !== "coach") return; requestAnimationFrame(function(){ var d = document.querySelector("#v-coach .chdock"), c = $("chChips"); if(!d || !c) return; var tb = document.documentElement.classList.contains("appview") ? 68 : 0; window.scrollTo(0, Math.max(0, window.scrollY + c.getBoundingClientRect().bottom + d.offsetHeight + tb - window.innerHeight)); }); }
@@ -3025,6 +3033,7 @@ async function drawChatToday(){
   }catch(e){}
 }
 async function renderCoach(){
+  CHAT.open = false; window.scrollTo(0, 0);
   drawPush(); drawChatToday(); chatToolsLabels();
   if(!sb){ drawChat([]); return; }
   var r = await sb.from("coach_messages").select("id,created_at,role,body,source,pending").eq("user_id", STATE.user.id).order("created_at",{ascending:false}).limit(120);
@@ -3038,6 +3047,7 @@ async function sendCoach(text, source, extra){
   if(!text){ err("chatErr", t("chEmpty")); return false; }
   if(!sb){ banner(t("ePreview")); return false; }
   if(CHAT.find){ CHAT.find = ""; $("chFindIn").value = ""; $("chFind").hidden = true; $("chFindBtn").setAttribute("aria-expanded","false"); drawChat(CHAT.msgs); }
+  if(!CHAT.open){ CHAT.open = true; chatOpenState(); }
   var log = $("chatLog"); var hello = log.querySelector(".note"); if(hello) hello.remove();
   var now = new Date().toISOString();
   if(!CHAT.msgs.length || bahrainDay(CHAT.msgs[CHAT.msgs.length - 1].created_at || now) !== bahrainDay(now)) log.appendChild(el("p",{cls:"chday", text:chatDayLabel(bahrainDay(now))}));
@@ -3076,6 +3086,7 @@ function chatToolsLabels(){
   if(ci) ci.placeholder = L("Message your coach", "اكتب رسالة لمدربك");
 }
 $("chHowBtn").addEventListener("click", function(){ var h = $("chHow"); h.hidden = !h.hidden; this.setAttribute("aria-expanded", String(!h.hidden)); chatToolsLabels(); });
+$("chHistBtn").addEventListener("click", function(){ CHAT.open = !CHAT.open; chatOpenState(); if(CHAT.open) chatBottom(); else window.scrollTo(0, 0); });
 $("chFindBtn").addEventListener("click", function(){
   var f = $("chFind"); f.hidden = !f.hidden; this.setAttribute("aria-expanded", String(!f.hidden));
   if(f.hidden){ CHAT.find = ""; $("chFindIn").value = ""; $("chFindN").textContent = ""; drawChat(CHAT.msgs); } else $("chFindIn").focus();
