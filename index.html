@@ -1198,7 +1198,55 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 .prswitch a{font-weight:600;}
 .wkset{margin:8px 0 0;font-size:14px;}
 .wkset a{color:var(--on-night);text-decoration:underline;text-underline-offset:.2em;}
-.chhist{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;margin:6px 0 10px;padding:10px 16px;border:1px solid #E5DED2;border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-align:start;}.chhist::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px;flex:none;}.chhist[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:4px;}.chq{font-size:20px;font-weight:600;color:var(--ink);margin:18px 0 10px;}.section.afterhead{padding-top:18px;}#predCard:not([hidden]) + #rpH{margin-top:28px;}.topblock .wnfold summary{color:var(--gold);}.topblock .wnfold .wnote{margin-top:8px;}.sethide{display:none !important;}.setsum{margin:6px 0 18px;}.setsum dd{white-space:pre-line;}.setsum .aboutme{margin-bottom:12px;}.setbar{margin:8px 0 22px;}.setok{color:var(--acc);font-weight:600;margin:0 0 6px;}#profForm .setsum + .sethide{display:none !important;}</style>
+.chhist{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;margin:6px 0 10px;padding:10px 16px;border:1px solid #E5DED2;border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-align:start;}.chhist::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px;flex:none;}.chhist[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:4px;}.chq{font-size:20px;font-weight:600;color:var(--ink);margin:18px 0 10px;}.section.afterhead{padding-top:18px;}#predCard:not([hidden]) + #rpH{margin-top:28px;}.topblock .wnfold summary{color:var(--gold);}.topblock .wnfold .wnote{margin-top:8px;}.sethide{display:none !important;}.setsum{margin:6px 0 18px;}.setsum dd{white-space:pre-line;}.setsum .aboutme{margin-bottom:12px;}.setbar{margin:8px 0 22px;}.setok{color:var(--acc);font-weight:600;margin:0 0 6px;}#profForm .setsum + .sethide{display:none !important;}
+/* Settings look (20 December 2026): each section is a white card of rows, label on one side and value on the other, like the settings of the best apps. */
+#v-profile .formcard{background:transparent;border:0;box-shadow:none;padding:0;}
+#v-profile h3.fgroup{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:0 !important;padding-top:0 !important;margin:30px 0 10px !important;font-size:19px;}
+#v-profile h3.fgroup .seted{font-size:15px;font-weight:600;min-height:40px;padding:0 4px;}
+.setbox{background:#fff;border-radius:16px;padding:6px 20px;box-shadow:0 1px 2px rgba(15,27,45,.06);}
+.setbox.editing{padding:18px 20px 6px;}
+.setrows{margin:0;}
+.setrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;padding:14px 0;border-top:1px solid #EFE9DE;align-items:baseline;}
+.setrow:first-child{border-top:0;}
+.setrow dt{color:var(--muted);font-size:14px;font-weight:500;margin:0;}
+.setrow dd{margin:0;color:var(--ink);font-size:15px;font-weight:500;text-align:end;overflow-wrap:anywhere;}
+.setrow dd.none{color:var(--muted);font-weight:400;}
+.setrow.races{grid-template-columns:1fr;gap:8px;}
+.setrow.races dd{text-align:start;}
+.racerow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #F4EFE6;}
+.racerow:first-child{border-top:0;padding-top:2px;}
+.racerow .rn{font-weight:600;color:var(--ink);font-size:15px;line-height:1.35;}
+.racerow .rm{color:var(--muted);font-size:13px;margin-top:2px;}
+.chip{display:inline-block;white-space:nowrap;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#F1ECE2;color:var(--ink);}
+.chip.a{background:#0F1B2D;color:#fff;}
+.setbar{margin:4px 0 10px;padding-top:14px;border-top:1px solid #EFE9DE;display:flex;gap:10px;flex-wrap:wrap;}
+.setok{color:var(--acc);font-weight:600;margin:12px 0 0;font-size:14px;}
+#myRaces li{align-items:center;}
+#myRaces li .rn{font-weight:600;display:block;}
+#myRaces li .rm{color:var(--muted);font-size:13px;display:block;margin-top:2px;}
+#fitCard,#sweatCard{border:0;border-radius:16px;box-shadow:0 1px 2px rgba(15,27,45,.06);}
+#fitCard p.micro,#sweatCard p.micro{font-size:19px;font-weight:600;color:var(--ink);letter-spacing:0;text-transform:none;margin:0 0 4px;}
+.setlead{color:var(--muted);font-size:14px;margin:0 0 6px;}
+#fitCard details.about,#sweatCard details.about{margin:0 0 12px;}
+.zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:14px 0 8px;}
+.ztile{background:var(--sand2);border-radius:14px;padding:14px 16px;}
+.ztile .zs{font-size:13px;color:var(--muted);font-weight:600;}
+.ztile .zv{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 4px;}
+.ztile .zv b{font-size:22px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.ztile .zv small{font-size:13px;color:var(--muted);font-weight:500;margin-inline-start:3px;}
+.ztile .zd{font-size:13px;color:var(--muted);}
+.znote{font-size:13px;color:var(--muted);margin:4px 0 12px;}
+.setacts{margin:6px 0 12px;}
+.setform{background:var(--sand2);border-radius:14px;padding:16px;margin:6px 0 14px;}
+.setsub{font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 4px;}
+.setlist{list-style:none;margin:0;padding:0;}
+.setlist li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #EFE9DE;}
+.setlist li:first-child{border-top:0;}
+.setlist .rn{font-weight:500;color:var(--ink);font-size:15px;}
+.setlist .rm{color:var(--muted);font-size:13px;margin-top:2px;}
+.setlist .linkbtn{font-size:14px;color:#9B3B2A;}
+@media (max-width:600px){.setrow{grid-template-columns:1fr;gap:3px;padding:12px 0;}.setrow dd{text-align:start;}.setbox{padding:4px 16px;}}
+</style>
 <script type="application/ld+json" id="faqLd">[{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://arabianmethod.com/?lang=en","mainEntity":[{"@type":"Question","name":"Why is it called Arabian Method?","acceptedAnswer":{"@type":"Answer","text":"It was built in Arabia, where athletes train in heat and humidity at sea level, and it plans your training around the conditions where you live."}},{"@type":"Question","name":"Is there a fee?","acceptedAnswer":{"@type":"Answer","text":"Membership is free, and no payment details are needed."}},{"@type":"Question","name":"Can I stop at any time?","acceptedAnswer":{"@type":"Answer","text":"Yes. There is no contract, and you can delete your account at any time from your profile page."}},{"@type":"Question","name":"Can I use it like an app on my phone?","acceptedAnswer":{"@type":"Answer","text":"You can add it to your Home Screen from Safari on an iPhone or from Chrome on Android, and it then opens full screen like an app. The steps for both phones are on the app page."}},{"@type":"Question","name":"Which watches work?","acceptedAnswer":{"@type":"Answer","text":"Garmin watches receive each session through a free Intervals.icu account, which also brings your workouts back to your coach. Workouts from Coros, Polar and Suunto reach your coach through Intervals.icu as well. An Apple Watch connects through an iPhone app, as the Check-in and watch page explains, and any other watch can upload workout files."}},{"@type":"Question","name":"Is it suitable for beginners?","acceptedAnswer":{"@type":"Answer","text":"Yes, for adults aged 18 and over. Your first two weeks never go above what you have been doing already, and athletes with less than a year of endurance training get no interval sessions in their first four weeks."}},{"@type":"Question","name":"What if I get injured or ill?","acceptedAnswer":{"@type":"Answer","text":"Tick the pain or illness box in your daily check-in, or tell the coach. Your plan pauses straight away, you are told to see a doctor, and Dr. Saqer AlKhalifa, who runs Arabian Method, reviews the case. The plan restarts only when you confirm that you have been cleared."}},{"@type":"Question","name":"Who can see my health data?","acceptedAnswer":{"@type":"Answer","text":"Your data is used only to provide the coaching service. The AI system never receives your name, your email address or what you write about injuries or health conditions, and you can download or delete all of your data from your profile at any time."}},{"@type":"Question","name":"Is this medical advice?","acceptedAnswer":{"@type":"Answer","text":"No. Arabian Method is a training service and not a medical one. If you have a medical condition, check with your doctor before you start, and see a doctor about any pain or illness."}}]},{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ar","url":"https://arabianmethod.com/?lang=ar","mainEntity":[{"@type":"Question","name":"لماذا سُمّي المنهج العربي؟","acceptedAnswer":{"@type":"Answer","text":"لأنه بُني في الجزيرة العربية، حيث يتدرب الرياضيون في الحر والرطوبة عند مستوى سطح البحر، ولأنه يخطط تدريبك وفق ظروف المكان الذي تعيش فيه."}},{"@type":"Question","name":"هل هناك رسوم؟","acceptedAnswer":{"@type":"Answer","text":"الاشتراك مجاني، ولا حاجة إلى أي بيانات دفع."}},{"@type":"Question","name":"هل يمكنني التوقف في أي وقت؟","acceptedAnswer":{"@type":"Answer","text":"نعم، لا يوجد عقد، ويمكنك حذف حسابك في أي وقت من صفحة ملفك."}},{"@type":"Question","name":"هل يمكنني استخدامه كتطبيق على هاتفي؟","acceptedAnswer":{"@type":"Answer","text":"يمكنك إضافته إلى الشاشة الرئيسية من سفاري على آيفون أو من كروم على أندرويد، فيفتح بعدها بملء الشاشة كتطبيق. خطوات الهاتفين موجودة في صفحة التطبيق."}},{"@type":"Question","name":"ما الساعات التي تعمل مع الخدمة؟","acceptedAnswer":{"@type":"Answer","text":"تستقبل ساعات Garmin كل حصة عبر حساب مجاني في Intervals.icu، وهو يعيد تمارينك أيضا إلى مدربك. وتصل تمارين Coros وPolar وSuunto إلى مدربك عبر Intervals.icu كذلك. وترتبط ساعة Apple عبر تطبيق على الآيفون كما تشرح صفحة التسجيل اليومي والساعة، ويمكن رفع ملفات التمارين من أي ساعة أخرى."}},{"@type":"Question","name":"هل تناسب المبتدئين؟","acceptedAnswer":{"@type":"Answer","text":"نعم، للبالغين من ١٨ عاما فأكثر. فلا يتجاوز أول أسبوعين ما كنت تتدربه بالفعل، ولا يحصل من تقل خبرته في رياضات التحمل عن سنة على حصص تدريب متقطع في أسابيعه الأربعة الأولى."}},{"@type":"Question","name":"ماذا لو أصبت أو مرضت؟","acceptedAnswer":{"@type":"Answer","text":"ضع علامة في خانة الألم أو المرض في تسجيلك اليومي، أو أخبر المدرب. فتتوقف خطتك فورا، وتُنصح بمراجعة الطبيب، ويراجع حالتك د. صقر بن سلمان آل خليفة، القائم على المنهج العربي. ولا تُستأنف الخطة إلا بعد أن تؤكد حصولك على الإذن."}},{"@type":"Question","name":"من يستطيع رؤية بياناتي الصحية؟","acceptedAnswer":{"@type":"Answer","text":"تُستخدم بياناتك لتقديم خدمة التدريب فقط. ولا يتلقى نظام الذكاء الاصطناعي اسمك ولا بريدك الإلكتروني ولا ما تكتبه عن الإصابات أو الحالات الصحية، ويمكنك تنزيل بياناتك كلها أو حذفها من ملفك في أي وقت."}},{"@type":"Question","name":"هل هذه نصيحة طبية؟","acceptedAnswer":{"@type":"Answer","text":"لا، فالمنهج العربي خدمة تدريب وليست خدمة طبية. وإن كانت لديك حالة صحية فاستشر طبيبك قبل أن تبدأ، وراجع الطبيب عند أي ألم أو مرض."}}]}]</script>
 </head>
 <body>
@@ -1847,25 +1895,29 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
   </form>
 
   <div class="card" id="fitCard">
-    <div data-lang="en"><p class="micro" data-toch data-area="training">Fitness tests and training zones</p><p>Optional. A fitness test lets your coach set your heart rate, pace and power zones more precisely, and you can do one on any day you choose. Your plan includes threshold and interval sessions either way, guided by effort until a test or race result is in. Enter a test, or a race you ran in the last six weeks.</p></div>
-    <div data-lang="ar" dir="rtl" lang="ar"><p class="micro" data-toch data-area="training">اختبارات اللياقة ومناطق التدريب</p><p>اختياري. يتيح اختبار اللياقة لمدربك ضبط مناطق النبض والسرعة والقدرة بدقة أكبر، ويمكنك إجراؤه في أي يوم تختاره. تتضمن خطتك حصص العتبة والفترات في كل الأحوال، ويُحدد جهدها بالإحساس إلى أن تتوفر نتيجة اختبار أو سباق. أدخل نتيجة اختبار، أو سباقا ركضته في الأسابيع الستة الأخيرة.</p></div>
+    <div data-lang="en"><p class="micro" data-toch data-area="training">Fitness tests and training zones</p><p class="setlead">Optional. A test or a recent race sets your zones more precisely.</p><details class="about"><summary>About fitness tests</summary><p>You can do a test on any day you choose. Your plan includes threshold and interval sessions either way, guided by effort until a test or race result is in. Enter a test, or a race you ran in the last six weeks.</p></details></div>
+    <div data-lang="ar" dir="rtl" lang="ar"><p class="micro" data-toch data-area="training">اختبارات اللياقة ومناطق التدريب</p><p class="setlead">اختياري. يضبط الاختبار أو سباق حديث مناطقك بدقة أكبر.</p><details class="about"><summary>عن اختبارات اللياقة</summary><p>يمكنك إجراء الاختبار في أي يوم تختاره. تتضمن خطتك حصص العتبة والفترات في كل الأحوال، ويُحدد جهدها بالإحساس إلى أن تتوفر نتيجة اختبار أو سباق. أدخل نتيجة اختبار، أو سباقا ركضته في الأسابيع الستة الأخيرة.</p></details></div>
     <div id="zonesView"></div>
-    <form id="fitForm" novalidate>
+    <div class="setacts"><button class="btn small" type="button" id="fitAdd"><span data-lang="en">Add a test result</span><span data-lang="ar">أضف نتيجة اختبار</span></button></div>
+    <form id="fitForm" class="setform" novalidate hidden>
       <div class="row2">
         <div class="field"><label for="f-kind"><span data-lang="en">Result</span><span data-lang="ar">النتيجة</span></label><select class="sel" id="f-kind" data-opts="fitkind"></select></div>
         <div class="field"><label for="f-day"><span data-lang="en">Date</span><span data-lang="ar">التاريخ</span></label><input class="in" id="f-day" type="date" dir="ltr"></div>
       </div>
       <div class="row2" id="f-fields"></div>
       <p class="err" id="fitErr" role="alert"></p>
-      <div class="ck-cta"><button class="btn small" type="submit"><span data-lang="en">Save result</span><span data-lang="ar">حفظ النتيجة</span></button></div>
+      <div class="ck-cta"><button class="btn small" type="submit"><span data-lang="en">Save result</span><span data-lang="ar">حفظ النتيجة</span></button><button class="btn ghost small" type="button" id="fitCancel"><span data-lang="en">Cancel</span><span data-lang="ar">إلغاء</span></button></div>
     </form>
-    <ul class="files" id="fitList"></ul>
+    <p class="setsub" id="fitListH" hidden><span data-lang="en">Past results</span><span data-lang="ar">النتائج السابقة</span></p>
+    <ul class="setlist" id="fitList"></ul>
   </div>
 
   <div class="card" id="sweatCard">
-    <div data-lang="en"><p class="micro" data-toch data-area="training">Sweat rate test</p><p>Weigh yourself in the same minimal clothing before and after a 60 minute session at race effort, in conditions close to race day, and towel dry before the second weigh-in. The result sets the fluid target in your race plan. We keep only your sweat rate, your weight at the test and the date.</p></div>
-    <div data-lang="ar" dir="rtl" lang="ar"><p class="micro" data-toch data-area="training">اختبار معدل التعرق</p><p>زن نفسك بالملابس الخفيفة نفسها قبل حصة مدتها ٦٠ دقيقة بجهد السباق وبعدها، في ظروف قريبة من يوم السباق، وجفف جسمك قبل الوزن الثاني. تحدد النتيجة هدف السوائل في خطة سباقك. نحتفظ فقط بمعدل تعرقك ووزنك عند الاختبار وتاريخه.</p></div>
-    <form id="sweatForm" novalidate>
+    <div data-lang="en"><p class="micro" data-toch data-area="training">Sweat rate test</p><p class="setlead">Sets the fluid target in your race plan.</p><details class="about"><summary>How to do the test</summary><p>Weigh yourself in the same minimal clothing before and after a 60 minute session at race effort, in conditions close to race day, and towel dry before the second weigh-in. We keep only your sweat rate, your weight at the test and the date.</p></details></div>
+    <div data-lang="ar" dir="rtl" lang="ar"><p class="micro" data-toch data-area="training">اختبار معدل التعرق</p><p class="setlead">يحدد هدف السوائل في خطة سباقك.</p><details class="about"><summary>كيف تجري الاختبار</summary><p>زن نفسك بالملابس الخفيفة نفسها قبل حصة مدتها ٦٠ دقيقة بجهد السباق وبعدها، في ظروف قريبة من يوم السباق، وجفف جسمك قبل الوزن الثاني. نحتفظ فقط بمعدل تعرقك ووزنك عند الاختبار وتاريخه.</p></details></div>
+    <div id="sweatView"></div>
+    <div class="setacts"><button class="btn small" type="button" id="sweatAdd"></button></div>
+    <form id="sweatForm" class="setform" novalidate hidden>
       <div class="row2">
         <div class="field"><label for="sw-before"><span data-lang="en">Weight before (kg)</span><span data-lang="ar">الوزن قبل (كغ)</span></label><input class="in" id="sw-before" type="number" step="0.1" min="30" max="200" inputmode="decimal" dir="ltr"></div>
         <div class="field"><label for="sw-after"><span data-lang="en">Weight after (kg)</span><span data-lang="ar">الوزن بعد (كغ)</span></label><input class="in" id="sw-after" type="number" step="0.1" min="30" max="200" inputmode="decimal" dir="ltr"></div>
@@ -1877,7 +1929,7 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
       <div class="field"><label for="sw-urine"><span data-lang="en">Urine passed during it, if any (ml, an estimate is fine)</span><span data-lang="ar">البول أثناءها إن وُجد (مل، يكفي التقدير)</span></label><input class="in" id="sw-urine" type="number" min="0" max="2000" inputmode="numeric" dir="ltr" value="0"></div>
       <p class="note" id="sweatNow"></p>
       <p class="err" id="sweatErr" role="alert"></p>
-      <div class="ck-cta"><button class="btn small" type="submit"><span data-lang="en">Save sweat rate</span><span data-lang="ar">حفظ معدل التعرق</span></button></div>
+      <div class="ck-cta"><button class="btn small" type="submit"><span data-lang="en">Save sweat rate</span><span data-lang="ar">حفظ معدل التعرق</span></button><button class="btn ghost small" type="button" id="sweatCancel"><span data-lang="en">Cancel</span><span data-lang="ar">إلغاء</span></button></div>
     </form>
   </div>
 
@@ -2218,6 +2270,6 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261220p"></script>
+<script src="coach.js?v=20261220q"></script>
 </body>
 </html>

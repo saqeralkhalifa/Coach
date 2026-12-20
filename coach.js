@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261220p", // must match /version.json; a different published build shows the reload prompt
+  build: "20261220q", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -861,7 +861,7 @@ function setTabs(){
    or of its language block. On reading pages (class ptoc) a button scrolls to its heading. On app pages (class ptoc row) the
    list is a menu that stays at the top: a button shows its part of the page alone, and the last button shows everything. */
 var tocTimer = null, tocObs = null, TOCSEL = {};
-function tocText(h){ var c = h.cloneNode(true); c.querySelectorAll("[data-lang]").forEach(function(x){ if(x.getAttribute("data-lang") !== LANG) x.remove(); }); return (c.textContent || "").replace(/\s+/g, " ").trim(); } // the text in the language on screen, also while the heading is hidden
+function tocText(h){ var c = h.cloneNode(true); c.querySelectorAll(".seted").forEach(function(x){ x.remove(); }); c.querySelectorAll("[data-lang]").forEach(function(x){ if(x.getAttribute("data-lang") !== LANG) x.remove(); }); return (c.textContent || "").replace(/\s+/g, " ").trim(); } // the text in the language on screen, also while the heading is hidden
 function areaApply(v){
   if(v.id !== "v-profile") return;
   var area = STATE.area === "training" ? "training" : "you", all = [];
@@ -2746,7 +2746,7 @@ function drawMyRaces(){
       rs.disabled = true;
       if(!(await saveOtherRaces(all))) rs.disabled = false;
     });
-    ul.appendChild(el("li",{},[el("span",{text:fmtDate(r.day) + sep() + (r.name || distName(r.distance)) + sep() + distName(r.distance)}), el("span",{cls:"racectl"},[rs, del])]));
+    ul.appendChild(el("li",{},[el("span",{},[el("span",{cls:"rn", text:r.name || distName(r.distance)}), el("span",{cls:"rm", text:fmtDate(r.day) + sep() + distName(r.distance)})]), el("span",{cls:"racectl"},[rs, del])]));
   });
 }
 $("raceUse").addEventListener("click", function(){
@@ -3509,16 +3509,23 @@ async function renderProfile0(){
 /* Profile and Training settings show saved answers (20 December 2026, at Dr. Saqer's request). Each section under an h3.fgroup reads
    as a short list of what is saved, with Edit. Edit opens only that section's fields with Save and Cancel; Save sends the whole form,
    as before, and the section closes again. About you has its own city control. */
-var SET = { open:null };
+var SET = { open:null, secs:null };
+// The sections are found once and each is wrapped in a white card (div.setbox) right under its heading.
 function setSections(){
+  if(SET.secs) return SET.secs;
   var form = $("profForm"); if(!form) return [];
   var out = [], cur = null;
   Array.prototype.forEach.call(form.children, function(k){
     if(k.matches("h3.fgroup")){ cur = { h:k, els:[] }; out.push(cur); return; }
-    if(!cur || k.hasAttribute("data-tockeep") || k.classList.contains("setsum") || k.classList.contains("setbar")) return;
+    if(!cur || k.hasAttribute("data-tockeep")) return;
     cur.els.push(k);
   });
-  return out.filter(function(x){ return !x.els.some(function(e){ return e.id === "aboutMe" || e.id === "pCityRow"; }); });
+  out.forEach(function(sec){
+    sec.fixed = sec.els.some(function(e){ return e.id === "aboutMe" || e.id === "pCityRow"; }); // About you keeps its own city control
+    var box = el("div",{cls:"setbox"}); sec.h.parentNode.insertBefore(box, sec.h.nextSibling);
+    sec.els.forEach(function(e){ box.appendChild(e); }); sec.box = box;
+  });
+  SET.secs = out; return out;
 }
 function langText(node){
   if(!node) return ""; var c = node.cloneNode(true);
@@ -3547,46 +3554,54 @@ function setItems(sec){
     });
   });
   if(sec.els.some(function(e){ return e.id === "raceFinder"; })){
-    var extra = Array.prototype.map.call(document.querySelectorAll("#myRaces li"), function(li){ return langText(li.firstElementChild || li); }).filter(Boolean);
-    items.push([L("Extra races", "سباقات إضافية"), extra.length ? extra.join("\n") : L("None", "لا شيء")]);
+    var roles = {}; (t("opts").roleShort || []).forEach(function(o){ roles[o[0]] = o[1]; });
+    var list = ((STATE.profile && STATE.profile.other_races) || []).filter(function(r){ return r.day >= todayStr(); }).sort(function(a, b){ return a.day < b.day ? -1 : 1; });
+    var it = [L("Extra races", "سباقات إضافية")]; it.races = list.map(function(r){ var rl = raceRole(r); return { name: r.name || distName(r.distance), meta: fmtDate(r.day) + sep() + distName(r.distance), role: roles[rl] || rl, a: rl === "A" }; });
+    items.push(it);
   }
   return items.filter(function(it){ return it[0]; });
 }
 function setApply(){
-  setSections().forEach(function(sec, n){
-    var h = sec.h, sum = h.nextElementSibling && h.nextElementSibling.classList.contains("setsum") ? h.nextElementSibling : null;
-    if(!sum){ sum = el("div",{cls:"setsum"}); h.parentNode.insertBefore(sum, h.nextSibling); }
-    var last = sec.els[sec.els.length - 1], bar = last && last.nextElementSibling && last.nextElementSibling.classList.contains("setbar") ? last.nextElementSibling : null;
-    if(!bar && last){ bar = el("div",{cls:"setbar ck-cta"}); last.parentNode.insertBefore(bar, last.nextSibling); }
-    var editing = SET.open === n;
+  var secs = setSections(), pe = $("profErr"), form = $("profForm");
+  secs.forEach(function(sec, n){
+    if(sec.fixed) return;
+    var h = sec.h, box = sec.box, editing = SET.open === n;
+    var ed = h.querySelector(".seted"); if(!ed){ ed = el("button",{type:"button", cls:"linkbtn seted"}); ed.addEventListener("click", function(){ SET.open = n; setApply(); try{ h.scrollIntoView({ block:"start" }); }catch(x){} }); h.appendChild(ed); }
+    ed.textContent = L("Edit", "تعديل"); ed.hidden = SET.open !== null;
+    var sum = box.querySelector(":scope > .setsum"); if(!sum){ sum = el("div",{cls:"setsum"}); box.insertBefore(sum, box.firstChild); }
+    var bar = box.querySelector(":scope > .setbar"); if(!bar){ bar = el("div",{cls:"setbar"}); box.appendChild(bar); }
+    box.classList.toggle("editing", editing);
     sec.els.forEach(function(e){ e.classList.toggle("sethide", !editing); });
     sum.hidden = editing; sum.innerHTML = "";
-    var dl = el("dl",{cls:"aboutme"});
-    setItems(sec).forEach(function(it){ dl.appendChild(el("div",{},[el("dt",{text:it[0]}), el("dd",{text:it[1]})])); });
-    sum.appendChild(dl);
-    var eb = el("button",{type:"button", cls:"btn ghost small", text:L("Edit", "تعديل")});
-    eb.addEventListener("click", function(){ SET.open = n; setApply(); try{ h.scrollIntoView({ block:"start" }); }catch(x){} });
-    if(SET.open === null) sum.appendChild(eb);
-    if(bar){
-      bar.hidden = !editing; bar.innerHTML = "";
-      if(editing){
-        var sv = el("button",{type:"button", cls:"btn small", text:L("Save", "حفظ")}), cn = el("button",{type:"button", cls:"btn ghost small", text:L("Cancel", "إلغاء")});
-        sv.addEventListener("click", function(){ $("profForm").requestSubmit(); });
-        cn.addEventListener("click", function(){ SET.open = null; err("profErr"); renderProfile(); });
-        bar.appendChild(sv); bar.appendChild(cn);
-        var pe = $("profErr"); if(pe) bar.parentNode.insertBefore(pe, bar.nextSibling);
+    var dl = el("dl",{cls:"setrows"});
+    setItems(sec).forEach(function(it){
+      if(it.races){
+        var dd = el("dd",{});
+        if(!it.races.length) dd.appendChild(el("span",{cls:"none", text:L("None", "لا شيء")}));
+        it.races.forEach(function(r){ dd.appendChild(el("div",{cls:"racerow"},[el("div",{},[el("div",{cls:"rn", text:r.name}), el("div",{cls:"rm", text:r.meta})]), el("span",{cls:"chip" + (r.a ? " a" : ""), text:r.role})])); });
+        dl.appendChild(el("div",{cls:"setrow races"},[el("dt",{text:it[0]}), dd])); return;
       }
+      var none = it[1] === L("Not set", "غير محدد") || it[1] === L("None", "لا شيء");
+      dl.appendChild(el("div",{cls:"setrow"},[el("dt",{text:it[0]}), el("dd",{cls:none ? "none" : "", text:it[1]})]));
+    });
+    sum.appendChild(dl);
+    bar.hidden = !editing; bar.innerHTML = "";
+    if(editing){
+      var sv = el("button",{type:"button", cls:"btn small", text:L("Save", "حفظ")}), cn = el("button",{type:"button", cls:"btn ghost small", text:L("Cancel", "إلغاء")});
+      sv.addEventListener("click", function(){ $("profForm").requestSubmit(); });
+      cn.addEventListener("click", function(){ SET.open = null; err("profErr"); renderProfile(); });
+      bar.appendChild(sv); bar.appendChild(cn);
+      if(pe) box.insertBefore(pe, bar);
     }
   });
-  var form = $("profForm"), pe2 = $("profErr"), ok2 = $("profOk"), saveRow = form && form.querySelector(".ck-cta[data-tockeep]");
-  if(SET.open === null && pe2 && saveRow && pe2.nextElementSibling !== saveRow) form.insertBefore(pe2, saveRow);
+  var saveRow = form && form.querySelector(".ck-cta[data-tockeep]");
+  if(SET.open === null && pe && saveRow && pe.parentNode !== form) form.insertBefore(pe, saveRow);
   if(saveRow) saveRow.hidden = true; // each section saves with its own button
-  if(ok2 && SET.open !== null) ok2.textContent = "";
 }
 // The list of extra races arrives after the form is drawn, so the summary is drawn again when it changes.
 if($("myRaces")) new MutationObserver(function(){ if(STATE.view === "profile") setApply(); }).observe($("myRaces"), { childList:true });
 // A save error names a field: open that field's section for editing first.
-function setOpenFor(e){ var secs = setSections(); for(var i = 0; i < secs.length; i++){ if(secs[i].els.some(function(x){ return x === e || x.contains(e); })){ if(SET.open !== i){ SET.open = i; setApply(); } return; } } }
+function setOpenFor(e){ var secs = setSections(); for(var i = 0; i < secs.length; i++){ if(!secs[i].fixed && secs[i].box.contains(e)){ if(SET.open !== i){ SET.open = i; setApply(); } return; } } }
 /* Show my progress marks (step G1): saved as soon as it changes, on by default. */
 $("p-marks").addEventListener("change", async function(){
   var on = $("p-marks").checked;
@@ -3623,7 +3638,7 @@ $("profForm").addEventListener("submit", async function(e){
   if(r.error) return err("profErr", t("eNet"));
   track("profile_saved", "profile");
   var wasOpen = SET.open; await loadUser(); CITYEDIT = false; cityShow(); drawAboutMe(); SET.open = null; setApply(); $("profOk").textContent = t("profOk"); ok("profOk");
-  if(wasOpen !== null){ var sx = setSections()[wasOpen]; if(sx){ var sm = sx.h.nextElementSibling; if(sm && sm.classList.contains("setsum")) sm.insertBefore(el("p",{cls:"setok", role:"status", text:L("Saved.", "تم الحفظ.")}), sm.firstChild); try{ sx.h.scrollIntoView({ block:"start" }); }catch(x){} } }
+  if(wasOpen !== null){ var sx = setSections()[wasOpen]; if(sx && sx.box){ var sm = sx.box.querySelector(".setsum"); if(sm) sm.appendChild(el("p",{cls:"setok", role:"status", text:L("Saved.", "تم الحفظ.")})); try{ sx.h.scrollIntoView({ block:"start" }); }catch(x){} } }
 });
 if($("citySave")) $("citySave").addEventListener("click", async function(){
   err("cityErr"); if(!sb || !STATE.user) return;
@@ -4380,26 +4395,31 @@ async function drawFitness(){
   if(!$("f-day").value) $("f-day").value = todayStr();
   fitFields();
   var zv = $("zonesView"), z = (STATE.profile || {}).zones; zv.innerHTML = "";
-  if(z){
-    var ul = el("ul",{cls:"files"});
-    if(z.run){ ul.appendChild(el("li",{},[el("span",{text:L("Running threshold", "عتبة الجري") + ": " + (z.run.lthr ? z.run.lthr + L(" bpm", " نبضة") + sep() : "") + mmss(z.run.threshold_pace_s_km) + L(" per km", " لكل كم")}), el("span",{cls:"attrib", text:z.run.day})])); }
-    if(z.bike){ ul.appendChild(el("li",{},[el("span",{text:L("Cycling threshold", "عتبة الدراجة") + ": " + (z.bike.ftp ? z.bike.ftp + " W" : "") + (z.bike.ftp && z.bike.lthr ? sep() : "") + (z.bike.lthr ? z.bike.lthr + L(" bpm", " نبضة") : "")}), el("span",{cls:"attrib", text:z.bike.day || z.bike.day_hr || ""})])); }
-    if(z.swim){ ul.appendChild(el("li",{},[el("span",{text:L("Swim threshold (CSS)", "عتبة السباحة") + ": " + mmss(z.swim.css_s_100m) + L(" per 100 m", " لكل 100 م")}), el("span",{cls:"attrib", text:z.swim.day})])); }
-    zv.appendChild(ul);
-    zv.appendChild(el("p",{cls:"note", text:L("Zones 1 and 2 are easy, zone 3 is tempo to threshold, zones 4 and 5 are hard intervals. The ranges show next to each step of your sessions.", "المنطقتان 1 و2 سهلتان، والمنطقة 3 من الإيقاع المتوسط حتى العتبة، والمنطقتان 4 و5 فترات صعبة. تظهر النطاقات بجانب كل خطوة في حصصك.")}));
-  }
-  var list = $("fitList"); list.innerHTML = "";
+  var unit = function(v, u){ return [el("b",{dir:"ltr", text:v}), el("small",{text:u})]; };
+  if(z && (z.run || z.bike || z.swim)){
+    var g = el("div",{cls:"zgrid"});
+    var tile = function(name, vals, day){ var zvv = el("div",{cls:"zv"}); vals.forEach(function(v){ if(v) zvv.appendChild(el("span",{}, unit(v[0], v[1]))); }); g.appendChild(el("div",{cls:"ztile"},[el("div",{cls:"zs", text:name}), zvv, day ? el("div",{cls:"zd", text:L("Set ", "ضُبطت في ") + fmtDate(day)}) : null])); };
+    if(z.run) tile(L("Running threshold", "عتبة الجري"), [z.run.lthr ? [String(z.run.lthr), L("bpm", "نبضة")] : null, z.run.threshold_pace_s_km ? [mmss(z.run.threshold_pace_s_km), L("per km", "لكل كم")] : null], z.run.day);
+    if(z.bike) tile(L("Cycling threshold", "عتبة الدراجة"), [z.bike.ftp ? [String(z.bike.ftp), "W"] : null, z.bike.lthr ? [String(z.bike.lthr), L("bpm", "نبضة")] : null], z.bike.day || z.bike.day_hr);
+    if(z.swim) tile(L("Swim threshold", "عتبة السباحة"), [z.swim.css_s_100m ? [mmss(z.swim.css_s_100m), L("per 100 m", "لكل ١٠٠ م")] : null], z.swim.day);
+    zv.appendChild(g);
+    zv.appendChild(el("p",{cls:"znote", text:L("Zones 1 and 2 are easy, zone 3 is tempo to threshold, zones 4 and 5 are hard. The ranges show next to each step of your sessions.", "المنطقتان ١ و٢ سهلتان، والمنطقة ٣ من الإيقاع حتى العتبة، والمنطقتان ٤ و٥ صعبتان. تظهر النطاقات بجانب كل خطوة من حصصك.")}));
+  } else zv.appendChild(el("p",{cls:"znote", text:L("No zones yet. Your sessions are guided by effort until a test or race result is in.", "لا مناطق بعد. تُوجَّه حصصك بالإحساس بالجهد حتى تتوفر نتيجة اختبار أو سباق.")}));
+  var list = $("fitList"); list.innerHTML = ""; $("fitListH").hidden = true;
   if(!sb || !STATE.user) return;
   var rs = (await sb.from("fitness_results").select("id,day,kind,data").eq("user_id", STATE.user.id).order("day",{ascending:false}).limit(10)).data || [];
-  list.innerHTML = "";
+  list.innerHTML = ""; $("fitListH").hidden = !rs.length;
   var names = {}; t("opts").fitkind.forEach(function(o){ names[o[0]] = o[1]; });
   rs.forEach(function(r){
-    var del = el("button",{cls:"btn ghost small", type:"button", text:L("Delete", "حذف")});
+    var del = el("button",{cls:"linkbtn", type:"button", text:L("Delete", "حذف")});
     del.addEventListener("click", async function(){ if(!confirm(L("Delete this result?", "هل تريد حذف هذه النتيجة؟"))) return; await sb.from("fitness_results").delete().eq("id", r.id); FITUSED = null; drawFitness(); });
-    var src = r.data && r.data.source === "race" ? L("from your race", "من سباقك") : r.data && r.data.source === "workout" ? L("from a workout", "من تمرين") : "";
-    list.appendChild(el("li",{},[el("span",{text:r.day + sep() + (names[r.kind] || r.kind) + (src ? sep() + src : "")}), del]));
+    var src = r.data && r.data.source === "race" ? L("from your race", "من سباقك") : r.data && r.data.source === "workout" ? L("from a workout", "من تمرين") : r.data && (r.data.source === "auto" || r.data.source === "auto_marathon") ? L("worked out from your runs", "محسوبة من جرياتك") : "";
+    list.appendChild(el("li",{},[el("div",{},[el("div",{cls:"rn", text:names[r.kind] || r.kind}), el("div",{cls:"rm", text:fmtDate(r.day) + (src ? sep() + src : "")})]), del]));
   });
 }
+function fitOpen(on){ $("fitForm").hidden = !on; $("fitAdd").parentNode.hidden = on; err("fitErr"); if(on) try{ $("f-kind").focus(); }catch(x){} }
+$("fitAdd").addEventListener("click", function(){ fitOpen(true); });
+$("fitCancel").addEventListener("click", function(){ fitOpen(false); });
 $("fitForm").addEventListener("submit", async function(e){
   e.preventDefault(); err("fitErr");
   var k = $("f-kind").value, day = $("f-day").value, data = {};
@@ -4417,7 +4437,7 @@ $("fitForm").addEventListener("submit", async function(e){
   var r = await sb.from("fitness_results").insert({ user_id:STATE.user.id, day:day, kind:k, data:data });
   if(r.error) return err("fitErr", t("eNet"));
   banner(L("Saved. Your zones update within the hour.", "تم الحفظ. تتحدث مناطقك خلال ساعة."));
-  drawFitness();
+  fitOpen(false); drawFitness();
 });
 function sweatCalc(){
   var b = Number($("sw-before").value), a = Number($("sw-after").value), d = Number($("sw-drink").value || 0), u = Number($("sw-urine").value || 0), m = Number($("sw-min").value);
@@ -4427,9 +4447,15 @@ function sweatCalc(){
 }
 ["sw-before","sw-after","sw-drink","sw-urine","sw-min"].forEach(function(id){ $(id).addEventListener("input", function(){ var v = sweatCalc(); $("sweatNow").textContent = v ? L("Sweat rate: " + v + " liters an hour.", "معدل التعرق: " + v + " لتر في الساعة.") : ""; }); });
 function drawSweat(){
-  var p = STATE.profile || {};
-  $("sweatNow").textContent = p.sweat_rate_lph ? L("Saved: " + p.sweat_rate_lph + " liters an hour, measured " + (p.sweat_day || "") + ".", "المحفوظ: " + p.sweat_rate_lph + " لتر في الساعة، بتاريخ " + (p.sweat_day || "") + ".") : "";
+  var p = STATE.profile || {}, v = $("sweatView"); v.innerHTML = ""; $("sweatNow").textContent = "";
+  if(p.sweat_rate_lph){
+    v.appendChild(el("div",{cls:"zgrid"},[el("div",{cls:"ztile"},[el("div",{cls:"zs", text:L("Your sweat rate", "معدل تعرقك")}), el("div",{cls:"zv"},[el("span",{},[el("b",{dir:"ltr", text:String(p.sweat_rate_lph)}), el("small",{text:L("liters an hour", "لتر في الساعة")})])]), p.sweat_day ? el("div",{cls:"zd", text:L("Measured ", "قيس في ") + fmtDate(p.sweat_day)}) : null])]));
+  } else v.appendChild(el("p",{cls:"znote", text:L("Not measured yet.", "لم يُقس بعد.")}));
+  $("sweatAdd").textContent = p.sweat_rate_lph ? L("Enter a new test", "أدخل اختبارا جديدا") : L("Enter a sweat test", "أدخل اختبار التعرق");
 }
+function sweatOpen(on){ $("sweatForm").hidden = !on; $("sweatAdd").parentNode.hidden = on; err("sweatErr"); }
+$("sweatAdd").addEventListener("click", function(){ sweatOpen(true); });
+$("sweatCancel").addEventListener("click", function(){ sweatOpen(false); });
 $("sweatForm").addEventListener("submit", async function(e){
   e.preventDefault(); err("sweatErr");
   var v = sweatCalc();
@@ -4437,7 +4463,7 @@ $("sweatForm").addEventListener("submit", async function(e){
   if(!sb){ banner(t("ePreview")); return; }
   var r = await sb.from("profiles").update({ sweat_rate_lph:v, sweat_mass_kg:Number($("sw-before").value), sweat_day:todayStr() }).eq("user_id", STATE.user.id);
   if(r.error) return err("sweatErr", t("eNet"));
-  await loadUser(); drawSweat(); banner(L("Sweat rate saved.", "تم حفظ معدل التعرق."));
+  await loadUser(); sweatOpen(false); drawSweat(); banner(L("Sweat rate saved.", "تم حفظ معدل التعرق."));
 });
 
 /* ---------- standard website fixes, 12 November 2026 ---------- */
