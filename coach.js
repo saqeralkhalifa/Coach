@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261221m", // must match /version.json; a different published build shows the reload prompt
+  build: "20261221n", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -452,6 +452,22 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+ {
+  "id": "2026-12-21-agreement",
+  "date": "2026-12-21",
+  "title_en": "A signed agreement protects each coach's work",
+  "title_ar": "اتفاقية موقعة تحمي عمل كل مدرب",
+  "en": [
+   "A coach now signs the Coach Data and Coaching Method Protection Agreement when they start, under the laws of the Kingdom of Bahrain.",
+   "It states that the coach's method, plans, notes, messages and files stay the coach's property and are never sold, given, published, reused or used to train AI.",
+   "A signed copy can be downloaded at any time from Profile and pricing."
+  ],
+  "ar": [
+   "يوقّع المدرب الآن اتفاقية حماية بيانات المدرب ومنهجه التدريبي عند البدء، وفق قوانين مملكة البحرين.",
+   "تنص على أن منهج المدرب وخططه وملاحظاته ورسائله وملفاته تبقى ملكه، ولا تُباع ولا تُعطى لأحد ولا تُنشر ولا يُعاد استخدامها ولا تُستخدم في تدريب الذكاء الاصطناعي.",
+   "يمكن تنزيل نسخة موقعة في أي وقت من الملف والسعر."
+  ]
+ },
  {
   "id": "2026-12-21-coachrecords",
   "date": "2026-12-21",
@@ -4713,7 +4729,7 @@ document.addEventListener("visibilitychange", function(){
 (function(){
 "use strict";
 var CM = { me:null, loadedFor:null, loading:null, tab:"athletes", ath:null, weekOff:0, dir:null, dirOpen:false, askId:null, invite:null };
-var CM_CONSENT = "coach-consent-2026-12-21", CM_TERMS = "coach-terms-2026-12-21b"; // wording approved 21 December 2026; set to the go-live date when coach mode goes live
+var CM_CONSENT = "coach-consent-2026-12-21", CM_TERMS = "coach-terms-2026-12-21c"; // wording approved 21 December 2026; set to the go-live date when coach mode goes live
 var SITE = "https://arabianmethod.com/";
 function on(){ return !!FLAGS.coach_mode && !!sb; }
 function coachOk(){ return on() && CM.me && CM.me.status === "approved"; }
@@ -4725,6 +4741,8 @@ function errText(e){
     request_open: L("You already have a request waiting for an answer.", "لديك طلب ينتظر الرد."),
     consent_required: L("Please tick the box to confirm what your coach will see.", "يرجى التأشير لتأكيد ما سيراه مدربك."),
     terms_required: L("Please accept the coach terms.", "يرجى قبول شروط المدربين."),
+    contract_required: L("Please write your full legal name and tick the box to sign the protection agreement.", "يرجى كتابة اسمك القانوني الكامل ووضع علامة في المربع لتوقيع اتفاقية الحماية."),
+    bad_instagram: L("Please write your Instagram name as it appears after the @, such as coach.sara.", "يرجى كتابة اسمك في إنستغرام كما يظهر بعد @، مثل coach.sara."),
     invite_not_found: L("This invitation link no longer works. Ask your coach for a new one.", "رابط الدعوة هذا لم يعد يعمل. اطلب من مدربك رابطا جديدا."),
     own_invite: L("This is your own invitation link.", "هذا رابط دعوتك أنت."),
     past_session: L("A session that has already passed cannot be changed.", "لا يمكن تغيير حصة مضى يومها."),
@@ -4895,7 +4913,8 @@ function coachTerms(){
     ["٥. السلامة", ["تبقى قواعد السلامة في المنهج العربي مفعلة لكل رياضي، ولا تستطيع إيقافها. ويُرفض أي تغيير يرفع الأسبوع أكثر من ١٠٪ فوق الأسبوع السابق، وتبقى قواعد التعافي بعد السباق سارية.", "لا تطلب من رياضي أن يتدرب مع الألم أو المرض أو الإصابة، ولا تقدم نصيحة طبية، وتحيل الرياضي الذي تظهر عليه أعراض مقلقة إلى مختص طبي مؤهل."]],
     ["٦. السعر والدفع", ["تحدد سعرك بنفسك، وتختار إن كان يظهر في الدليل.", "يُتفق على الدفع بينك وبين الرياضي. ولسنا طرفا في هذا الاتفاق، ولا نحصّل المال نيابة عنك، ولا نأخذ حاليا أي حصة.", "لا يوجد أي رسم على المدربين. وإن فُرض رسم لاحقا فسيكون نسبة من السعر الذي تتقاضاه من رياضييك، دون أي رسم منفصل على حساب المدرب. وسنخبرك مسبقا، ولا يسري عليك إلا بعد أن تقبله، وإن لم تقبله تستطيع إغلاق حساب المدرب والاحتفاظ بسجلاتك.", "أنت مسؤول عن تراخيصك وتأمينك وضرائبك."]],
     ["٧. بيانات الرياضيين", ["لا تستخدم بيانات الرياضي إلا لتدريبه عبر المنهج العربي، ولا تنسخها إلى مكان آخر ولا تبيعها ولا تشاركها.", "عند انتهاء التدريب تحذف أي نسخة صنعتها خارج التطبيق."]],
-    ["٨. التغيير والإنهاء", ["يجوز لنا تغيير هذه الشروط، ونخبرك قبل أن يسري أي تغيير، ويمكنك إغلاق حساب المدرب إن لم تقبله.", "تستطيع إغلاق حساب المدرب متى شئت بمراسلة contact@arabianmethod.com.", "تستطيع تنزيل سجلات تدريبك متى شئت من منطقة المدرب، والاحتفاظ بها بعد أن تغادر. وهي تضم عملك أنت، ولا تذكر الرياضي إلا باسمه الأول. ويبقى البند ٧ ساريا على كل ما فيها عن أي رياضي.", "تخضع هذه الشروط لقوانين مملكة البحرين، وتختص محاكم مملكة البحرين بالفصل في أي نزاع بشأنها. وأنت مسؤول عن مؤهلاتك وعن النصائح التي تقدمها وعن أي تأمين يتطلبه عملك. وفي الحدود التي يجيزها قانون مملكة البحرين، لا يُسأل د. صقر بن سلمان آل خليفة عن نصائح المدرب أو خططه أو سلوكه أو أتعابه، ولا عن أي اتفاق بين مدرب ورياضي، ولا عن أي إصابة أو مرض أو خسارة تنشأ عن التدريب، وتقتصر مسؤوليته الكاملة تجاهك فيما يتعلق بوضع المدرب على 50 دينارا بحرينيا أو ما يعادلها. ولا يحد أي من هذه الشروط من المسؤولية التي لا يجوز تحديدها بموجب القانون البحريني، بما في ذلك المسؤولية عن الغش أو الخطأ الجسيم."]]
+    ["٨. عملك وملكيتك الفكرية", ["منهجك التدريبي والأسطر التي تكتبها له، وخططك وتعديلاتك على الحصص، وملاحظاتك ورسائلك، والملفات التي تضيفها، ونص ملفك التعريفي، كلها عملك وملكيتك الفكرية. ولا يمنحنا استخدامك للمنهج العربي أي ملكية لشيء منها.", "لا نستخدم عملك إلا لتشغيل تدريبك على المنهج العربي: لنعرضه عليك، ولنطبق أسطر منهجك التي أكدتها على الخطط الأسبوعية لرياضييك المؤكَّدين أنت، ولنوصل رسائلك وملفاتك إلى الرياضي المقصود بها.", "لا نبيع عملك ولا نعطيه لمدرب آخر أو لأي جهة، ولا ننشره، ولا نستخدمه في التخطيط لأي رياضي ليس من رياضييك. ولا نضيفه إلى قواعد المنهج العربي ولا إلى المناهج المنشورة على المنصة، ولا نستخدمه في تدريب نماذج الذكاء الاصطناعي.", "يرى رياضيوك الحصص والملاحظات الناتجة عن منهجك كما يحدث مع أي مدرب، ولا يرون أسطر المنهج التي كتبتها، ولا يرى أي مدرب آخر شيئا من عملك. ولا يظهر ملفك في دليل المدربين إلا للأعضاء الذين سجلوا الدخول.", "لكتابة الخطط والمسودات يُعالَج النص اللازم لدى مزود الذكاء الاصطناعي لدينا، Anthropic، وشروطه التجارية لا تسمح له باستخدام هذا النص في تدريب نماذجه. ولا يفتح فريقنا محتوى حساب المدرب إلا للتحقق من طلبك، أو لإصلاح عطل، أو للرد على طلب منك أو من أحد رياضييك.", "عند إغلاق حساب المدرب تستطيع تنزيل سجلاتك أولا، وبناء على طلبك نحذف بعد ذلك أسطر منهجك ونص ملفك وشهادتك، إلا ما يلزمنا القانون بحفظه.", "ترد هذه الحمايات أيضا في اتفاقية حماية بيانات المدرب ومنهجه التدريبي التي توقعها أنت والدكتور صقر بن سلمان آل خليفة عند البدء، وتُقدَّم أحكامها في هذه المسائل."]],
+    ["٩. التغيير والإنهاء", ["يجوز لنا تغيير هذه الشروط، ونخبرك قبل أن يسري أي تغيير، ويمكنك إغلاق حساب المدرب إن لم تقبله.", "تستطيع إغلاق حساب المدرب متى شئت بمراسلة contact@arabianmethod.com.", "تستطيع تنزيل سجلات تدريبك متى شئت من منطقة المدرب، والاحتفاظ بها بعد أن تغادر. وهي تضم عملك أنت، ولا تذكر الرياضي إلا باسمه الأول. ويبقى البند ٧ ساريا على كل ما فيها عن أي رياضي.", "تخضع هذه الشروط لقوانين مملكة البحرين، وتختص محاكم مملكة البحرين بالفصل في أي نزاع بشأنها. وأنت مسؤول عن مؤهلاتك وعن النصائح التي تقدمها وعن أي تأمين يتطلبه عملك. وفي الحدود التي يجيزها قانون مملكة البحرين، لا يُسأل د. صقر بن سلمان آل خليفة عن نصائح المدرب أو خططه أو سلوكه أو أتعابه، ولا عن أي اتفاق بين مدرب ورياضي، ولا عن أي إصابة أو مرض أو خسارة تنشأ عن التدريب، وتقتصر مسؤوليته الكاملة تجاهك فيما يتعلق بوضع المدرب على 50 دينارا بحرينيا أو ما يعادلها. ولا يحد أي من هذه الشروط من المسؤولية التي لا يجوز تحديدها بموجب القانون البحريني، بما في ذلك المسؤولية عن الغش أو الخطأ الجسيم."]]
   ] : [
     ["1. Who we are", ["Arabian Method is run by Dr. Saqer bin Salman AlKhalifa, an individual resident in the Kingdom of Bahrain, who is the person legally responsible and liable for Arabian Method under the laws of the Kingdom of Bahrain (\"we\"). These terms apply to anyone who opens a coach account (\"you\"), alongside the general Terms of Use and the Privacy Notice."]],
     ["2. Your account and the check", ["You give true details about yourself and your qualification, and keep them up to date.", "We check your qualification before your name appears in the coach directory or your invitation link works. A check confirms the qualification you showed us. It does not judge the quality of your coaching.", "We may refuse or stop a coach account if we cannot confirm the qualification or if these terms are broken. Stopping an account ends every athlete link at once.", "You keep your sign-in private and are responsible for what is done in your account."]],
@@ -4904,7 +4923,8 @@ function coachTerms(){
     ["5. Safety", ["The Arabian Method safety rules stay on for every athlete and you cannot switch them off. A change that would raise the week more than 10 percent above the week before is refused, and the rules for recovery after a race still apply.", "You do not ask an athlete to train through pain, illness or injury, and you do not give medical advice. You refer an athlete with worrying symptoms to a qualified medical professional."]],
     ["6. Price and payment", ["You set your own price and choose whether it shows in the directory.", "Payment is agreed between you and your athlete. We are not a party to that agreement, we do not collect payment for you, and at present we take no share.", "There is no charge for coaches. If a fee is introduced later, it will be a percentage of the price you charge your athletes, with no separate charge on coach accounts. We will tell you in advance, it applies to you only after you accept it, and if you do not accept it you can close your coach account and keep your records.", "You are responsible for your own licenses, insurance and taxes."]],
     ["7. Athletes' data", ["You use an athlete's data only to coach that athlete through Arabian Method. You do not copy it elsewhere, sell it or share it.", "When the coaching ends, you delete any copy you made outside the app."]],
-    ["8. Changes and ending", ["We may change these terms. We tell you before a change takes effect, and you can close your coach account if you do not accept it.", "You can close your coach account at any time by writing to contact@arabianmethod.com.", "You can download your own coaching records at any time from the coach area, and keep them after you leave. They hold your own work, and they name each athlete by first name only. Section 7 still applies to anything in them about an athlete.", "These terms are governed by the laws of the Kingdom of Bahrain, and the courts of the Kingdom of Bahrain decide any dispute about them. You are responsible for your own qualifications, the advice you give and any insurance your work needs. To the extent permitted by the law of the Kingdom of Bahrain, Dr. Saqer bin Salman AlKhalifa is not liable for the advice, plans, conduct or fees of a coach, for any agreement between a coach and an athlete, or for injury, illness or loss arising from training, and his total liability to you in connection with coach mode is limited to BHD 50 or its equivalent. Nothing in these terms limits liability that cannot be limited under Bahraini law, including liability for fraud or gross negligence."]]
+    ["8. Your work and your intellectual property", ["Your coaching method and the lines you write for it, your plans and session changes, your notes, your messages, the files you add and your profile text are your work and your intellectual property. Using Arabian Method gives us no ownership of any of it.", "We use your work only to run your coaching on Arabian Method: to show it to you, to apply your confirmed method lines to the weekly plans of your own confirmed athletes, and to deliver your messages and files to the athlete they are meant for.", "We do not sell your work, give it to another coach or company, publish it, or use it to plan for any athlete who is not yours. We do not add it to the Arabian Method rules or to the published methods on the platform, and we do not use it to train AI models.", "Your athletes see the sessions and notes that come from your method, as they would with any coach. They do not see the method lines you wrote, and no other coach sees anything of yours. Your profile in the coach directory is shown only to signed-in members.", "To write plans and drafts, the text needed is processed by our AI provider, Anthropic, whose commercial terms do not allow it to use that text to train its models. Our team opens your coach account content only to check your application, to fix a fault, or to answer a request from you or one of your athletes.", "When you close your coach account you can download your records first. On your request we then delete your method lines, profile text and certificate, apart from anything the law requires us to keep.", "These protections are also set out in the Coach Data and Coaching Method Protection Agreement, which you and Dr. Saqer bin Salman AlKhalifa sign when you start, and which prevails on these points."]],
+    ["9. Changes and ending", ["We may change these terms. We tell you before a change takes effect, and you can close your coach account if you do not accept it.", "You can close your coach account at any time by writing to contact@arabianmethod.com.", "You can download your own coaching records at any time from the coach area, and keep them after you leave. They hold your own work, and they name each athlete by first name only. Section 7 still applies to anything in them about an athlete.", "These terms are governed by the laws of the Kingdom of Bahrain, and the courts of the Kingdom of Bahrain decide any dispute about them. You are responsible for your own qualifications, the advice you give and any insurance your work needs. To the extent permitted by the law of the Kingdom of Bahrain, Dr. Saqer bin Salman AlKhalifa is not liable for the advice, plans, conduct or fees of a coach, for any agreement between a coach and an athlete, or for injury, illness or loss arising from training, and his total liability to you in connection with coach mode is limited to BHD 50 or its equivalent. Nothing in these terms limits liability that cannot be limited under Bahraini law, including liability for fraud or gross negligence."]]
   ];
   T.forEach(function(sec){
     d.appendChild(el("p",{style:"font-weight:600;margin:12px 0 4px", text:sec[0]}));
@@ -4915,6 +4935,36 @@ function coachTerms(){
 }
 function field(label, input, hint){ var w = el("div",{cls:"field"}); var id = "cm" + Math.random().toString(36).slice(2,8); input.id = id; w.appendChild(el("label",{"for":id, text:label})); if(hint) w.appendChild(el("span",{cls:"hint", text:hint})); w.appendChild(input); return w; }
 function igLink(h){ if(!h) return null; var a = el("a",{cls:"cmig", href:"https://www.instagram.com/" + encodeURIComponent(h) + "/", target:"_blank", rel:"noopener noreferrer", dir:"ltr", text:"Instagram @" + h}); return el("p",{cls:"note"},[a]); }
+/* The protection agreement (coach-agreement.js). agreementBody draws the text in the language on screen;
+   agreementHash is the SHA-256 of the whole agreement in both languages, kept with each signature. */
+function agreementBody(lang){
+  var A = window.COACH_AGREEMENT; if(!A) return el("div");
+  var ar = (lang || LANG) === "ar", d = el("div",{dir: ar ? "rtl" : "ltr", lang: ar ? "ar" : "en"});
+  (ar ? A.ar : A.en).forEach(function(sec){
+    d.appendChild(el("p",{style:"font-weight:600;margin:12px 0 4px", text:sec[0]}));
+    sec[1].forEach(function(x){ d.appendChild(el("p",{style:"margin:0 0 6px", text:x})); });
+  });
+  return d;
+}
+async function agreementHash(){
+  try{ var A = window.COACH_AGREEMENT; var b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([A.version, A.en, A.ar])));
+    return Array.from(new Uint8Array(b)).map(function(x){ return x.toString(16).padStart(2, "0"); }).join(""); }catch(e){ return ""; }
+}
+/* A printable copy of the signed agreement, both languages, opened in a new window to print or save as PDF. */
+function agreementPrint(sig){
+  var A = window.COACH_AGREEMENT; if(!A || !sig) return;
+  var w = window.open("", "_blank"); if(!w) return;
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[ch]; }); };
+  var part = function(secs){ return secs.map(function(s){ return "<h3>" + esc(s[0]) + "</h3>" + s[1].map(function(x){ return "<p>" + esc(x) + "</p>"; }).join(""); }).join(""); };
+  var when = new Date(sig.signed_at).toLocaleString("en-GB", { timeZone:"Asia/Bahrain", dateStyle:"long", timeStyle:"short" }) + " (Bahrain)";
+  var sign = "<div class=sig><div><b>For Arabian Method</b><br>Dr. Saqer bin Salman AlKhalifa<br>Signed electronically on publishing version " + esc(A.version) + ", " + esc(A.date_en) + "</div>" +
+    "<div><b>The Coach</b><br>" + esc(sig.signed_name) + "<br>" + esc(sig.signed_email || "") + "<br>Signed electronically on " + esc(when) + "<br>Version " + esc(sig.version) + (sig.text_sha256 ? "<br><small>Text fingerprint (SHA-256) " + esc(sig.text_sha256) + "</small>" : "") + "</div></div>";
+  w.document.write("<!doctype html><html><head><meta charset=utf-8><title>" + esc(A.title_en) + "</title><link rel=stylesheet href='" + location.origin + "/fonts/fonts.css'><style>body{font-family:'Readex Pro',sans-serif;color:#0F1B2D;max-width:760px;margin:24px auto;padding:0 20px;font-size:13px;line-height:1.55}h1{font-size:20px}h2{font-size:17px;margin-top:28px}h3{font-size:14px;margin:16px 0 4px}.ar{direction:rtl;text-align:right;line-height:1.85}.sig{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid #E5DED2;margin-top:20px;padding-top:12px}small{color:#5B6472;word-break:break-all}@media print{.noprint{display:none}}</style></head><body>" +
+    "<p class=noprint><button onclick='window.print()'>Print or save as PDF</button></p>" +
+    "<h1>" + esc(A.title_en) + "</h1>" + part(A.en) + sign +
+    "<div class=ar><h2>" + esc(A.title_ar) + "</h2>" + part(A.ar) + "</div></body></html>");
+  w.document.close();
+}
 function coachForm(row, done){
   row = row || {};
   var f = el("form",{cls:"form formcard", novalidate:""});
@@ -4936,6 +4986,8 @@ function coachForm(row, done){
   var show = el("input",{type:"checkbox"}); show.checked = !!row.price_show;
   var listed = el("input",{type:"checkbox"}); listed.checked = row.listed !== false;
   var terms = el("input",{type:"checkbox"}); terms.checked = !!row.terms_version;
+  var sigName = el("input",{cls:"in", maxlength:"160", autocomplete:"name"});
+  var sigBox = el("input",{type:"checkbox"});
   var out = el("div");
   f.appendChild(field(L("Your name as athletes will see it", "اسمك كما سيراه الرياضيون"), name));
   f.appendChild(field(L("Your coaching qualification", "مؤهلك في التدريب"), qual, L("For example World Triathlon Level 2 or UESCA Running Coach.", "مثل المستوى الثاني من الاتحاد الدولي للترايثلون أو مدرب جري معتمد من UESCA.")));
@@ -4952,6 +5004,13 @@ function coachForm(row, done){
   f.appendChild(el("label",{cls:"check"},[listed, el("span",{text:L("List me in the coach directory so athletes can ask me", "أدرجني في دليل المدربين ليتمكن الرياضيون من طلبي")})]));
   f.appendChild(coachTerms());
   f.appendChild(el("label",{cls:"check"},[terms, el("span",{text:L("I accept the coach terms and I am 18 or older.", "أقبل شروط المدربين وعمري ١٨ عاما أو أكثر.")})]));
+  var ag = el("div",{cls:"cmcard", style:"border:1px solid #E5DED2;margin:14px 0 8px"});
+  ag.appendChild(el("h4",{cls:"cmh", text:L("Your protection agreement", "اتفاقية الحماية")}));
+  ag.appendChild(el("p",{cls:"note", text:L("Before you start, you and Dr. Saqer bin Salman AlKhalifa sign an official agreement under the laws of the Kingdom of Bahrain. It states that your coaching method, plans, notes, messages and files stay yours, and that Arabian Method will not sell, give, publish or reuse them, or use them to train AI. You can download a signed copy at any time.", "قبل أن تبدأ توقّع أنت والدكتور صقر بن سلمان آل خليفة اتفاقية رسمية وفق قوانين مملكة البحرين، تنص على أن منهجك التدريبي وخططك وملاحظاتك ورسائلك وملفاتك تبقى ملكك، وأن المنهج العربي لن يبيعها أو يعطيها لأحد أو ينشرها أو يعيد استخدامها أو يستخدمها في تدريب الذكاء الاصطناعي. وتستطيع تنزيل نسخة موقعة في أي وقت.")}));
+  var agd = el("details",{cls:"about"}); agd.appendChild(el("summary",{text:L("Read the agreement", "اقرأ الاتفاقية")})); agd.appendChild(agreementBody()); ag.appendChild(agd);
+  ag.appendChild(field(L("Your full legal name, as your signature", "اسمك القانوني الكامل، بمثابة توقيعك"), sigName));
+  ag.appendChild(el("label",{cls:"check"},[sigBox, el("span",{text:L("I have read the Coach Data and Coaching Method Protection Agreement and I sign it electronically.", "قرأت اتفاقية حماية بيانات المدرب ومنهجه التدريبي وأوقّعها إلكترونيا.")})]));
+  f.appendChild(ag);
   var sub = el("button",{cls:"btn", type:"submit", text: row.user_id ? L("Save", "احفظ") : L("Send my coach application", "أرسل طلبي كمدرب")});
   f.appendChild(sub); f.appendChild(out);
   f.addEventListener("submit", async function(e){
@@ -4964,6 +5023,8 @@ function coachForm(row, done){
     var file = cert.files && cert.files[0], certPath = null;
     var igv = ig.value.trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "").replace(/[\/?#].*$/, "").replace(/^@/, "");
     if(igv && !/^[A-Za-z0-9._]{1,30}$/.test(igv)) return msg(out, L("Please write your Instagram name as it appears after the @, such as coach.sara.", "يرجى كتابة اسمك في إنستغرام كما يظهر بعد @، مثل coach.sara."), true);
+    if(sigName.value.trim().length < 3 || !sigBox.checked) return msg(out, L("Please write your full legal name and tick the box to sign the protection agreement.", "يرجى كتابة اسمك القانوني الكامل ووضع علامة في المربع لتوقيع اتفاقية الحماية."), true);
+    var agSha = await agreementHash();
     if(file){
       var okType = /\.(pdf|jpe?g|png)$/i.test(file.name);
       if(!okType) return msg(out, L("Please choose a PDF, JPEG or PNG file.", "يرجى اختيار ملف PDF أو JPEG أو PNG."), true);
@@ -4978,7 +5039,8 @@ function coachForm(row, done){
     }
     var r = await rpc("coach_apply", { p: { display_name:name.value.trim(), qualification:qual.value.trim(), qualification_note:qnote.value.trim(), years:yrs.value.trim(),
       bio_en:bioE.value.trim(), bio_ar:bioA.value.trim(), sports:pick(sp), languages:pick(lg), price_amount:amt.value.trim(), price_currency:cur.value,
-      price_show:show.checked, listed:listed.checked, terms_version:CM_TERMS, cert_path:certPath, instagram:igv } });
+      price_show:show.checked, listed:listed.checked, terms_version:CM_TERMS, cert_path:certPath, instagram:igv,
+      contract_version:(window.COACH_AGREEMENT || {}).version, contract_name:sigName.value.trim(), contract_sha256:agSha } });
     sub.disabled = false;
     if(r.error) return msg(out, errText(r.error), true);
     CM.loadedFor = null; await loadMe();
@@ -5037,6 +5099,12 @@ function exportCard(){
     var blob = new Blob([JSON.stringify(r.data, null, 2)], {type:"application/json"});
     var a = el("a",{ href:URL.createObjectURL(blob), download:"arabianmethod-coach-records-" + todayStr() + ".json" }); document.body.appendChild(a); a.click(); a.remove();
     msg(out, L("Downloaded.", "تم التنزيل."));
+  }));
+  k.appendChild(btn(L("Download my signed protection agreement", "نزّل اتفاقية الحماية الموقعة"), "btn ghost", async function(){
+    out.innerHTML = "";
+    var r = await sb.from("coach_contracts").select("version,signed_name,signed_email,signed_at,text_sha256").eq("coach_id", STATE.user.id).order("signed_at", { ascending:false }).limit(1);
+    if(r.error || !(r.data || []).length) return msg(out, L("No signed agreement was found for your account.", "لم نجد اتفاقية موقعة لحسابك."), true);
+    agreementPrint(r.data[0]);
   }));
   k.appendChild(out);
   return k;
@@ -5528,6 +5596,7 @@ async function renderAdminCoaches(){
     if(c.qualification_note) g.appendChild(el("div",{cls:"cmfrom", dir:"auto", text:c.qualification_note}));
     if(c.instagram) g.appendChild(igLink(c.instagram));
     g.appendChild(el("div",{cls:"note", text:L("Athletes: ", "الرياضيون: ") + c.athletes}));
+    g.appendChild(el("div",{cls:"note", text: c.contract_signed_at ? L("Protection agreement signed ", "وُقّعت اتفاقية الحماية ") + dmy(c.contract_signed_at) : L("Protection agreement not signed yet", "لم تُوقَّع اتفاقية الحماية بعد")}));
     if(c.cert_path) g.appendChild(btn(L("Open the certificate", "افتح الشهادة"), "btn ghost small", async function(){ var w = window.open("", "_blank"); var su = await sb.storage.from("coach-docs").createSignedUrl(c.cert_path, 300); if(su.error || !su.data){ if(w) w.close(); return msg(g, L("The certificate could not be opened.", "تعذر فتح الشهادة."), true); } if(w) w.location = su.data.signedUrl; else location.href = su.data.signedUrl; }));
     else g.appendChild(el("div",{cls:"note", text:L("No certificate uploaded.", "لم تُرفع شهادة.")}));
     row.appendChild(g);

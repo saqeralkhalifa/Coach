@@ -33,7 +33,7 @@ async def tab(pg, name):
     await pg.locator("#v-studio .cmtabs button", has_text=name).first.click(); await pg.wait_for_timeout(1300)
 async def main():
   # set up: one checked coach with Sara (zones) and Yousif (Arabic) linked
-  sql("""select coach_apply('{"display_name":"Ahmed Al Mahmood","qualification":"World Triathlon Level 2","terms_version":"t"}')""",CA)
+  sql("""select coach_apply('{"display_name":"Ahmed Al Mahmood","qualification":"World Triathlon Level 2","terms_version":"t","contract_version":"coach-agreement-2026-12-21","contract_name":"Test Coach Name"}')""",CA)
   sql(f"select admin_coach_decide('{CA}', true)",ADMIN)
   code=sql("select coach_invite_code()",CA)
   sql(f"select coach_invite_accept('{code}','c')",SARA); sql(f"select coach_invite_accept('{code}','c')",YOU)
@@ -57,6 +57,11 @@ async def main():
     async with pg.expect_download() as dl:
         await pg.get_by_role("button", name="Download my coaching records").click()
     d=await dl.value; import json as _j; data=_j.loads(open(await d.path()).read())
+    async with pg.context.expect_page() as np:
+        await pg.get_by_role("button", name="Download my signed protection agreement").click()
+    w=await np.value; await w.wait_for_load_state(); wt=await w.inner_text("body")
+    check("The signed agreement opens with both languages and the coach's signature", "Coach Data and Coaching Method Protection Agreement" in wt and "اتفاقية حماية بيانات المدرب" in wt and "Test Coach Name" in wt and "Dr. Saqer bin Salman AlKhalifa" in wt, wt[:200])
+    await w.close()
     check("Profile and pricing downloads the coach's records as a file", d.suggested_filename.startswith("arabianmethod-coach-records-") and data["coach"]["display_name"]=="Ahmed Al Mahmood" and "athletes" in data, d.suggested_filename)
     # insights
     await tab(pg,"Insights"); t=await pg.inner_text("#cmBody")

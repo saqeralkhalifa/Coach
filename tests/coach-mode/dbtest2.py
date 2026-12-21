@@ -11,8 +11,8 @@ res=[]
 def check(name, ok, detail=""): res.append((name, ok, detail))
 def err(sql, who, word): o,e=q(sql,who); return word in e
 # setup: CA checked, Sara and Yousif linked, Omar not
-q("""select coach_apply('{"display_name":"Ahmed Al Mahmood","qualification":"World Triathlon Level 2","terms_version":"t"}')""",CA)
-q("""select coach_apply('{"display_name":"Noor Coach","qualification":"UKA","terms_version":"t"}')""",CB)
+q("""select coach_apply('{"display_name":"Ahmed Al Mahmood","qualification":"World Triathlon Level 2","terms_version":"t","contract_version":"coach-agreement-2026-12-21","contract_name":"Test Coach Name"}')""",CA)
+q("""select coach_apply('{"display_name":"Noor Coach","qualification":"UKA","terms_version":"t","contract_version":"coach-agreement-2026-12-21","contract_name":"Test Coach Name"}')""",CB)
 q(f"select admin_coach_decide('{CA}', true)",ADMIN); q(f"select admin_coach_decide('{CB}', true)",ADMIN)
 code,_=q("select coach_invite_code()",CA)
 q(f"select coach_invite_accept('{code}','c')",SARA); q(f"select coach_invite_accept('{code}','c')",YOU)
