@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261221h", // must match /version.json; a different published build shows the reload prompt
+  build: "20261221i", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -5878,13 +5878,50 @@ window.__methods = { list:function(){ return METHODS.map(function(m){ return m.k
   }
   draw();
 })();
-
-/* Front page: scroll story and reveal (build 20261221h). Off for reduced motion. */
+/* Front page: scroll chapters, stories and reveal (builds 20261221h and 20261221i). Off for reduced motion. */
 (function(){
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(reduce || !("IntersectionObserver" in window)) return;
   var root = document.documentElement;
   root.classList.add("storyon"); root.classList.add("rvon");
+  var STAR = '<svg viewBox="-50 -50 100 100" aria-hidden="true"><g fill="none" stroke="#E2A93B" stroke-width="6" stroke-linejoin="round"><rect x="-30" y="-30" width="60" height="60"/><rect x="-30" y="-30" width="60" height="60" transform="rotate(45)"/></g><circle r="9" fill="#E2A93B"/></svg>';
+  function esc(t){ return String(t).replace(/[&<>"]/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]; }); }
+  function build(list, slides){
+    if(!list || list.getAttribute("data-built")) return;
+    list.setAttribute("data-built", "1"); list.classList.add("storied");
+    var h = '<div class="storypin"><div class="storycard"><div class="stdots">' + slides.map(function(){ return "<i></i>"; }).join("") + "</div>";
+    slides.forEach(function(sl, i){
+      h += '<div class="stslide" data-i="' + i + '"><div class="sttext">' + (sl.n ? '<span class="stn">' + esc(sl.n) + "</span>" : "") + "<h3>" + esc(sl.h) + "</h3>" + (sl.p ? "<p>" + esc(sl.p) + "</p>" : "") + '</div><div class="stvis' + (sl.big ? " big" : "") + '">' + sl.vis + "</div></div>";
+    });
+    h += "</div></div>";
+    var st = document.createElement("div"); st.className = "story"; st.setAttribute("aria-hidden", "true"); st.style.setProperty("--n", slides.length); st.innerHTML = h;
+    list.parentNode.insertBefore(st, list.nextSibling);
+  }
+  function isAr(el){ return !!el.closest('[data-lang="ar"]'); }
+  function waysVis(i, ar){
+    if(i === 0) return '<div class="mstar">' + STAR + "</div>";
+    if(i === 1) return '<ul class="mbooks"><li>Daniels\' Running Formula<span>Jack Daniels</span></li><li>Advanced Marathoning<span>Pete Pfitzinger</span></li><li>Triathlete\'s Training Bible<span>Joe Friel</span></li><li class="more">' + (ar ? "و٢٦ منهجا آخر" : "and 26 more") + "</li></ul>";
+    return '<div class="mcoach"><div class="who"><span class="av">' + (ar ? "م" : "C") + "</span><div><b>" + (ar ? "مدربك" : "Your coach") + '</b><br><span class="ck">' + (ar ? "تم التحقق منه" : "Checked") + '</span></div></div><p class="ln">' + (ar ? "يرى خطتك وتمارينك بعد موافقتك فقط." : "Sees your plan and workouts only after you agree.") + '</p><p class="ln">' + (ar ? "قواعد السلامة تبقى مفعلة." : "The safety rules stay on.") + "</p></div>";
+  }
+  function insideVis(i, ar){
+    if(i === 0) return '<div class="mapp"><div class="row"><span><b>' + (ar ? "جري سهل" : "Easy run") + "</b> " + (ar ? "٤٥ د" : "45 min") + '</span><span class="done">' + (ar ? "تم" : "Done") + '</span></div><div class="row"><span><b>' + (ar ? "جري العتبة" : "Threshold run") + "</b> " + (ar ? "٥٠ د" : "50 min") + "</span><span>" + (ar ? "غدا" : "Tomorrow") + "</span></div></div>";
+    if(i === 1) return '<div class="mapp"><p class="ask">' + (ar ? "هل يمكن نقل جري الغد إلى الجمعة؟" : "Can I move tomorrow's run to Friday?") + '</p><div class="row">' + (ar ? "تم. نقلتها إلى الجمعة وبقي الأسبوع ضمن القواعد." : "Done. It is on Friday now, and the week stays within the rules.") + "</div></div>";
+    var st = ar ? ["الأساس","البناء","الذروة","التخفيف","السباق"] : ["Base","Build","Peak","Taper","Race"];
+    return '<div class="mapp"><div class="mroad">' + st.map(function(x, k){ return "<span" + (k === 2 ? ' class="on"' : "") + ">" + x + "</span>"; }).join("") + '</div><div class="row"><span>' + (ar ? "أسابيع متتالية" : "Weeks in a row") + "</span><b>" + (ar ? "٦" : "6") + "</b></div></div>";
+  }
+  function setup(){
+    Array.prototype.forEach.call(document.querySelectorAll("#v-overview .lpways .lp3l"), function(ol){
+      var ar = isAr(ol), lis = ol.querySelectorAll(":scope > li");
+      build(ol, Array.prototype.map.call(lis, function(li, i){ return { n: ar ? "١٢٣"[i] : String(i + 1), h: (li.querySelector("b") || {}).textContent || "", p: (li.querySelector("span") || {}).textContent || "", vis: waysVis(i, ar) }; }));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#v-overview #science .lpl.fig"), function(ul){
+      build(ul, Array.prototype.map.call(ul.querySelectorAll(":scope > li"), function(li){ return { h: (li.querySelector("h3") || {}).textContent || "", p: (li.querySelector("p") || {}).textContent || "", vis: (function(){ var t = ((li.querySelector(".lpn") || {}).textContent || "").trim(); return '<span class="stbig' + (t.length > 4 ? " long" : "") + '">' + esc(t) + "</span>"; })(), big: true }; }));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#v-overview #inside .lpl"), function(ul){
+      var ar = isAr(ul);
+      build(ul, Array.prototype.map.call(ul.querySelectorAll(":scope > li"), function(li, i){ var b = li.querySelector("b"), t = (li.textContent || "").replace(b ? b.textContent : "", "").trim(); return { h: b ? b.textContent.replace(/[:：]\s*$/, "") : "", p: t, vis: insideVis(i, ar) }; }));
+    });
+  }
   function stories(){ return Array.prototype.filter.call(document.querySelectorAll("#v-overview .story"), function(s){ return s.offsetParent !== null; }); }
   var ticking = false;
   function update(){
@@ -5892,21 +5929,25 @@ window.__methods = { list:function(){ return METHODS.map(function(m){ return m.k
     stories().forEach(function(st){
       var r = st.getBoundingClientRect(), vh = window.innerHeight, span = Math.max(1, r.height - vh * 0.85);
       var p = Math.min(0.999, Math.max(0, -r.top / span)), card = st.querySelector(".storycard");
-      var n = card.querySelectorAll(".stslide").length, i = Math.min(n - 1, Math.floor(p * n));
-      if(card.getAttribute("data-active") !== String(i)) card.setAttribute("data-active", String(i));
+      var sl = card.querySelectorAll(".stslide"), dots = card.querySelectorAll(".stdots i"), n = sl.length, i = Math.min(n - 1, Math.floor(p * n));
+      if(card.getAttribute("data-active") === String(i) && sl[i].classList.contains("on")) return;
+      card.setAttribute("data-active", String(i));
+      Array.prototype.forEach.call(sl, function(x, k){ x.classList.toggle("on", k === i); });
+      Array.prototype.forEach.call(dots, function(x, k){ x.classList.toggle("on", k <= i); });
     });
   }
   window.addEventListener("scroll", function(){ if(!ticking){ ticking = true; requestAnimationFrame(update); } }, { passive:true });
   window.addEventListener("resize", update);
-  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }); }, { rootMargin:"0px 0px -8% 0px", threshold:0.08 });
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("rvin"); io.unobserve(e.target); } }); }, { rootMargin:"0px 0px -8% 0px", threshold:0.08 });
   function mark(){
-    var sel = "#v-overview .lps > .ck-wrap > *:not(#how .story):not(.lpwith), #v-overview .lpwith, #v-overview .lp3l li, #v-overview .lpl li, #v-overview .lps h2, #v-overview .pvform";
+    var sel = "#v-overview .lps > .ck-wrap > *, #v-overview .lpwith, #v-overview .lpl li, #v-overview .lps h2, #v-overview .pvform, #v-overview .lpbig, #v-overview .lp3m";
     Array.prototype.forEach.call(document.querySelectorAll(sel), function(el){
-      if(el.classList.contains("rv") || el.closest(".story") || el.querySelector(".story")) return;
+      if(el.classList.contains("rv") || el.closest(".story") || el.querySelector(".story") || el.closest(".storied")) return;
       var par = el.parentElement, k = par ? Array.prototype.indexOf.call(par.children, el) : 0;
       if(el.tagName === "LI") el.style.transitionDelay = Math.min(k, 4) * 90 + "ms";
       el.classList.add("rv"); io.observe(el);
     });
   }
-  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ mark(); update(); }); else { mark(); update(); }
+  function start(){ setup(); mark(); update(); }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
