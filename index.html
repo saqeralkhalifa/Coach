@@ -997,11 +997,11 @@ html[lang="ar"] .lpways .lp3h{font-size:21px;}
 .lptryh p{margin:8px 0 0;font-size:16px;line-height:1.55;color:#4A5466;}
 @media (max-width:899px){.lphero{padding:18px 0 26px !important;}}
 @media (min-width:900px){.lphero{padding:36px 0 40px !important;}}
-/* Scroll story and reveal on the front page (build 20261221j) */
+/* Scroll story and reveal on the front page (build 20261221k) */
 .story{display:none;}
 html.storyon .storied{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);}
-html.storyon .story{display:block;height:calc(var(--n,3) * 75vh + 25vh);margin-top:16px;}
-.storypin{position:sticky;top:76px;height:calc(100vh - 96px);max-height:640px;display:flex;align-items:center;}
+html.storyon .story{display:block;height:calc(var(--n,3) * 55vh + 45vh);margin-top:8px;}
+.storypin{position:sticky;top:max(76px, calc(50vh - 280px));height:min(560px, calc(100vh - 96px));display:flex;align-items:center;}
 .storycard{position:relative;width:100%;height:100%;max-height:560px;background:#0F1B2D;border-radius:24px;overflow:hidden;color:#fff;}
 .stdots{position:absolute;top:18px;inset-inline-start:22px;display:flex;gap:8px;z-index:2;}
 .stdots i{width:26px;height:4px;border-radius:2px;background:#2C3E5A;transition:background .4s;}
@@ -1034,17 +1034,17 @@ html[lang="ar"] .sttext h3{line-height:1.4;font-size:23px;}
 .marrow span{display:block;padding:9px 12px;border-radius:12px;font-size:14.5px;}
 .marrow .old{background:#2C3E5A;color:#A7B3C6;text-decoration:line-through;}
 .marrow .new{background:#F6F2EB;color:#0F1B2D;font-weight:600;}
-@media (max-width:899px){.storypin{top:68px;height:calc(100svh - 80px);max-height:none;}.storycard{max-height:none;}.sttext h3{font-size:24px;margin-top:10px;}.stslide{gap:16px;padding:46px 18px 18px;}}
+@media (max-width:899px){.storypin{top:max(68px, calc(50svh - 300px));height:min(600px, calc(100svh - 84px));max-height:none;}.storycard{max-height:none;}.sttext h3{font-size:24px;margin-top:10px;}.stslide{gap:16px;padding:46px 18px 18px;}}
 html.rvon #v-overview .rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1);}
 html.rvon #v-overview .rv.rvin{opacity:1;transform:none;}
 @keyframes heroUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:none;}}
 #hero h1,#hero .lpsub,#hero .lpacts{animation:heroUp .8s cubic-bezier(.2,.7,.2,1) both;}
 #hero .lpsub{animation-delay:.12s;}#hero .lpacts{animation-delay:.24s;}
 @media (prefers-reduced-motion:reduce){#hero h1,#hero .lpsub,#hero .lpacts{animation:none;}.stslide{transition:none;}}
-/* Whole front page as scroll chapters (build 20261221j) */
-html.storyon #v-overview .lps{padding-top:0;}
-html.storyon #v-overview .lpch{min-height:calc(100svh - 64px);display:flex;flex-direction:column;justify-content:center;padding:48px 0;}
-html.storyon #hero{min-height:calc(100svh - 64px);display:flex;align-items:center;padding:40px 0 64px !important;border-radius:0 0 32px 32px;}
+/* Whole front page as scroll chapters (build 20261221k) */
+html.storyon #v-overview .lps{padding-top:40px;}
+html.storyon #v-overview .lpch{display:block;padding:56px 0 8px;}
+html.storyon #hero{min-height:calc(88svh - 64px);display:flex;align-items:center;padding:40px 0 64px !important;border-radius:0 0 32px 32px;}
 html.storyon #hero h1{font-size:40px;line-height:1.05;max-width:14ch;}
 @media (min-width:900px){html.storyon #hero h1{font-size:72px;}}
 html.storyon[lang="ar"] #hero h1{font-size:36px;line-height:1.35;}
@@ -2445,6 +2445,6 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261221j"></script>
+<script src="coach.js?v=20261221k"></script>
 </body>
 </html>
