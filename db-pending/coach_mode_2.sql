@@ -249,3 +249,7 @@ create policy coach_docs_athlete_read on storage.objects for select to authentic
 -- The coach helpers (coach-ai) record their calls in ai_usage as coach_ai, inside the same monthly limit.
 alter table public.ai_usage drop constraint if exists ai_usage_feature_check;
 alter table public.ai_usage add constraint ai_usage_feature_check check (feature = any (array['chat','voice','nudge','plan_edit','feedback','daily_note','post_race_note','coach_ai']));
+
+-- History files may be CSV, text, JSON, GPX or TCX as well as PDF and images; the site sends one of these types for each.
+update storage.buckets set allowed_mime_types = array['application/pdf','image/jpeg','image/png','text/csv','text/plain','application/json','application/xml']
+ where id = 'coach-docs';

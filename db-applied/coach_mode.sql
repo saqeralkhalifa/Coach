@@ -94,7 +94,7 @@ $$;
 create or replace function public.coach_mode_on() returns boolean language sql stable security definer set search_path = public, pg_temp as $$
   select exists (select 1 from public.feature_flags where name = 'coach_mode' and enabled);
 $$;
-create or replace function public.coach_first_name(n text) returns text language sql immutable as $$ select split_part(trim(coalesce(n,'')), ' ', 1) $$;
+create or replace function public.coach_first_name(n text) returns text language sql immutable set search_path = public, pg_temp as $$ select split_part(trim(coalesce(n,'')), ' ', 1) $$;
 
 -- ---------- coach sign-up and profile ----------
 create or replace function public.coach_apply(p jsonb) returns text language plpgsql security definer set search_path = public, pg_temp as $$

@@ -5121,7 +5121,8 @@ var TEXTY = /\.(csv|txt|json|tcx|gpx|xml|md)$/i;
 async function uploadDoc(file, kind){
   var ext = (/\.([a-z0-9]+)$/i.exec(file.name) || [,"bin"])[1].toLowerCase();
   var path = STATE.user.id + "/" + kind + "-" + Date.now() + "." + ext;
-  var up = await sb.storage.from("coach-docs").upload(path, file, { contentType: file.type || "application/octet-stream", upsert:false });
+  var ct = { pdf:"application/pdf", jpg:"image/jpeg", jpeg:"image/jpeg", png:"image/png", csv:"text/csv", txt:"text/plain", json:"application/json", gpx:"application/xml", tcx:"application/xml", xml:"application/xml" }[ext] || "application/pdf";
+  var up = await sb.storage.from("coach-docs").upload(path, file, { contentType: ct, upsert:false });
   return up.error ? null : path;
 }
 function fileOk(file, out){
