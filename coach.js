@@ -5241,6 +5241,180 @@ async function coachNote(){
 window.__coachMode = { state:function(){ return { view:STATE.view, user:!!STATE.user, flag:!!FLAGS.coach_mode, admin:STATE.admin, coach:CM.me ? CM.me.status : null }; } }; // read only, used by the browser tests
 })();
 /*COACH-MODE-END*/
+/*METHODS-START (21 December 2026, coach-preview branch; hidden until feature_flags methods is on) */
+/* How I am coached. An athlete chooses the Arabian Method algorithm (the default), one of twelve published methods, or their
+   own coach (coach mode). Catalog approved by Dr. Saqer AlKhalifa on 21 December 2026 (AI Coach doc "Training methods catalog
+   draft"). The choice is saved in profiles.training_method; the database trigger profiles_method_check refuses a method that does
+   not fit (db-pending/training_methods.sql), and weekly-plans adds the method's style inside every safety limit
+   (fn-pending/methods.ts). Keep methodWhy in step with method_block_reason and methodAllowed. */
+(function(){
+"use strict";
+var MT = { open:false, saving:false };
+var M_RUN = ["3k","5k","10k","15k","half_marathon","marathon","ultra"], M_TRI = ["sprint","olympic","70.3","ironman"];
+var METHODS = [
+  { k:"daniels", name:"Daniels' Running Formula", coach:["Jack Daniels","جاك دانيلز"], sport:"run",
+    d:["Paces from a recent race in five intensities, with two quality sessions a week.","سرعات مأخوذة من سباق حديث بخمس شدات، مع حصتين نوعيتين في الأسبوع."],
+    s:["Runners from 5 km to marathon who like exact paces.","عداؤو مسافات من ٥ كم إلى الماراثون ممن يفضلون سرعات محددة."] },
+  { k:"pfitzinger", name:"Advanced Marathoning", coach:["Pete Pfitzinger","بيت فيتزنجر"], sport:"run",
+    d:["A midweek medium long run beside the weekend long run, with threshold runs and marathon pace runs.","جري متوسط الطول في منتصف الأسبوع إلى جانب الجري الطويل في عطلة الأسبوع، مع جري العتبة وجري بسرعة الماراثون."],
+    s:["Experienced half marathon and marathon runners.","عداؤو نصف الماراثون والماراثون من ذوي الخبرة."] },
+  { k:"hansons", name:"Hansons Marathon Method", coach:["Keith and Kevin Hanson","كيث وكيفن هانسون"], pl:true, sport:"run",
+    d:["More days of running and three key sessions a week, with a longest run of about 26 km.","أيام جري أكثر وثلاث حصص رئيسية في الأسبوع، وأطول جري نحو ٢٦ كم."],
+    s:["Runners who can run five or more days a week.","من يستطيع الجري خمسة أيام أو أكثر في الأسبوع."] },
+  { k:"lydiard", name:"Lydiard base training", coach:["Arthur Lydiard","آرثر ليديارد"], sport:"run",
+    d:["A long aerobic base, then hills, then faster work, sharpening and a taper.","قاعدة هوائية طويلة، ثم التلال، ثم عمل أسرع وصقل للسرعة وفترة تخفيف."],
+    s:["Runners with a long build before one target race.","عداؤون أمامهم فترة إعداد طويلة قبل سباق مستهدف واحد."] },
+  { k:"norwegian_dt", name:"Norwegian double threshold", coach:["Marius Bakken","ماريوس باكن"], sport:"run",
+    d:["Mostly easy running with a large share of controlled threshold work, sometimes two sessions in one day.","جري سهل في معظمه مع نصيب كبير من عمل العتبة المضبوط، وأحيانا حصتان في يوم واحد."],
+    s:["Runners with three or more years of training.","عداؤون لديهم ثلاث سنوات تدريب أو أكثر."] },
+  { k:"eighty20", name:"80/20 Running", coach:["Matt Fitzgerald","مات فيتزجيرالد"], sport:"both", research:true,
+    d:["About 80 percent of your training easy and 20 percent harder, with little in between, from Stephen Seiler's research.","نحو ٨٠٪ من تدريبك سهل و٢٠٪ أصعب، مع قليل مما بينهما، استنادا إلى أبحاث ستيفن سيلر."],
+    s:["Any level, runners and triathletes.","كل المستويات، للعدائين ورياضيي الترايثلون."] },
+  { k:"canova", name:"Canova marathon method", coach:["Renato Canova","ريناتو كانوفا"], sport:"run",
+    d:["Marathon specific work close to race pace, with long fast runs.","عمل خاص بالماراثون قريب من سرعة السباق، مع جري طويل سريع."],
+    s:["Marathon runners with three or more years of training.","عداؤو الماراثون الذين لديهم ثلاث سنوات تدريب أو أكثر."] },
+  { k:"maf", name:"MAF low heart rate", coach:["Phil Maffetone","فيل مافيتون"], sport:"both",
+    d:["All aerobic training under a heart rate of 180 minus your age, adjusted for your history.","كل التدريب هوائي تحت نبض يساوي ١٨٠ ناقص عمرك، مع تعديل بحسب تاريخك."],
+    s:["Beginners, athletes returning to training and anyone rebuilding a base.","المبتدئون والعائدون إلى التدريب ومن يعيد بناء قاعدته."] },
+  { k:"galloway", name:"Run Walk Run", coach:["Jeff Galloway","جيف غالواي"], sport:"run",
+    d:["Planned walk breaks from the start of every run, at a ratio set by your pace.","فترات مشي مخططة من بداية كل جري، بنسبة تحددها سرعتك."],
+    s:["New runners, older runners and first marathons.","العداؤون الجدد والأكبر سنا ومن يستعد لأول ماراثون."] },
+  { k:"friel", name:"Triathlete's Training Bible", coach:["Joe Friel","جو فريل"], sport:"tri",
+    d:["A season in periods, with the key sessions aimed at your weakest sport.","موسم مقسم إلى فترات، مع حصص رئيسية موجهة إلى رياضتك الأضعف."],
+    s:["Age group triathletes planning a season.","رياضيو الترايثلون من الفئات العمرية الذين يخططون لموسم كامل."] },
+  { k:"trisutto", name:"Trisutto", coach:["Brett Sutton","بريت ساتون"], sport:"tri",
+    d:["Triathlon treated as one sport, with more frequent swimming and steady work over very hard days.","الترايثلون رياضة واحدة، مع سباحة أكثر تكرارا وعمل ثابت بدلا من الأيام الشاقة جدا."],
+    s:["Triathletes who want more focus on the swim.","رياضيو الترايثلون الذين يريدون تركيزا أكبر على السباحة."] },
+  { k:"norwegian_tri", name:"Norwegian triathlon method", coach:["Olav Aleksander Bu","أولاف ألكسندر بو"], sport:"tri",
+    d:["High volume with strict control of intensity, most work easy and a steady share at threshold.","حجم تدريب عال مع ضبط صارم للشدة، معظمه سهل ونصيب ثابت عند العتبة."],
+    s:["Long distance triathletes with three or more years of training.","رياضيو الترايثلون للمسافات الطويلة الذين لديهم ثلاث سنوات تدريب أو أكثر."] }
+];
+function on(){ return !!FLAGS.methods && !!sb; }
+function byKey(k){ for(var i = 0; i < METHODS.length; i++){ if(METHODS[i].k === k) return METHODS[i]; } return null; }
+function methodWhy(k, p){ // same rules as method_block_reason in the database
+  var d = p.race_distance, y = p.years_training, days = (p.train_days || []).length;
+  if(k === "am" || k === "coach") return null;
+  if(!d) return "no_race";
+  if(["daniels","lydiard","galloway","norwegian_dt"].indexOf(k) >= 0 && M_RUN.indexOf(d) < 0) return "running_only";
+  if(["pfitzinger","hansons"].indexOf(k) >= 0 && ["half_marathon","marathon"].indexOf(d) < 0) return "half_or_marathon";
+  if(k === "canova" && d !== "marathon") return "marathon_only";
+  if(["friel","trisutto","norwegian_tri"].indexOf(k) >= 0 && M_TRI.indexOf(d) < 0) return "triathlon_only";
+  if(k === "norwegian_dt" && d === "ultra") return "not_ultra";
+  if(["norwegian_dt","canova","norwegian_tri"].indexOf(k) >= 0 && ["3to5","gt5"].indexOf(y) < 0) return "three_years";
+  if(k === "hansons" && days < 5) return "five_days";
+  return null;
+}
+function whyText(c){
+  var m = { no_race:["Choose your race first.","اختر سباقك أولا."], running_only:["For running races.","لسباقات الجري."], half_or_marathon:["For a half marathon or a marathon.","لنصف الماراثون أو الماراثون."],
+    marathon_only:["For a marathon.","للماراثون."], triathlon_only:["For triathlon races.","لسباقات الترايثلون."], not_ultra:["Not for an ultramarathon.","ليس للألترا ماراثون."],
+    three_years:["Needs three or more years of training.","يحتاج إلى ثلاث سنوات تدريب أو أكثر."], five_days:["Needs five or more training days a week.","يحتاج إلى خمسة أيام تدريب أو أكثر في الأسبوع."] }[c];
+  return m ? L(m[0], m[1]) : L("Not available for your current settings.", "غير متاح بإعداداتك الحالية.");
+}
+function credit(M){ return L("Based on the published work of " + M.coach[0] + ". Not endorsed by " + M.coach[0] + ".", "مبني على أعمال " + M.coach[1] + " المنشورة، وليس معتمدا من" + (M.pl ? "هما" : "ه") + "."); }
+function standing(M){ return M.research ? L("How strong the evidence is: a coach's published method built on observational research and some trials.", "مستوى الدليل: منهج منشور لمدرب مبني على أبحاث رصدية وبعض التجارب.")
+                                         : L("How strong the evidence is: a coach's published method, not tested in controlled trials.", "مستوى الدليل: منهج منشور لمدرب، لم يُختبر في تجارب مضبوطة."); }
+function nameNode(M){ return el("bdi",{dir:"ltr", text:M.name}); }
+
+var css = document.createElement("style");
+css.textContent = [
+".mtcur{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}",
+".mtcur .grow{flex:1 1 220px;min-width:0}",
+".mtname{font-weight:600;color:#0F1B2D;font-size:17px;margin:0}",
+".mtgrp{margin:18px 0 6px;font-weight:600;color:#0F1B2D}",
+".mtopt{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid #E5DED2;cursor:pointer}",
+".mtopt:last-child{border-bottom:0}",
+".mtopt input{margin-top:4px;width:20px;height:20px;flex:0 0 auto;accent-color:#0F1B2D}",
+".mtopt .t{font-weight:600;color:#0F1B2D}",
+".mtopt p{margin:4px 0 0;font-size:15px;line-height:1.55}",
+".mtopt .cr{color:#5B6472;font-size:13px}",
+".mtopt.off{cursor:default;opacity:.62}",
+".mtopt .why{color:#8A5A00;font-size:14px}",
+"[dir=rtl] .mtopt p{line-height:1.8}",
+".mtbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}"
+].join("\n");
+document.head.appendChild(css);
+
+function card(){
+  var v = $("v-profile"), c = $("amMethod");
+  if(c) return c;
+  c = el("div",{cls:"card", id:"amMethod"});
+  var hd = el("p",{cls:"micro", "data-toch":"", "data-area":"training"}); hd.appendChild(el("span",{"data-lang":"en", text:"How I am coached"})); hd.appendChild(el("span",{"data-lang":"ar", text:"كيف أتدرب"}));
+  c.appendChild(hd); c.appendChild(el("div",{cls:"mtbody"}));
+  var f = $("profForm"); f.parentNode.insertBefore(c, f);
+  try{ areaApply(v); }catch(e){}
+  // the card arrives after the page menu chose its first part; on a phone, open on the card, which is now the first part
+  try{ if(window.innerWidth < 1024) delete TOCSEL["v-profile"]; tocBuild(); }catch(e){}
+  return c;
+}
+function current(){ var p = STATE.profile || {}; return p.training_method || "am"; }
+function draw(){
+  if(!on() || !STATE.user || !STATE.profile) { var o = $("amMethod"); if(o) o.hidden = true; return; }
+  var c = card(); c.hidden = false;
+  var body = el("div",{cls:"mtbody"}), p = STATE.profile, cur = current(), M = byKey(cur);
+  body.appendChild(el("p",{cls:"setlead", text:L("Choose who writes your plan. Every choice keeps the Arabian Method safety rules: the weekly limits, recovery after a race, heat and Ramadan. A change applies from your next weekly plan.",
+    "اختر من يكتب خطتك. كل الخيارات تحافظ على قواعد السلامة في المنهج العربي: حدود الأسبوع والتعافي بعد السباق والحرارة ورمضان. يسري التغيير من خطتك الأسبوعية التالية.")}));
+  if(!MT.open){
+    var row = el("div",{cls:"mtcur"}), g = el("div",{cls:"grow"});
+    if(M){ var n = el("p",{cls:"mtname"}); n.appendChild(nameNode(M)); g.appendChild(n); g.appendChild(el("p",{cls:"cr micro", text:credit(M)}));
+      var why = methodWhy(cur, p); if(why) g.appendChild(el("p",{cls:"note", role:"status", text:L("This method no longer fits your settings: ", "لم يعد هذا المنهج يناسب إعداداتك: ") + whyText(why) + L(" Your plan follows the Arabian Method until you choose again.", " تتبع خطتك المنهج العربي حتى تختار من جديد.")})); }
+    else g.appendChild(el("p",{cls:"mtname", text:L("Arabian Method", "المنهج العربي")}));
+    if(!M) g.appendChild(el("p",{cls:"micro", text:L("Our own algorithm, built on published research.", "خوارزميتنا المبنية على الأبحاث المنشورة.")}));
+    row.appendChild(g);
+    var ch = el("button",{cls:"btn ghost small", type:"button", text:L("Change", "تغيير")}); ch.addEventListener("click", function(){ MT.open = true; draw(); });
+    row.appendChild(ch); body.appendChild(row);
+  } else body.appendChild(chooser(p, cur));
+  var c2 = $("amMethod"); c2.replaceChild(body, c2.querySelector(".mtbody"));
+}
+function opt(name, value, checked, off, kids){
+  var lab = el("label",{cls:"mtopt" + (off ? " off" : "")}), r = el("input",{type:"radio", name:"amMethod", value:value});
+  r.checked = !!checked; r.disabled = !!off; lab.appendChild(r);
+  var box = el("div"); kids.forEach(function(k){ box.appendChild(k); }); lab.appendChild(box); return lab;
+}
+function chooser(p, cur){
+  var wrap = el("div",{role:"radiogroup", "aria-label":L("How I am coached", "كيف أتدرب")});
+  wrap.appendChild(el("p",{cls:"mtgrp", text:L("Arabian Method", "المنهج العربي")}));
+  wrap.appendChild(opt("am","am", cur === "am" || cur === "coach" || !byKey(cur), false, [el("span",{cls:"t", text:L("Arabian Method (recommended)", "المنهج العربي (موصى به)")}),
+    el("p",{text:L("Our own algorithm, built on published research and checked against what the best coaches do. It reads your sleep, training and the heat every day.", "خوارزميتنا المبنية على الأبحاث المنشورة والمراجعة مقابل ما يفعله أفضل المدربين. تقرأ نومك وتدريبك والحرارة كل يوم.")})]));
+  wrap.appendChild(el("p",{cls:"mtgrp", text:L("A published method", "منهج منشور")}));
+  wrap.appendChild(el("p",{cls:"micro", text:L("Your AI coach writes the week in the style of a well known coach's published method.", "يكتب مدربك الذكي أسبوعك بأسلوب منهج منشور لمدرب معروف.")}));
+  var tri = M_TRI.indexOf(p.race_distance) >= 0, list = METHODS.slice().sort(function(a, b){ return (methodWhy(a.k, p) ? 1 : 0) - (methodWhy(b.k, p) ? 1 : 0); });
+  list.forEach(function(M){
+    var why = methodWhy(M.k, p), t = el("span",{cls:"t"}); t.appendChild(nameNode(M));
+    var kids = [t, el("p",{cls:"cr", text:credit(M)}), el("p",{text:L(M.d[0], M.d[1])}), el("p",{cls:"micro", text:L("Suits: ", "يناسب: ") + L(M.s[0], M.s[1])}), el("p",{cls:"cr", text:standing(M)})];
+    if(why) kids.push(el("p",{cls:"why", text:whyText(why)}));
+    wrap.appendChild(opt(M.name, M.k, cur === M.k, !!why, kids));
+  });
+  if(FLAGS.coach_mode){
+    wrap.appendChild(el("p",{cls:"mtgrp", text:L("My own coach", "مدربي الخاص")}));
+    var lk = el("a",{href:"#profile", "data-go":"profile", text:L("Choose or invite your coach under My coach on your Profile", "اختر مدربك أو ادعه من قسم مدربي في ملفك الشخصي")});
+    wrap.appendChild(el("p",{},[document.createTextNode(L("A checked human coach adjusts the plan your AI coach writes, within the same safety rules. ", "مدرب بشري تم التحقق منه يعدّل الخطة التي يكتبها مدربك الذكي، ضمن قواعد السلامة نفسها. ")), lk, document.createTextNode(L(".", "."))]));
+  }
+  var out = el("div"), bar = el("div",{cls:"mtbar"});
+  var save = el("button",{cls:"btn", type:"button", text:L("Save my choice", "احفظ اختياري")}), cancel = el("button",{cls:"btn ghost", type:"button", text:L("Cancel", "إلغاء")});
+  cancel.addEventListener("click", function(){ MT.open = false; draw(); });
+  save.addEventListener("click", async function(){
+    out.textContent = ""; var r = wrap.querySelector("input[name=amMethod]:checked"); var k = r ? r.value : "am";
+    if(k === current()){ MT.open = false; draw(); return; }
+    save.disabled = true;
+    var res = await sb.from("profiles").update({ training_method:k }).eq("user_id", STATE.user.id).select("training_method").single();
+    save.disabled = false;
+    if(res.error){ var m = /method_blocked:(\w+)/.exec(res.error.message || ""); out.appendChild(el("p",{cls:"err on", role:"alert", text: m ? whyText(m[1]) : L("Your choice could not be saved just now. Please try again.", "تعذر حفظ اختيارك الآن. يرجى المحاولة مرة أخرى.")})); return; }
+    STATE.profile.training_method = res.data.training_method; MT.open = false; draw();
+    var c = $("amMethod"); c.querySelector(".mtbody").appendChild(el("p",{cls:"note cmok", role:"status", text:L("Saved. Your next weekly plan follows this choice.", "تم الحفظ. تتبع خطتك الأسبوعية التالية هذا الاختيار.")}));
+  });
+  bar.appendChild(save); bar.appendChild(cancel); wrap.appendChild(bar); wrap.appendChild(out);
+  return wrap;
+}
+var _render = render;
+render = function(v){ _render(v); if(v === "profile") setTimeout(draw, 0); };
+var _flip = flipLang;
+flipLang = function(e){ _flip(e); if(STATE.view === "profile") draw(); };
+["langToggle","langToggle2"].forEach(function(id){ var a = $(id); if(a){ a.removeEventListener("click", _flip); a.addEventListener("click", flipLang); } });
+var _loadUser = loadUser;
+loadUser = async function(){ await _loadUser(); if(STATE.view === "profile") draw(); };
+window.__methods = { list:function(){ return METHODS.map(function(m){ return m.k; }); }, why:methodWhy }; // read only, used by the browser tests
+})();
+/*METHODS-END*/
 })();
 
 
