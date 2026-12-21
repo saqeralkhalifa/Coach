@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261221i", // must match /version.json; a different published build shows the reload prompt
+  build: "20261221j", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -5878,7 +5878,7 @@ window.__methods = { list:function(){ return METHODS.map(function(m){ return m.k
   }
   draw();
 })();
-/* Front page: scroll chapters, stories and reveal (builds 20261221h and 20261221i). Off for reduced motion. */
+/* Front page: scroll chapters, stories and reveal (builds 20261221h and 20261221j). Off for reduced motion. */
 (function(){
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(reduce || !("IntersectionObserver" in window)) return;
