@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261221f", // must match /version.json; a different published build shows the reload prompt
+  build: "20261221g", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -1087,6 +1087,8 @@ document.addEventListener("click", function(e){
   window.scrollTo(0, 0);
   if(a.dataset.reveal) setTimeout(function(){ tocBuild(); tocReveal(a.dataset.reveal); }, 250); // a link can name the field it is about
 });
+/* front page: buttons that scroll to a part of the page */
+document.addEventListener("click", function(e){ var a = e.target.closest && e.target.closest("[data-scroll]"); if(!a) return; var t = document.getElementById(a.getAttribute("data-scroll")); if(!t) return; e.preventDefault(); var nav = document.getElementById("pnav"); window.scrollTo({ top: t.getBoundingClientRect().top + window.pageYOffset - (nav ? nav.offsetHeight + 8 : 0), behavior: (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) ? "auto" : "smooth" }); });
 window.addEventListener("hashchange", function(){ var h = (location.hash || "").slice(1); if(h) go(h, false); });
 
 function render(v){
