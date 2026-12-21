@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261220w", // must match /version.json; a different published build shows the reload prompt
+  build: "20261221b", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -452,6 +452,14 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+ {
+  "id": "2026-12-21-name",
+  "date": "2026-12-21",
+  "title_en": "Why it is called Arabian Method",
+  "title_ar": "لماذا سُمّي المنهج العربي",
+  "en": ["The name now stands for Arabian hospitality: you are our guest and you receive a royal Arabian treatment, with your training arranged around you.", "Read the full story on the About and contact page."],
+  "ar": ["أصبح الاسم يعني الكرم العربي: أنت ضيفنا وتحظى بضيافة عربية ملكية، ويُرتَّب تدريبك حولك.", "اقرأ القصة كاملة في صفحة عن المنهج العربي والتواصل."]
+ },
  {
   "id": "2026-12-20-tidy",
   "date": "2026-12-20",
