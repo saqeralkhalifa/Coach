@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261221c", // must match /version.json; a different published build shows the reload prompt
+  build: "20261221d", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -453,6 +453,14 @@ function pageView(hash){
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
  {
+  "id": "2026-12-21-coaches",
+  "date": "2026-12-21",
+  "title_en": "Choose how you are coached",
+  "title_ar": "اختر طريقة تدريبك",
+  "en": ["Training settings has a new card, How I am coached: stay with the Arabian Method, choose one of 29 published training methods, or work with your own coach.", "Coaches can now join, invite their athletes and adjust their weeks inside the safety rules. A coach sees only what you agree to, and you can end the coaching at any time.", "Find a checked coach under My coach on your Profile page."],
+  "ar": ["في إعدادات التدريب بطاقة جديدة باسم كيف أتدرب: ابقَ مع المنهج العربي، أو اختر واحدا من ٢٩ منهجا تدريبيا منشورا، أو تدرّب مع مدربك الخاص.", "يستطيع المدربون الآن الانضمام ودعوة رياضييهم وتعديل أسابيعهم ضمن قواعد السلامة. ولا يرى المدرب إلا ما توافق عليه، ويمكنك إنهاء التدريب متى شئت.", "ابحث عن مدرب تم التحقق منه في قسم مدربي في صفحة ملفك."]
+ },
+ {
   "id": "2026-12-21-name",
   "date": "2026-12-21",
   "title_en": "Why it is called Arabian Method",
@@ -808,8 +816,8 @@ var WHATSNEW = /*WHATSNEW-START*/[
  }
 ]/*WHATSNEW-END*/;
 var WN_PLAN = {
-  now:{en:["My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation","Your first plan from a short conversation with the coach","A preview of a first week before registration","Charts of fitness, fatigue and form, planned and done time, and intensity","A month view and the details of each workout"],
-       ar:["صفحة أسبوعي مع زر تم ونجمة الأسبوع","صفحة التقدم مع الأسابيع المتتالية والمستويات والشارات والميداليات","الطريق إلى سباقك","مدينتك لتوقعات الطقس","المجموعات بالدعوة","خطتك الأولى من محادثة قصيرة مع المدرب","معاينة الأسبوع الأول قبل التسجيل","رسوم اللياقة والتعب والجاهزية والوقت المخطط والمنجز والشدة","عرض شهري وتفاصيل كل تمرين"]},
+  now:{en:["My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation","Your first plan from a short conversation with the coach","A preview of a first week before registration","Charts of fitness, fatigue and form, planned and done time, and intensity","A month view and the details of each workout","Choose how you are coached: the Arabian Method, a published method or your own coach"],
+       ar:["صفحة أسبوعي مع زر تم ونجمة الأسبوع","صفحة التقدم مع الأسابيع المتتالية والمستويات والشارات والميداليات","الطريق إلى سباقك","مدينتك لتوقعات الطقس","المجموعات بالدعوة","خطتك الأولى من محادثة قصيرة مع المدرب","معاينة الأسبوع الأول قبل التسجيل","رسوم اللياقة والتعب والجاهزية والوقت المخطط والمنجز والشدة","عرض شهري وتفاصيل كل تمرين","اختر طريقة تدريبك: المنهج العربي أو منهج منشور أو مدربك الخاص"]},
   next:{en:["Pages for each race distance","Your own invitation link","A shorter Profile page"],
         ar:["صفحات لكل مسافة سباق","رابط دعوة خاص بك","صفحة ملف شخصي أقصر"]},
   later:{en:["Creating your own group","Seasonal group challenges"],
