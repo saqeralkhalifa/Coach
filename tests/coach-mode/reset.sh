@@ -7,5 +7,6 @@ $P -d am -v ON_ERROR_STOP=1 -f /home/claude/coach/db-applied/coach_mode.sql 2>&1
 $P -d am -v ON_ERROR_STOP=1 -f /home/claude/coach/db-applied/coach_mode_2.sql 2>&1 | grep -i error
 $P -d am -v ON_ERROR_STOP=1 -f /home/claude/coach/db-applied/training_methods.sql 2>&1 | grep -i error
 $P -d am -v ON_ERROR_STOP=1 -f /home/claude/coach/db-applied/coach_instagram.sql 2>&1 | grep -i error
+$P -d am -v ON_ERROR_STOP=1 -f /home/claude/coach/db-applied/coach_export.sql 2>&1 | grep -i error
 $P -d am -v ON_ERROR_STOP=1 -f /home/claude/lab/seed.sql 2>&1 | grep -i error
 pkill -USR1 postgrest 2>/dev/null; true

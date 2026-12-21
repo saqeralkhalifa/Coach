@@ -997,7 +997,7 @@ html[lang="ar"] .lpways .lp3h{font-size:21px;}
 .lptryh p{margin:8px 0 0;font-size:16px;line-height:1.55;color:#4A5466;}
 @media (max-width:899px){.lphero{padding:18px 0 26px !important;}}
 @media (min-width:900px){.lphero{padding:36px 0 40px !important;}}
-/* Scroll story and reveal on the front page (build 20261221l) */
+/* Scroll story and reveal on the front page (build 20261221m) */
 .story{display:none;}
 html.storyon .storied{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);}
 html.storyon .story{display:block;height:calc(var(--n,3) * 55vh + 45vh);margin-top:8px;}
@@ -1041,7 +1041,7 @@ html.rvon #v-overview .rv.rvin{opacity:1;transform:none;}
 #hero h1,#hero .lpsub,#hero .lpacts{animation:heroUp .8s cubic-bezier(.2,.7,.2,1) both;}
 #hero .lpsub{animation-delay:.12s;}#hero .lpacts{animation-delay:.24s;}
 @media (prefers-reduced-motion:reduce){#hero h1,#hero .lpsub,#hero .lpacts{animation:none;}.stslide{transition:none;}}
-/* Whole front page as scroll chapters (build 20261221l) */
+/* Whole front page as scroll chapters (build 20261221m) */
 html.storyon #v-overview .lps{padding-top:40px;}
 html.storyon #v-overview .lpch{display:block;padding:56px 0 8px;}
 html.storyon #hero{min-height:calc(88svh - 64px);display:flex;align-items:center;padding:40px 0 64px !important;border-radius:0 0 32px 32px;}
@@ -1593,7 +1593,7 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
         <li>Message your athletes, see insights across them, and receive a short brief by email every Friday.</li>
       </ul>
       <h3>Your athletes and your price</h3>
-      <p>Your athletes remain yours, under your name and your method. You set your own price and choose whether it shows in the directory. Payment is between you and your athlete, and Arabian Method takes no share. There is no charge for coaches at present.</p>
+      <p>Your athletes remain yours, under your name and your method. You set your own price and choose whether it shows in the directory. Payment is between you and your athlete, and at present Arabian Method takes no share. There is no charge for coaches. If a fee is introduced later, it will be a percentage of the price you charge your athletes, you will be told in advance, and it applies to you only after you accept it. You can download your own coaching records at any time and keep them if you leave.</p>
       <p class="note">Questions: <a href="mailto:contact@arabianmethod.com">contact@arabianmethod.com</a></p>
     </div>
     <div data-lang="ar" dir="rtl" lang="ar">
@@ -1606,7 +1606,7 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
         <li>راسل رياضييك، واطّلع على رؤى عنهم جميعا، واستلم ملخصا قصيرا بالبريد كل جمعة.</li>
       </ul>
       <h3>رياضيوك وسعرك</h3>
-      <p>يبقى رياضيوك معك، باسمك وبمنهجك. تحدد سعرك بنفسك وتختار إن كان يظهر في الدليل. والدفع بينك وبين الرياضي، ولا يأخذ المنهج العربي أي حصة. ولا رسوم على المدربين حاليا.</p>
+      <p>يبقى رياضيوك معك، باسمك وبمنهجك. تحدد سعرك بنفسك وتختار إن كان يظهر في الدليل. والدفع بينك وبين الرياضي، ولا يأخذ المنهج العربي حاليا أي حصة. ولا رسوم على المدربين. وإن فُرض رسم لاحقا فسيكون نسبة من السعر الذي تتقاضاه من رياضييك، وستُبلَّغ به مسبقا، ولا يسري عليك إلا بعد أن تقبله. وتستطيع تنزيل سجلات تدريبك متى شئت والاحتفاظ بها إن غادرت.</p>
       <p class="note">للاستفسار: <a href="mailto:contact@arabianmethod.com" dir="ltr">contact@arabianmethod.com</a></p>
     </div>
   </div></div></div>
@@ -2271,6 +2271,7 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <li><b>PostHog</b> (PostHog Inc., visit counting, data stored in the European Union, Frankfurt).</li>
 <li><b>Intervals.icu:</b> only if you connect it. Data passes between Arabian Method and your own Intervals.icu account at your request, and Intervals.icu handles it under its own terms and privacy policy. If your workouts come from a Garmin device, Garmin's own terms also apply. When you open a workout, its record (heart rate, pace, power, elevation and route) is read from Intervals.icu at that moment to draw the chart, and Arabian Method does not store it.</li>
 <li><b>OpenStreetMap:</b> only if you turn the map on. When you choose to show the street map behind a workout route, your browser loads map images for that area from OpenStreetMap, which receives your internet address and the area shown. The map stays off until you turn it on.</li>
+<li><b>Have I Been Pwned:</b> when you choose a password at registration or when you reset it, your browser checks it against passwords known from data leaks. Only the first five characters of a one-way code made from the password are sent, together with your internet address; the password itself never leaves your device, and nothing is stored.</li>
 </ul>
 <p>Germany, Ireland and the United States are on the list of countries the Personal Data Protection Authority has recognized as providing adequate protection (Resolution No. (42) of 2022). Transfers to Intervals.icu are made at your request and with your explicit consent. Your data is not disclosed to anyone else unless the law requires it.</p>
 
@@ -2330,6 +2331,7 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <li><b>PostHog</b> (شركة PostHog Inc.، لإحصاء الزيارات، وتُخزن البيانات في الاتحاد الأوروبي، في فرانكفورت).</li>
 <li><b>Intervals.icu:</b> في حال ربطه فقط. تنتقل البيانات بين المنهج العربي وحسابك الخاص في Intervals.icu بطلب منك، ويتعامل معها Intervals.icu وفق شروطه وسياسة الخصوصية الخاصة به. وإذا كانت تمارينك مسجلة بجهاز من Garmin، تسري شروط Garmin أيضا. وعند فتح تمرين، يُقرأ سجله (النبض والوتيرة والقدرة والارتفاع والمسار) من Intervals.icu في تلك اللحظة لرسم المخطط، ولا يخزنه المنهج العربي.</li>
 <li><b>OpenStreetMap:</b> في حال تفعيل الخريطة فقط. عندما تختار إظهار خريطة الشوارع خلف مسار التمرين، يحمّل متصفحك صور الخريطة لتلك المنطقة من OpenStreetMap، الذي يستقبل عنوانك على الإنترنت والمنطقة المعروضة. تبقى الخريطة مغلقة حتى تفعّلها.</li>
+<li><b>Have I Been Pwned:</b> عندما تختار كلمة مرور عند التسجيل أو عند إعادة تعيينها، يتحقق متصفحك منها مقابل كلمات المرور المعروفة من تسريبات البيانات. ولا يُرسل إلا أول خمسة أحرف من رمز أحادي الاتجاه مشتق من كلمة المرور، مع عنوانك على الإنترنت؛ ولا تغادر كلمة المرور نفسها جهازك، ولا يُحفظ شيء.</li>
 </ul>
 <p>ألمانيا وأيرلندا والولايات المتحدة مدرجة في قائمة الدول التي اعتمدتها هيئة حماية البيانات الشخصية بوصفها توفر حماية كافية (القرار رقم (٤٢) لسنة ٢٠٢٢). وتتم عمليات النقل إلى Intervals.icu بطلبك وبموافقتك الصريحة. ولا تُفصح بياناتك لأي جهة أخرى إلا إذا اقتضى القانون ذلك.</p>
 
@@ -2445,6 +2447,6 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261221l"></script>
+<script src="coach.js?v=20261221m"></script>
 </body>
 </html>

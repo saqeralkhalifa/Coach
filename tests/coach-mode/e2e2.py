@@ -52,6 +52,12 @@ async def main():
       await ctx.close()
     ctx,pg=await page_for(b,"coach.ahmed@test.local")
     await goto(pg,"studio",3500)
+    # records download
+    await tab(pg,"Profile and pricing"); await pg.wait_for_timeout(500)
+    async with pg.expect_download() as dl:
+        await pg.get_by_role("button", name="Download my coaching records").click()
+    d=await dl.value; import json as _j; data=_j.loads(open(await d.path()).read())
+    check("Profile and pricing downloads the coach's records as a file", d.suggested_filename.startswith("arabianmethod-coach-records-") and data["coach"]["display_name"]=="Ahmed Al Mahmood" and "athletes" in data, d.suggested_filename)
     # insights
     await tab(pg,"Insights"); t=await pg.inner_text("#cmBody")
     check("Insights list both athletes with last 7 days and last 4 weeks", "Sara" in t and "Yousif" in t and "Last 7 days" in t and "Last 4 weeks" in t, t[:300])

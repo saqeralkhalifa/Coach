@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261221l", // must match /version.json; a different published build shows the reload prompt
+  build: "20261221m", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -63,7 +63,7 @@ en:{
   cTransfer:"I consent to my data being stored and processed in the European Union (Germany and Ireland) and the United States, by the service providers named in the privacy notice, and exchanged with Intervals.icu if I connect it.",
   cAi:"I understand that my plans are proposed by an AI system, checked against fixed training rules and supervised by Dr. Saqer AlKhalifa, and that I can ask for any plan to be reviewed by him.",
   regBtn:"Create account", regOk:"Check your email and open the confirmation link. Your account opens once your address is confirmed, and your coach then asks a few short questions and writes your first week straight away.",
-  eName:"Enter your full name.", eEmail:"Enter a valid email address.", ePass:"The password needs at least 10 characters.", ePass2:"The two passwords do not match.",
+  eName:"Enter your full name.", eEmail:"Enter a valid email address.", ePass:"The password needs at least 10 characters.", eLeaked:"This password has appeared in a known data leak elsewhere, so it is easy to guess. Please choose a different one.", ePass2:"The two passwords do not match.",
   eYear:"Enter your year of birth.", eAge:"Registration is open to adults aged 18 and over.", eConsent:"Every consent box is required to register.",
   eNet:"Something went wrong. Check your connection and try again.", eSession:"Your sign-in has expired. Please sign in again, then try once more.", ePreview:"This is a preview, so nothing was saved.",
   signinH:"Sign in to your account", forgot:"Forgot password", resetH:"Choose a new password",
@@ -201,7 +201,7 @@ ar:{
   cTransfer:"أوافق على حفظ بياناتي ومعالجتها في الاتحاد الأوروبي (ألمانيا وأيرلندا) والولايات المتحدة، لدى مزودي الخدمات المذكورين في إشعار الخصوصية، وعلى تبادلها مع Intervals.icu إذا ربطته.",
   cAi:"أدرك أن خططي يقترحها نظام ذكاء اصطناعي، ويُتحقق منها وفق قواعد تدريب ثابتة، تحت إشراف د. صقر بن سلمان آل خليفة، وأن لي أن أطلب منه مراجعة أي خطة.",
   regBtn:"إنشاء الحساب", regOk:"افتح بريدك الإلكتروني واضغط رابط التأكيد. يُفعّل حسابك بعد تأكيد عنوانك، ثم تظهر خمسة أسئلة قصيرة للإعداد ليكتب مدربك خطتك الأولى.",
-  eName:"اكتب اسمك الكامل.", eEmail:"اكتب بريدا إلكترونيا صحيحا.", ePass:"يجب ألا تقل كلمة المرور عن 10 أحرف.", ePass2:"كلمتا المرور غير متطابقتين.",
+  eName:"اكتب اسمك الكامل.", eEmail:"اكتب بريدا إلكترونيا صحيحا.", ePass:"يجب ألا تقل كلمة المرور عن 10 أحرف.", eLeaked:"ظهرت كلمة المرور هذه في تسريب بيانات معروف في مكان آخر، لذلك يسهل تخمينها. يرجى اختيار كلمة مرور أخرى.", ePass2:"كلمتا المرور غير متطابقتين.",
   eYear:"اكتب سنة ميلادك.", eAge:"التسجيل متاح للبالغين الذين أتموا 18 عاما.", eConsent:"جميع خانات الموافقة مطلوبة للتسجيل.",
   eNet:"حدث خطأ. تحقق من اتصالك وحاول مرة أخرى.", eSession:"انتهت صلاحية تسجيل دخولك. يرجى تسجيل الدخول مرة أخرى ثم المحاولة من جديد.", ePreview:"هذه معاينة، لذلك لم يُحفظ شيء.",
   signinH:"سجّل الدخول إلى حسابك", forgot:"نسيت كلمة المرور", resetH:"اختر كلمة مرور جديدة",
@@ -452,6 +452,20 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+ {
+  "id": "2026-12-21-coachrecords",
+  "date": "2026-12-21",
+  "title_en": "Coaches can download their records",
+  "title_ar": "يستطيع المدربون تنزيل سجلاتهم",
+  "en": [
+   "A coach can download their own coaching records at any time from Profile and pricing, and keep them after they leave.",
+   "A new password is now checked against passwords known from data leaks, and a leaked one is refused."
+  ],
+  "ar": [
+   "يستطيع المدرب تنزيل سجلات تدريبه متى شاء من الملف والسعر، والاحتفاظ بها بعد أن يغادر.",
+   "تُفحص كلمة المرور الجديدة الآن مقابل كلمات المرور المعروفة من تسريبات البيانات، وتُرفض المسربة."
+  ]
+ },
  {
   "id": "2026-12-21-coachig",
   "date": "2026-12-21",
@@ -1190,6 +1204,7 @@ $("regForm").addEventListener("submit", async function(e){
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) return err("regErr", t("eEmail"));
   if(p.length < 10) return err("regErr", t("ePass"));
   if(p !== p2) return err("regErr", t("ePass2"));
+  if(await pwLeaked(p)) return err("regErr", t("eLeaked"));
   if(!y || y < 1920) return err("regErr", t("eYear"));
   if(thisYear - y < 18 || !$("c-age").checked) return err("regErr", t("eAge"));
   var all = ["c-terms","c-health","c-transfer","c-ai"].every(function(id){ return $(id).checked; });
@@ -1204,6 +1219,24 @@ $("regForm").addEventListener("submit", async function(e){
 });
 
 ["input","change"].forEach(function(evn){ $("regForm").addEventListener(evn, function(){ trackOnce("register_started", "register"); }); });
+
+/* Leaked password check (21 December 2026). The browser hashes the password with SHA-1 and sends only the first
+   5 characters of the hash to the Have I Been Pwned range service (k-anonymity), which returns every leaked hash that
+   starts with them; the match is made here. The password and its full hash never leave the device. If the service
+   cannot be reached, the password is accepted, so a sign-up never fails because of it. */
+async function pwLeaked(p){
+  try{
+    var h = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(p));
+    var hex = Array.from(new Uint8Array(h)).map(function(b){ return b.toString(16).padStart(2, "0"); }).join("").toUpperCase();
+    var ctl = new AbortController(); var tm = setTimeout(function(){ ctl.abort(); }, 5000);
+    var r = await fetch("https://api.pwnedpasswords.com/range/" + hex.slice(0, 5), { headers:{ "Add-Padding":"true" }, signal:ctl.signal, referrerPolicy:"no-referrer", credentials:"omit" });
+    clearTimeout(tm);
+    if(!r.ok) return false;
+    var rest = hex.slice(5), lines = (await r.text()).split("\n");
+    for(var i = 0; i < lines.length; i++){ var x = lines[i].trim().split(":"); if(x[0] === rest && parseInt(x[1], 10) > 0) return true; }
+    return false;
+  }catch(e){ return false; }
+}
 
 /* sign in, reset */
 $("signForm").addEventListener("submit", async function(e){
@@ -1223,6 +1256,7 @@ $("forgotBtn").addEventListener("click", async function(){
 $("resetForm").addEventListener("submit", async function(e){
   e.preventDefault(); var p = $("n-pass").value;
   if(p.length < 10) return err("resetErr", t("ePass"));
+  if(await pwLeaked(p)) return err("resetErr", t("eLeaked"));
   var cur = (await sb.auth.getSession()).data.session;
   if(!cur && RECOVERY_TOKENS){ await sb.auth.setSession(RECOVERY_TOKENS); cur = (await sb.auth.getSession()).data.session; }
   if(!cur) return err("resetErr", t("eLinkOld"));
@@ -4679,7 +4713,7 @@ document.addEventListener("visibilitychange", function(){
 (function(){
 "use strict";
 var CM = { me:null, loadedFor:null, loading:null, tab:"athletes", ath:null, weekOff:0, dir:null, dirOpen:false, askId:null, invite:null };
-var CM_CONSENT = "coach-consent-2026-12-21", CM_TERMS = "coach-terms-2026-12-21"; // wording approved 21 December 2026; set to the go-live date when coach mode goes live
+var CM_CONSENT = "coach-consent-2026-12-21", CM_TERMS = "coach-terms-2026-12-21b"; // wording approved 21 December 2026; set to the go-live date when coach mode goes live
 var SITE = "https://arabianmethod.com/";
 function on(){ return !!FLAGS.coach_mode && !!sb; }
 function coachOk(){ return on() && CM.me && CM.me.status === "approved"; }
@@ -4854,23 +4888,23 @@ function coachTerms(){
   var d = el("details",{cls:"about"});
   d.appendChild(el("summary",{text:L("Read the coach terms", "اقرأ شروط المدربين")}));
   var T = LANG === "ar" ? [
-    ["١. من نحن", ["يدير المنهج العربي د. صقر بن سلمان آل خليفة في مملكة البحرين (\"نحن\"). تسري هذه الشروط على كل من يفتح حساب مدرب (\"أنت\")، إلى جانب شروط الاستخدام العامة وإشعار الخصوصية."]],
+    ["١. من نحن", ["يدير المنهج العربي د. صقر بن سلمان آل خليفة، وهو فرد مقيم في مملكة البحرين، وهو الشخص المسؤول قانونا عن المنهج العربي والمُساءل عنه بموجب قوانين مملكة البحرين (\"نحن\"). تسري هذه الشروط على كل من يفتح حساب مدرب (\"أنت\")، إلى جانب شروط الاستخدام العامة وإشعار الخصوصية."]],
     ["٢. حسابك والتحقق منه", ["تقدم بيانات صحيحة عن نفسك وعن مؤهلك، وتحدّثها عند تغيرها.", "نتحقق من مؤهلك قبل أن يظهر اسمك في دليل المدربين أو يعمل رابط دعوتك. والتحقق يؤكد المؤهل الذي قدمته، ولا يحكم على جودة تدريبك.", "يجوز لنا رفض حساب مدرب أو إيقافه إذا تعذر علينا التأكد من المؤهل أو إذا خولفت هذه الشروط. وإيقاف الحساب ينهي فورا كل ارتباط له برياضيين.", "تحافظ على سرية بيانات دخولك، وتتحمل مسؤولية ما يجري في حسابك."]],
     ["٣. رياضيوك", ["المنهج العربي للبالغين من سن ١٨ عاما فما فوق، فلا تدعُ ولا تدرّب عبره من هم دون ١٨ عاما.", "لا يصبح الرياضي رياضيك إلا بعد أن يؤكدك في التطبيق، إما عبر رابط دعوتك، وإما بأن يطلبك من الدليل فتقبل خلال ٧ أيام. وقبل ذلك لا ترى شيئا من بياناته.", "للرياضي مدرب واحد في كل مرة، ويستطيع إنهاء التدريب متى شاء، وتستطيع أنت إنهاءه أيضا. ومن تلك اللحظة لا ترى شيئا من بياناته.", "لا نتواصل مع رياضييك لنعرض عليهم مدربا آخر أو خدمة مدفوعة من خدماتنا."]],
     ["٤. ما تراه وما تستطيع تغييره", ["ترى لكل رياضي اسمه الأول وسباقه المستهدف وحصص أسبوعه المخططة وما أُنجز منها، وتمارينه المنجزة في آخر ١٤ يوما (الرياضة والمدة والمسافة ومتوسط النبض).", "لا ترى ملاحظات الإصابة ولا تقارير الصحة ولا النوم ولا نبض الراحة ولا محادثته مع المدرب الآلي في المنهج العربي ولا بريده الإلكتروني ولا سنة ميلاده.", "تستطيع تغيير مدة حصة قادمة وإضافة ملاحظة إليها، ولا تستطيع تغيير حصة مضى يومها ولا تحويل يوم راحة إلى تدريب.", "تستطيع تبادل الرسائل مع كل رياضي داخل التطبيق."]],
     ["٥. السلامة", ["تبقى قواعد السلامة في المنهج العربي مفعلة لكل رياضي، ولا تستطيع إيقافها. ويُرفض أي تغيير يرفع الأسبوع أكثر من ١٠٪ فوق الأسبوع السابق، وتبقى قواعد التعافي بعد السباق سارية.", "لا تطلب من رياضي أن يتدرب مع الألم أو المرض أو الإصابة، ولا تقدم نصيحة طبية، وتحيل الرياضي الذي تظهر عليه أعراض مقلقة إلى مختص طبي مؤهل."]],
-    ["٦. السعر والدفع", ["تحدد سعرك بنفسك، وتختار إن كان يظهر في الدليل.", "يُتفق على الدفع بينك وبين الرياضي. ولسنا طرفا في هذا الاتفاق، ولا نحصّل المال نيابة عنك، ولا نأخذ أي حصة.", "لا يوجد حاليا أي رسم على المدربين. إن فرضنا رسما سنخبرك مسبقا، ولا يسري عليك إلا بعد أن تقبله.", "أنت مسؤول عن تراخيصك وتأمينك وضرائبك."]],
+    ["٦. السعر والدفع", ["تحدد سعرك بنفسك، وتختار إن كان يظهر في الدليل.", "يُتفق على الدفع بينك وبين الرياضي. ولسنا طرفا في هذا الاتفاق، ولا نحصّل المال نيابة عنك، ولا نأخذ حاليا أي حصة.", "لا يوجد أي رسم على المدربين. وإن فُرض رسم لاحقا فسيكون نسبة من السعر الذي تتقاضاه من رياضييك، دون أي رسم منفصل على حساب المدرب. وسنخبرك مسبقا، ولا يسري عليك إلا بعد أن تقبله، وإن لم تقبله تستطيع إغلاق حساب المدرب والاحتفاظ بسجلاتك.", "أنت مسؤول عن تراخيصك وتأمينك وضرائبك."]],
     ["٧. بيانات الرياضيين", ["لا تستخدم بيانات الرياضي إلا لتدريبه عبر المنهج العربي، ولا تنسخها إلى مكان آخر ولا تبيعها ولا تشاركها.", "عند انتهاء التدريب تحذف أي نسخة صنعتها خارج التطبيق."]],
-    ["٨. التغيير والإنهاء", ["يجوز لنا تغيير هذه الشروط، ونخبرك قبل أن يسري أي تغيير، ويمكنك إغلاق حساب المدرب إن لم تقبله.", "تستطيع إغلاق حساب المدرب متى شئت بمراسلة contact@arabianmethod.com.", "تخضع هذه الشروط لقوانين مملكة البحرين. وأنت مسؤول عن مؤهلاتك وعن النصائح التي تقدمها وعن أي تأمين يتطلبه عملك. وفي الحدود التي يجيزها قانون مملكة البحرين، لا يُسأل د. صقر بن سلمان آل خليفة عن نصائح المدرب أو خططه أو سلوكه أو أتعابه، ولا عن أي اتفاق بين مدرب ورياضي، ولا عن أي إصابة أو مرض أو خسارة تنشأ عن التدريب، وتقتصر مسؤوليته الكاملة تجاهك فيما يتعلق بوضع المدرب على 50 دينارا بحرينيا أو ما يعادلها. ولا يحد أي من هذه الشروط من المسؤولية التي لا يجوز تحديدها بموجب القانون البحريني، بما في ذلك المسؤولية عن الغش أو الخطأ الجسيم."]]
+    ["٨. التغيير والإنهاء", ["يجوز لنا تغيير هذه الشروط، ونخبرك قبل أن يسري أي تغيير، ويمكنك إغلاق حساب المدرب إن لم تقبله.", "تستطيع إغلاق حساب المدرب متى شئت بمراسلة contact@arabianmethod.com.", "تستطيع تنزيل سجلات تدريبك متى شئت من منطقة المدرب، والاحتفاظ بها بعد أن تغادر. وهي تضم عملك أنت، ولا تذكر الرياضي إلا باسمه الأول. ويبقى البند ٧ ساريا على كل ما فيها عن أي رياضي.", "تخضع هذه الشروط لقوانين مملكة البحرين، وتختص محاكم مملكة البحرين بالفصل في أي نزاع بشأنها. وأنت مسؤول عن مؤهلاتك وعن النصائح التي تقدمها وعن أي تأمين يتطلبه عملك. وفي الحدود التي يجيزها قانون مملكة البحرين، لا يُسأل د. صقر بن سلمان آل خليفة عن نصائح المدرب أو خططه أو سلوكه أو أتعابه، ولا عن أي اتفاق بين مدرب ورياضي، ولا عن أي إصابة أو مرض أو خسارة تنشأ عن التدريب، وتقتصر مسؤوليته الكاملة تجاهك فيما يتعلق بوضع المدرب على 50 دينارا بحرينيا أو ما يعادلها. ولا يحد أي من هذه الشروط من المسؤولية التي لا يجوز تحديدها بموجب القانون البحريني، بما في ذلك المسؤولية عن الغش أو الخطأ الجسيم."]]
   ] : [
-    ["1. Who we are", ["Arabian Method is run by Dr. Saqer AlKhalifa in the Kingdom of Bahrain (\"we\"). These terms apply to anyone who opens a coach account (\"you\"), alongside the general Terms of Use and the Privacy Notice."]],
+    ["1. Who we are", ["Arabian Method is run by Dr. Saqer bin Salman AlKhalifa, an individual resident in the Kingdom of Bahrain, who is the person legally responsible and liable for Arabian Method under the laws of the Kingdom of Bahrain (\"we\"). These terms apply to anyone who opens a coach account (\"you\"), alongside the general Terms of Use and the Privacy Notice."]],
     ["2. Your account and the check", ["You give true details about yourself and your qualification, and keep them up to date.", "We check your qualification before your name appears in the coach directory or your invitation link works. A check confirms the qualification you showed us. It does not judge the quality of your coaching.", "We may refuse or stop a coach account if we cannot confirm the qualification or if these terms are broken. Stopping an account ends every athlete link at once.", "You keep your sign-in private and are responsible for what is done in your account."]],
     ["3. Your athletes", ["Arabian Method is for adults aged 18 and over. Do not invite or coach anyone under 18 through it.", "An athlete becomes your athlete only after they confirm you in the app, either through your invitation link or by asking you from the directory and you accepting within 7 days. Until then you see nothing of theirs.", "An athlete has one coach at a time and can end the coaching at any time. You can also end it. From that moment you no longer see anything of theirs.", "We do not contact your athletes to offer them another coach or a paid service of ours."]],
     ["4. What you see and what you can change", ["You see each athlete's first name, target race, planned sessions for the week with which ones are done, and their completed workouts from the last 14 days (sport, time, distance and average heart rate).", "You do not see their injury notes, health reports, sleep, resting heart rate, their conversation with the Arabian Method AI coach, their email address or their year of birth.", "You can change the length of a coming session and add a note to it. You cannot change a past session or turn a rest day into training.", "You can exchange messages with each athlete inside the app."]],
     ["5. Safety", ["The Arabian Method safety rules stay on for every athlete and you cannot switch them off. A change that would raise the week more than 10 percent above the week before is refused, and the rules for recovery after a race still apply.", "You do not ask an athlete to train through pain, illness or injury, and you do not give medical advice. You refer an athlete with worrying symptoms to a qualified medical professional."]],
-    ["6. Price and payment", ["You set your own price and choose whether it shows in the directory.", "Payment is agreed between you and your athlete. We are not a party to that agreement, we do not collect payment for you, and we take no share.", "There is currently no charge for coaches. If we introduce one, we will tell you in advance, and it applies to you only after you accept it.", "You are responsible for your own licenses, insurance and taxes."]],
+    ["6. Price and payment", ["You set your own price and choose whether it shows in the directory.", "Payment is agreed between you and your athlete. We are not a party to that agreement, we do not collect payment for you, and at present we take no share.", "There is no charge for coaches. If a fee is introduced later, it will be a percentage of the price you charge your athletes, with no separate charge on coach accounts. We will tell you in advance, it applies to you only after you accept it, and if you do not accept it you can close your coach account and keep your records.", "You are responsible for your own licenses, insurance and taxes."]],
     ["7. Athletes' data", ["You use an athlete's data only to coach that athlete through Arabian Method. You do not copy it elsewhere, sell it or share it.", "When the coaching ends, you delete any copy you made outside the app."]],
-    ["8. Changes and ending", ["We may change these terms. We tell you before a change takes effect, and you can close your coach account if you do not accept it.", "You can close your coach account at any time by writing to contact@arabianmethod.com.", "These terms are governed by the laws of the Kingdom of Bahrain. You are responsible for your own qualifications, the advice you give and any insurance your work needs. To the extent permitted by the law of the Kingdom of Bahrain, Dr. Saqer AlKhalifa is not liable for the advice, plans, conduct or fees of a coach, for any agreement between a coach and an athlete, or for injury, illness or loss arising from training, and his total liability to you in connection with coach mode is limited to BHD 50 or its equivalent. Nothing in these terms limits liability that cannot be limited under Bahraini law, including liability for fraud or gross negligence."]]
+    ["8. Changes and ending", ["We may change these terms. We tell you before a change takes effect, and you can close your coach account if you do not accept it.", "You can close your coach account at any time by writing to contact@arabianmethod.com.", "You can download your own coaching records at any time from the coach area, and keep them after you leave. They hold your own work, and they name each athlete by first name only. Section 7 still applies to anything in them about an athlete.", "These terms are governed by the laws of the Kingdom of Bahrain, and the courts of the Kingdom of Bahrain decide any dispute about them. You are responsible for your own qualifications, the advice you give and any insurance your work needs. To the extent permitted by the law of the Kingdom of Bahrain, Dr. Saqer bin Salman AlKhalifa is not liable for the advice, plans, conduct or fees of a coach, for any agreement between a coach and an athlete, or for injury, illness or loss arising from training, and his total liability to you in connection with coach mode is limited to BHD 50 or its equivalent. Nothing in these terms limits liability that cannot be limited under Bahraini law, including liability for fraud or gross negligence."]]
   ];
   T.forEach(function(sec){
     d.appendChild(el("p",{style:"font-weight:600;margin:12px 0 4px", text:sec[0]}));
@@ -4991,11 +5025,27 @@ function studioHead(){
   $("cmH").textContent = CM.me ? CM.me.display_name : L("Coach area", "منطقة المدرب");
   $("cmLead").textContent = CM.me && CM.me.status === "approved" ? L("Your athletes, their weeks and your messages. Every change still passes the Arabian Method safety rules.", "رياضيوك وأسابيعهم ورسائلك. كل تغيير يمر على قواعد السلامة في المنهج العربي.") : L("Your application is with the team.", "طلبك لدى الفريق.");
 }
+function exportCard(){
+  var k = el("div",{cls:"cmcard"});
+  k.appendChild(el("h4",{cls:"cmh", text:L("Your coaching records", "سجلات تدريبك")}));
+  k.appendChild(el("p",{cls:"note", text:L("Download your own coaching work at any time and keep it, also after you leave: your profile and method, the athletes you coached (first name and dates), the sessions you changed with your notes, the messages you sent and the files you added. Your athletes' workouts, health details and their own messages belong to them and are not included.", "نزّل عملك التدريبي متى شئت واحتفظ به، حتى بعد أن تغادر: ملفك ومنهجك، والرياضيون الذين دربتهم (الاسم الأول والتواريخ)، والحصص التي غيرتها مع ملاحظاتك، والرسائل التي أرسلتها، والملفات التي أضفتها. أما تمارين رياضييك وبياناتهم الصحية ورسائلهم هم فهي ملك لهم ولا تدخل في الملف.")}));
+  var out = el("div");
+  k.appendChild(btn(L("Download my coaching records", "نزّل سجلات تدريبي"), "btn ghost", async function(){
+    out.innerHTML = "";
+    var r = await sb.rpc("coach_export");
+    if(r.error) return msg(out, errText(r.error), true);
+    var blob = new Blob([JSON.stringify(r.data, null, 2)], {type:"application/json"});
+    var a = el("a",{ href:URL.createObjectURL(blob), download:"arabianmethod-coach-records-" + todayStr() + ".json" }); document.body.appendChild(a); a.click(); a.remove();
+    msg(out, L("Downloaded.", "تم التنزيل."));
+  }));
+  k.appendChild(out);
+  return k;
+}
 async function renderStudio(){
   var body = $("cmBody"); if(!body) return;
   studioHead(); body.innerHTML = "";
   if(!CM.me){ body.appendChild(el("div",{cls:"cmcard"},[el("p",{text:L("This area is for coaches. You can apply on the coach page.", "هذه المنطقة للمدربين. يمكنك التقديم من صفحة المدربين.")}), el("a",{cls:"btn", href:"#coaches", "data-go":"coaches", text:L("Join as a coach", "انضم مدربا")})])); return; }
-  if(CM.me.status !== "approved"){ renderJoinInto(body); return; }
+  if(CM.me.status !== "approved"){ renderJoinInto(body); if(CM.me.status === "closed" || CM.me.status === "refused") body.appendChild(exportCard()); return; }
   var tabs = el("nav",{cls:"cmtabs", "aria-label":L("Coach area sections", "أقسام منطقة المدرب")});
   [["athletes", L("Athletes", "الرياضيون")], ["insights", L("Insights", "الرؤى")], ["group", L("Group session", "حصة جماعية")], ["method", L("Your method", "منهجك")], ["invite", L("Invite and requests", "الدعوات والطلبات")], ["profile", L("Profile and pricing", "الملف والسعر")]].forEach(function(t1){
     var b = btn(t1[1], "", function(){ CM.tab = t1[0]; CM.ath = null; renderStudio(); });
@@ -5005,7 +5055,7 @@ async function renderStudio(){
   var pane = el("div"); body.appendChild(pane);
   if(CM.tab === "athletes") return CM.ath ? athleteView(pane) : athleteList(pane);
   if(CM.tab === "invite") return invitePane(pane);
-  if(CM.tab === "profile"){ pane.appendChild(coachForm(CM.me, function(){ studioHead(); })); return; }
+  if(CM.tab === "profile"){ pane.appendChild(coachForm(CM.me, function(){ studioHead(); })); pane.appendChild(exportCard()); return; }
   if(CM.tab === "insights") return insightsPane(pane);
   if(CM.tab === "group") return groupPane(pane);
   if(CM.tab === "method") return methodPane(pane);
