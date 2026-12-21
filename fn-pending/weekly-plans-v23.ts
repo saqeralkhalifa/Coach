@@ -1,4 +1,4 @@
-// 21 Dec 2026, training methods (coach-preview, AI Coach project, NOT deployed): an athlete may choose one of twelve published
+// 21 Dec 2026, training methods (coach-preview, AI Coach project, NOT deployed): an athlete may choose one of 29 published
 // methods in Training settings (profiles.training_method). applyMethod adds the method's style to the week after every limit is set,
 // and may only lower a limit. Source fn-pending/methods.ts; database db-pending/training_methods.sql. Rules version 2026-12-21-methods.
 // 10 Dec 2026, T1 fixes (Training project build, release guard of 10 Dec 2026): a first full week holds at most one hard session
@@ -645,7 +645,8 @@ function isFastingDay(p, w, day) {
 }
 
 // _shared/methods.ts (21 December 2026, coach-preview, not deployed)
-// The twelve published training methods an athlete may choose, approved by Dr. Saqer AlKhalifa on 21 December 2026
+// The 29 published training methods an athlete may choose: twelve approved by Dr. Saqer AlKhalifa on 21 December 2026 at 08:57 Bahrain
+// and seventeen more added at his instruction the same day at 09:30 ("add them all").
 // (AI Coach doc "Training methods catalog draft"). Each method only shapes the week: it may lower a limit, never raise one,
 // and every limit in "Limits for this week" and the checker in collect-plans still applies. Keep methodAllowed in step
 // with the database function method_block_reason and methodWhy in coach.js.
@@ -703,6 +704,75 @@ var METHODS = {
   norwegian_tri: {
     name: "Norwegian triathlon method", coach: "Olav Aleksander Bu", sports: "tri",
     note: "Keep a pyramid intensity spread: most work easy, a steady share at threshold below the second threshold, and little above it. Put threshold work in the bike and run as controlled intervals held by heart rate, and use threshold swim repeats. Keep volume inside the caps and the athlete's proven volume."
+  },
+first: {
+    name: "Run Less, Run Faster (FIRST)", coach: "Bill Pierce, Scott Murr and Ray Moss", sports: "run",
+    note: "Plan three quality runs a week: a track interval session, a tempo run and a long run, each at set paces from the athlete's zones. Fill the other training days with aerobic cross-training (cycling, swimming or an elliptical) instead of extra runs. The track and tempo runs count as hard sessions; when the limit allows fewer, keep the long run and the tempo run first."
+  },
+  mcmillan: {
+    name: "McMillan Running", coach: "Greg McMillan", sports: "run",
+    note: "Use McMillan's four training zones (endurance, stamina, speed and sprint) from the athlete's paces. Judge from recent results whether the athlete is closer to a speed type or an endurance type, and give the hard sessions to the weaker side for the target distance, mostly stamina work (tempo and threshold) for a half marathon or marathon. Say in the coach note which type the week is built for."
+  },
+  hudson: {
+    name: "Adaptive Running", coach: "Brad Hudson", sports: "run",
+    note: "Add short steep hill sprints (8 to 10 seconds with full recovery) once or twice a week from the start of the block. Move from general work to race specific work as the race nears, and adjust this week from how the athlete handled the last one, using the recent feedback and workouts."
+  },
+  magness: {
+    name: "The Science of Running", coach: "Steve Magness", sports: "run",
+    note: "Mix intensities through the whole block, with work both faster and slower than race pace, and bring it closer to race pace as the race nears. Keep easy days easy and add strides twice a week."
+  },
+  tinman: {
+    name: "Critical velocity (Tinman)", coach: "Tom Schwartz", sports: "run",
+    note: "Use critical velocity intervals as the main hard session: repeats of about 2 to 6 minutes (roughly 1,000 to 1,600 m) at a pace between 10 km and 5 km race pace, held by the athlete's zones, with short jog recoveries. Add one threshold or tempo run where the limit allows and keep the other days easy."
+  },
+  magill: {
+    name: "Build Your Running Body", coach: "Pete Magill", sports: "run",
+    note: "Add two short strength and mobility sessions a week (bodyweight work for the feet, legs and core) on easy days, within the strength limit above. Keep at least one full easy day after each hard session, and favor short hill and speed work over long hard runs."
+  },
+  higdon: {
+    name: "Hal Higdon plans", coach: "Hal Higdon", sports: "run",
+    note: "Keep the week simple and steady: easy runs, one long run that grows a little each week with a lighter week every third or fourth week, one cross-training day and, for athletes past their first race, one run at goal race pace."
+  },
+  c25k: {
+    name: "Couch to 5K", coach: "Josh Clark and the NHS", sports: "run",
+    note: "Follow a nine week walk and run build: three sessions a week with a rest day between them, each starting with a brisk 5 minute walk, then run and walk intervals that grow each week from 1 minute of running and 90 seconds of walking toward 30 minutes of continuous easy running. Write the intervals in each step label. No hard sessions.",
+    tighten: (ctx) => { ctx.hard_sessions_max = 0; ctx.intervals_allowed = false; }
+  },
+  koop: {
+    name: "Training Essentials for Ultrarunning", coach: "Jason Koop", sports: "run",
+    note: "Build the block around the demands of the ultramarathon: long runs and back to back long days on terrain like the race, time on feet more than pace, race fueling practiced on every long session, and one interval session in the earlier weeks. Long runs stay within the cap of rule 1.5."
+  },
+  uphill: {
+    name: "Training for the Uphill Athlete", coach: "Scott Johnston, Steve House and Kilian Jornet", sports: "run",
+    note: "Build a large aerobic base kept below the first threshold, add muscular endurance work for climbing once a week (weighted uphill hikes or uphill repeats), and use hills in long runs. Hard intensity comes only after the base is in place."
+  },
+  purple_patch: {
+    name: "Purple Patch", coach: "Matt Dixon", sports: "tri",
+    note: "Use fewer, purposeful sessions: at most two key sessions per sport a week, strength work twice a week within the strength limit above, and recovery and sleep treated as part of the plan. Leave out sessions that add hours without purpose, and say in the coach note which sessions matter most this week."
+  },
+  iron_fit: {
+    name: "Be Iron Fit", coach: "Don Fink", sports: "tri",
+    note: "Train for a long distance triathlon on limited hours: short focused sessions on weekdays and one long ride and one long run at the weekend, in three phases (base, build and peak), with the hours set by the athlete's available time."
+  },
+  time_crunched: {
+    name: "Time-Crunched Triathlete", coach: "Chris Carmichael and Jim Rutberg", sports: "tri",
+    note: "Use fewer hours at higher intensity: VO2max and threshold intervals on the bike and run, short swims with intervals, and one endurance session a week. Every hard session stays within the limit above, so on a week with fewer hard sessions allowed, keep the bike intervals first."
+  },
+  going_long: {
+    name: "Going Long", coach: "Joe Friel and Gordo Byrn", sports: "tri",
+    note: "Train for durability over long distance: long aerobic rides and runs, a steady share at race intensity in build weeks, brick runs off the bike in the last eight weeks, and fueling practice on every session over 90 minutes."
+  },
+  swim_smooth: {
+    name: "Swim Smooth", coach: "Paul Newsome and Adam Young", sports: "tri",
+    note: "The swim follows Swim Smooth: choose the swimmer type from the athlete's notes and swim times, use critical swim speed (CSS) intervals as the main swim set with steady endurance sets, and work on stroke rate. The bike and run follow the Arabian Method."
+  },
+  total_immersion: {
+    name: "Total Immersion swimming", coach: "Terry Laughlin", sports: "tri",
+    note: "The swim follows Total Immersion: technique sessions that build balance, a long streamlined body line and smooth, relaxed strokes, with fewer hard swim sets. The bike and run follow the Arabian Method."
+  },
+  power_meter: {
+    name: "Training and Racing with a Power Meter", coach: "Hunter Allen and Andrew Coggan", sports: "tri",
+    note: "The bike follows Allen and Coggan's power method: sessions set as a percentage of FTP in their power levels (active recovery, endurance, tempo, threshold, VO2max and anaerobic capacity), with sweet spot and threshold intervals as the main sets, and a 20 minute test when FTP is unknown. The swim and run follow the Arabian Method."
   }
 };
 
@@ -712,13 +782,21 @@ function methodAllowed(m, p) {
   if (!METHODS[m]) return false;
   const d = p.race_distance, y = p.years_training, days = (p.train_days ?? []).length;
   if (!d) return false;
-  if (["daniels", "lydiard", "galloway", "norwegian_dt"].includes(m) && !M_RUN.includes(d)) return false;
+  if (METHODS[m].sports === "run" && !M_RUN.includes(d)) return false;
+  if (METHODS[m].sports === "tri" && !M_TRI.includes(d)) return false;
   if (["pfitzinger", "hansons"].includes(m) && !["half_marathon", "marathon"].includes(d)) return false;
   if (m === "canova" && d !== "marathon") return false;
   if (["friel", "trisutto", "norwegian_tri"].includes(m) && !M_TRI.includes(d)) return false;
   if (m === "norwegian_dt" && d === "ultra") return false;
   if (["norwegian_dt", "canova", "norwegian_tri"].includes(m) && !["3to5", "gt5"].includes(y)) return false;
   if (m === "hansons" && days < 5) return false;
+  if (["first", "hudson", "magness", "tinman", "higdon"].includes(m) && d === "ultra") return false;
+  if (m === "koop" && d !== "ultra") return false;
+  if (m === "uphill" && !["half_marathon", "marathon", "ultra"].includes(d)) return false;
+  if (m === "c25k" && (!["3k", "5k"].includes(d) || !["lt1", "1to2"].includes(y))) return false;
+  if (["iron_fit", "going_long"].includes(m) && !["70.3", "ironman"].includes(d)) return false;
+  if (m === "time_crunched" && d === "ironman") return false;
+  if (m === "power_meter" && !p.has_power) return false;
   return true;
 }
 
@@ -745,8 +823,8 @@ var rules_default = {
   version: "2026-12-21-methods",
   previous_version: "2026-12-10-t1fix",
   methods: {
-    source: "Dr. Saqer AlKhalifa's approval of 21 December 2026 of the AI Coach doc Training methods catalog draft: twelve published methods an athlete may choose, each named with its coach and marked not endorsed",
-    evidence: "practitioner methods (books and published writing of each coach); a method may lower a limit and never raise one"
+    source: "Dr. Saqer AlKhalifa's approval of 21 December 2026 of the AI Coach doc Training methods catalog draft (twelve methods at 08:57 Bahrain, seventeen more at 09:30): 29 published methods an athlete may choose, each named with its coach and marked not endorsed",
+    evidence: "practitioner methods (books and published writing of each coach; FIRST and Couch to 5K also have small published studies); a method may lower a limit and never raise one"
   },
   first_week: {
     source: "Dr. Saqer AlKhalifa's decision of 30 November 2026 (AI Coach doc claude/Arabian_Method_Starter_Plans_2026-11-30.md), until 10 December 2026 applied only in starter-plans; added to weekly-plans, coach-chat and coach-nudge on 10 December 2026 after one athlete got two hard sessions in a first week on 3 December",

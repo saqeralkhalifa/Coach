@@ -925,7 +925,7 @@ function tocShow(v, slot, hs){
   parts.forEach(function(els, n){ els.forEach(function(e){ e.classList.toggle("tochide", sel !== "all" && labels[n] !== sel); }); });
   v.querySelectorAll("[data-tocall]").forEach(function(e){ e.classList.toggle("tochide", sel !== "all"); });
   var i = labels.indexOf(sel);
-  if(i > -1 && labels.lastIndexOf(sel) === i) parts[i].forEach(function(e){ var d = e.matches && e.matches("details.fold") ? [e] : e.querySelectorAll ? e.querySelectorAll("details.fold") : []; if(d.length === 1) d[0].open = true; });
+  if(i > -1 && labels.lastIndexOf(sel) === i) parts[i].forEach(function(e){ var d = e.matches && e.matches("details.fold:not([data-shut])") ? [e] : e.querySelectorAll ? e.querySelectorAll("details.fold:not([data-shut])") : []; if(d.length === 1) d[0].open = true; });
   slot.querySelectorAll(".toc button").forEach(function(b){ var on = b.getAttribute("data-k") === sel; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
   var now = slot.querySelector(".tocnow"); if(now) now.textContent = sel === "all" ? L("The whole page", "الصفحة كاملة") : sel;
 }
@@ -5242,9 +5242,9 @@ window.__coachMode = { state:function(){ return { view:STATE.view, user:!!STATE.
 })();
 /*COACH-MODE-END*/
 /*METHODS-START (21 December 2026, coach-preview branch; hidden until feature_flags methods is on) */
-/* How I am coached. An athlete chooses the Arabian Method algorithm (the default), one of twelve published methods, or their
-   own coach (coach mode). Catalog approved by Dr. Saqer AlKhalifa on 21 December 2026 (AI Coach doc "Training methods catalog
-   draft"). The choice is saved in profiles.training_method; the database trigger profiles_method_check refuses a method that does
+/* How I am coached. An athlete chooses the Arabian Method algorithm (the default), one of 29 published methods, or their
+   own coach (coach mode). Twelve methods approved by Dr. Saqer AlKhalifa on 21 December 2026 at 08:57 Bahrain (AI Coach doc
+   "Training methods catalog draft") and seventeen more at 09:30 ("add them all"). The choice is saved in profiles.training_method; the database trigger profiles_method_check refuses a method that does
    not fit (db-pending/training_methods.sql), and weekly-plans adds the method's style inside every safety limit
    (fn-pending/methods.ts). Keep methodWhy in step with method_block_reason and methodAllowed. */
 (function(){
@@ -5258,7 +5258,7 @@ var METHODS = [
   { k:"pfitzinger", name:"Advanced Marathoning", coach:["Pete Pfitzinger","بيت فيتزنجر"], sport:"run",
     d:["A midweek medium long run beside the weekend long run, with threshold runs and marathon pace runs.","جري متوسط الطول في منتصف الأسبوع إلى جانب الجري الطويل في عطلة الأسبوع، مع جري العتبة وجري بسرعة الماراثون."],
     s:["Experienced half marathon and marathon runners.","عداؤو نصف الماراثون والماراثون من ذوي الخبرة."] },
-  { k:"hansons", name:"Hansons Marathon Method", coach:["Keith and Kevin Hanson","كيث وكيفن هانسون"], pl:true, sport:"run",
+  { k:"hansons", name:"Hansons Marathon Method", coach:["Keith and Kevin Hanson","كيث وكيفن هانسون"], pl:2, sport:"run",
     d:["More days of running and three key sessions a week, with a longest run of about 26 km.","أيام جري أكثر وثلاث حصص رئيسية في الأسبوع، وأطول جري نحو ٢٦ كم."],
     s:["Runners who can run five or more days a week.","من يستطيع الجري خمسة أيام أو أكثر في الأسبوع."] },
   { k:"lydiard", name:"Lydiard base training", coach:["Arthur Lydiard","آرثر ليديارد"], sport:"run",
@@ -5287,19 +5287,78 @@ var METHODS = [
     s:["Triathletes who want more focus on the swim.","رياضيو الترايثلون الذين يريدون تركيزا أكبر على السباحة."] },
   { k:"norwegian_tri", name:"Norwegian triathlon method", coach:["Olav Aleksander Bu","أولاف ألكسندر بو"], sport:"tri",
     d:["High volume with strict control of intensity, most work easy and a steady share at threshold.","حجم تدريب عال مع ضبط صارم للشدة، معظمه سهل ونصيب ثابت عند العتبة."],
-    s:["Long distance triathletes with three or more years of training.","رياضيو الترايثلون للمسافات الطويلة الذين لديهم ثلاث سنوات تدريب أو أكثر."] }
+    s:["Long distance triathletes with three or more years of training.","رياضيو الترايثلون للمسافات الطويلة الذين لديهم ثلاث سنوات تدريب أو أكثر."] },
+  { k:"first", name:"Run Less, Run Faster (FIRST)", coach:["Bill Pierce, Scott Murr and Ray Moss", "بيل بيرس وسكوت مر وراي موس"], pl:3, research:true, sport:"run",
+    d:["Three quality runs a week (track intervals, a tempo run and a long run) with cross-training on other days.", "ثلاث حصص جري نوعية في الأسبوع (فترات على المضمار وجري إيقاعي وجري طويل) مع تمارين بديلة في الأيام الأخرى."],
+    s:["Runners with little time, or who get injured when they run more often.", "العداؤون الذين لديهم وقت قليل، أو من يصابون عندما يركضون أكثر."] },
+  { k:"mcmillan", name:"McMillan Running", coach:["Greg McMillan", "غريغ ماكميلان"], sport:"run",
+    d:["Training zones from your race results, with the plan shaped to whether you are more of a speed type or an endurance type.", "مناطق تدريب من نتائج سباقاتك، مع خطة تراعي إن كنت أقرب إلى نمط السرعة أو نمط التحمل."],
+    s:["Runners who want a plan built on their own strengths.", "العداؤون الذين يريدون خطة مبنية على نقاط قوتهم."] },
+  { k:"hudson", name:"Adaptive Running", coach:["Brad Hudson", "براد هدسون"], sport:"run",
+    d:["Short hill sprints all year, general work that turns race specific as the race nears, and a plan that adjusts each week.", "انطلاقات قصيرة على التلال طوال العام، وعمل عام يصبح خاصا بالسباق مع اقترابه، وخطة تتعدل كل أسبوع."],
+    s:["Runners from 5 km to marathon.", "عداؤو المسافات من ٥ كم إلى الماراثون."] },
+  { k:"magness", name:"The Science of Running", coach:["Steve Magness", "ستيف ماغنس"], sport:"run",
+    d:["A mix of intensities through the whole block, faster and slower than race pace, that narrows toward race pace as the race nears.", "مزيج من الشدات طوال فترة الإعداد، أسرع وأبطأ من سرعة السباق، يقترب من سرعة السباق مع اقترابه."],
+    s:["Experienced runners from 5 km to marathon.", "العداؤون ذوو الخبرة من ٥ كم إلى الماراثون."] },
+  { k:"tinman", name:"Critical velocity (Tinman)", coach:["Tom Schwartz", "توم شوارتز"], sport:"run",
+    d:["Intervals at critical velocity, a pace between 10 km and 5 km race pace, as the main hard session.", "فترات بالسرعة الحرجة، بين سرعة سباق ١٠ كم وسرعة سباق ٥ كم، كحصة صعبة رئيسية."],
+    s:["Runners who like exact paces, from 5 km to half marathon.", "العداؤون الذين يفضلون سرعات محددة، من ٥ كم إلى نصف الماراثون."] },
+  { k:"magill", name:"Build Your Running Body", coach:["Pete Magill", "بيت ماجيل"], sport:"run",
+    d:["Running plus short strength and mobility work, with extra recovery between hard days.", "الجري مع تمارين قصيرة للقوة والمرونة، وتعافٍ أطول بين الأيام الصعبة."],
+    s:["Runners over 40 and runners prone to injury.", "العداؤون فوق الأربعين ومن يتعرضون للإصابة كثيرا."] },
+  { k:"higdon", name:"Hal Higdon plans", coach:["Hal Higdon", "هال هيغدون"], sport:"run",
+    d:["Simple, steady weeks with one long run that grows a little each week and a lighter week every third or fourth week.", "أسابيع بسيطة وثابتة فيها جري طويل يزيد قليلا كل أسبوع، وأسبوع أخف كل ثلاثة أو أربعة أسابيع."],
+    s:["First half marathons and marathons, and runners who like simple plans.", "أول نصف ماراثون أو ماراثون، ومن يفضلون الخطط البسيطة."] },
+  { k:"c25k", name:"Couch to 5K", coach:["Josh Clark and the NHS", "جوش كلارك وهيئة الخدمات الصحية البريطانية"], pl:2, research:true, sport:"run",
+    d:["Nine weeks of three walk and run sessions a week, from one minute of running to 30 minutes without stopping.", "تسعة أسابيع من ثلاث حصص مشي وجري في الأسبوع، من دقيقة جري واحدة إلى ٣٠ دقيقة بلا توقف."],
+    s:["Complete beginners and people returning after a long break.", "المبتدئون تماما والعائدون بعد انقطاع طويل."] },
+  { k:"koop", name:"Training Essentials for Ultrarunning", coach:["Jason Koop", "جيسون كوب"], sport:"run",
+    d:["Training built around the demands of your ultramarathon: long days on similar ground, fueling practice and time on your feet.", "تدريب مبني على متطلبات سباق الألترا: أيام طويلة على أرض مشابهة، وتجربة التغذية، والوقت على القدمين."],
+    s:["Ultramarathon runners.", "عداؤو الألترا ماراثون."] },
+  { k:"uphill", name:"Training for the Uphill Athlete", coach:["Scott Johnston, Steve House and Kilian Jornet", "سكوت جونستون وستيف هاوس وكيليان جورنيت"], pl:3, sport:"run",
+    d:["A large aerobic base below the first threshold, plus strength endurance work for climbing.", "قاعدة هوائية كبيرة تحت العتبة الأولى، مع تمارين تحمل عضلي للصعود."],
+    s:["Trail and mountain runners.", "عداؤو المسارات الجبلية والطرق الوعرة."] },
+  { k:"purple_patch", name:"Purple Patch", coach:["Matt Dixon", "مات ديكسون"], sport:"tri",
+    d:["Fewer, purposeful sessions, with strength work, recovery and sleep treated as part of training.", "حصص أقل وذات هدف، مع اعتبار تمارين القوة والتعافي والنوم جزءا من التدريب."],
+    s:["Busy triathletes who want to train well on limited time.", "رياضيو الترايثلون المشغولون الذين يريدون تدريبا جيدا بوقت محدود."] },
+  { k:"iron_fit", name:"Be Iron Fit", coach:["Don Fink", "دون فينك"], sport:"tri",
+    d:["Long distance triathlon on limited hours: short focused weekday sessions and long sessions at the weekend.", "ترايثلون المسافات الطويلة بساعات محدودة: حصص قصيرة مركزة في أيام العمل وحصص طويلة في عطلة الأسبوع."],
+    s:["70.3 and Ironman athletes with full time jobs.", "رياضيو ٧٠٫٣ والآيرونمان الذين يعملون بدوام كامل."] },
+  { k:"time_crunched", name:"Time-Crunched Triathlete", coach:["Chris Carmichael and Jim Rutberg", "كريس كارمايكل وجيم روتبرغ"], pl:2, sport:"tri",
+    d:["Fewer hours at higher intensity, with interval sessions in each sport.", "ساعات أقل بشدة أعلى، مع حصص فترات في كل رياضة."],
+    s:["Sprint, Olympic and 70.3 athletes with about 8 hours a week or less.", "رياضيو السبرنت والأولمبي و٧٠٫٣ الذين لديهم نحو ٨ ساعات في الأسبوع أو أقل."] },
+  { k:"going_long", name:"Going Long", coach:["Joe Friel and Gordo Byrn", "جو فريل وغوردو بيرن"], pl:2, sport:"tri",
+    d:["Steady, durable training for long distance: long aerobic rides and runs, race intensity in build weeks and fueling practice.", "تدريب ثابت للمسافات الطويلة: ركوب وجري طويلان هوائيان، وشدة السباق في أسابيع البناء، وتجربة التغذية."],
+    s:["70.3 and Ironman athletes.", "رياضيو ٧٠٫٣ والآيرونمان."] },
+  { k:"swim_smooth", name:"Swim Smooth", coach:["Paul Newsome and Adam Young", "بول نيوسوم وآدم يونغ"], pl:2, sport:"tri",
+    d:["Swim sessions chosen for your swimmer type, with critical swim speed sets. The bike and run follow the Arabian Method.", "حصص سباحة تناسب نمطك في السباحة، مع مجموعات بسرعة السباحة الحرجة. ويتبع الدراجة والجري المنهج العربي."],
+    s:["Triathletes who want to improve the swim.", "رياضيو الترايثلون الذين يريدون تحسين السباحة."] },
+  { k:"total_immersion", name:"Total Immersion swimming", coach:["Terry Laughlin", "تيري لافلين"], sport:"tri",
+    d:["Swim technique for balance, a long body line and relaxed strokes. The bike and run follow the Arabian Method.", "تقنية سباحة للتوازن وامتداد الجسم وضربات مسترخية. ويتبع الدراجة والجري المنهج العربي."],
+    s:["Adults who find swimming hard or tiring.", "البالغون الذين يجدون السباحة صعبة أو متعبة."] },
+  { k:"power_meter", name:"Training and Racing with a Power Meter", coach:["Hunter Allen and Andrew Coggan", "هنتر ألن وأندرو كوغان"], pl:2, sport:"tri",
+    d:["Bike sessions set by power from your FTP. The swim and run follow the Arabian Method.", "حصص الدراجة تُحدد بالقدرة انطلاقا من FTP الخاص بك. وتتبع السباحة والجري المنهج العربي."],
+    s:["Triathletes with a power meter on the bike.", "رياضيو الترايثلون الذين لديهم مقياس قدرة على الدراجة."] }
 ];
 function on(){ return !!FLAGS.methods && !!sb; }
 function byKey(k){ for(var i = 0; i < METHODS.length; i++){ if(METHODS[i].k === k) return METHODS[i]; } return null; }
 function methodWhy(k, p){ // same rules as method_block_reason in the database
-  var d = p.race_distance, y = p.years_training, days = (p.train_days || []).length;
+  var d = p.race_distance, y = p.years_training, days = (p.train_days || []).length, M = byKey(k);
   if(k === "am" || k === "coach") return null;
+  if(!M) return "unknown";
   if(!d) return "no_race";
-  if(["daniels","lydiard","galloway","norwegian_dt"].indexOf(k) >= 0 && M_RUN.indexOf(d) < 0) return "running_only";
+  if(M.sport === "run" && M_RUN.indexOf(d) < 0) return "running_only";
+  if(M.sport === "tri" && M_TRI.indexOf(d) < 0) return "triathlon_only";
   if(["pfitzinger","hansons"].indexOf(k) >= 0 && ["half_marathon","marathon"].indexOf(d) < 0) return "half_or_marathon";
   if(k === "canova" && d !== "marathon") return "marathon_only";
-  if(["friel","trisutto","norwegian_tri"].indexOf(k) >= 0 && M_TRI.indexOf(d) < 0) return "triathlon_only";
-  if(k === "norwegian_dt" && d === "ultra") return "not_ultra";
+  if(["norwegian_dt","first","hudson","magness","tinman","higdon"].indexOf(k) >= 0 && d === "ultra") return "not_ultra";
+  if(k === "koop" && d !== "ultra") return "ultra_only";
+  if(k === "uphill" && ["half_marathon","marathon","ultra"].indexOf(d) < 0) return "long_run";
+  if(k === "c25k" && ["3k","5k"].indexOf(d) < 0) return "five_k_only";
+  if(k === "c25k" && ["lt1","1to2"].indexOf(y) < 0) return "new_runner";
+  if(["iron_fit","going_long"].indexOf(k) >= 0 && ["70.3","ironman"].indexOf(d) < 0) return "long_tri";
+  if(k === "time_crunched" && d === "ironman") return "not_ironman";
+  if(k === "power_meter" && !p.has_power) return "power_meter";
   if(["norwegian_dt","canova","norwegian_tri"].indexOf(k) >= 0 && ["3to5","gt5"].indexOf(y) < 0) return "three_years";
   if(k === "hansons" && days < 5) return "five_days";
   return null;
@@ -5307,10 +5366,14 @@ function methodWhy(k, p){ // same rules as method_block_reason in the database
 function whyText(c){
   var m = { no_race:["Choose your race first.","اختر سباقك أولا."], running_only:["For running races.","لسباقات الجري."], half_or_marathon:["For a half marathon or a marathon.","لنصف الماراثون أو الماراثون."],
     marathon_only:["For a marathon.","للماراثون."], triathlon_only:["For triathlon races.","لسباقات الترايثلون."], not_ultra:["Not for an ultramarathon.","ليس للألترا ماراثون."],
-    three_years:["Needs three or more years of training.","يحتاج إلى ثلاث سنوات تدريب أو أكثر."], five_days:["Needs five or more training days a week.","يحتاج إلى خمسة أيام تدريب أو أكثر في الأسبوع."] }[c];
+    three_years:["Needs three or more years of training.","يحتاج إلى ثلاث سنوات تدريب أو أكثر."], five_days:["Needs five or more training days a week.","يحتاج إلى خمسة أيام تدريب أو أكثر في الأسبوع."],
+    ultra_only:["For an ultramarathon.","للألترا ماراثون."], long_run:["For a half marathon, a marathon or an ultramarathon.","لنصف الماراثون أو الماراثون أو الألترا ماراثون."],
+    five_k_only:["For a 3 km or 5 km race.","لسباق ٣ كم أو ٥ كم."], new_runner:["For runners with under two years of training.","للعدائين الذين لديهم أقل من سنتين من التدريب."],
+    long_tri:["For a 70.3 or a full Ironman.","لسباق ٧٠٫٣ أو آيرونمان كامل."], not_ironman:["Not for a full Ironman.","ليس للآيرونمان الكامل."],
+    power_meter:["Needs a power meter on your bike (set it under Equipment).","يحتاج إلى مقياس قدرة على دراجتك (حدده في قسم المعدات)."] }[c];
   return m ? L(m[0], m[1]) : L("Not available for your current settings.", "غير متاح بإعداداتك الحالية.");
 }
-function credit(M){ return L("Based on the published work of " + M.coach[0] + ". Not endorsed by " + M.coach[0] + ".", "مبني على أعمال " + M.coach[1] + " المنشورة، وليس معتمدا من" + (M.pl ? "هما" : "ه") + "."); }
+function credit(M){ return L("Based on the published work of " + M.coach[0] + ". Not endorsed by " + M.coach[0].replace(/ and /, " or ") + ".", "مبني على أعمال " + M.coach[1] + " المنشورة، وليس معتمدا من" + (M.pl === 2 ? "هما" : M.pl ? "هم" : "ه") + "."); }
 function standing(M){ return M.research ? L("How strong the evidence is: a coach's published method built on observational research and some trials.", "مستوى الدليل: منهج منشور لمدرب مبني على أبحاث رصدية وبعض التجارب.")
                                          : L("How strong the evidence is: a coach's published method, not tested in controlled trials.", "مستوى الدليل: منهج منشور لمدرب، لم يُختبر في تجارب مضبوطة."); }
 function nameNode(M){ return el("bdi",{dir:"ltr", text:M.name}); }
@@ -5378,11 +5441,19 @@ function chooser(p, cur){
   wrap.appendChild(el("p",{cls:"mtgrp", text:L("A published method", "منهج منشور")}));
   wrap.appendChild(el("p",{cls:"micro", text:L("Your AI coach writes the week in the style of a well known coach's published method.", "يكتب مدربك الذكي أسبوعك بأسلوب منهج منشور لمدرب معروف.")}));
   var tri = M_TRI.indexOf(p.race_distance) >= 0, list = METHODS.slice().sort(function(a, b){ return (methodWhy(a.k, p) ? 1 : 0) - (methodWhy(b.k, p) ? 1 : 0); });
+  var notFit = null, nOff = list.filter(function(M){ return !!methodWhy(M.k, p); }).length;
   list.forEach(function(M){
     var why = methodWhy(M.k, p), t = el("span",{cls:"t"}); t.appendChild(nameNode(M));
     var kids = [t, el("p",{cls:"cr", text:credit(M)}), el("p",{text:L(M.d[0], M.d[1])}), el("p",{cls:"micro", text:L("Suits: ", "يناسب: ") + L(M.s[0], M.s[1])}), el("p",{cls:"cr", text:standing(M)})];
     if(why) kids.push(el("p",{cls:"why", text:whyText(why)}));
-    wrap.appendChild(opt(M.name, M.k, cur === M.k, !!why, kids));
+    var o = opt(M.name, M.k, cur === M.k, !!why, kids);
+    if(!why){ wrap.appendChild(o); return; }
+    if(!notFit){ // methods that do not fit this athlete's race or training stay folded, so the list stays short
+      notFit = el("details",{cls:"fold sub mtoff", "data-shut":""});
+      notFit.appendChild(el("summary",{},[el("span",{cls:"foldt", text:L("Methods that do not fit your race or training (" + nOff + ")", "مناهج لا تناسب سباقك أو تدريبك (" + arD(nOff) + ")")})]));
+      wrap.appendChild(notFit);
+    }
+    notFit.appendChild(o);
   });
   if(FLAGS.coach_mode){
     wrap.appendChild(el("p",{cls:"mtgrp", text:L("My own coach", "مدربي الخاص")}));
