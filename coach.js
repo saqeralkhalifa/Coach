@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261221e", // must match /version.json; a different published build shows the reload prompt
+  build: "20261221f", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -160,7 +160,7 @@ en:{
   dupUse:function(n){ return n === 1 ? "Use the suggested choice" : "Use the suggested choice for all " + n + " days"; }, dupMore:function(n){ return n === 1 ? "Check that day myself" : "Check the " + n + " days myself"; },
   dupSave:"Save my choice", dupAll:"They are all separate workouts", dupCount:"Count this one", dupSaved:"Saved. Your charts now follow your choice.", dupErr:"That could not be saved. Please try again.", dupOne:"Choose at least one record to count.",
   dupOut:function(n){ return n === 1 ? "You left out one record as a duplicate. Review it" : "You left out " + n + " records as duplicates. Review them"; },
-  coachT:"For coaches: what is coming | Arabian Method",
+  coachT:"For coaches: join Arabian Method as a coach | Arabian Method",
   fitOk:"Done as planned", fitNear:"Done, somewhat different from the plan", fitFar:"Done, very different from the plan", fitPl:"Planned", fitDn:"done",
   phases:{base:"base",build:"build",peak:"peak",taper:"taper",race:"race",finish_safely:"finish safely"},
   admH:"Items that need you", admFlags:"Open flags", admPlans:"Plans awaiting approval", admPays:"Payments to confirm", admClear:"Clearance confirmations", admAth:"Athletes",
@@ -298,7 +298,7 @@ ar:{
   dupUse:function(n){ return n === 1 ? "استخدم الاختيار المقترح" : "استخدم الاختيار المقترح لكل الأيام وعددها " + n; }, dupMore:function(n){ return n === 1 ? "أراجع ذلك اليوم بنفسي" : "أراجع الأيام بنفسي وعددها " + n; },
   dupSave:"احفظ اختياري", dupAll:"كلها تمارين مختلفة", dupCount:"احتسب هذا السجل", dupSaved:"تم الحفظ. رسومك الآن تتبع اختيارك.", dupErr:"تعذر الحفظ. يرجى المحاولة من جديد.", dupOne:"اختر سجلا واحدا على الأقل ليُحتسب.",
   dupOut:function(n){ return n === 1 ? "استبعدت سجلا واحدا لأنه مكرر. راجعه" : n === 2 ? "استبعدت سجلين لأنهما مكرران. راجعهما" : "استبعدت " + n + (n <= 10 ? " سجلات" : " سجلا") + " لأنها مكررة. راجعها"; },
-  coachT:"للمدربين: ما القادم | المنهج العربي",
+  coachT:"للمدربين: انضم إلى المنهج العربي مدربا | المنهج العربي",
   fitOk:"تم كما في الخطة", fitNear:"تم مع اختلاف بسيط عن الخطة", fitFar:"تم مع اختلاف كبير عن الخطة", fitPl:"المخطط", fitDn:"المنجز",
   phases:{base:"الأساس",build:"البناء",peak:"الذروة",taper:"التخفيف",race:"السباق",finish_safely:"الإنهاء الآمن"},
   admH:"ما يحتاج إليك", admFlags:"البلاغات المفتوحة", admPlans:"خطط بانتظار الاعتماد", admPays:"مدفوعات بانتظار التأكيد", admClear:"تأكيدات الإذن الطبي", admAth:"الرياضيون",
@@ -453,20 +453,50 @@ function pageView(hash){
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
  {
+  "id": "2026-12-21-front",
+  "date": "2026-12-21",
+  "title_en": "Three ways to train, shown on the front page",
+  "title_ar": "ثلاث طرق للتدريب على الصفحة الأولى",
+  "en": [
+   "The front page now shows the three ways to train: the Arabian Method, a published training method, or your own coach.",
+   "You can open the list of the 29 published methods from the front page.",
+   "Coaches have their own link at the top of the front page and in the menu."
+  ],
+  "ar": [
+   "تعرض الصفحة الأولى الآن طرق التدريب الثلاث: المنهج العربي، أو منهج تدريبي منشور، أو مدربك الخاص.",
+   "يمكنك فتح قائمة المناهج المنشورة الـ٢٩ من الصفحة الأولى.",
+   "وللمدربين رابط خاص بهم في أعلى الصفحة الأولى وفي القائمة."
+  ]
+ },
+ {
   "id": "2026-12-21-coaches",
   "date": "2026-12-21",
   "title_en": "Choose how you are coached",
   "title_ar": "اختر طريقة تدريبك",
-  "en": ["Training settings has a new card, How I am coached: stay with the Arabian Method, choose one of 29 published training methods, or work with your own coach.", "Coaches can now join, invite their athletes and adjust their weeks inside the safety rules. A coach sees only what you agree to, and you can end the coaching at any time.", "Find a checked coach under My coach on your Profile page."],
-  "ar": ["في إعدادات التدريب بطاقة جديدة باسم كيف أتدرب: ابقَ مع المنهج العربي، أو اختر واحدا من ٢٩ منهجا تدريبيا منشورا، أو تدرّب مع مدربك الخاص.", "يستطيع المدربون الآن الانضمام ودعوة رياضييهم وتعديل أسابيعهم ضمن قواعد السلامة. ولا يرى المدرب إلا ما توافق عليه، ويمكنك إنهاء التدريب متى شئت.", "ابحث عن مدرب تم التحقق منه في قسم مدربي في صفحة ملفك."]
+  "en": [
+   "Training settings has a new card, How I am coached: stay with the Arabian Method, choose one of 29 published training methods, or work with your own coach.",
+   "Coaches can now join, invite their athletes and adjust their weeks inside the safety rules. A coach sees only what you agree to, and you can end the coaching at any time.",
+   "Find a checked coach under My coach on your Profile page."
+  ],
+  "ar": [
+   "في إعدادات التدريب بطاقة جديدة باسم كيف أتدرب: ابقَ مع المنهج العربي، أو اختر واحدا من ٢٩ منهجا تدريبيا منشورا، أو تدرّب مع مدربك الخاص.",
+   "يستطيع المدربون الآن الانضمام ودعوة رياضييهم وتعديل أسابيعهم ضمن قواعد السلامة. ولا يرى المدرب إلا ما توافق عليه، ويمكنك إنهاء التدريب متى شئت.",
+   "ابحث عن مدرب تم التحقق منه في قسم مدربي في صفحة ملفك."
+  ]
  },
  {
   "id": "2026-12-21-name",
   "date": "2026-12-21",
   "title_en": "Why it is called Arabian Method",
   "title_ar": "لماذا سُمّي المنهج العربي",
-  "en": ["The name now stands for Arabian hospitality: you are our guest and you receive a royal Arabian treatment, with your training arranged around you.", "Read the full story on the About and contact page."],
-  "ar": ["أصبح الاسم يعني الكرم العربي: أنت ضيفنا وتحظى بضيافة عربية ملكية، ويُرتَّب تدريبك حولك.", "اقرأ القصة كاملة في صفحة عن المنهج العربي والتواصل."]
+  "en": [
+   "The name now stands for Arabian hospitality: you are our guest and you receive a royal Arabian treatment, with your training arranged around you.",
+   "Read the full story on the About and contact page."
+  ],
+  "ar": [
+   "أصبح الاسم يعني الكرم العربي: أنت ضيفنا وتحظى بضيافة عربية ملكية، ويُرتَّب تدريبك حولك.",
+   "اقرأ القصة كاملة في صفحة عن المنهج العربي والتواصل."
+  ]
  },
  {
   "id": "2026-12-20-tidy",
@@ -4906,7 +4936,7 @@ function coachForm(row, done){
 function renderJoin(){
   var v = $("v-coaches"); if(!v) return;
   var box = $("cmJoin");
-  if(!box){ box = el("div",{id:"cmJoin", cls:"ck-wrap", style:"padding-top:8px"}); var body = v.querySelector(".shellbody"); body.insertBefore(box, body.firstChild); var old = v.querySelector(".coachpg"); if(old) old.hidden = true; }
+  if(!box){ box = el("div",{id:"cmJoin", cls:"ck-wrap", style:"padding-top:8px"}); var body = v.querySelector(".shellbody"); body.insertBefore(box, body.firstChild); }
   var eb = v.querySelector(".eyebrow"), h2 = v.querySelector("h2"), lead = v.querySelector(".lead");
   if(h2) { h2.textContent = L("Join Arabian Method as a coach", "انضم إلى المنهج العربي مدربا"); }
   if(lead) lead.textContent = L("Coach your own athletes with their plans, workouts and safety rules in one place. Your athletes confirm you before you see anything of theirs.", "درّب رياضييك وخططهم وتمارينهم وقواعد السلامة في مكان واحد. يؤكدك رياضيوك قبل أن ترى أي شيء من بياناتهم.");
