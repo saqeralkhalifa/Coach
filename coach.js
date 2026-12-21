@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261221k", // must match /version.json; a different published build shows the reload prompt
+  build: "20261221l", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -452,6 +452,20 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+ {
+  "id": "2026-12-21-coachig",
+  "date": "2026-12-21",
+  "title_en": "Coaches can add their Instagram",
+  "title_ar": "يستطيع المدربون إضافة حسابهم في إنستغرام",
+  "en": [
+   "A coach can now apply without uploading a certificate; the certificate is optional.",
+   "A coach can add an Instagram name, and athletes see it as a link on the coach's card."
+  ],
+  "ar": [
+   "يستطيع المدرب الآن التقدم دون رفع شهادة، فالشهادة اختيارية.",
+   "يستطيع المدرب إضافة اسم حسابه في إنستغرام، ويراه الرياضيون رابطا في بطاقته."
+  ]
+ },
  {
   "id": "2026-12-21-front",
   "date": "2026-12-21",
@@ -4866,6 +4880,7 @@ function coachTerms(){
   return d;
 }
 function field(label, input, hint){ var w = el("div",{cls:"field"}); var id = "cm" + Math.random().toString(36).slice(2,8); input.id = id; w.appendChild(el("label",{"for":id, text:label})); if(hint) w.appendChild(el("span",{cls:"hint", text:hint})); w.appendChild(input); return w; }
+function igLink(h){ if(!h) return null; var a = el("a",{cls:"cmig", href:"https://www.instagram.com/" + encodeURIComponent(h) + "/", target:"_blank", rel:"noopener noreferrer", dir:"ltr", text:"Instagram @" + h}); return el("p",{cls:"note"},[a]); }
 function coachForm(row, done){
   row = row || {};
   var f = el("form",{cls:"form formcard", novalidate:""});
@@ -4873,6 +4888,7 @@ function coachForm(row, done){
   var qual = el("input",{cls:"in", maxlength:"200", value:row.qualification || ""});
   var qnote = el("textarea",{cls:"in", maxlength:"600", rows:"3"}); qnote.value = row.qualification_note || "";
   var cert = el("input",{type:"file", accept:".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"});
+  var ig = el("input",{cls:"in", maxlength:"80", dir:"ltr", autocomplete:"off", autocapitalize:"off", spellcheck:"false", placeholder:"@yourname", value:row.instagram ? "@" + row.instagram : ""});
   var certNow = el("p",{cls:"note", text: row.cert_path ? L("A certificate is on file. Choose a file only to replace it.", "توجد شهادة محفوظة. اختر ملفا فقط إن أردت استبدالها.") : ""});
   var yrs = el("input",{cls:"in", type:"number", min:"0", max:"60", inputmode:"numeric", value:row.years != null ? String(row.years) : ""});
   var bioE = el("textarea",{cls:"in", maxlength:"600", rows:"3", dir:"ltr"}); bioE.value = row.bio_en || "";
@@ -4889,13 +4905,14 @@ function coachForm(row, done){
   var out = el("div");
   f.appendChild(field(L("Your name as athletes will see it", "اسمك كما سيراه الرياضيون"), name));
   f.appendChild(field(L("Your coaching qualification", "مؤهلك في التدريب"), qual, L("For example World Triathlon Level 2 or UESCA Running Coach.", "مثل المستوى الثاني من الاتحاد الدولي للترايثلون أو مدرب جري معتمد من UESCA.")));
-  f.appendChild(field(L("Your certificate", "شهادتك"), cert, L("A PDF or a photo, up to 5 MB. Only you and the Arabian Method team can open it.", "ملف PDF أو صورة، حتى ٥ ميغابايت. لا يفتحها إلا أنت وفريق المنهج العربي.")));
+  f.appendChild(field(L("Your certificate (optional)", "شهادتك (اختياري)"), cert, L("A PDF or a photo, up to 5 MB. Only you and the Arabian Method team can open it.", "ملف PDF أو صورة، حتى ٥ ميغابايت. لا يفتحها إلا أنت وفريق المنهج العربي.")));
   if(row.cert_path) f.appendChild(certNow);
   f.appendChild(field(L("A link or note that shows it (optional)", "رابط أو ملاحظة تثبت ذلك (اختياري)"), qnote, L("For example the page of the body that certified you.", "مثل صفحة الجهة التي منحتك الشهادة.")));
   f.appendChild(field(L("Years coaching", "سنوات التدريب"), yrs));
   f.appendChild(sp); f.appendChild(lg);
   f.appendChild(field(L("About you, in English", "نبذة عنك بالإنجليزية"), bioE));
   f.appendChild(field(L("About you, in Arabic", "نبذة عنك بالعربية"), bioA));
+  f.appendChild(field(L("Your Instagram (optional)", "حسابك في إنستغرام (اختياري)"), ig, L("Athletes see it on your coach profile.", "يراه الرياضيون في ملفك كمدرب.")));
   var pr = el("div",{cls:"split"}); pr.appendChild(field(L("Your price", "سعرك"), amt, L("Paid to you directly, never through Arabian Method.", "يُدفع لك مباشرة، ولا يمر عبر المنهج العربي."))); pr.appendChild(field(L("Currency", "العملة"), cur)); f.appendChild(pr);
   f.appendChild(el("label",{cls:"check"},[show, el("span",{text:L("Show my price in the directory", "اعرض سعري في الدليل")})]));
   f.appendChild(el("label",{cls:"check"},[listed, el("span",{text:L("List me in the coach directory so athletes can ask me", "أدرجني في دليل المدربين ليتمكن الرياضيون من طلبي")})]));
@@ -4911,7 +4928,8 @@ function coachForm(row, done){
     if(amt.value.trim() && !/^\d+(\.\d{1,2})?$/.test(amt.value.trim())) return msg(out, L("Please write the price as a number, such as 40.", "يرجى كتابة السعر رقما، مثل 40."), true);
     if(!terms.checked) return msg(out, L("Please accept the coach terms.", "يرجى قبول شروط المدربين."), true);
     var file = cert.files && cert.files[0], certPath = null;
-    if(!file && !row.cert_path && !qnote.value.trim()) return msg(out, L("Please add your certificate, or a link or note that shows your qualification.", "يرجى إضافة شهادتك، أو رابط أو ملاحظة تثبت مؤهلك."), true);
+    var igv = ig.value.trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "").replace(/[\/?#].*$/, "").replace(/^@/, "");
+    if(igv && !/^[A-Za-z0-9._]{1,30}$/.test(igv)) return msg(out, L("Please write your Instagram name as it appears after the @, such as coach.sara.", "يرجى كتابة اسمك في إنستغرام كما يظهر بعد @، مثل coach.sara."), true);
     if(file){
       var okType = /\.(pdf|jpe?g|png)$/i.test(file.name);
       if(!okType) return msg(out, L("Please choose a PDF, JPEG or PNG file.", "يرجى اختيار ملف PDF أو JPEG أو PNG."), true);
@@ -4926,7 +4944,7 @@ function coachForm(row, done){
     }
     var r = await rpc("coach_apply", { p: { display_name:name.value.trim(), qualification:qual.value.trim(), qualification_note:qnote.value.trim(), years:yrs.value.trim(),
       bio_en:bioE.value.trim(), bio_ar:bioA.value.trim(), sports:pick(sp), languages:pick(lg), price_amount:amt.value.trim(), price_currency:cur.value,
-      price_show:show.checked, listed:listed.checked, terms_version:CM_TERMS, cert_path:certPath } });
+      price_show:show.checked, listed:listed.checked, terms_version:CM_TERMS, cert_path:certPath, instagram:igv } });
     sub.disabled = false;
     if(r.error) return msg(out, errText(r.error), true);
     CM.loadedFor = null; await loadMe();
@@ -5458,6 +5476,7 @@ async function renderAdminCoaches(){
     var n = el("b"); n.appendChild(iso(c.display_name)); n.appendChild(el("span",{cls:"cmchip" + (c.status === "pending" ? " wait" : c.status === "approved" ? " ok" : ""), text: { pending:L("Waiting", "بانتظار"), approved:L("Checked", "تم التحقق"), refused:L("Refused", "مرفوض"), closed:L("Closed", "مغلق") }[c.status] || c.status})); g.appendChild(n);
     g.appendChild(el("div",{cls:"note", dir:"auto", text:c.qualification + (c.years != null ? sep() + c.years + L(" years", " سنوات") : "") + sep() + c.email}));
     if(c.qualification_note) g.appendChild(el("div",{cls:"cmfrom", dir:"auto", text:c.qualification_note}));
+    if(c.instagram) g.appendChild(igLink(c.instagram));
     g.appendChild(el("div",{cls:"note", text:L("Athletes: ", "الرياضيون: ") + c.athletes}));
     if(c.cert_path) g.appendChild(btn(L("Open the certificate", "افتح الشهادة"), "btn ghost small", async function(){ var w = window.open("", "_blank"); var su = await sb.storage.from("coach-docs").createSignedUrl(c.cert_path, 300); if(su.error || !su.data){ if(w) w.close(); return msg(g, L("The certificate could not be opened.", "تعذر فتح الشهادة."), true); } if(w) w.location = su.data.signedUrl; else location.href = su.data.signedUrl; }));
     else g.appendChild(el("div",{cls:"note", text:L("No certificate uploaded.", "لم تُرفع شهادة.")}));
@@ -5508,6 +5527,7 @@ async function buildMyCoach(body){
       var h = el("h4",{cls:"cmh"}); h.appendChild(document.createTextNode(L("Is ", "هل ") )); h.appendChild(iso(c0.display_name)); h.appendChild(document.createTextNode(L(" your coach?", " مدربك؟"))); body.appendChild(h);
       body.appendChild(el("p",{cls:"note", dir:"auto", text:c0.qualification + (c0.years != null ? L(", " + c0.years + " years coaching", "، " + c0.years + " سنوات في التدريب") : "")}));
       var bio = LANG === "ar" ? (c0.bio_ar || c0.bio_en) : (c0.bio_en || c0.bio_ar); if(bio) body.appendChild(el("p",{dir:"auto", text:bio}));
+      if(c0.instagram) body.appendChild(igLink(c0.instagram));
       if(c0.has_coach){ body.appendChild(el("p",{cls:"err on", text:errText({message:"has_coach"})})); }
       body.appendChild(el("p",{style:"margin:12px 0 4px;font-weight:600", text:L("If you confirm, your coach:", "إن أكدت، فإن مدربك:")}));
       body.appendChild(seesList());
@@ -5525,6 +5545,7 @@ async function buildMyCoach(body){
   if(m && m.status === "active"){
     var h2 = el("h4",{cls:"cmh"}); h2.appendChild(iso(m.display_name)); h2.appendChild(el("span",{cls:"cmchip coach", text:L("Your coach", "مدربك")})); body.appendChild(h2);
     body.appendChild(el("p",{cls:"note", dir:"auto", text:m.qualification + L(", since ", "، منذ ") + dmy(m.since)}));
+    if(m.instagram) body.appendChild(igLink(m.instagram));
     var det = el("details",{cls:"about"},[el("summary",{text:L("What your coach sees and can change", "ما يراه مدربك وما يستطيع تغييره")}), seesList()]); body.appendChild(det);
     body.appendChild(el("h4",{cls:"cmh", text:L("Messages with your coach", "الرسائل مع مدربك"), style:"margin-top:16px"}));
     await thread(body, m.link_id, "athlete");
@@ -5550,6 +5571,7 @@ async function buildMyCoach(body){
     var n = el("h4",{cls:"cmh"}); n.appendChild(iso(c.display_name)); k.appendChild(n);
     k.appendChild(el("p",{cls:"note", dir:"auto", text:c.qualification + (c.years != null ? L(", " + c.years + " years", "، " + c.years + " سنوات") : "")}));
     var bio = LANG === "ar" ? (c.bio_ar || c.bio_en) : (c.bio_en || c.bio_ar); if(bio) k.appendChild(el("p",{dir:"auto", text:bio}));
+    if(c.instagram) k.appendChild(igLink(c.instagram));
     k.appendChild(el("p",{cls:"note", text: c.price_amount != null ? L("Price: ", "السعر: ") + c.price_currency + " " + Number(c.price_amount) + L(" a month, paid to the coach", " شهريا، يُدفع للمدرب") : L("Price: ask the coach", "السعر: اسأل المدرب")}));
     if(CM.askId === c.coach_id){
       k.appendChild(el("p",{style:"font-weight:600;margin:10px 0 4px", text:L("If this coach accepts, they:", "إن قبل هذا المدرب، فإنه:")})); k.appendChild(seesList());
