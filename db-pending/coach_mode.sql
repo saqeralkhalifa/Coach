@@ -28,7 +28,8 @@ create table if not exists public.coaches (
   updated_at timestamptz not null default now(),
   decided_at timestamptz,
   decided_by uuid,
-  decision_note text
+  decision_note text,
+  cert_path text check (cert_path is null or char_length(cert_path) <= 300)
 );
 alter table public.coaches enable row level security;
 create policy coaches_own_read on public.coaches for select to authenticated using (user_id = auth.uid() or public.is_admin());
@@ -104,27 +105,35 @@ begin
   select * into cur from public.coaches where user_id = u;
   if found and cur.status in ('refused','closed') then raise exception 'coach_closed'; end if;
   if coalesce(p->>'terms_version','') = '' then raise exception 'terms_required'; end if;
+  if nullif(p->>'cert_path','') is not null and split_part(p->>'cert_path', '/', 1) <> u::text then raise exception 'bad_cert_path'; end if;
   insert into public.coaches(user_id, display_name, bio_en, bio_ar, qualification, qualification_note, years, sports, languages,
-                             price_amount, price_currency, price_show, listed, terms_version)
+                             price_amount, price_currency, price_show, listed, terms_version, cert_path)
   values (u, trim(p->>'display_name'), nullif(trim(p->>'bio_en'),''), nullif(trim(p->>'bio_ar'),''), trim(p->>'qualification'),
           nullif(trim(p->>'qualification_note'),''), nullif(p->>'years','')::int,
           coalesce(array(select jsonb_array_elements_text(p->'sports')), '{}'), coalesce(array(select jsonb_array_elements_text(p->'languages')), '{}'),
           nullif(p->>'price_amount','')::numeric, nullif(p->>'price_currency',''), coalesce((p->>'price_show')::boolean, false),
-          coalesce((p->>'listed')::boolean, true), p->>'terms_version')
+          coalesce((p->>'listed')::boolean, true), p->>'terms_version', nullif(p->>'cert_path',''))
   on conflict (user_id) do update set display_name = excluded.display_name, bio_en = excluded.bio_en, bio_ar = excluded.bio_ar,
      qualification = excluded.qualification, qualification_note = excluded.qualification_note, years = excluded.years,
      sports = excluded.sports, languages = excluded.languages, price_amount = excluded.price_amount, price_currency = excluded.price_currency,
-     price_show = excluded.price_show, listed = excluded.listed, terms_version = excluded.terms_version, updated_at = now();
+     price_show = excluded.price_show, listed = excluded.listed, terms_version = excluded.terms_version, updated_at = now(),
+     cert_path = coalesce(excluded.cert_path, public.coaches.cert_path);
+  -- A coach account gets no athlete setup reminder or setup invitation (decision of 21 December 2026):
+  -- both emails skip a profile whose marker is already set.
+  perform set_config('coach.internal', '1', true);
+  update public.profiles set setup_reminded_at = coalesce(setup_reminded_at, now()), setup_invited_at = coalesce(setup_invited_at, now())
+   where user_id = u and (race_distance is null or years_training is null);
+  perform set_config('coach.internal', '', true);
   return (select status from public.coaches where user_id = u);
 end $$;
 
 create or replace function public.admin_coaches() returns table(user_id uuid, status text, display_name text, qualification text,
-  qualification_note text, years int, sports text[], languages text[], email text, created_at timestamptz, athletes bigint)
+  qualification_note text, years int, sports text[], languages text[], email text, created_at timestamptz, athletes bigint, cert_path text)
 language plpgsql stable security definer set search_path = public, pg_temp as $$
 begin
   if not public.is_admin() then raise exception 'admin_only'; end if;
   return query select c.user_id, c.status, c.display_name, c.qualification, c.qualification_note, c.years, c.sports, c.languages,
-    u.email::text, c.created_at, (select count(*) from public.coach_links l where l.coach_id = c.user_id and l.status = 'active')
+    u.email::text, c.created_at, (select count(*) from public.coach_links l where l.coach_id = c.user_id and l.status = 'active'), c.cert_path
     from public.coaches c join auth.users u on u.id = c.user_id order by (c.status = 'pending') desc, c.created_at;
 end $$;
 
@@ -395,3 +404,16 @@ do $$ declare f text; begin
 -- The tables are read only through the functions above or their own row policies; members never write them directly.
 revoke insert, update, delete on public.coaches, public.coach_links, public.coach_invites, public.coach_dm from anon, authenticated;
 revoke all on public.coaches, public.coach_links, public.coach_invites, public.coach_dm from anon;
+
+-- ---------- certificate uploads (21 December 2026) ----------
+-- A private bucket. A member uploads only into a folder named with their own user id, reads only their own files,
+-- and the admin reads every file to check a qualification. PDF, JPEG or PNG, at most 5 MB.
+insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
+values ('coach-docs', 'coach-docs', false, 5242880, array['application/pdf','image/jpeg','image/png'])
+on conflict (id) do nothing;
+create policy coach_docs_insert_own on storage.objects for insert to authenticated
+  with check (bucket_id = 'coach-docs' and (storage.foldername(name))[1] = auth.uid()::text and public.coach_mode_on());
+create policy coach_docs_read_own_or_admin on storage.objects for select to authenticated
+  using (bucket_id = 'coach-docs' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+create policy coach_docs_delete_own on storage.objects for delete to authenticated
+  using (bucket_id = 'coach-docs' and (storage.foldername(name))[1] = auth.uid()::text);

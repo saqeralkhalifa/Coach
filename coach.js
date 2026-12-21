@@ -4617,7 +4617,7 @@ document.addEventListener("visibilitychange", function(){
 (function(){
 "use strict";
 var CM = { me:null, loadedFor:null, loading:null, tab:"athletes", ath:null, weekOff:0, dir:null, dirOpen:false, askId:null, invite:null };
-var CM_CONSENT = "coach-consent-2026-12-21", CM_TERMS = "coach-terms-2026-12-21";
+var CM_CONSENT = "coach-consent-2026-12-21", CM_TERMS = "coach-terms-2026-12-21"; // wording approved 21 December 2026; set to the go-live date when coach mode goes live
 var SITE = "https://arabianmethod.com/";
 function on(){ return !!FLAGS.coach_mode && !!sb; }
 function coachOk(){ return on() && CM.me && CM.me.status === "approved"; }
@@ -4780,26 +4780,34 @@ function regChoice(){
 
 /* ---------- Join as a coach (#coaches) ---------- */
 function coachTerms(){
+  // Coach terms as approved by Dr. Saqer AlKhalifa on 21 December 2026 (AI Coach project doc "Coach mode wording for approval").
+  // The bracketed blanks are filled before coach mode goes live.
   var d = el("details",{cls:"about"});
-  d.appendChild(el("summary",{text:L("Read the coach terms (draft for review)", "اقرأ شروط المدربين (مسودة للمراجعة)")}));
-  var items = LANG === "ar" ? [
-    "تدرب رياضييك باسمك وبمنهجك، وما تتقاضاه منهم شأن بينك وبينهم، ولا يأخذ المنهج العربي أي حصة.",
-    "لا يوجد حاليا أي رسم على المدربين. إن فرضنا رسما سنخبرك مسبقا، ولا يسري عليك إلا بعد أن تقبله.",
-    "لا ترى بيانات أي رياضي إلا بعد أن يؤكدك هو مدربا له، ويستطيع إنهاء ذلك متى شاء.",
-    "ترى الاسم الأول والسباق المستهدف والحصص المخططة والتمارين المنجزة (المدة والمسافة والنبض). لا ترى ملاحظات الإصابة ولا تقارير الصحة ولا النوم ولا محادثة الرياضي مع المدرب الآلي.",
-    "قواعد السلامة في المنهج العربي تبقى سارية على أي تغيير تجريه، ومنها زيادة ١٠٪ في الأسبوع والتعافي بعد السباق.",
-    "المنهج العربي للبالغين من سن ١٨ عاما فما فوق، فلا تدعُ ولا تدرّب عبره من هم دون ١٨ عاما.",
-    "يتحقق فريق المنهج العربي من مؤهلك قبل أن يظهر اسمك في الدليل أو يعمل رابط دعوتك."
+  d.appendChild(el("summary",{text:L("Read the coach terms", "اقرأ شروط المدربين")}));
+  var T = LANG === "ar" ? [
+    ["١. من نحن", ["يدير المنهج العربي [اسم الشركة]، [رقم السجل التجاري]، مملكة البحرين (\"نحن\"). تسري هذه الشروط على كل من يفتح حساب مدرب (\"أنت\")، إلى جانب شروط الاستخدام العامة وإشعار الخصوصية."]],
+    ["٢. حسابك والتحقق منه", ["تقدم بيانات صحيحة عن نفسك وعن مؤهلك، وتحدّثها عند تغيرها.", "نتحقق من مؤهلك قبل أن يظهر اسمك في دليل المدربين أو يعمل رابط دعوتك. والتحقق يؤكد المؤهل الذي قدمته، ولا يحكم على جودة تدريبك.", "يجوز لنا رفض حساب مدرب أو إيقافه إذا تعذر علينا التأكد من المؤهل أو إذا خولفت هذه الشروط. وإيقاف الحساب ينهي فورا كل ارتباط له برياضيين.", "تحافظ على سرية بيانات دخولك، وتتحمل مسؤولية ما يجري في حسابك."]],
+    ["٣. رياضيوك", ["المنهج العربي للبالغين من سن ١٨ عاما فما فوق، فلا تدعُ ولا تدرّب عبره من هم دون ١٨ عاما.", "لا يصبح الرياضي رياضيك إلا بعد أن يؤكدك في التطبيق، إما عبر رابط دعوتك، وإما بأن يطلبك من الدليل فتقبل خلال ٧ أيام. وقبل ذلك لا ترى شيئا من بياناته.", "للرياضي مدرب واحد في كل مرة، ويستطيع إنهاء التدريب متى شاء، وتستطيع أنت إنهاءه أيضا. ومن تلك اللحظة لا ترى شيئا من بياناته.", "لا نتواصل مع رياضييك لنعرض عليهم مدربا آخر أو خدمة مدفوعة من خدماتنا."]],
+    ["٤. ما تراه وما تستطيع تغييره", ["ترى لكل رياضي اسمه الأول وسباقه المستهدف وحصص أسبوعه المخططة وما أُنجز منها، وتمارينه المنجزة في آخر ١٤ يوما (الرياضة والمدة والمسافة ومتوسط النبض).", "لا ترى ملاحظات الإصابة ولا تقارير الصحة ولا النوم ولا نبض الراحة ولا محادثته مع المدرب الآلي في المنهج العربي ولا بريده الإلكتروني ولا سنة ميلاده.", "تستطيع تغيير مدة حصة قادمة وإضافة ملاحظة إليها، ولا تستطيع تغيير حصة مضى يومها ولا تحويل يوم راحة إلى تدريب.", "تستطيع تبادل الرسائل مع كل رياضي داخل التطبيق."]],
+    ["٥. السلامة", ["تبقى قواعد السلامة في المنهج العربي مفعلة لكل رياضي، ولا تستطيع إيقافها. ويُرفض أي تغيير يرفع الأسبوع أكثر من ١٠٪ فوق الأسبوع السابق، وتبقى قواعد التعافي بعد السباق سارية.", "لا تطلب من رياضي أن يتدرب مع الألم أو المرض أو الإصابة، ولا تقدم نصيحة طبية، وتحيل الرياضي الذي تظهر عليه أعراض مقلقة إلى مختص طبي مؤهل."]],
+    ["٦. السعر والدفع", ["تحدد سعرك بنفسك، وتختار إن كان يظهر في الدليل.", "يُتفق على الدفع بينك وبين الرياضي. ولسنا طرفا في هذا الاتفاق، ولا نحصّل المال نيابة عنك، ولا نأخذ أي حصة.", "لا يوجد حاليا أي رسم على المدربين. إن فرضنا رسما سنخبرك مسبقا، ولا يسري عليك إلا بعد أن تقبله.", "أنت مسؤول عن تراخيصك وتأمينك وضرائبك."]],
+    ["٧. بيانات الرياضيين", ["لا تستخدم بيانات الرياضي إلا لتدريبه عبر المنهج العربي، ولا تنسخها إلى مكان آخر ولا تبيعها ولا تشاركها.", "عند انتهاء التدريب تحذف أي نسخة صنعتها خارج التطبيق."]],
+    ["٨. التغيير والإنهاء", ["يجوز لنا تغيير هذه الشروط، ونخبرك قبل أن يسري أي تغيير، ويمكنك إغلاق حساب المدرب إن لم تقبله.", "تستطيع إغلاق حساب المدرب متى شئت بمراسلة contact@arabianmethod.com.", "تخضع هذه الشروط لقوانين مملكة البحرين. [بند المسؤولية]"]]
   ] : [
-    "You coach your athletes under your name and your method. What you charge them is between you and them, and Arabian Method takes no share.",
-    "There is currently no charge for coaches. If we introduce one, we will tell you in advance, and it applies to you only after you accept it.",
-    "You see an athlete's data only after that athlete confirms you as their coach, and the athlete can end it at any time.",
-    "You see the first name, the target race, the planned sessions and the completed workouts (time, distance and heart rate). You do not see injury notes, health reports, sleep or the athlete's conversation with the AI coach.",
-    "Arabian Method's safety rules still apply to any change you make, including the 10 percent weekly rise and recovery after a race.",
-    "Arabian Method is for adults aged 18 and over. Do not invite or coach anyone under 18 through it.",
-    "The Arabian Method team checks your qualification before your name appears in the directory or your invitation link works."
+    ["1. Who we are", ["Arabian Method is run by [COMPANY NAME], [COMMERCIAL REGISTRATION NUMBER], Kingdom of Bahrain (\"we\"). These terms apply to anyone who opens a coach account (\"you\"), alongside the general Terms of Use and the Privacy Notice."]],
+    ["2. Your account and the check", ["You give true details about yourself and your qualification, and keep them up to date.", "We check your qualification before your name appears in the coach directory or your invitation link works. A check confirms the qualification you showed us. It does not judge the quality of your coaching.", "We may refuse or stop a coach account if we cannot confirm the qualification or if these terms are broken. Stopping an account ends every athlete link at once.", "You keep your sign-in private and are responsible for what is done in your account."]],
+    ["3. Your athletes", ["Arabian Method is for adults aged 18 and over. Do not invite or coach anyone under 18 through it.", "An athlete becomes your athlete only after they confirm you in the app, either through your invitation link or by asking you from the directory and you accepting within 7 days. Until then you see nothing of theirs.", "An athlete has one coach at a time and can end the coaching at any time. You can also end it. From that moment you no longer see anything of theirs.", "We do not contact your athletes to offer them another coach or a paid service of ours."]],
+    ["4. What you see and what you can change", ["You see each athlete's first name, target race, planned sessions for the week with which ones are done, and their completed workouts from the last 14 days (sport, time, distance and average heart rate).", "You do not see their injury notes, health reports, sleep, resting heart rate, their conversation with the Arabian Method AI coach, their email address or their year of birth.", "You can change the length of a coming session and add a note to it. You cannot change a past session or turn a rest day into training.", "You can exchange messages with each athlete inside the app."]],
+    ["5. Safety", ["The Arabian Method safety rules stay on for every athlete and you cannot switch them off. A change that would raise the week more than 10 percent above the week before is refused, and the rules for recovery after a race still apply.", "You do not ask an athlete to train through pain, illness or injury, and you do not give medical advice. You refer an athlete with worrying symptoms to a qualified medical professional."]],
+    ["6. Price and payment", ["You set your own price and choose whether it shows in the directory.", "Payment is agreed between you and your athlete. We are not a party to that agreement, we do not collect payment for you, and we take no share.", "There is currently no charge for coaches. If we introduce one, we will tell you in advance, and it applies to you only after you accept it.", "You are responsible for your own licenses, insurance and taxes."]],
+    ["7. Athletes' data", ["You use an athlete's data only to coach that athlete through Arabian Method. You do not copy it elsewhere, sell it or share it.", "When the coaching ends, you delete any copy you made outside the app."]],
+    ["8. Changes and ending", ["We may change these terms. We tell you before a change takes effect, and you can close your coach account if you do not accept it.", "You can close your coach account at any time by writing to contact@arabianmethod.com.", "These terms are governed by the laws of the Kingdom of Bahrain. [LIABILITY CLAUSE]"]]
   ];
-  d.appendChild(el("ol",{cls:"cmlist"}, items.map(function(x){ return el("li",{text:x}); })));
+  T.forEach(function(sec){
+    d.appendChild(el("p",{style:"font-weight:600;margin:12px 0 4px", text:sec[0]}));
+    if(sec[1].length === 1) d.appendChild(el("p",{style:"margin:0", text:sec[1][0]}));
+    else d.appendChild(el("ol",{cls:"cmlist"}, sec[1].map(function(x){ return el("li",{text:x}); })));
+  });
   return d;
 }
 function field(label, input, hint){ var w = el("div",{cls:"field"}); var id = "cm" + Math.random().toString(36).slice(2,8); input.id = id; w.appendChild(el("label",{"for":id, text:label})); if(hint) w.appendChild(el("span",{cls:"hint", text:hint})); w.appendChild(input); return w; }
@@ -4809,6 +4817,8 @@ function coachForm(row, done){
   var name = el("input",{cls:"in", maxlength:"80", value:row.display_name || (STATE.profile && STATE.profile.full_name !== "Athlete" ? STATE.profile.full_name : "") || ""});
   var qual = el("input",{cls:"in", maxlength:"200", value:row.qualification || ""});
   var qnote = el("textarea",{cls:"in", maxlength:"600", rows:"3"}); qnote.value = row.qualification_note || "";
+  var cert = el("input",{type:"file", accept:".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"});
+  var certNow = el("p",{cls:"note", text: row.cert_path ? L("A certificate is on file. Choose a file only to replace it.", "توجد شهادة محفوظة. اختر ملفا فقط إن أردت استبدالها.") : ""});
   var yrs = el("input",{cls:"in", type:"number", min:"0", max:"60", inputmode:"numeric", value:row.years != null ? String(row.years) : ""});
   var bioE = el("textarea",{cls:"in", maxlength:"600", rows:"3", dir:"ltr"}); bioE.value = row.bio_en || "";
   var bioA = el("textarea",{cls:"in", maxlength:"600", rows:"3", dir:"rtl", lang:"ar"}); bioA.value = row.bio_ar || "";
@@ -4824,7 +4834,9 @@ function coachForm(row, done){
   var out = el("div");
   f.appendChild(field(L("Your name as athletes will see it", "اسمك كما سيراه الرياضيون"), name));
   f.appendChild(field(L("Your coaching qualification", "مؤهلك في التدريب"), qual, L("For example World Triathlon Level 2 or UESCA Running Coach.", "مثل المستوى الثاني من الاتحاد الدولي للترايثلون أو مدرب جري معتمد من UESCA.")));
-  f.appendChild(field(L("A link or note that shows it", "رابط أو ملاحظة تثبت ذلك"), qnote, L("The team reads this to check you. A certificate upload comes in a later step.", "يقرأ الفريق هذا للتحقق منك. رفع الشهادة يأتي في خطوة لاحقة.")));
+  f.appendChild(field(L("Your certificate", "شهادتك"), cert, L("A PDF or a photo, up to 5 MB. Only you and the Arabian Method team can open it.", "ملف PDF أو صورة، حتى ٥ ميغابايت. لا يفتحها إلا أنت وفريق المنهج العربي.")));
+  if(row.cert_path) f.appendChild(certNow);
+  f.appendChild(field(L("A link or note that shows it (optional)", "رابط أو ملاحظة تثبت ذلك (اختياري)"), qnote, L("For example the page of the body that certified you.", "مثل صفحة الجهة التي منحتك الشهادة.")));
   f.appendChild(field(L("Years coaching", "سنوات التدريب"), yrs));
   f.appendChild(sp); f.appendChild(lg);
   f.appendChild(field(L("About you, in English", "نبذة عنك بالإنجليزية"), bioE));
@@ -4843,10 +4855,23 @@ function coachForm(row, done){
     if(qual.value.trim().length < 2) return msg(out, L("Please write your qualification.", "يرجى كتابة مؤهلك."), true);
     if(amt.value.trim() && !/^\d+(\.\d{1,2})?$/.test(amt.value.trim())) return msg(out, L("Please write the price as a number, such as 40.", "يرجى كتابة السعر رقما، مثل 40."), true);
     if(!terms.checked) return msg(out, L("Please accept the coach terms.", "يرجى قبول شروط المدربين."), true);
+    var file = cert.files && cert.files[0], certPath = null;
+    if(!file && !row.cert_path && !qnote.value.trim()) return msg(out, L("Please add your certificate, or a link or note that shows your qualification.", "يرجى إضافة شهادتك، أو رابط أو ملاحظة تثبت مؤهلك."), true);
+    if(file){
+      var okType = /\.(pdf|jpe?g|png)$/i.test(file.name);
+      if(!okType) return msg(out, L("Please choose a PDF, JPEG or PNG file.", "يرجى اختيار ملف PDF أو JPEG أو PNG."), true);
+      if(file.size > 5 * 1024 * 1024) return msg(out, L("That file is over 5 MB. Please choose a smaller one.", "حجم هذا الملف أكبر من ٥ ميغابايت. يرجى اختيار ملف أصغر."), true);
+    }
     sub.disabled = true;
+    if(file){
+      var ext = (/\.([a-z0-9]+)$/i.exec(file.name) || [,"pdf"])[1].toLowerCase().replace("jpeg","jpg");
+      certPath = STATE.user.id + "/certificate-" + Date.now() + "." + ext;
+      var up = await sb.storage.from("coach-docs").upload(certPath, file, { contentType: file.type || (ext === "pdf" ? "application/pdf" : "image/" + (ext === "jpg" ? "jpeg" : ext)), upsert: false });
+      if(up.error){ sub.disabled = false; return msg(out, L("The certificate could not be uploaded. Please try again.", "تعذر رفع الشهادة. يرجى المحاولة مرة أخرى."), true); }
+    }
     var r = await rpc("coach_apply", { p: { display_name:name.value.trim(), qualification:qual.value.trim(), qualification_note:qnote.value.trim(), years:yrs.value.trim(),
       bio_en:bioE.value.trim(), bio_ar:bioA.value.trim(), sports:pick(sp), languages:pick(lg), price_amount:amt.value.trim(), price_currency:cur.value,
-      price_show:show.checked, listed:listed.checked, terms_version:CM_TERMS } });
+      price_show:show.checked, listed:listed.checked, terms_version:CM_TERMS, cert_path:certPath } });
     sub.disabled = false;
     if(r.error) return msg(out, errText(r.error), true);
     CM.loadedFor = null; await loadMe();
@@ -5077,6 +5102,8 @@ async function renderAdminCoaches(){
     g.appendChild(el("div",{cls:"note", dir:"auto", text:c.qualification + (c.years != null ? sep() + c.years + L(" years", " سنوات") : "") + sep() + c.email}));
     if(c.qualification_note) g.appendChild(el("div",{cls:"cmfrom", dir:"auto", text:c.qualification_note}));
     g.appendChild(el("div",{cls:"note", text:L("Athletes: ", "الرياضيون: ") + c.athletes}));
+    if(c.cert_path) g.appendChild(btn(L("Open the certificate", "افتح الشهادة"), "btn ghost small", async function(){ var w = window.open("", "_blank"); var su = await sb.storage.from("coach-docs").createSignedUrl(c.cert_path, 300); if(su.error || !su.data){ if(w) w.close(); return msg(g, L("The certificate could not be opened.", "تعذر فتح الشهادة."), true); } if(w) w.location = su.data.signedUrl; else location.href = su.data.signedUrl; }));
+    else g.appendChild(el("div",{cls:"note", text:L("No certificate uploaded.", "لم تُرفع شهادة.")}));
     row.appendChild(g);
     var o = el("div");
     if(c.status !== "approved") row.appendChild(btn(L("Approve", "اعتمد"), "btn small", async function(){ var e = await rpc("admin_coach_decide", { p_user:c.user_id, p_approve:true, p_note:null }); if(e.error) return msg(o, errText(e.error), true); renderAdminCoaches(); }));
@@ -5153,7 +5180,7 @@ async function buildMyCoach(body){
     body.appendChild(p2);
     var cb = el("div"); body.appendChild(btn(L("Withdraw my request", "اسحب طلبي"), "btn ghost small", async function(){ var e = await rpc("coach_end", { p_link:m.link_id }); if(e.error) return msg(cb, errText(e.error), true); renderMyCoach(); })); body.appendChild(cb); return;
   }
-  body.appendChild(el("p",{cls:"setlead", text:L("Your plan is written by the Arabian Method coach. You can also work with a checked human coach, who sees only what you agree to.", "يكتب خطتك مدرب المنهج العربي. ويمكنك أيضا العمل مع مدرب بشري تم التحقق منه، لا يرى إلا ما توافق عليه.")}));
+  body.appendChild(el("p",{cls:"setlead", text:L("Your plan is written by the Arabian Method coach. You can also work with a checked human coach, who sees only what you agree to. Price and payment are agreed between you and the coach, and Arabian Method is not a party to that agreement.", "يكتب خطتك مدرب المنهج العربي. ويمكنك أيضا العمل مع مدرب بشري تم التحقق منه، لا يرى إلا ما توافق عليه. ويُتفق على السعر والدفع بينك وبين المدرب، والمنهج العربي ليس طرفا في هذا الاتفاق.")}));
   var dirBox = el("div"); body.appendChild(dirBox);
   if(!CM.dirOpen){ dirBox.appendChild(btn(L("Find a coach", "ابحث عن مدرب"), "btn small", function(){ CM.dirOpen = true; renderMyCoach(); })); return; }
   var d = await rpc("coach_directory");

@@ -10,6 +10,12 @@ def jwt(sub, email, role="authenticated", meta=None):
     return f"{h}.{p}.{s}"
 def psql(q):
     return subprocess.run(["psql","-h","/tmp","-p","54322","-U","postgres","-d","am","-tAc",q],capture_output=True,text=True).stdout.strip()
+import os
+STORE="/home/claude/lab/storage"; os.makedirs(STORE, exist_ok=True)
+def psql_as(uid, q):
+    pre=f"set role authenticated; set request.jwt.claims = '{json.dumps({'sub':uid,'role':'authenticated'})}';"
+    r=subprocess.run(["psql","-h","/tmp","-p","54322","-U","postgres","-d","am","-tAq","-v","ON_ERROR_STOP=1","-c",pre+q],capture_output=True,text=True)
+    return r.returncode==0 and r.stdout.strip()!="", r.stdout.strip()+r.stderr.strip()
 def user_row(where):
     r=psql(f"select row_to_json(u) from (select id, email, raw_user_meta_data, email_confirmed_at, created_at from auth.users where {where}) u")
     return json.loads(r) if r else None
@@ -35,6 +41,11 @@ class H(BaseHTTPRequestHandler):
             u=user_row(f"id='{self.sub()}'") if self.sub() else None
             return self.send(200,user_obj(u)) if u else self.send(401,{"msg":"no user"})
         if self.path.startswith("/functions/v1/"): return self.send(200,{"ok":True,"stub":True})
+        if self.path.startswith("/storage/v1/object/sign/"):
+            key=self.path.split("/storage/v1/object/sign/",1)[1].split("?")[0]
+            fp=os.path.join(STORE, key.replace("/","__"))
+            if not os.path.exists(fp): return self.send(404,{"error":"not found"})
+            b=open(fp,"rb").read(); self.send_response(200); self.send_header("content-type","application/pdf"); self.end_headers(); self.wfile.write(b); return
         self.send(404,{})
     def do_PUT(self):
         if self.path.startswith("/auth/v1/user"):
@@ -43,7 +54,19 @@ class H(BaseHTTPRequestHandler):
             return self.send(200,user_obj(user_row(f"id='{sid}'")))
         self.send(404,{})
     def do_POST(self):
-        p=self.path; b=self.body()
+        p=self.path
+        if p.startswith("/storage/v1/object/sign/"):
+            key=p.split("/storage/v1/object/sign/",1)[1]; bucket,name=key.split("/",1)
+            ok,out=psql_as(self.sub(), f"select 1 from storage.objects where bucket_id='{bucket}' and name='{name}'")
+            return self.send(200,{"signedURL":"/object/sign/"+key+"?token=t"}) if ok else self.send(400,{"error":"not_found","message":"Object not found"})
+        if p.startswith("/storage/v1/object/"):
+            key=p.split("/storage/v1/object/",1)[1].split("?")[0]; bucket,name=key.split("/",1)
+            n=int(self.headers.get("content-length") or 0); data=self.rfile.read(n)
+            ok,out=psql_as(self.sub(), f"insert into storage.objects(bucket_id,name) values ('{bucket}','{name}') returning 1")
+            if not ok: return self.send(400,{"statusCode":"403","error":"Unauthorized","message":"new row violates row-level security policy"})
+            open(os.path.join(STORE, key.replace("/","__")),"wb").write(data)
+            return self.send(200,{"Key":key,"Id":"x"})
+        b=self.body()
         if p.startswith("/auth/v1/token"):
             if "refresh_token" in p:
                 uid=b.get("refresh_token","")[2:]; u=user_row(f"id='{uid}'")

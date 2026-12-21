@@ -19,7 +19,7 @@ async def setup(ctx, errors):
             h.pop("host",None)
             r=await route.fetch(url=url.replace(SUPA+"/rest/v1","http://127.0.0.1:3000"), headers=h)
             return await route.fulfill(response=r)
-        if url.startswith(SUPA+"/auth/v1/") or url.startswith(SUPA+"/functions/v1/"):
+        if url.startswith(SUPA+"/auth/v1/") or url.startswith(SUPA+"/functions/v1/") or url.startswith(SUPA+"/storage/v1/"):
             r=await route.fetch(url=url.replace(SUPA,"http://127.0.0.1:9999"))
             return await route.fulfill(response=r)
         if url.startswith("http://127.0.0.1:8080") : return await route.continue_()
