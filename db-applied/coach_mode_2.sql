@@ -1,4 +1,4 @@
--- Coach mode, part 2 (21 December 2026, coach-preview branch, NOT applied to the live database).
+-- Coach mode, part 2 (21 December 2026, applied to the live database as migration coach_mode_2 at about 10:20 Bahrain).
 -- The eight parts that were listed under "Coming next", built at Dr. Saqer AlKhalifa's request of 21 December 2026 (09:54 Bahrain):
 -- history upload with the athlete's consent, your method, messages drafted in the coach's voice, the season planner,
 -- group sessions, insights, lab results and the Friday brief. Apply after db-pending/coach_mode.sql.
@@ -30,6 +30,8 @@ create table if not exists public.coach_files (
 create index if not exists coach_files_athlete on public.coach_files(athlete_id, status);
 alter table public.coach_files enable row level security;
 create policy coach_files_own_read on public.coach_files for select to authenticated using (athlete_id = auth.uid() or coach_id = auth.uid() or public.is_admin());
+revoke insert, update, delete on public.coach_files from anon, authenticated;
+revoke all on public.coach_files from anon;
 
 -- ---------- your method ----------
 create or replace function public.coach_method_save(p_lines jsonb, p_on boolean) returns text
