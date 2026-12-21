@@ -997,6 +997,49 @@ html[lang="ar"] .lpways .lp3h{font-size:21px;}
 .lptryh p{margin:8px 0 0;font-size:16px;line-height:1.55;color:#4A5466;}
 @media (max-width:899px){.lphero{padding:18px 0 26px !important;}}
 @media (min-width:900px){.lphero{padding:36px 0 40px !important;}}
+/* Scroll story and reveal on the front page (build 20261221h) */
+.story{display:none;}
+html.storyon #how .lpl.three{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);}
+html.storyon .story{display:block;height:calc(3 * 75vh + 25vh);margin-top:16px;}
+.storypin{position:sticky;top:76px;height:calc(100vh - 96px);max-height:640px;display:flex;align-items:center;}
+.storycard{position:relative;width:100%;height:100%;max-height:560px;background:#0F1B2D;border-radius:24px;overflow:hidden;color:#fff;}
+.stdots{position:absolute;top:18px;inset-inline-start:22px;display:flex;gap:8px;z-index:2;}
+.stdots i{width:26px;height:4px;border-radius:2px;background:#2C3E5A;transition:background .4s;}
+.storycard[data-active="0"] .stdots i:nth-child(1),.storycard[data-active="1"] .stdots i:nth-child(-n+2),.storycard[data-active="2"] .stdots i{background:#E2A93B;}
+.stslide{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:20px;padding:48px 22px 24px;opacity:0;transform:translateY(32px);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.7,.2,1);pointer-events:none;}
+@media (min-width:900px){.stslide{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;padding:56px 56px;align-items:center;}}
+.storycard[data-active="0"] .stslide[data-i="0"],.storycard[data-active="1"] .stslide[data-i="1"],.storycard[data-active="2"] .stslide[data-i="2"]{opacity:1;transform:none;}
+.stn{display:inline-flex;width:40px;height:40px;border-radius:50%;border:1.5px solid #E2A93B;color:#E2A93B;align-items:center;justify-content:center;font-weight:600;font-size:17px;}
+.sttext h3{margin:14px 0 8px;font-size:28px;line-height:1.15;font-weight:700;color:#fff;}
+@media (min-width:900px){.sttext h3{font-size:40px;}}
+html[lang="ar"] .sttext h3{line-height:1.4;}
+.sttext p{margin:0;font-size:16px;line-height:1.55;color:#EEE7DB;max-width:36ch;}
+@media (min-width:900px){.sttext p{font-size:19px;}}
+.stvis{background:#16253B;border-radius:18px;padding:16px;}
+.mchat{display:flex;flex-direction:column;gap:8px;}
+.mb{margin:0;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.4;max-width:85%;}
+.mb.c{background:#F6F2EB;color:#0F1B2D;align-self:flex-start;border-end-start-radius:4px;}
+.mb.a{background:#2C3E5A;color:#fff;align-self:flex-end;border-end-end-radius:4px;}
+.mweek{list-style:none;margin:0;padding:0;}
+.mweek li{display:grid;grid-template-columns:12px 64px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #2C3E5A;font-size:14px;}
+.mweek li:last-child{border-bottom:0;}
+.mweek .d{width:10px;height:10px;border-radius:50%;}
+.mweek .run{background:#2E6B47;}.mweek .bike{background:#B5532F;}.mweek .swim{background:#2F6F9F;}
+.mweek b{font-weight:600;color:#fff;}.mweek span{color:#EEE7DB;}.mweek em{font-style:normal;color:#A7B3C6;white-space:nowrap;}
+.mnote{margin:10px 0 0;font-size:13px;color:#E2A93B;display:flex;align-items:center;gap:6px;}
+.madj .mk{margin:0;font-size:13.5px;color:#A7B3C6;line-height:1.5;}
+.madj .mbig{margin:4px 0 12px;font-size:24px;font-weight:700;color:#fff;}
+.marrow{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+.marrow span{display:block;padding:9px 12px;border-radius:12px;font-size:14.5px;}
+.marrow .old{background:#2C3E5A;color:#A7B3C6;text-decoration:line-through;}
+.marrow .new{background:#F6F2EB;color:#0F1B2D;font-weight:600;}
+@media (max-width:899px){.storypin{top:68px;height:calc(100svh - 80px);max-height:none;}.storycard{max-height:none;}.sttext h3{font-size:26px;margin-top:10px;}.stslide{gap:16px;padding:46px 18px 18px;}}
+html.rvon #v-overview .rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1);}
+html.rvon #v-overview .rv.in{opacity:1;transform:none;}
+@keyframes heroUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:none;}}
+#hero h1,#hero .lpsub,#hero .lpacts{animation:heroUp .8s cubic-bezier(.2,.7,.2,1) both;}
+#hero .lpsub{animation-delay:.12s;}#hero .lpacts{animation-delay:.24s;}
+@media (prefers-reduced-motion:reduce){#hero h1,#hero .lpsub,#hero .lpacts{animation:none;}.stslide{transition:none;}}
 .lpfor{margin-top:14px;font-size:16px;line-height:1.5;color:var(--on-night-muted);}
 .lpfor a{color:#fff;text-decoration:underline;text-underline-offset:.2em;}
 .coachpg{max-width:44em;padding:8px 0 40px;}
@@ -1429,8 +1472,8 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
   
 
   <div class="lps" id="how"><div class="ck-wrap">
-    <div data-lang="en"><h2>From registration to your first session</h2><ol class="lpl three"><li><span class="lpn">1</span><div><h3>Answer a few questions</h3><p>Create your account and tell your coach about your race and your experience.</p></div></li><li><span class="lpn">2</span><div><h3>Get your week</h3><p>Your first week usually appears in a few minutes, and each session can go to your watch.</p></div></li><li><span class="lpn">3</span><div><h3>It adjusts every day</h3><p>Short sleep, heat, travel or a missed day changes the next sessions within the safety rules.</p></div></li></ol></div>
-    <div data-lang="ar" dir="rtl" lang="ar"><h2>من التسجيل إلى أول حصة تدريب</h2><ol class="lpl three"><li><span class="lpn">١</span><div><h3>أجب عن أسئلة قليلة</h3><p>أنشئ حسابك وأخبر مدربك بسباقك وخبرتك.</p></div></li><li><span class="lpn">٢</span><div><h3>احصل على أسبوعك</h3><p>يظهر أسبوعك الأول عادة خلال دقائق، ويمكن أن تصل كل حصة إلى ساعتك.</p></div></li><li><span class="lpn">٣</span><div><h3>يتكيف كل يوم</h3><p>قلة النوم أو الحر أو السفر أو يوم فاتك يغيّر الحصص التالية ضمن قواعد السلامة.</p></div></li></ol></div>
+    <div data-lang="en"><h2>From registration to your first session</h2><ol class="lpl three"><li><span class="lpn">1</span><div><h3>Answer a few questions</h3><p>Create your account and tell your coach about your race and your experience.</p></div></li><li><span class="lpn">2</span><div><h3>Get your week</h3><p>Your first week usually appears in a few minutes, and each session can go to your watch.</p></div></li><li><span class="lpn">3</span><div><h3>It adjusts every day</h3><p>Short sleep, heat, travel or a missed day changes the next sessions within the safety rules.</p></div></li></ol><div class="story" aria-hidden="true"><div class="storypin"><div class="storycard" data-active="0"><div class="stdots"><i></i><i></i><i></i></div><div class="stslide" data-i="0"><div class="sttext"><span class="stn">1</span><h3>Answer a few questions</h3><p>Create your account and tell your coach about your race and your experience.</p></div><div class="stvis"><div class="mchat"><p class="mb c">Which race are you training for?</p><p class="mb a">A marathon in February.</p><p class="mb c">How many days a week can you train?</p><p class="mb a">Four, with my long run on Friday.</p></div></div></div><div class="stslide" data-i="1"><div class="sttext"><span class="stn">2</span><h3>Get your week</h3><p>Your first week usually appears in a few minutes, and each session can go to your watch.</p></div><div class="stvis"><ul class="mweek"><li><i class="d run"></i><b>Sun</b><span>Easy run</span><em>45 min</em></li><li><i class="d bike"></i><b>Mon</b><span>Easy ride</span><em>60 min</em></li><li><i class="d run"></i><b>Tue</b><span>Threshold run</span><em>50 min</em></li><li><i class="d swim"></i><b>Wed</b><span>Swim, technique</span><em>40 min</em></li><li><i class="d run"></i><b>Fri</b><span>Long run</span><em>1 h 40</em></li></ul><p class="mnote"><svg class="stw" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3"/></svg>Sent to your watch</p></div></div><div class="stslide" data-i="2"><div class="sttext"><span class="stn">3</span><h3>It adjusts every day</h3><p>Short sleep, the weather, travel or a missed day changes the next sessions within the safety rules.</p></div><div class="stvis"><div class="madj"><p class="mk">Last night</p><p class="mbig">5 h 10 of sleep</p><div class="marrow"><span class="old">Tomorrow: 60 min steady</span><span class="new">Tomorrow: 40 min easy</span></div><p class="mk">Hot afternoon forecast, so the run moves to the morning.</p></div></div></div></div></div></div></div>
+    <div data-lang="ar" dir="rtl" lang="ar"><h2>من التسجيل إلى أول حصة تدريب</h2><ol class="lpl three"><li><span class="lpn">١</span><div><h3>أجب عن أسئلة قليلة</h3><p>أنشئ حسابك وأخبر مدربك بسباقك وخبرتك.</p></div></li><li><span class="lpn">٢</span><div><h3>احصل على أسبوعك</h3><p>يظهر أسبوعك الأول عادة خلال دقائق، ويمكن أن تصل كل حصة إلى ساعتك.</p></div></li><li><span class="lpn">٣</span><div><h3>يتكيف كل يوم</h3><p>قلة النوم أو الحر أو السفر أو يوم فاتك يغيّر الحصص التالية ضمن قواعد السلامة.</p></div></li></ol><div class="story" aria-hidden="true"><div class="storypin"><div class="storycard" data-active="0"><div class="stdots"><i></i><i></i><i></i></div><div class="stslide" data-i="0"><div class="sttext"><span class="stn">١</span><h3>أجب عن أسئلة قليلة</h3><p>أنشئ حسابك وأخبر مدربك بسباقك وخبرتك.</p></div><div class="stvis"><div class="mchat"><p class="mb c">لأي سباق تتدرب؟</p><p class="mb a">ماراثون في فبراير.</p><p class="mb c">كم يوما في الأسبوع تستطيع التدرب؟</p><p class="mb a">أربعة أيام، والجري الطويل يوم الجمعة.</p></div></div></div><div class="stslide" data-i="1"><div class="sttext"><span class="stn">٢</span><h3>احصل على أسبوعك</h3><p>يظهر أسبوعك الأول عادة خلال دقائق، ويمكن أن تصل كل حصة إلى ساعتك.</p></div><div class="stvis"><ul class="mweek"><li><i class="d run"></i><b>الأحد</b><span>جري سهل</span><em>٤٥ د</em></li><li><i class="d bike"></i><b>الاثنين</b><span>دراجة سهلة</span><em>٦٠ د</em></li><li><i class="d run"></i><b>الثلاثاء</b><span>جري العتبة</span><em>٥٠ د</em></li><li><i class="d swim"></i><b>الأربعاء</b><span>سباحة، تقنية</span><em>٤٠ د</em></li><li><i class="d run"></i><b>الجمعة</b><span>جري طويل</span><em>١ س ٤٠</em></li></ul><p class="mnote"><svg class="stw" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3"/></svg>أُرسلت إلى ساعتك</p></div></div><div class="stslide" data-i="2"><div class="sttext"><span class="stn">٣</span><h3>يتكيف كل يوم</h3><p>قلة النوم أو الطقس أو السفر أو يوم فاتك يغيّر الحصص التالية ضمن قواعد السلامة.</p></div><div class="stvis"><div class="madj"><p class="mk">الليلة الماضية</p><p class="mbig">٥ ساعات و١٠ دقائق من النوم</p><div class="marrow"><span class="old">غدا: ٦٠ دقيقة بإيقاع ثابت</span><span class="new">غدا: ٤٠ دقيقة سهلة</span></div><p class="mk">توقعات بعصر حار، فينتقل الجري إلى الصباح.</p></div></div></div></div></div></div></div>
     <p class="note"><span data-lang="en">New here? <a href="guide.html?lang=en#start">Start here, step by step</a></span><span data-lang="ar">جديد هنا؟ <a href="guide.html?lang=ar#start">ابدأ من هنا خطوة بخطوة</a></span></p>
   </div></div>
 
@@ -2347,6 +2390,6 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach.js?v=20261221g"></script>
+<script src="coach.js?v=20261221h"></script>
 </body>
 </html>

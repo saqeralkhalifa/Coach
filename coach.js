@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261221g", // must match /version.json; a different published build shows the reload prompt
+  build: "20261221h", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -5877,4 +5877,36 @@ window.__methods = { list:function(){ return METHODS.map(function(m){ return m.k
     window.addEventListener("load", function(){ navigator.serviceWorker.register("/sw.js", { scope:"/" }).catch(function(){}); });
   }
   draw();
+})();
+
+/* Front page: scroll story and reveal (build 20261221h). Off for reduced motion. */
+(function(){
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce || !("IntersectionObserver" in window)) return;
+  var root = document.documentElement;
+  root.classList.add("storyon"); root.classList.add("rvon");
+  function stories(){ return Array.prototype.filter.call(document.querySelectorAll("#v-overview .story"), function(s){ return s.offsetParent !== null; }); }
+  var ticking = false;
+  function update(){
+    ticking = false;
+    stories().forEach(function(st){
+      var r = st.getBoundingClientRect(), vh = window.innerHeight, span = Math.max(1, r.height - vh * 0.85);
+      var p = Math.min(0.999, Math.max(0, -r.top / span)), card = st.querySelector(".storycard");
+      var n = card.querySelectorAll(".stslide").length, i = Math.min(n - 1, Math.floor(p * n));
+      if(card.getAttribute("data-active") !== String(i)) card.setAttribute("data-active", String(i));
+    });
+  }
+  window.addEventListener("scroll", function(){ if(!ticking){ ticking = true; requestAnimationFrame(update); } }, { passive:true });
+  window.addEventListener("resize", update);
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }); }, { rootMargin:"0px 0px -8% 0px", threshold:0.08 });
+  function mark(){
+    var sel = "#v-overview .lps > .ck-wrap > *:not(#how .story):not(.lpwith), #v-overview .lpwith, #v-overview .lp3l li, #v-overview .lpl li, #v-overview .lps h2, #v-overview .pvform";
+    Array.prototype.forEach.call(document.querySelectorAll(sel), function(el){
+      if(el.classList.contains("rv") || el.closest(".story") || el.querySelector(".story")) return;
+      var par = el.parentElement, k = par ? Array.prototype.indexOf.call(par.children, el) : 0;
+      if(el.tagName === "LI") el.style.transitionDelay = Math.min(k, 4) * 90 + "ms";
+      el.classList.add("rv"); io.observe(el);
+    });
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ mark(); update(); }); else { mark(); update(); }
 })();
