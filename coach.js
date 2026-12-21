@@ -4644,7 +4644,14 @@ function errText(e){
     minutes_out_of_range: L("A session can be 10 to 360 minutes.", "مدة الحصة من ١٠ إلى ٣٦٠ دقيقة."),
     request_not_found: L("This request has expired or was withdrawn.", "انتهت مدة هذا الطلب أو سُحب."),
     not_your_athlete: L("This athlete is no longer linked to you.", "لم يعد هذا الرياضي مرتبطا بك."),
-    too_many: L("That is the limit of messages for today.", "هذا هو الحد الأقصى للرسائل اليوم.")
+    too_many: L("That is the limit of messages for today.", "هذا هو الحد الأقصى للرسائل اليوم."),
+    pick_athletes: L("Please choose between 1 and 30 athletes.", "يرجى اختيار من ١ إلى ٣٠ رياضيا."),
+    bad_body: L("Please write the message.", "يرجى كتابة الرسالة."),
+    summary_required: L("Please write a summary of at least a sentence.", "يرجى كتابة ملخص من جملة على الأقل."),
+    lab_values_required: L("Please enter at least one result or add the report.", "يرجى إدخال نتيجة واحدة على الأقل أو إضافة التقرير."),
+    file_not_found: L("This item is no longer waiting.", "لم يعد هذا العنصر بانتظار الرد."),
+    too_many_lines: L("A method can have up to 20 lines.", "يمكن أن يضم المنهج حتى ٢٠ سطرا."),
+    bad_line: L("Each line needs 3 to 300 characters.", "يحتاج كل سطر من ٣ إلى ٣٠٠ حرف.")
   };
   var cap = /weekly_rise_limit:(\d+)/.exec(m);
   if(cap) return L("That change would take the week past " + hm(+cap[1]) + ", which is 10 percent above the week before (rule 1.2), so it was not saved.",
@@ -4932,7 +4939,7 @@ async function renderStudio(){
   if(!CM.me){ body.appendChild(el("div",{cls:"cmcard"},[el("p",{text:L("This area is for coaches. You can apply on the coach page.", "هذه المنطقة للمدربين. يمكنك التقديم من صفحة المدربين.")}), el("a",{cls:"btn", href:"#coaches", "data-go":"coaches", text:L("Join as a coach", "انضم مدربا")})])); return; }
   if(CM.me.status !== "approved"){ renderJoinInto(body); return; }
   var tabs = el("nav",{cls:"cmtabs", "aria-label":L("Coach area sections", "أقسام منطقة المدرب")});
-  [["athletes", L("Athletes", "الرياضيون")], ["invite", L("Invite and requests", "الدعوات والطلبات")], ["profile", L("Profile and pricing", "الملف والسعر")], ["next", L("Coming next", "القادم")]].forEach(function(t1){
+  [["athletes", L("Athletes", "الرياضيون")], ["insights", L("Insights", "الرؤى")], ["group", L("Group session", "حصة جماعية")], ["method", L("Your method", "منهجك")], ["invite", L("Invite and requests", "الدعوات والطلبات")], ["profile", L("Profile and pricing", "الملف والسعر")]].forEach(function(t1){
     var b = btn(t1[1], "", function(){ CM.tab = t1[0]; CM.ath = null; renderStudio(); });
     if(CM.tab === t1[0]) b.setAttribute("aria-current", "page"); tabs.appendChild(b);
   });
@@ -4941,7 +4948,9 @@ async function renderStudio(){
   if(CM.tab === "athletes") return CM.ath ? athleteView(pane) : athleteList(pane);
   if(CM.tab === "invite") return invitePane(pane);
   if(CM.tab === "profile"){ pane.appendChild(coachForm(CM.me, function(){ studioHead(); })); return; }
-  if(CM.tab === "next") return nextPane(pane);
+  if(CM.tab === "insights") return insightsPane(pane);
+  if(CM.tab === "group") return groupPane(pane);
+  if(CM.tab === "method") return methodPane(pane);
 }
 function renderJoinInto(body){ body.appendChild(el("div",{cls:"cmcard"},[el("p",{text:L("We check every coach before athletes can find them or join through their link, and we email you when it is done.", "نتحقق من كل مدرب قبل أن يجده الرياضيون أو ينضموا عبر رابطه، ونراسلك عند الانتهاء.")}), el("a",{cls:"btn ghost", href:"#coaches", "data-go":"coaches", text:L("See or change my application", "اعرض طلبي أو عدّله")})])); }
 async function athleteList(pane){
@@ -5018,6 +5027,8 @@ async function athleteView(pane){
     }
     wk.appendChild(d);
   });
+  await seasonCard(pane, a);
+  await filesCard(pane, a);
   // completed workouts
   var wc = el("div",{cls:"cmcard"},[el("h3",{text:L("Completed workouts, last 14 days", "التمارين المنجزة، آخر ١٤ يوما")})]); pane.appendChild(wc);
   var w = await rpc("coach_workouts", { p_athlete:a.athlete_id, p_days:14 });
@@ -5051,6 +5062,7 @@ async function thread(box, linkId, me){
   await load();
   var ta = el("textarea",{cls:"in", rows:"2", maxlength:"2000", "aria-label":L("Write a message", "اكتب رسالة"), placeholder:L("Write a message", "اكتب رسالة"), dir:"auto"});
   var out = el("div");
+  if(me === "coach") draftBox(box, linkId, ta);
   var send = btn(L("Send", "أرسل"), "btn", async function(){
     out.innerHTML = ""; if(!ta.value.trim()) return;
     send.disabled = true; var r = await rpc("coach_dm_send", { p_link:linkId, p_body:ta.value }); send.disabled = false;
@@ -5089,10 +5101,306 @@ async function invitePane(pane){
     row.appendChild(o2); rq.appendChild(row);
   });
 }
-function nextPane(pane){
-  pane.appendChild(el("div",{cls:"cmcard"},[el("h3",{text:L("Built in the preview, coming in the next steps", "مبنية في المعاينة، وتأتي في الخطوات التالية")}),
-    el("p",{cls:"note", text:L("These parts are designed on the private preview page and are not yet connected to real data.", "هذه الأجزاء مصممة في صفحة المعاينة الخاصة ولم تُربط بعد ببيانات حقيقية.")}),
-    el("ul",{cls:"cmlist cmnext"}, [L("Upload an athlete's history with their consent", "رفع سجل الرياضي بموافقته"), L("Your method, learned from your past plans", "منهجك، مستخلص من خططك السابقة"), L("Messages drafted in your voice", "رسائل تُصاغ بأسلوبك"), L("Season planner with Ramadan and the summer heat", "مخطط الموسم مع رمضان وحر الصيف"), L("Group session with each athlete's targets", "حصة جماعية بأهداف كل رياضي"), L("Insights across your athletes", "رؤى عن رياضييك"), L("Lab results", "نتائج المختبر"), L("The Friday brief", "موجز الجمعة")].map(function(x){ return el("li",{text:x}); }))]));
+/* ---------- coach area part 2 (21 December 2026): method, group session, insights, season, history and lab results, drafts, Friday brief ---------- */
+async function aiCall(body){
+  try{
+    var r = await callFn("coach-ai", body);
+    var j = null; try{ j = await r.json(); }catch(e){}
+    if(r && r.ok && j) return j;
+    return { error: (j && j.error) || "failed" };
+  }catch(e){ return { error:"failed" }; }
+}
+function aiErr(code){
+  return { too_short:L("Please paste a little more, so there is enough to read.", "يرجى لصق قدر أكبر قليلا ليكون هناك ما يكفي للقراءة."),
+    too_many:L("That is the limit of help for today. Please try again tomorrow.", "هذا هو حد المساعدة لليوم. يرجى المحاولة غدا."),
+    busy:L("The helper is busy this month. Please write it yourself for now.", "المساعد مشغول هذا الشهر. يرجى كتابتها بنفسك حاليا.") }[code] ||
+    L("The helper could not answer just now. Please try again.", "تعذر على المساعد الرد الآن. يرجى المحاولة مرة أخرى.");
+}
+function readText(file){ return new Promise(function(res){ var fr = new FileReader(); fr.onload = function(){ res(String(fr.result || "")); }; fr.onerror = function(){ res(""); }; fr.readAsText(file); }); }
+var TEXTY = /\.(csv|txt|json|tcx|gpx|xml|md)$/i;
+async function uploadDoc(file, kind){
+  var ext = (/\.([a-z0-9]+)$/i.exec(file.name) || [,"bin"])[1].toLowerCase();
+  var path = STATE.user.id + "/" + kind + "-" + Date.now() + "." + ext;
+  var up = await sb.storage.from("coach-docs").upload(path, file, { contentType: file.type || "application/octet-stream", upsert:false });
+  return up.error ? null : path;
+}
+function fileOk(file, out){
+  if(!/\.(pdf|jpe?g|png|csv|txt|json|tcx|gpx|xml)$/i.test(file.name)){ msg(out, L("Please choose a PDF, image, CSV, TXT, JSON, TCX or GPX file.", "يرجى اختيار ملف PDF أو صورة أو CSV أو TXT أو JSON أو TCX أو GPX."), true); return false; }
+  if(file.size > 5 * 1024 * 1024){ msg(out, L("That file is over 5 MB. Please choose a smaller one.", "حجم هذا الملف أكبر من ٥ ميغابايت. يرجى اختيار ملف أصغر."), true); return false; }
+  return true;
+}
+function statusChip(s){ var m = { pending:[L("Waiting for the athlete", "بانتظار الرياضي"), " wait"], accepted:[L("Accepted, used in the plan", "مقبول، يُستخدم في الخطة"), " ok"], declined:[L("Declined", "مرفوض"), ""], withdrawn:[L("Replaced", "استُبدل"), ""] }[s] || [s, ""]; return el("span",{cls:"cmchip" + m[1], text:m[0]}); }
+function labKeys(){ return [["lt1_hr", L("First lactate threshold heart rate (bpm)", "نبض العتبة اللاكتيكية الأولى (نبضة)"), "80", "220"], ["lt2_hr", L("Second lactate threshold heart rate (bpm)", "نبض العتبة اللاكتيكية الثانية (نبضة)"), "90", "225"],
+  ["lt2_pace_s_km", L("Running pace at the second threshold (m:ss a km)", "سرعة الجري عند العتبة الثانية (د:ث لكل كم)"), "", ""], ["max_hr", L("Highest heart rate (bpm)", "أعلى نبض (نبضة)"), "120", "230"],
+  ["vo2max", L("VO2max (ml/kg/min)", "الحد الأقصى لاستهلاك الأكسجين (مل/كغ/د)"), "20", "95"], ["ftp_w", L("Cycling threshold power (W)", "قدرة العتبة على الدراجة (واط)"), "60", "600"]]; }
+function labLine(v){
+  var parts = [];
+  labKeys().forEach(function(k){ if(v && v[k[0]] != null){ var x = v[k[0]]; if(k[0] === "lt2_pace_s_km") x = Math.floor(x / 60) + ":" + String(x % 60).padStart(2, "0"); parts.push(k[1].replace(/ \(.*\)$/, "") + ": " + x); } });
+  if(v && v.test_day) parts.push(L("tested ", "تاريخ الفحص ") + fmtDate(v.test_day));
+  return parts.join(sep());
+}
+
+/* the athlete's season, history and lab results, inside the athlete view */
+async function seasonCard(pane, a){
+  var c = el("div",{cls:"cmcard"},[el("h3",{text:L("Season", "الموسم")}), el("p",{cls:"note", text:L("The athlete's races and the coming Ramadan, so you can see the whole season. The athlete changes races on Training settings.", "سباقات الرياضي ورمضان القادم، لترى الموسم كله. يغيّر الرياضي سباقاته من إعدادات التدريب.")})]);
+  pane.appendChild(c);
+  var r = await rpc("coach_season", { p_athlete:a.athlete_id });
+  if(r.error){ msg(c, errText(r.error), true); return; }
+  var rows = r.data || [], t = todayBH();
+  if(!rows.length){ c.appendChild(el("p",{cls:"note", text:L("No races entered yet.", "لا سباقات مدخلة بعد.")})); return; }
+  rows.forEach(function(x){
+    var past = (x.ends || x.day) < t;
+    var g = el("div",{cls:"grow"});
+    if(x.kind === "ramadan"){
+      g.appendChild(el("b",{text:L("Ramadan", "رمضان")}));
+      g.appendChild(el("div",{cls:"note", text:fmtDate(x.day) + L(" to ", " إلى ") + fmtDate(x.ends) + sep() + L("plans move hard sessions to after iftar and shorten them", "تنقل الخطط الحصص الصعبة إلى ما بعد الإفطار وتقصّرها")}));
+    } else {
+      var b = el("b"); b.appendChild(iso(x.name || distWord(x.distance))); b.appendChild(el("span",{cls:"cmchip" + (x.kind === "target" ? " coach" : ""), text: x.kind === "target" ? L("Target race", "السباق المستهدف") : (x.role === "A" ? L("A race", "سباق رئيسي") : L("Other race", "سباق آخر"))})); g.appendChild(b);
+      var wk = x.day >= t ? Math.ceil((new Date(x.day) - new Date(t)) / (7 * 86400000)) : null;
+      g.appendChild(el("div",{cls:"note", text:fmtDate(x.day) + sep() + distWord(x.distance) + (wk != null ? sep() + L("in " + wk + " weeks", "بعد " + wk + " أسابيع") : sep() + L("done", "انتهى"))}));
+    }
+    var row = el("div",{cls:"cmrow"},[g]); if(past) row.style.opacity = ".6"; c.appendChild(row);
+  });
+}
+async function filesCard(pane, a){
+  var c = el("div",{cls:"cmcard"},[el("h3",{text:L("History and lab results", "السجل ونتائج المختبر")}),
+    el("p",{cls:"note", text:L("What you add here reaches the athlete's plan only after the athlete accepts it on their Profile page.", "لا يصل ما تضيفه هنا إلى خطة الرياضي إلا بعد أن يقبله الرياضي في صفحة ملفه.")})]);
+  pane.appendChild(c);
+  var list = el("div"); c.appendChild(list);
+  async function load(){
+    list.innerHTML = "";
+    var r = await rpc("coach_files_list", { p_athlete:a.athlete_id });
+    if(r.error){ msg(list, errText(r.error), true); return; }
+    if(!(r.data || []).length) list.appendChild(el("p",{cls:"note", text:L("Nothing added yet.", "لم يُضف شيء بعد.")}));
+    (r.data || []).forEach(function(f){
+      var g = el("div",{cls:"grow"}); var b = el("b",{text: f.kind === "lab" ? L("Lab results", "نتائج المختبر") : L("Training history", "سجل التدريب")}); b.appendChild(statusChip(f.status)); g.appendChild(b);
+      if(f.file_name) g.appendChild(el("div",{cls:"note", dir:"auto", text:f.file_name}));
+      g.appendChild(el("div",{cls:"note", dir:"auto", text: f.kind === "lab" ? labLine(f.vals) + (f.summary ? sep() + f.summary : "") : (f.summary || "")}));
+      list.appendChild(el("div",{cls:"cmrow"},[g]));
+    });
+  }
+  await load();
+  var acts = el("div",{style:"display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"}); c.appendChild(acts);
+  var formBox = el("div"); c.appendChild(formBox);
+  acts.appendChild(btn(L("Add training history", "أضف سجل التدريب"), "btn small", function(){ historyForm(formBox, a, load); }));
+  acts.appendChild(btn(L("Add lab results", "أضف نتائج المختبر"), "btn ghost small", function(){ labForm(formBox, a, load); }));
+}
+function historyForm(box, a, done){
+  box.innerHTML = "";
+  var f = el("div",{cls:"cmtotal", style:"margin-top:12px"});
+  var file = el("input",{type:"file", accept:".csv,.txt,.json,.tcx,.gpx,.xml,.pdf,.jpg,.jpeg,.png"});
+  var raw = el("textarea",{cls:"in", rows:"5", maxlength:"40000", dir:"auto", placeholder:L("Or paste the athlete's past weeks here, as text or a table", "أو الصق أسابيع الرياضي السابقة هنا، نصا أو جدولا")});
+  var sum = el("textarea",{cls:"in", rows:"5", maxlength:"2000", dir:"auto"});
+  var out = el("div");
+  f.appendChild(field(L("A file of past training (optional)", "ملف بالتدريب السابق (اختياري)"), file, L("A CSV, text or GPX file is read here to write the summary. A PDF or photo is kept for the athlete to see; write the summary yourself.", "يُقرأ ملف CSV أو نص أو GPX هنا لكتابة الملخص. ويُحفظ ملف PDF أو الصورة ليراه الرياضي، واكتب الملخص بنفسك.")));
+  f.appendChild(field(L("Past training as text (optional)", "التدريب السابق نصا (اختياري)"), raw));
+  var mk = btn(L("Write a summary from this", "اكتب ملخصا من هذا"), "btn ghost small", async function(){
+    out.innerHTML = ""; var text = raw.value.trim();
+    var fl = file.files && file.files[0];
+    if(!text && fl && TEXTY.test(fl.name)) text = (await readText(fl)).slice(0, 40000);
+    if(text.length < 100) return msg(out, aiErr("too_short"), true);
+    mk.disabled = true; var j = await aiCall({ kind:"history", text:text }); mk.disabled = false;
+    if(j.error) return msg(out, aiErr(j.error), true);
+    sum.value = j.summary; msg(out, L("Read the summary and correct it before you send it.", "اقرأ الملخص وصححه قبل أن ترسله."));
+  });
+  f.appendChild(el("p",{},[mk]));
+  f.appendChild(field(L("Summary the plan will use", "الملخص الذي ستستخدمه الخطة"), sum, L("Weekly hours or distance per sport, the biggest weeks, the longest sessions and past races. No health details.", "الساعات أو المسافة الأسبوعية لكل رياضة، وأكبر الأسابيع، وأطول الحصص، والسباقات السابقة. دون تفاصيل صحية.")));
+  var send = btn(L("Send to the athlete to accept", "أرسله إلى الرياضي ليقبله"), "btn small", async function(){
+    out.innerHTML = "";
+    if(sum.value.trim().length < 20) return msg(out, L("Please write a summary of at least a sentence.", "يرجى كتابة ملخص من جملة على الأقل."), true);
+    var fl = file.files && file.files[0], path = null;
+    if(fl){ if(!fileOk(fl, out)) return; send.disabled = true; path = await uploadDoc(fl, "history"); if(!path){ send.disabled = false; return msg(out, L("The file could not be uploaded. Please try again.", "تعذر رفع الملف. يرجى المحاولة مرة أخرى."), true); } }
+    send.disabled = true;
+    var r = await rpc("coach_file_add", { p_athlete:a.athlete_id, p_kind:"history", p_name:fl ? fl.name : null, p_path:path, p_summary:sum.value.trim(), p_vals:{} });
+    send.disabled = false;
+    if(r.error) return msg(out, errText(r.error), true);
+    box.innerHTML = ""; done();
+  });
+  f.appendChild(el("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},[send, btn(L("Cancel", "إلغاء"), "btn ghost small", function(){ box.innerHTML = ""; })]));
+  f.appendChild(out); box.appendChild(f);
+}
+function labForm(box, a, done){
+  box.innerHTML = "";
+  var f = el("div",{cls:"cmtotal", style:"margin-top:12px"}), inputs = {};
+  labKeys().forEach(function(k){ var i = el("input",{cls:"in", inputmode: k[0] === "lt2_pace_s_km" ? "text" : "decimal", dir:"ltr", maxlength:"6", placeholder: k[0] === "lt2_pace_s_km" ? "4:15" : ""}); inputs[k[0]] = i; f.appendChild(field(k[1], i)); });
+  var day = el("input",{cls:"in", type:"date", max:todayBH()}); f.appendChild(field(L("Date of the test", "تاريخ الفحص"), day));
+  var note = el("textarea",{cls:"in", rows:"2", maxlength:"600", dir:"auto"}); f.appendChild(field(L("Your note (optional)", "ملاحظتك (اختيارية)"), note));
+  var file = el("input",{type:"file", accept:".pdf,.jpg,.jpeg,.png"}); f.appendChild(field(L("The lab report (optional)", "تقرير المختبر (اختياري)"), file, L("A PDF or photo, up to 5 MB. The athlete can open it.", "ملف PDF أو صورة، حتى ٥ ميغابايت. يستطيع الرياضي فتحه.")));
+  var out = el("div");
+  var send = btn(L("Send to the athlete to accept", "أرسله إلى الرياضي ليقبله"), "btn small", async function(){
+    out.innerHTML = ""; var v = {};
+    var LK = labKeys();
+    for(var i = 0; i < LK.length; i++){
+      var k = LK[i], s = inputs[k[0]].value.trim(); if(!s) continue;
+      if(k[0] === "lt2_pace_s_km"){ var m = /^(\d{1,2}):([0-5]\d)$/.exec(s); if(!m) return msg(out, L("Please write the pace as minutes and seconds, such as 4:15.", "يرجى كتابة السرعة دقائق وثوانيَ، مثل 4:15."), true); v[k[0]] = +m[1] * 60 + +m[2]; }
+      else { if(!/^\d+(\.\d)?$/.test(s) || +s < +k[2] || +s > +k[3]) return msg(out, L("Please check: ", "يرجى التحقق من: ") + k[1], true); v[k[0]] = k[0] === "vo2max" ? +s : Math.round(+s); }
+    }
+    if(v.lt1_hr && v.lt2_hr && v.lt1_hr >= v.lt2_hr) return msg(out, L("The first threshold heart rate must be lower than the second.", "يجب أن يكون نبض العتبة الأولى أقل من الثانية."), true);
+    var fl = file.files && file.files[0];
+    if(!Object.keys(v).length && !fl) return msg(out, L("Please enter at least one result or add the report.", "يرجى إدخال نتيجة واحدة على الأقل أو إضافة التقرير."), true);
+    if(day.value) v.test_day = day.value;
+    var path = null;
+    if(fl){ if(!/\.(pdf|jpe?g|png)$/i.test(fl.name) || !fileOk(fl, out)) return fl && !/\.(pdf|jpe?g|png)$/i.test(fl.name) ? msg(out, L("Please choose a PDF, JPEG or PNG file.", "يرجى اختيار ملف PDF أو JPEG أو PNG."), true) : null; send.disabled = true; path = await uploadDoc(fl, "lab"); if(!path){ send.disabled = false; return msg(out, L("The file could not be uploaded. Please try again.", "تعذر رفع الملف. يرجى المحاولة مرة أخرى."), true); } }
+    send.disabled = true;
+    var r = await rpc("coach_file_add", { p_athlete:a.athlete_id, p_kind:"lab", p_name:fl ? fl.name : null, p_path:path, p_summary:note.value.trim() || null, p_vals:v });
+    send.disabled = false;
+    if(r.error) return msg(out, /lab_value_out_of_range/.test(r.error.message || "") ? L("One of the values is outside the usual range. Please check it.", "إحدى القيم خارج النطاق المعتاد. يرجى التحقق منها.") : errText(r.error), true);
+    box.innerHTML = ""; done();
+  });
+  f.appendChild(el("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},[send, btn(L("Cancel", "إلغاء"), "btn ghost small", function(){ box.innerHTML = ""; })]));
+  f.appendChild(out); box.appendChild(f);
+}
+
+/* drafting a message in the coach's voice, above the coach's own message box */
+function draftBox(box, linkId, ta){
+  var d = el("details",{cls:"about", style:"margin:6px 0"}); d.appendChild(el("summary",{text:L("Draft it in my voice", "صغها بأسلوبي")}));
+  var intent = el("input",{cls:"in", maxlength:"800", dir:"auto", placeholder:L("What you want to say, in a few words", "ما تريد قوله، بكلمات قليلة"), "aria-label":L("What you want to say", "ما تريد قوله")});
+  var out = el("div");
+  var go1 = btn(L("Write the draft", "اكتب المسودة"), "btn ghost small", async function(){
+    out.innerHTML = ""; if(intent.value.trim().length < 3) return;
+    go1.disabled = true; var j = await aiCall({ kind:"draft", link_id:linkId, intent:intent.value.trim() }); go1.disabled = false;
+    if(j.error) return msg(out, aiErr(j.error), true);
+    ta.value = j.draft; ta.focus(); msg(out, L("The draft is in the box below. Edit it, then press Send.", "المسودة في المربع أدناه. عدّلها ثم اضغط أرسل."));
+  });
+  d.appendChild(el("p",{cls:"note", text:L("Written from your earlier messages to your athletes. Nothing is sent until you press Send.", "تُكتب من رسائلك السابقة إلى رياضييك. ولا يُرسل شيء حتى تضغط أرسل.")}));
+  d.appendChild(el("div",{cls:"cmsend"},[intent, go1])); d.appendChild(out);
+  box.appendChild(d);
+}
+
+/* your method */
+async function methodPane(pane){
+  var c = el("div",{cls:"cmcard"},[el("h3",{text:L("Your method", "منهجك")}),
+    el("p",{cls:"note", text:L("Lines that describe how you plan a week. Once you confirm a line and switch the method on, the weekly plans of your athletes follow it. The Arabian Method safety rules always come first: the weekly rise, recovery after races, heat and the limits on hard sessions.", "أسطر تصف كيف تخطط الأسبوع. حين تؤكد سطرا وتشغّل المنهج، تتبعه الخطط الأسبوعية لرياضييك. وتأتي قواعد السلامة في المنهج العربي أولا دائما: الزيادة الأسبوعية، والتعافي بعد السباقات، والحر، وحدود الحصص الصعبة.")})]);
+  pane.appendChild(c);
+  var lines = (CM.me.method_lines || []).map(function(x){ return { text:x.text, confirmed:!!x.confirmed }; });
+  var onBox = el("input",{type:"checkbox"}); onBox.checked = !!CM.me.method_on;
+  var listBox = el("div"), out = el("div");
+  function draw(){
+    listBox.innerHTML = "";
+    if(!lines.length) listBox.appendChild(el("p",{cls:"note", text:L("No lines yet. Write them yourself, or let the helper draft them from your past plans.", "لا أسطر بعد. اكتبها بنفسك، أو دع المساعد يصوغها من خططك السابقة.")}));
+    lines.forEach(function(x, i){
+      var t = el("input",{cls:"in", maxlength:"300", dir:"auto", value:x.text, "aria-label":L("Line " + (i + 1), "السطر " + (i + 1))}); t.addEventListener("input", function(){ x.text = t.value; });
+      var ck = el("input",{type:"checkbox"}); ck.checked = x.confirmed; ck.addEventListener("change", function(){ x.confirmed = ck.checked; });
+      var del = btn(L("Remove", "احذف"), "btn ghost small", function(){ lines.splice(i, 1); draw(); });
+      listBox.appendChild(el("div",{cls:"cmrow"},[el("div",{cls:"grow"},[t]), el("label",{cls:"check", style:"margin:0"},[ck, el("span",{text:L("Confirmed", "مؤكد")})]), del]));
+    });
+  }
+  draw(); c.appendChild(listBox);
+  var acts = el("div",{style:"display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"});
+  acts.appendChild(btn(L("Add a line", "أضف سطرا"), "btn ghost small", function(){ if(lines.length < 20){ lines.push({ text:"", confirmed:false }); draw(); } }));
+  c.appendChild(acts);
+  var learn = el("details",{cls:"about"},[el("summary",{text:L("Draft the lines from my past plans", "صغ الأسطر من خططي السابقة")})]);
+  var paste = el("textarea",{cls:"in", rows:"6", maxlength:"40000", dir:"auto", placeholder:L("Paste a few weeks of plans you wrote, or choose a file", "الصق بضعة أسابيع من خطط كتبتها، أو اختر ملفا")});
+  var pf = el("input",{type:"file", accept:".csv,.txt,.json,.md"});
+  var lo = el("div");
+  var lb = btn(L("Draft the lines", "صغ الأسطر"), "btn ghost small", async function(){
+    lo.innerHTML = ""; var text = paste.value.trim(); var fl = pf.files && pf.files[0];
+    if(fl) text = (text + "\n" + (await readText(fl))).trim().slice(0, 40000);
+    if(text.length < 200) return msg(lo, aiErr("too_short"), true);
+    lb.disabled = true; var j = await aiCall({ kind:"method", text:text }); lb.disabled = false;
+    if(j.error) return msg(lo, aiErr(j.error), true);
+    (j.lines || []).forEach(function(t){ if(lines.length < 20) lines.push({ text:t, confirmed:false }); });
+    draw(); msg(lo, L("The lines are added above, not confirmed. Read each one, correct it and tick Confirmed only if it is how you coach.", "أُضيفت الأسطر أعلاه دون تأكيد. اقرأ كل سطر وصححه، ولا تؤشر مؤكد إلا إن كان هكذا تدرّب."));
+  });
+  learn.appendChild(paste); learn.appendChild(field(L("Or a file", "أو ملف"), pf)); learn.appendChild(el("p",{},[lb])); learn.appendChild(lo);
+  c.appendChild(learn);
+  c.appendChild(el("label",{cls:"check", style:"margin-top:12px"},[onBox, el("span",{text:L("Use my confirmed lines in my athletes' weekly plans", "استخدم أسطري المؤكدة في الخطط الأسبوعية لرياضيي")})]));
+  var save = btn(L("Save my method", "احفظ منهجي"), "btn", async function(){
+    out.innerHTML = "";
+    var clean = lines.filter(function(x){ return x.text.trim().length >= 3; }).map(function(x){ return { text:x.text.trim(), confirmed:x.confirmed }; });
+    save.disabled = true; var r = await rpc("coach_method_save", { p_lines:clean, p_on:onBox.checked }); save.disabled = false;
+    if(r.error) return msg(out, errText(r.error), true);
+    CM.loadedFor = null; await loadMe();
+    msg(out, CM.me.method_on ? L("Saved. Your athletes' next weekly plans follow your confirmed lines.", "تم الحفظ. تتبع الخطط الأسبوعية القادمة لرياضييك أسطرك المؤكدة.") : L("Saved. The method is off, so plans do not use it yet.", "تم الحفظ. المنهج متوقف، فلا تستخدمه الخطط بعد."));
+  });
+  c.appendChild(save); c.appendChild(out);
+}
+
+/* group session */
+async function groupPane(pane){
+  var r = await rpc("coach_athletes");
+  var c = el("div",{cls:"cmcard"},[el("h3",{text:L("Group session", "حصة جماعية")}),
+    el("p",{cls:"note", text:L("One message to several athletes. If you choose an intensity, each athlete's message ends with their own target from their own zones, so you never need their numbers.", "رسالة واحدة إلى عدة رياضيين. إن اخترت شدة، تنتهي رسالة كل رياضي بهدفه من مناطقه هو، فلا تحتاج إلى أرقامهم.")})]);
+  pane.appendChild(c);
+  if(r.error){ msg(c, errText(r.error), true); return; }
+  var list = r.data || [];
+  if(!list.length){ c.appendChild(el("p",{cls:"note", text:L("No athletes yet.", "لا رياضيين بعد.")})); return; }
+  var fs = el("fieldset",{cls:"field"},[el("legend",{text:L("Who it goes to", "إلى من تُرسل")})]), boxes = [];
+  list.forEach(function(a){ var ck = el("input",{type:"checkbox", value:String(a.link_id)}); ck.checked = true; boxes.push(ck); var s = el("span"); s.appendChild(iso(a.first_name)); fs.appendChild(el("label",{cls:"check"},[ck, s])); });
+  c.appendChild(fs);
+  var body = el("textarea",{cls:"in", rows:"4", maxlength:"1500", dir:"auto", placeholder:L("For example: Saturday 6:00 at the Bahrain Fort track. 4 x 1 km with 2 minutes easy between.", "مثال: السبت ٦:٠٠ في مضمار قلعة البحرين. ٤ × ١ كم بينها دقيقتان سهلتان.")});
+  c.appendChild(field(L("The session", "الحصة"), body));
+  var z = el("select",{cls:"sel"}, [["", L("No target", "بلا هدف")], ["1", L("Zone 1, very easy", "المنطقة ١، سهل جدا")], ["2", L("Zone 2, easy", "المنطقة ٢، سهل")], ["3", L("Zone 3, steady", "المنطقة ٣، ثابت")], ["4", L("Zone 4, threshold", "المنطقة ٤، العتبة")], ["5", L("Zone 5, very hard", "المنطقة ٥، قوي جدا")]].map(function(o){ return el("option",{value:o[0], text:o[1]}); }));
+  c.appendChild(field(L("Each athlete's own target", "هدف كل رياضي"), z, L("Taken from the athlete's running zones. An athlete with no zones gets the effort in words.", "يؤخذ من مناطق الجري للرياضي. ومن لا مناطق له يأتيه الجهد بالكلمات.")));
+  var out = el("div");
+  var send = btn(L("Send to the athletes", "أرسل إلى الرياضيين"), "btn", async function(){
+    out.innerHTML = "";
+    var ids = boxes.filter(function(b){ return b.checked; }).map(function(b){ return +b.value; });
+    if(!ids.length) return msg(out, L("Please choose at least one athlete.", "يرجى اختيار رياضي واحد على الأقل."), true);
+    if(body.value.trim().length < 3) return msg(out, L("Please write the session.", "يرجى كتابة الحصة."), true);
+    send.disabled = true; var q = await rpc("coach_group_send", { p_links:ids, p_body:body.value.trim(), p_zone:z.value ? +z.value : null }); send.disabled = false;
+    if(q.error) return msg(out, errText(q.error), true);
+    body.value = ""; msg(out, L("Sent to " + q.data + " athletes. Each sees it under Messages with their coach.", "أُرسلت إلى " + q.data + " رياضيين. يراها كل واحد في الرسائل مع مدربه."));
+  });
+  c.appendChild(send); c.appendChild(out);
+}
+
+/* insights and the Friday brief */
+async function insightsPane(pane){
+  var c = el("div",{cls:"cmcard"},[el("h3",{text:L("Your athletes, last 7 days and last 4 weeks", "رياضيوك، آخر ٧ أيام وآخر ٤ أسابيع")})]);
+  pane.appendChild(c);
+  var r = await rpc("coach_insights_me");
+  if(r.error){ msg(c, errText(r.error), true); return; }
+  var list = r.data || [], t = todayBH(), need = [];
+  if(!list.length){ c.appendChild(el("p",{cls:"note", text:L("No athletes yet.", "لا رياضيين بعد.")})); }
+  list.forEach(function(a){
+    var pct = function(d, p){ return p > 0 ? Math.round(100 * d / p) + "%" : "-"; };
+    var last = a.last_workout ? Math.round((new Date(t) - new Date(String(a.last_workout).slice(0,10))) / 86400000) : null;
+    if(+a.sessions_1w >= 3 && +a.kept_1w / +a.sessions_1w < 0.5) need.push([a, L("kept " + a.kept_1w + " of " + a.sessions_1w + " sessions last week", "أنجز " + a.kept_1w + " من " + a.sessions_1w + " حصص الأسبوع الماضي")]);
+    if(last != null && last >= 7) need.push([a, L("no workout recorded for " + last + " days", "لا تمرين مسجل منذ " + last + " أيام")]);
+    if(+a.unread > 0) need.push([a, L(a.unread + " unread messages", a.unread + " رسائل لم تقرأها")]);
+    var g = el("div",{cls:"grow"}); var n = el("b"); n.appendChild(iso(a.first_name)); g.appendChild(n);
+    g.appendChild(el("div",{cls:"note", text:L("Last 7 days: ", "آخر ٧ أيام: ") + a.kept_1w + L(" of ", " من ") + a.sessions_1w + L(" sessions kept, ", " حصص منجزة، ") + hm(+a.done_1w) + L(" done of ", " منجزة من ") + hm(+a.planned_1w) + " (" + pct(+a.done_1w, +a.planned_1w) + ")"}));
+    g.appendChild(el("div",{cls:"note", text:L("Last 4 weeks: ", "آخر ٤ أسابيع: ") + a.kept_4w + L(" of ", " من ") + a.sessions_4w + L(" sessions kept, ", " حصص منجزة، ") + hm(+a.done_4w) + L(" done of ", " منجزة من ") + hm(+a.planned_4w) + " (" + pct(+a.done_4w, +a.planned_4w) + ")"}));
+    g.appendChild(el("div",{cls:"note", text:L("Coming 7 days: ", "الأيام السبعة القادمة: ") + hm(+a.next_minutes) + sep() + a.next_hard + L(" hard", " صعبة") + (a.race_date && a.race_date >= t ? sep() + L("race in " + Math.ceil((new Date(a.race_date) - new Date(t)) / (7 * 86400000)) + " weeks", "السباق بعد " + Math.ceil((new Date(a.race_date) - new Date(t)) / (7 * 86400000)) + " أسابيع") : "")}));
+    c.appendChild(el("div",{cls:"cmrow"},[g, btn(L("Open", "افتح"), "btn ghost small", function(){ CM.tab = "athletes"; CM.ath = { athlete_id:a.athlete_id, link_id:a.link_id, first_name:a.first_name, race_name:a.race_name, race_date:a.race_date }; CM.weekOff = 0; renderStudio(); window.scrollTo(0,0); })]));
+  });
+  c.appendChild(el("p",{cls:"note", style:"margin-top:10px", text:L("Done time counts each effort once and comes from the watch. Kept sessions are those the athlete marked Done or the watch matched.", "يُحسب الوقت المنجز لكل جهد مرة واحدة ويأتي من الساعة. والحصص المنجزة هي التي أشّر عليها الرياضي بتم أو طابقتها الساعة.")}));
+  var nd = el("div",{cls:"cmcard"},[el("h3",{text:L("Who may need a word from you", "من قد يحتاج إلى كلمة منك")})]);
+  if(!need.length) nd.appendChild(el("p",{cls:"note", text:L("Nothing needs your attention this week.", "لا شيء يحتاج إلى انتباهك هذا الأسبوع.")}));
+  else nd.appendChild(el("ul",{cls:"cmlist"}, need.map(function(x){ var li = el("li"); li.appendChild(iso(x[0].first_name)); li.appendChild(document.createTextNode(": " + x[1])); return li; })));
+  pane.appendChild(nd);
+  var br = el("div",{cls:"cmcard"},[el("h3",{text:L("The Friday brief", "موجز الجمعة")}), el("p",{cls:"note", text:L("Every Friday morning the same summary comes to your email, with who may need a word.", "كل صباح جمعة يصلك الملخص نفسه بالبريد، مع من قد يحتاج إلى كلمة منك.")})]);
+  var ck = el("input",{type:"checkbox"}); ck.checked = CM.me.brief_email !== false;
+  var bo = el("div");
+  ck.addEventListener("change", async function(){ bo.innerHTML = ""; var q = await rpc("coach_brief_set", { p_email:ck.checked }); if(q.error){ ck.checked = !ck.checked; return msg(bo, errText(q.error), true); } CM.me.brief_email = ck.checked; msg(bo, ck.checked ? L("The Friday brief is on.", "موجز الجمعة مفعل.") : L("The Friday brief is off.", "موجز الجمعة متوقف.")); });
+  br.appendChild(el("label",{cls:"check"},[ck, el("span",{text:L("Email me the Friday brief", "أرسل لي موجز الجمعة بالبريد")})])); br.appendChild(bo);
+  pane.appendChild(br);
+}
+
+/* the athlete's side: files from the coach to accept */
+async function myFiles(body){
+  var r = await rpc("my_coach_files");
+  if(r.error || !(r.data || []).length) return;
+  var box = el("div",{style:"margin-top:16px"}); body.appendChild(box);
+  box.appendChild(el("h4",{cls:"cmh", text:L("From your coach for your plan", "من مدربك لخطتك")}));
+  box.appendChild(el("p",{cls:"note", text:L("Your plan uses these only if you accept them. You can remove one at any time.", "لا تستخدمها خطتك إلا إذا قبلتها. ويمكنك إزالة أي منها متى شئت.")}));
+  (r.data || []).forEach(function(f){
+    var g = el("div",{cls:"grow"}); var b = el("b",{text: f.kind === "lab" ? L("Lab results", "نتائج المختبر") : L("Your training history", "سجل تدريبك")}); b.appendChild(statusChip(f.status)); g.appendChild(b);
+    g.appendChild(el("div",{cls:"note", dir:"auto", text: f.kind === "lab" ? labLine(f.vals) + (f.summary ? sep() + f.summary : "") : f.summary}));
+    var o = el("div");
+    var acts = el("div",{style:"display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"});
+    if(f.file_name) acts.appendChild(btn(L("Open the file", "افتح الملف"), "btn ghost small", async function(){
+      var q = await sb.from("coach_files").select("path").eq("id", f.id).maybeSingle(); if(q.error || !q.data || !q.data.path) return msg(o, L("The file could not be opened.", "تعذر فتح الملف."), true);
+      var w = window.open("", "_blank"); var su = await sb.storage.from("coach-docs").createSignedUrl(q.data.path, 300);
+      if(su.error || !su.data){ if(w) w.close(); return msg(o, L("The file could not be opened.", "تعذر فتح الملف."), true); } if(w) w.location = su.data.signedUrl; else location.href = su.data.signedUrl; }));
+    if(f.status === "pending"){
+      acts.appendChild(btn(L("Accept for my plan", "اقبله لخطتي"), "btn small", async function(){ var e = await rpc("coach_file_decide", { p_id:f.id, p_accept:true }); if(e.error) return msg(o, errText(e.error), true); renderMyCoach(); }));
+      acts.appendChild(btn(L("Decline", "ارفض"), "btn ghost small", async function(){ var e = await rpc("coach_file_decide", { p_id:f.id, p_accept:false }); if(e.error) return msg(o, errText(e.error), true); renderMyCoach(); }));
+    } else acts.appendChild(btn(L("Remove from my plan", "أزله من خطتي"), "btn ghost small", async function(){ var e = await rpc("coach_file_remove", { p_id:f.id }); if(e.error) return msg(o, errText(e.error), true); renderMyCoach(); }));
+    g.appendChild(acts); g.appendChild(o);
+    box.appendChild(el("div",{cls:"cmrow"},[g]));
+  });
 }
 
 /* ---------- Admin: coach checks ---------- */
@@ -5179,6 +5487,7 @@ async function buildMyCoach(body){
     var det = el("details",{cls:"about"},[el("summary",{text:L("What your coach sees and can change", "ما يراه مدربك وما يستطيع تغييره")}), seesList()]); body.appendChild(det);
     body.appendChild(el("h4",{cls:"cmh", text:L("Messages with your coach", "الرسائل مع مدربك"), style:"margin-top:16px"}));
     await thread(body, m.link_id, "athlete");
+    await myFiles(body);
     var endBox = el("div");
     body.appendChild(el("div",{style:"margin-top:14px"},[btn(L("End coaching", "أنهِ التدريب"), "btn ghost small", function(){ confirmBox(endBox, L("End coaching with " + m.display_name + "? They stop seeing your week and workouts at once.", "إنهاء التدريب مع " + m.display_name + "؟ سيتوقف فورا عن رؤية أسبوعك وتمارينك."), async function(){ var e = await rpc("coach_end", { p_link:m.link_id }); if(e.error) return msg(endBox, errText(e.error), true); renderMyCoach(); }); })]));
     body.appendChild(endBox); return;

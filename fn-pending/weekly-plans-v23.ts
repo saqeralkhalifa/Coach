@@ -1,6 +1,6 @@
 // 21 Dec 2026, training methods (coach-preview, AI Coach project, NOT deployed): an athlete may choose one of 29 published
 // methods in Training settings (profiles.training_method). applyMethod adds the method's style to the week after every limit is set,
-// and may only lower a limit. Source fn-pending/methods.ts; database db-pending/training_methods.sql. Rules version 2026-12-21-methods.
+// and may only lower a limit. Source fn-pending/methods.ts; database db-pending/training_methods.sql. Coach context (applyCoach, coach_mode_2.sql) added the same day. Rules version 2026-12-21-coach.
 // 10 Dec 2026, T1 fixes (Training project build, release guard of 10 Dec 2026): a first full week holds at most one hard session
 //   whatever the day (rules first_week), the prompt states the running threshold, interval and repetition minutes the checker allows
 //   (rule 2.5), and a first full week has no "Why this week changed" part. Rules version 2026-12-10-t1fix.
@@ -818,9 +818,33 @@ function applyMethod(p, ctx) {
   return m;
 }
 
+// Coach mode, part 2 (21 December 2026): a checked human coach linked to the athlete can add their confirmed method lines, and the
+// athlete can accept a training history summary and lab results from that coach. All three arrive as facts after every limit is set,
+// so they shape the week and never raise a limit. coach_context_for (service role only) returns nothing for an athlete without an
+// active, checked coach, and nothing that the athlete has not accepted.
+async function applyCoach(db, p, ctx) {
+  try {
+    const { data: c, error } = await db.rpc("coach_context_for", { p_athlete: p.user_id });
+    if (error || !c || !c.coach) return;
+    const lines = Array.isArray(c.method) ? c.method.filter((x) => typeof x === "string" && x.trim()).slice(0, 20) : [];
+    if (lines.length) ctx.notes.push(`The athlete's own coach, ${c.coach}, set these lines for how they plan a week: ${lines.map((x) => x.trim().replace(/\.$/, "")).join("; ")}. Shape the week in this coach's way. Every limit above, the safety rules and the checker still apply; where a line and a limit disagree, follow the limit and say so in one plain sentence in the coach note.`);
+    if (c.history) ctx.notes.push(`Training history the athlete accepted from their coach (summary, for judging what the athlete has handled before; it does not lift any limit above): ${String(c.history).slice(0, 1800)}`);
+    if (c.lab && typeof c.lab === "object") {
+      const L = c.lab, parts = [];
+      if (L.lt1_hr) parts.push(`first lactate threshold at ${L.lt1_hr} bpm`);
+      if (L.lt2_hr) parts.push(`second lactate threshold at ${L.lt2_hr} bpm`);
+      if (L.lt2_pace_s_km) parts.push(`running pace at the second threshold ${Math.floor(L.lt2_pace_s_km / 60)}:${String(L.lt2_pace_s_km % 60).padStart(2, "0")} a km`);
+      if (L.max_hr) parts.push(`highest heart rate ${L.max_hr} bpm`);
+      if (L.vo2max) parts.push(`VO2max ${L.vo2max}`);
+      if (L.ftp_w) parts.push(`cycling threshold power ${L.ftp_w} W`);
+      if (parts.length) ctx.notes.push(`Lab results the athlete accepted from their coach${L.test_day ? ` (tested ${L.test_day})` : ""}: ${parts.join(", ")}. Where the athlete's saved zones are missing, use these to word the heart rate and pace of each step; where saved zones exist, they come first.`);
+    }
+  } catch (_e) { /* coach context is optional; the week is written without it */ }
+}
+
 // _shared/rules.json
 var rules_default = {
-  version: "2026-12-21-methods",
+  version: "2026-12-21-coach",
   previous_version: "2026-12-10-t1fix",
   methods: {
     source: "Dr. Saqer AlKhalifa's approval of 21 December 2026 of the AI Coach doc Training methods catalog draft (twelve methods at 08:57 Bahrain, seventeen more at 09:30): 29 published methods an athlete may choose, each named with its coach and marked not endorsed",
@@ -1224,6 +1248,7 @@ Deno.serve(async (req) => {
     }
     if (why.length && !firstFull) ctx.notes.push(`Facts for the "Why this week changed" part of the coach note: ${why.join(" ")}`);
     applyMethod(p, ctx);
+    await applyCoach(db, p, ctx);
     const st = dailyState(rules, t, cks || []);
     if (st.pause) continue;
     const byWeek = [0, 1, 2, 3].map((i) => {
