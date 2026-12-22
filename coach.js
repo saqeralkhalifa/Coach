@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261221n", // must match /version.json; a different published build shows the reload prompt
+  build: "20261222a", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -1325,19 +1325,41 @@ function pvDraw(){
   pvPress("pvDist", [PV.dist]); pvPress("pvHours", [PV.hours]); pvPress("pvDays", PV.days);
   $("pvDate").min = addDays(todayStr(), 1);
   var a = PV.asked || { dist:"half_marathon", hours:"3to5", days:["Fri","Sun","Tue"], date:"" };
-  $("pvLine").textContent = (PV.asked ? "" : L("Sample week: ", "أسبوع نموذجي: ")) + pvSay(a) + ".";
+  /* The answers as tags, then the week as a strip of seven days, a short tally, one card per session and one line for the rest days.
+     Tidied at Dr. Saqer's request of 22 December 2026. The sample week is shown Sunday first like My week; a real week runs from tomorrow. */
+  var r = PV_DIST[a.dist], line = $("pvLine"); line.innerHTML = "";
+  if(!PV.asked) line.appendChild(el("span",{cls:"pvtag sample", text:L("Sample week", "أسبوع نموذجي")}));
+  [L(r[0], r[1]), a.date ? L("Race on ", "السباق في ") + fmtDate(a.date) : L("No race date yet", "دون تاريخ سباق بعد"), L("Training on ", "التدريب أيام ") + pvDayList(a.days), L(PV_HTXT[a.hours][0], PV_HTXT[a.hours][1])]
+    .forEach(function(x){ line.appendChild(el("span",{cls:"pvtag", text:x})); });
   var nb = $("pvNotes"); nb.innerHTML = "";
   (PV.data.notes || []).forEach(function(n){ nb.appendChild(el("p",{cls:"pvn", text:L(n.en, n.ar)})); });
+  var days = PV.data.week.slice();
+  if(!PV.asked){ var ord = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]; days.sort(function(x, y){ return ord.indexOf(dowKey(x.day)) - ord.indexOf(dowKey(y.day)); }); }
+  var longDay = function(s){ try{ return new Intl.DateTimeFormat(LANG === "ar" ? "ar" : "en-GB", { weekday:"long", timeZone:"UTC" }).format(new Date(s + "T00:00:00Z")); }catch(e){ return t("dayShort")[dowKey(s)]; } };
   var box = $("pvWeek"); box.innerHTML = "";
-  PV.data.week.forEach(function(d){
-    var list = d.race ? [{ race:true }] : d.sessions.length ? d.sessions : [null];
-    list.forEach(function(s, i){
-      var day = el("span",{cls:"wdn", text: i ? "" : t("dayShort")[dowKey(d.day)]});
-      if(!s){ box.appendChild(el("div",{cls:"pvrow rest"},[sportDot("rest"), day, el("span",{text:t("rest")})])); return; }
-      if(s.race){ box.appendChild(el("div",{cls:"pvrow"},[sportDot("other"), day, el("div",{},[el("b",{text:L("Race day", "يوم السباق")})])])); return; }
-      box.appendChild(el("div",{cls:"pvrow"},[sportDot(s.sport), day, el("div",{},[el("b",{text:L(s.title_en, s.title_ar) + sep() + hm(s.minutes)}), el("p",{text:L(s.purpose_en, s.purpose_ar)})])]));
+  var strip = el("div",{cls:"pvstrip", "aria-hidden":"true"}), mins = 0, n = 0, hard = 0, rest = [];
+  days.forEach(function(d){
+    var cell = el("div",{cls:"pvcell"}); cell.appendChild(el("span",{text:LANG === "ar" ? t("dayShort")[dowKey(d.day)].replace(/^ال/, "") : t("dayShort")[dowKey(d.day)]}));
+    if(d.race) cell.appendChild(el("span",{cls:"pvrace", text:L("Race", "سباق")}));
+    else if(d.sessions.length) d.sessions.forEach(function(s){ cell.appendChild(sportDot(s.sport)); });
+    else { cell.appendChild(sportDot("rest")); cell.classList.add("off"); }
+    strip.appendChild(cell);
+  });
+  box.appendChild(strip);
+  days.forEach(function(d){ d.sessions.forEach(function(s){ n++; mins += s.minutes || 0; if(s.intensity === "hard") hard++; }); if(!d.race && !d.sessions.length) rest.push(t("dayShort")[dowKey(d.day)]); });
+  var tot = el("div",{cls:"pvtot"});
+  [[String(n), L(n === 1 ? "session" : "sessions", n === 1 ? "حصة" : "حصص")], [hm(mins), L("in total", "في المجموع")], [String(hard), L(hard === 1 ? "harder session" : "harder sessions", hard === 1 ? "حصة شاقة" : "حصص شاقة")]]
+    .forEach(function(x){ tot.appendChild(el("div",{},[el("b",{text:x[0]}), el("span",{text:x[1]})])); });
+  box.appendChild(tot);
+  days.forEach(function(d){
+    if(d.race){ box.appendChild(el("div",{cls:"pvcard"},[el("div",{cls:"pvwhen"},[sportDot("other"), el("span",{text:longDay(d.day) + (PV.asked ? sep() + fmtDate(d.day) : "")})]), el("b",{text:L("Race day", "يوم السباق")})])); return; }
+    d.sessions.forEach(function(s){
+      var head = el("div",{cls:"pvwhen"},[sportDot(s.sport), el("span",{text:longDay(d.day) + (PV.asked ? sep() + fmtDate(d.day) : "")}),
+        el("span",{cls:"pvint " + (s.intensity === "hard" ? "hard" : "easy"), text:s.intensity === "hard" ? L("Harder", "شاقة") : L("Easy", "سهلة")})]);
+      box.appendChild(el("div",{cls:"pvcard"},[head, el("div",{cls:"pvtitle"},[el("b",{text:L(s.title_en, s.title_ar)}), el("span",{cls:"pvdur", text:hm(s.minutes)})]), el("p",{text:L(s.purpose_en, s.purpose_ar)})]));
     });
   });
+  if(rest.length) box.appendChild(el("p",{cls:"pvrestline"},[sportDot("rest"), el("span",{text:L("Rest days: ", "أيام الراحة: ") + (LANG === "ar" ? rest.join("، ") : rest.join(", "))})]));
   pvCarryDraw();
 }
 function pvErr(m){ err("pvErr", m); }

@@ -997,7 +997,7 @@ html[lang="ar"] .lpways .lp3h{font-size:21px;}
 .lptryh p{margin:8px 0 0;font-size:16px;line-height:1.55;color:#4A5466;}
 @media (max-width:899px){.lphero{padding:18px 0 26px !important;}}
 @media (min-width:900px){.lphero{padding:36px 0 40px !important;}}
-/* Scroll story and reveal on the front page (build 20261221n) */
+/* Scroll story and reveal on the front page (build 20261222a) */
 .story{display:none;}
 html.storyon .storied{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);}
 html.storyon .story{display:block;height:calc(var(--n,3) * 55vh + 45vh);margin-top:8px;}
@@ -1041,7 +1041,7 @@ html.rvon #v-overview .rv.rvin{opacity:1;transform:none;}
 #hero h1,#hero .lpsub,#hero .lpacts{animation:heroUp .8s cubic-bezier(.2,.7,.2,1) both;}
 #hero .lpsub{animation-delay:.12s;}#hero .lpacts{animation-delay:.24s;}
 @media (prefers-reduced-motion:reduce){#hero h1,#hero .lpsub,#hero .lpacts{animation:none;}.stslide{transition:none;}}
-/* Whole front page as scroll chapters (build 20261221n) */
+/* Whole front page as scroll chapters (build 20261222a) */
 html.storyon #v-overview .lps{padding-top:40px;}
 html.storyon #v-overview .lpch{display:block;padding:56px 0 8px;}
 html.storyon #hero{min-height:calc(88svh - 64px);display:flex;align-items:center;padding:40px 0 64px !important;border-radius:0 0 32px 32px;}
@@ -1190,6 +1190,28 @@ html[lang="ar"] .pvweek .pvrow{grid-template-columns:12px 56px minmax(0,1fr);gap
 html[lang="ar"] .pvrow p{line-height:1.7;}
 .pvrow.rest{color:var(--muted);}
 .pvres .ck-cta{margin-top:16px;}.pvres .free{margin-top:10px;}
+.pvline{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;}
+.pvtag{display:inline-block;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #E5DED2;font-size:14px;line-height:1.3;color:var(--ink);}
+.pvtag.sample{background:#0F1B2D;border-color:#0F1B2D;color:#fff;font-weight:600;}
+.pvweek{background:#fff;border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(15,27,45,.06);}
+.pvstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;}
+.pvcell{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px;border-radius:12px;background:#F6F2EB;font-size:13px;font-weight:600;color:var(--ink);}
+.pvcell.off{color:var(--muted);font-weight:400;}
+@media (max-width:520px){.pvweek{padding:12px;}.pvstrip{gap:4px;}.pvcell{font-size:12px;padding:7px 0;}html[lang="ar"] .pvcell{font-size:11px;}}
+.pvcell .pvrace{font-size:11px;color:#8A3D20;}
+.pvtot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px;padding:12px 0;border-top:1px solid #E5DED2;border-bottom:1px solid #E5DED2;text-align:center;}
+.pvtot b{display:block;font-size:20px;font-weight:600;color:var(--ink);line-height:1.2;}
+.pvtot span{font-size:13px;color:var(--muted);}
+.pvcard{padding:14px 0;border-bottom:1px solid #E5DED2;}
+.pvwhen{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);}
+.pvint{margin-inline-start:auto;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;}
+.pvint.easy{background:#E7F0EA;color:#2E6B47;}.pvint.hard{background:#F6E6DE;color:#8A3D20;}
+.pvtitle{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:6px;}
+.pvtitle b{font-size:17px;font-weight:600;color:var(--ink);}
+.pvdur{flex:none;font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;}
+.pvcard p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--text);}
+html[lang="ar"] .pvcard p{line-height:1.8;}
+.pvrestline{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:14px;color:var(--muted);}
 .lp .namesec p:not(.eyebrow){font-size:15px;line-height:1.6;margin:10px 0 0;}
 html[lang="ar"] .lp .namesec p:not(.eyebrow){line-height:1.8;}
 .lp #name{padding-bottom:0;}
@@ -2451,7 +2473,7 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach-agreement.js?v=20261221n"></script>
-<script src="coach.js?v=20261221n"></script>
+<script src="coach-agreement.js?v=20261222a"></script>
+<script src="coach.js?v=20261222a"></script>
 </body>
 </html>
