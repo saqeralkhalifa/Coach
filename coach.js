@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-04",
-  build: "20261222c", // must match /version.json; a different published build shows the reload prompt
+  build: "20261222d", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -75,8 +75,8 @@ en:{
   ciPain:"I have pain or an injury", ciIll:"I feel unwell or have cold or flu symptoms", ciFever:"I have a fever",
   ciWarn:"I have had chest pain, fainting, dizziness, palpitations or unusual breathlessness",
   ciNote:"Anything else the coach should know", ciSend:"Send check-in",
-  ciPaused:"Your plan is paused. Please see a doctor before training again. Dr. Saqer AlKhalifa has been told and will contact you.",
-  ciUrgent:"Stop training now. If you have chest pain, have fainted or feel very unwell, call your local emergency number or go to the nearest emergency department. Dr. Saqer AlKhalifa has been told.",
+  ciPaused:"Your plan is paused. Please see a doctor before training again. The Arabian Method team has been told and will contact you.",
+  ciUrgent:"Stop training now. If you have chest pain, have fainted or feel very unwell, call your local emergency number or go to the nearest emergency department. The Arabian Method team has been told.",
   eSleep:"Enter how many hours you slept.", eFeel:"Choose how you feel today.",
   gH:"Garmin through Intervals.icu", gNot:"Not connected", gOk:"Connected",
   gP:"Intervals.icu links to Garmin Connect. Sessions from your plan go to your watch, and finished workouts, sleep and resting heart rate come back.",
@@ -88,14 +88,14 @@ en:{
   planned:"Planned", notYet:"Not yet available", notSupported:"Not supported",
   tpP:"Partner access will be requested from TrainingPeaks. If it is approved, your sessions will also appear in your TrainingPeaks calendar.",
   stravaP:"Strava's API terms do not allow its data to be used by AI systems, so it cannot be connected. If your watch also syncs to Strava, connect the watch here directly.",
-  clearH:"Restarting your plan", clearP:"Your plan was paused after a report of pain, illness or symptoms. Once a doctor has cleared you to train, confirm it below and Dr. Saqer AlKhalifa will restart your plan.",
-  clearCheck:"A doctor has examined me and cleared me to return to training.", clearBtn:"Send confirmation", clearOk:"Thank you. Dr. Saqer AlKhalifa will review this and restart your plan.", eClear:"Tick the box to confirm.",
+  clearH:"Restarting your plan", clearP:"Your plan was paused after a report of pain, illness or symptoms. Once a doctor has cleared you to train, confirm it below and the Arabian Method team will restart your plan.",
+  clearCheck:"A doctor has examined me and cleared me to return to training.", clearBtn:"Send confirmation", clearOk:"Thank you. The Arabian Method team will review this and restart your plan.", eClear:"Tick the box to confirm.",
   profH:"Your race and your week", profLead:"The plan is built from these answers. You can change them at any time, and next week's plan adjusts.",
   pRace:"Target race", pDate:"Race date", pDist:"Distance", pYears:"Years of endurance training", pHours:"Hours you train now, per week",
   pDays:"Days you can train", pSwim:"Preferred swim days", pSwimH:"Choose the days you have pool or open water access",
   pLong:"Day for your long session", pTime:"Usual training time", pEquip:"Equipment you use",
   pHr:"Heart rate monitor (watch or chest strap)", pPower:"Power meter on the bike", pTrainer:"Indoor trainer",
-  pInj:"Injuries or health conditions the coach should know about", pInjH:"Leave blank if none. This is kept for Dr. Saqer AlKhalifa and is not sent to the AI system.",
+  pInj:"Injuries or health conditions the coach should know about", pInjH:"Leave blank if none. This is kept for the Arabian Method team and is not sent to the AI system.",
   profOk:"Profile saved.", eDate:"Enter a race date in the future.", eDist:"Choose a race distance.", eDays:"Choose at least three days you can train.", eYears:"Choose your years of training.",
   rightsEyebrow:"Your data", rightsH:"Download, withdraw or delete", rightsLead:"These are your rights under the data protection law that applies to you, and you can use them here at any time.",
   dlH:"Download your data", dlP:"A file with everything held about you: profile, consents, check-ins, workouts, plans and payments, if any.", dlBtn:"Download",
@@ -107,7 +107,7 @@ en:{
   outH:"Sign out", outP:"Sign out of this browser.",
   memH:"Membership", memLead:"Membership is free, and no payment details are needed.",
   memFee:"Monthly fee", memPrice:"US$20 a month, first month free",
-  memIncl:"Weekly plans, daily sessions sent to your watch, the daily check-in, and review of any flagged report by Dr. Saqer AlKhalifa, who runs Arabian Method.",
+  memIncl:"Weekly plans, daily sessions sent to your watch, the daily check-in, and review of any flagged report by the Arabian Method team.",
   bpH:"BenefitPay", bpP:"Send US$20, or the equivalent, for each month by BenefitPay to:", bankMicro:"Bank transfer", bankH:"From any bank", bankP:"Send US$20 for each month, or the equivalent, by bank transfer. Bank charges are paid by the sender.",
   dName:"Name", dNumber:"BenefitPay", dHolder:"Account holder", dBank:"Bank", dIban:"IBAN", dSwift:"SWIFT", dRef:"Reference",
   reportMicro:"After paying", reportH:"Report your payment", payMethod:"Method", payMonths:"Months paid", payRef:"Payment reference",
@@ -116,16 +116,16 @@ en:{
   memTerms:'Membership terms are in the <a href="#terms" data-go="terms">terms and medical disclaimer</a>.',
   stPending:"Your account is being set up. Membership is free, and no payment is needed.", stTrialWait:"Your membership is free. It starts when your first plan is approved.", stTrial:function(d){return "Your membership is active until "+d+".";}, payLater:"Payment details will appear here before the free months end.", stActive:function(d){return "Your membership is active until "+d+".";}, stPaused:"Your plan is paused.", stClosed:"Your account is closed.",
   signedOutMem:"Register or sign in to see your membership.",
-  wkEyebrow:"My week", wkNone:"Your first plan is being prepared", wkNoneP:"Plans are written each Wednesday evening for the week starting Friday. Every plan is checked against the safety rules before it is sent, and a plan the checker cannot correct is reviewed by Dr. Saqer AlKhalifa. Complete your profile, connect your watch and send your daily check-in.",
+  wkEyebrow:"My week", wkNone:"Your first plan is being prepared", wkNoneP:"Plans are written each Wednesday evening for the week starting Friday. Every plan is checked against the safety rules before it is sent, and a plan the checker cannot correct is reviewed by the Arabian Method team. Complete your profile, connect your watch and send your daily check-in.",
   wkPending:"Your account is being set up", wkPendingP:"Membership is free, and no payment is needed. Your first plan will follow once your account is ready.",
-  wkPaused:"Your plan is paused", wkPausedP:"Your plan was paused after a report of pain, illness or symptoms, or a withdrawn consent. Dr. Saqer AlKhalifa has been told.",
+  wkPaused:"Your plan is paused", wkPausedP:"Your plan was paused after a report of pain, illness or symptoms, or a withdrawn consent. The Arabian Method team has been told.",
   wkH:function(i,ph){return "Week "+i+", "+ph+" phase";}, wkLead:function(r,d,w){var n = Number(w), s = (w === "" || w === null || w === undefined || isNaN(n)) ? "" : n === 0 ? " Race week." : n === 1 ? " 1 week to go." : " " + n + " weeks to go."; var nm = String(r || "").replace(/[\u2068\u2069]/g, "").trim(); return nm && d ? "Target race: "+r+", "+d+"."+s : nm ? "Target race: "+r+". No race date yet, so this is base training." : d ? "Race day: "+d+"."+s : "";},
   todayL:"Today", rest:"Rest day", min:"min", sentGarmin:"Sent to Intervals.icu and Garmin Connect. It appears on your watch after the next sync.", notSent:"It is sent to your watch early on the morning of the session.",
   easy:"Easy", moderate:"Moderate", hard:"Hard", zone:"zone", made_easier:"Made easier",
   chH:"Talk to your coach", chLead:"Ask about a session, travel or how you feel.",
   chDo:"Your coach can move, shorten or change sessions within the safety rules, and changes go to your watch and calendar.",
   chAi:"Your coach is an AI that follows a scientifically designed algorithm, built on published research. Anything it flags is reviewed by the Arabian Method team, who can reply here. Report pain or illness here or in the daily check-in, and your plan will pause until a doctor clears you.",
-  chLabel:"Your message", chSend:"Send", chEmpty:"Write a message first.", chYou:"You", chCoach:"Coach", chDr:"Dr. Saqer AlKhalifa", chThinking:"Your coach is replying.", chHello:"Your conversation with your coach will appear here.",
+  chLabel:"Your message", chSend:"Send", chEmpty:"Write a message first.", chYou:"You", chCoach:"Coach", chDr:"Arabian Method team", chThinking:"Your coach is replying.", chHello:"Your conversation with your coach will appear here.",
   chMic:"Speak", chMicStop:"Stop", chMicHint:"Speak now. Check the words before you send them.", chMicNo:"Voice input is not available in this browser. On an iPhone it works in Safari, and on a computer or Android phone it works in Chrome. You can also type your message.", chListen:"Listen", chMicErr:"Voice input stopped. Check that the site may use your microphone, or type your message.",
   pHeatH:"Heat", pHeat:"I am new to hot weather, or just back from a cooler climate. Your coach takes extra care with heat for the next two weeks.",
   pRamH:"Ramadan", pRamHint:"Optional. If you fast in Ramadan, your coach plans sessions around iftar and suhoor during the month. This choice is used only for your training plan.",
@@ -213,8 +213,8 @@ ar:{
   ciPain:"أشعر بألم أو لدي إصابة", ciIll:"أشعر بتوعك أو لدي أعراض زكام أو إنفلونزا", ciFever:"لدي حمى",
   ciWarn:"شعرت بألم في الصدر أو إغماء أو دوار أو خفقان أو ضيق غير معتاد في التنفس",
   ciNote:"أي أمر آخر ينبغي أن يعرفه المدرب", ciSend:"إرسال التسجيل",
-  ciPaused:"توقفت خطتك. يُرجى مراجعة طبيب قبل العودة إلى التدريب. أُبلغ د. صقر بن سلمان آل خليفة وسيتواصل معك.",
-  ciUrgent:"توقف عن التدريب الآن. إذا كنت تشعر بألم في الصدر أو أصابك إغماء أو تشعر بتوعك شديد، فاتصل برقم الطوارئ في بلدك أو توجه إلى أقرب قسم طوارئ. أُبلغ د. صقر بن سلمان آل خليفة.",
+  ciPaused:"توقفت خطتك. يُرجى مراجعة طبيب قبل العودة إلى التدريب. أُبلغ فريق المنهج العربي وسيتواصل معك.",
+  ciUrgent:"توقف عن التدريب الآن. إذا كنت تشعر بألم في الصدر أو أصابك إغماء أو تشعر بتوعك شديد، فاتصل برقم الطوارئ في بلدك أو توجه إلى أقرب قسم طوارئ. أُبلغ فريق المنهج العربي.",
   eSleep:"اكتب عدد ساعات نومك.", eFeel:"اختر كيف تشعر اليوم.",
   gH:"Garmin عبر Intervals.icu", gNot:"غير مرتبط", gOk:"مرتبط",
   gP:"يرتبط Intervals.icu بخدمة Garmin Connect، فتصل حصص خطتك إلى ساعتك وتعود التمارين المكتملة وبيانات النوم ونبض الراحة.",
@@ -226,14 +226,14 @@ ar:{
   planned:"مخطط له", notYet:"غير متاح بعد", notSupported:"غير مدعوم",
   tpP:"سيُطلب الوصول بصفة شريك من TrainingPeaks، وإذا وافقت عليه ستظهر حصصك في تقويمك على TrainingPeaks أيضا.",
   stravaP:"لا تسمح شروط الواجهة البرمجية لخدمة Strava باستخدام بياناتها في أنظمة الذكاء الاصطناعي، لذلك لا يمكن ربطها. وإذا كانت ساعتك تتزامن مع Strava أيضا، فاربط الساعة هنا مباشرة.",
-  clearH:"استئناف خطتك", clearP:"توقفت خطتك بعد بلاغ عن ألم أو مرض أو أعراض. بعد أن يأذن لك طبيب بالتدريب، أكد ذلك أدناه وسيستأنف د. صقر بن سلمان آل خليفة خطتك.",
-  clearCheck:"فحصني طبيب وأذن لي بالعودة إلى التدريب.", clearBtn:"إرسال التأكيد", clearOk:"شكرا لك. سيراجع د. صقر بن سلمان آل خليفة التأكيد ويستأنف خطتك.", eClear:"ضع علامة في الخانة للتأكيد.",
+  clearH:"استئناف خطتك", clearP:"توقفت خطتك بعد بلاغ عن ألم أو مرض أو أعراض. بعد أن يأذن لك طبيب بالتدريب، أكد ذلك أدناه وسيستأنف فريق المنهج العربي خطتك.",
+  clearCheck:"فحصني طبيب وأذن لي بالعودة إلى التدريب.", clearBtn:"إرسال التأكيد", clearOk:"شكرا لك. سيراجع فريق المنهج العربي التأكيد ويستأنف خطتك.", eClear:"ضع علامة في الخانة للتأكيد.",
   profH:"سباقك وأسبوعك", profLead:"تُبنى الخطة على هذه الإجابات، ويمكنك تعديلها في أي وقت فتتكيف خطة الأسبوع التالي.",
   pRace:"السباق المستهدف", pDate:"تاريخ السباق", pDist:"المسافة", pYears:"سنوات التدريب على رياضات التحمل", pHours:"ساعات تدريبك الحالية أسبوعيا",
   pDays:"الأيام التي تستطيع التدرب فيها", pSwim:"أيام السباحة المفضلة", pSwimH:"اختر الأيام التي يتاح لك فيها مسبح أو مياه مفتوحة",
   pLong:"يوم الحصة الطويلة", pTime:"وقت التدريب المعتاد", pEquip:"المعدات التي تستخدمها",
   pHr:"جهاز قياس نبض القلب (ساعة أو حزام صدر)", pPower:"مقياس القدرة على الدراجة", pTrainer:"جهاز تدريب منزلي للدراجة",
-  pInj:"الإصابات أو الحالات الصحية التي ينبغي أن يعرفها المدرب", pInjH:"اتركها فارغة إن لم يكن هناك شيء. تُحفظ لاطلاع د. صقر بن سلمان آل خليفة ولا تُرسل إلى نظام الذكاء الاصطناعي.",
+  pInj:"الإصابات أو الحالات الصحية التي ينبغي أن يعرفها المدرب", pInjH:"اتركها فارغة إن لم يكن هناك شيء. تُحفظ لاطلاع فريق المنهج العربي ولا تُرسل إلى نظام الذكاء الاصطناعي.",
   profOk:"حُفظ الملف.", eDate:"اكتب تاريخا قادما للسباق.", eDist:"اختر مسافة السباق.", eDays:"اختر ثلاثة أيام على الأقل للتدريب.", eYears:"اختر سنوات تدريبك.",
   rightsEyebrow:"بياناتك", rightsH:"التنزيل أو سحب الموافقة أو الحذف", rightsLead:"هذه حقوقك بموجب قانون حماية البيانات الذي ينطبق عليك، ويمكنك ممارستها هنا في أي وقت.",
   dlH:"تنزيل بياناتك", dlP:"ملف يتضمن كل ما يُحفظ عنك: الملف والموافقات والتسجيلات اليومية والتمارين والخطط والمدفوعات إن وجدت.", dlBtn:"تنزيل",
@@ -245,7 +245,7 @@ ar:{
   outH:"تسجيل الخروج", outP:"تسجيل الخروج من هذا المتصفح.",
   memH:"الاشتراك", memLead:"الاشتراك مجاني، ولا حاجة إلى أي بيانات دفع.",
   memFee:"الرسوم الشهرية", memPrice:"20 دولارا أمريكيا شهريا، والشهر الأول مجاني",
-  memIncl:"خطط أسبوعية، وحصص يومية تُرسل إلى ساعتك، والتسجيل اليومي، ومراجعة د. صقر بن سلمان آل خليفة، القائم على المنهج العربي، لأي بلاغ يُرفع إليه.",
+  memIncl:"خطط أسبوعية، وحصص يومية تُرسل إلى ساعتك، والتسجيل اليومي، ومراجعة فريق المنهج العربي لأي بلاغ يُرفع إليه.",
   bpH:"BenefitPay", bpP:"أرسل 20 دولارا أو ما يعادلها عن كل شهر عبر BenefitPay إلى:", bankMicro:"التحويل البنكي", bankH:"من أي بنك", bankP:"أرسل 20 دولارا عن كل شهر أو ما يعادلها بالتحويل البنكي، ويتحمل المرسل الرسوم البنكية.",
   dName:"الاسم", dNumber:"BenefitPay", dHolder:"صاحب الحساب", dBank:"البنك", dIban:"IBAN", dSwift:"SWIFT", dRef:"المرجع",
   reportMicro:"بعد الدفع", reportH:"أبلغ عن دفعتك", payMethod:"طريقة الدفع", payMonths:"عدد الأشهر المدفوعة", payRef:"الرقم المرجعي للدفعة",
@@ -254,16 +254,16 @@ ar:{
   memTerms:'شروط الاشتراك واردة في <a href="#terms" data-go="terms">الشروط وإخلاء المسؤولية الطبية</a>.',
   stPending:"حسابك قيد الإعداد. الاشتراك مجاني، ولا يلزم أي دفع.", stTrialWait:"اشتراكك مجاني، ويبدأ عند اعتماد أول خطة لك.", stTrial:function(d){return "اشتراكك ساري حتى "+d+".";}, payLater:"ستظهر بيانات الدفع هنا قبل انتهاء الأشهر المجانية.", stActive:function(d){return "اشتراكك ساري حتى "+d+".";}, stPaused:"خطتك متوقفة.", stClosed:"حسابك مغلق.",
   signedOutMem:"سجّل أو سجّل الدخول لترى اشتراكك.",
-  wkEyebrow:"أسبوعي", wkNone:"يجري إعداد خطتك الأولى", wkNoneP:"تُكتب الخطط مساء كل أربعاء للأسبوع الذي يبدأ يوم الجمعة. ويُتحقق من كل خطة وفق قواعد السلامة قبل إرسالها، وإذا لم يستطع المدقق تصحيح خطة راجعها د. صقر بن سلمان آل خليفة. أكمل ملفك واربط ساعتك وأرسل تسجيلك اليومي.",
+  wkEyebrow:"أسبوعي", wkNone:"يجري إعداد خطتك الأولى", wkNoneP:"تُكتب الخطط مساء كل أربعاء للأسبوع الذي يبدأ يوم الجمعة. ويُتحقق من كل خطة وفق قواعد السلامة قبل إرسالها، وإذا لم يستطع المدقق تصحيح خطة راجعها فريق المنهج العربي. أكمل ملفك واربط ساعتك وأرسل تسجيلك اليومي.",
   wkPending:"حسابك قيد الإعداد", wkPendingP:"الاشتراك مجاني، ولا يلزم أي دفع. وتصلك خطتك الأولى عندما يصبح حسابك جاهزا.",
-  wkPaused:"خطتك متوقفة", wkPausedP:"توقفت خطتك بعد بلاغ عن ألم أو مرض أو أعراض، أو سحب موافقة. وقد أُبلغ د. صقر بن سلمان آل خليفة.",
+  wkPaused:"خطتك متوقفة", wkPausedP:"توقفت خطتك بعد بلاغ عن ألم أو مرض أو أعراض، أو سحب موافقة. وقد أُبلغ فريق المنهج العربي.",
   wkH:function(i,ph){return "الأسبوع "+i+"، مرحلة "+ph;}, wkLead:function(r,d,w){var n = Number(w), s = (w === "" || w === null || w === undefined || isNaN(n)) ? "" : n === 0 ? " أسبوع السباق." : n === 1 ? " بقي أسبوع واحد." : n === 2 ? " بقي أسبوعان." : n <= 10 ? " بقيت " + n + " أسابيع." : " بقي " + n + " أسبوعا."; var nm = String(r || "").replace(/[\u2068\u2069]/g, "").trim(); return nm && d ? "السباق المستهدف: "+r+"، "+d+"."+s : nm ? "السباق المستهدف: "+r+". لم تحدد تاريخ السباق بعد، لذلك فهذا تدريب لبناء القاعدة." : d ? "يوم السباق: "+d+"."+s : "";},
   todayL:"اليوم", rest:"يوم راحة", min:"دقيقة", sentGarmin:"أُرسلت إلى \u2068Intervals.icu\u2069 وإلى \u2068Garmin Connect\u2069، وتظهر على ساعتك بعد المزامنة التالية.", notSent:"تُرسل إلى ساعتك في الصباح الباكر من يوم الحصة.",
   easy:"سهلة", moderate:"متوسطة", hard:"شاقة", zone:"منطقة", made_easier:"خُففت",
   chH:"تحدث مع مدربك", chLead:"اسأل عن حصة أو سفر، أو صف شعورك.",
   chDo:"يستطيع مدربك نقل الحصص أو تقصيرها أو تغييرها ضمن قواعد السلامة، وتصل التغييرات إلى ساعتك وتقويمك.",
   chAi:"مدربك نظام ذكاء اصطناعي يعمل وفق خوارزمية مصممة علميا ومبنية على أبحاث منشورة. ويراجع فريق المنهج العربي أي حالة ينبه إليها النظام ويستطيع الرد هنا. أبلغ عن أي ألم أو مرض هنا أو في التسجيل اليومي، وستتوقف خطتك مؤقتا حتى يأذن لك الطبيب.",
-  chLabel:"رسالتك", chSend:"إرسال", chEmpty:"اكتب رسالة أولا.", chYou:"أنت", chCoach:"المدرب", chDr:"د. صقر بن سلمان آل خليفة", chThinking:"مدربك يكتب الرد.", chHello:"ستظهر هنا محادثتك مع مدربك.",
+  chLabel:"رسالتك", chSend:"إرسال", chEmpty:"اكتب رسالة أولا.", chYou:"أنت", chCoach:"المدرب", chDr:"فريق المنهج العربي", chThinking:"مدربك يكتب الرد.", chHello:"ستظهر هنا محادثتك مع مدربك.",
   chMic:"تحدث", chMicStop:"إيقاف", chMicHint:"تحدث الآن، وراجع الكلمات قبل الإرسال.", chMicNo:"الإدخال الصوتي غير متاح في هذا المتصفح. يعمل في Safari على iPhone، وفي Chrome على الحاسوب وهواتف Android، ويمكنك أيضا كتابة رسالتك.", chListen:"استمع", chMicErr:"توقف الإدخال الصوتي. تأكد من السماح للموقع باستخدام الميكروفون، أو اكتب رسالتك.",
   pHeatH:"الحرارة", pHeat:"أنا جديد على الطقس الحار، أو عدت للتو من مناخ أبرد. سيأخذ مدربك الحرارة بحذر إضافي خلال الأسبوعين القادمين.",
   pRamH:"رمضان", pRamHint:"اختياري. إذا كنت تصوم رمضان فسيخطط مدربك حصصك حول الإفطار والسحور خلال الشهر. ويُستخدم هذا الاختيار لخطتك التدريبية فقط.",
@@ -1918,7 +1918,7 @@ async function renderWeek(){
   if(!plan){
     // T1 fixes (10 December 2026): a first week waiting for Dr. Saqer's approval says so, in place of "being prepared".
     var held = null; try{ held = (await sb.rpc("my_plan_waiting")).data; }catch(e){}
-    if(held){ $("wkH").textContent = L("Your first week is with Dr. Saqer AlKhalifa", "أسبوعك الأول لدى د. صقر بن سلمان آل خليفة"); lead.textContent = L(HELD_EN, HELD_AR); }
+    if(held){ $("wkH").textContent = L("Your first week is being checked", "أسبوعك الأول قيد المراجعة"); lead.textContent = L(HELD_EN, HELD_AR); }
     else { $("wkH").textContent = t("wkNone"); lead.textContent = t("wkNoneP"); }
     clearWeek();
   }
@@ -3327,8 +3327,8 @@ async function suChatSend(text){
   finally{ $("suChatSend").disabled = false; }
 }
 // T1 fixes (10 December 2026): the honest words for a first week that waits for approval, used on the setup screen and on My week.
-var HELD_EN = "Dr. Saqer AlKhalifa checks some first weeks himself. Your first week appears here once he has approved it.";
-var HELD_AR = "يراجع د. صقر بن سلمان آل خليفة بعض الأسابيع الأولى بنفسه، وسيظهر أسبوعك الأول هنا بعد أن يعتمده.";
+var HELD_EN = "The Arabian Method team checks some first weeks. Your first week appears here once it has been approved.";
+var HELD_AR = "يراجع فريق المنهج العربي بعض الأسابيع الأولى، وسيظهر أسبوعك الأول هنا بعد اعتماده.";
 // Once the profile is finished, look every 15 seconds for the first approved week and open My week when it is there (at most 10 minutes).
 async function suWaitPlan(){
   if(SUC.waiting) return;
