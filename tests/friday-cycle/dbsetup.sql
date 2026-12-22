@@ -1,0 +1,26 @@
+-- Minimal local copy of the tables the Friday cycle migration touches. Made-up data only.
+create schema if not exists auth; create schema if not exists cron; create schema if not exists extensions;
+do $r$ begin create role anon; create role authenticated; create role service_role; exception when duplicate_object then null; end $r$;
+create table auth.users(id uuid primary key);
+create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+create function auth.role() returns text language sql as $$ select 'service_role' $$;
+create table cron.job(jobid serial primary key, jobname text unique, schedule text, command text);
+create function cron.alter_job(job_id int, schedule text) returns void language sql as $$ update cron.job set schedule = $2 where jobid = $1 $$;
+create function cron.schedule(n text, s text, c text) returns int language sql as $$ insert into cron.job(jobname, schedule, command) values (n, s, c) returning jobid $$;
+create function cron.unschedule(n text) returns boolean language sql as $$ delete from cron.job where jobname = n returning true $$;
+insert into cron.job(jobname, schedule, command) values ('coach-weekly-plans','0 18 * * 3','x'),('coach-season-continuity','30 17 * * 3','x'),('coach-starter-next-week','15 18 * * 3','x'),('coach-threshold-auto','30 2 * * 2','x');
+create table public.admins(user_id uuid primary key);
+create table public.profiles(user_id uuid primary key, status text default 'active', lang text default 'en', race_distance text, years_training text, race_date date, race_name text, race_km numeric, other_races jsonb default '[]', intervals_athlete_id text, intervals_connected_at timestamptz, heat_new_until date, country text, ramadan_mode text, updated_at timestamptz);
+create table public.plans(id bigserial primary key, user_id uuid, week_start date, created_at timestamptz default now(), status text default 'draft', validation jsonb default '[]', approved_at timestamptz);
+create table public.sessions(id bigserial primary key, plan_id bigint references public.plans(id) on delete cascade, user_id uuid, day date, sport text, kind text, intensity text, minutes int, distance_km numeric, steps jsonb default '[]', title_en text, title_ar text, purpose_en text, purpose_ar text, downgraded_reason text, sent_at timestamptz, coach_edited_at timestamptz, orig_minutes int);
+create table public.session_done(id bigserial primary key, session_id bigint references public.sessions(id) on delete cascade, user_id uuid, day date);
+create table public.workouts(id bigserial primary key, user_id uuid, started_at timestamptz, sport text);
+create table public.profile_pauses(user_id uuid, started date, ended date, reason text);
+create table public.coach_messages(id bigserial primary key, user_id uuid, role text, body text, source text, meta jsonb, created_at timestamptz default now());
+create table public.badges(id bigserial primary key, user_id uuid, kind text, earned_at date, unique(user_id, kind));
+create table public.fitness_results(user_id uuid, day date);
+create table public.ramadan_dates(country text, starts date, ends date);
+create function public.level_of(n int) returns int language sql immutable as $$ select case when n >= 104 then 5 when n >= 52 then 4 when n >= 26 then 3 when n >= 12 then 2 when n >= 4 then 1 else 0 end $$;
+create function public.is_admin() returns boolean language sql as $$ select false $$;
+create table public.called(fn text, at timestamptz default now());
+create function public.call_function(fn text) returns void language sql as $$ insert into public.called(fn) values (fn) $$;

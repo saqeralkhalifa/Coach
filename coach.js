@@ -116,7 +116,7 @@ en:{
   memTerms:'Membership terms are in the <a href="#terms" data-go="terms">terms and medical disclaimer</a>.',
   stPending:"Your account is being set up. Membership is free, and no payment is needed.", stTrialWait:"Your membership is free. It starts when your first plan is approved.", stTrial:function(d){return "Your membership is active until "+d+".";}, payLater:"Payment details will appear here before the free months end.", stActive:function(d){return "Your membership is active until "+d+".";}, stPaused:"Your plan is paused.", stClosed:"Your account is closed.",
   signedOutMem:"Register or sign in to see your membership.",
-  wkEyebrow:"My week", wkNone:"Your first plan is being prepared", wkNoneP:"Plans are written each Wednesday evening for the week starting Friday. Every plan is checked against the safety rules before it is sent, and a plan the checker cannot correct is reviewed by Dr. Saqer AlKhalifa. Complete your profile, connect your watch and send your daily check-in.",
+  wkEyebrow:"My week", wkNone:"Your first plan is being prepared", wkNoneP:"Your plan arrives every Friday and covers Saturday to the following Saturday. Every plan is checked against the safety rules before it is sent, and a plan the checker cannot correct is reviewed by Dr. Saqer AlKhalifa. Complete your profile, connect your watch and send your daily check-in.",
   wkPending:"Your account is being set up", wkPendingP:"Membership is free, and no payment is needed. Your first plan will follow once your account is ready.",
   wkPaused:"Your plan is paused", wkPausedP:"Your plan was paused after a report of pain, illness or symptoms, or a withdrawn consent. Dr. Saqer AlKhalifa has been told.",
   wkH:function(i,ph){return "Week "+i+", "+ph+" phase";}, wkLead:function(r,d,w){var n = Number(w), s = (w === "" || w === null || w === undefined || isNaN(n)) ? "" : n === 0 ? " Race week." : n === 1 ? " 1 week to go." : " " + n + " weeks to go."; var nm = String(r || "").replace(/[\u2068\u2069]/g, "").trim(); return nm && d ? "Target race: "+r+", "+d+"."+s : nm ? "Target race: "+r+". No race date yet, so this is base training." : d ? "Race day: "+d+"."+s : "";},
@@ -150,8 +150,8 @@ en:{
   fitNote:"Fitness is your average daily training load over the last six weeks, and fatigue is the same average over the last seven days. Form is fitness minus fatigue, so it falls after hard weeks and rises when you rest.",
   fitEarly:"These lines settle once six weeks of workouts from your watch have arrived.",
   fitSrc:"Based on the training load model of Banister and colleagues (1975), which coaches use widely. It describes the training you have done and does not predict a race result.",
-  hrsH:"Training done, last 8 weeks", hrsNote:"Hours recorded by your watch in each training week, Friday to Thursday.", hrsUnit:"h",
-  hrsH2:"Planned and done, last 8 weeks", hrsPlan:"Planned", hrsNote2:"The bars are the hours your watch recorded in each training week, Friday to Thursday, and the line across each bar is the time your plan set.",
+  hrsH:"Training done, last 8 weeks", hrsNote:"Hours recorded by your watch in each training week, Saturday to Friday (Friday to Thursday before 9 January 2027).", hrsUnit:"h",
+  hrsH2:"Planned and done, last 8 weeks", hrsPlan:"Planned", hrsNote2:"The bars are the hours your watch recorded in each training week, Saturday to Friday (Friday to Thursday before 9 January 2027), and the line across each bar is the time your plan set.",
   znH:"Time by intensity, last 8 weeks", znLow:"Low", znMod:"Moderate", znHigh:"High", znNote:"Each bar divides a week of training into low, moderate and high intensity, from the heart rate zones recorded with each workout. The number is the share at low intensity.",
   bestH:"Your longest so far", bestRun:"Longest run", bestBike:"Longest ride", bestSwim:"Longest swim",
   wdPace:"Pace", wdSpeed:"Speed", wdHr:"Average heart rate", wdMore:"Show details",
@@ -254,7 +254,7 @@ ar:{
   memTerms:'شروط الاشتراك واردة في <a href="#terms" data-go="terms">الشروط وإخلاء المسؤولية الطبية</a>.',
   stPending:"حسابك قيد الإعداد. الاشتراك مجاني، ولا يلزم أي دفع.", stTrialWait:"اشتراكك مجاني، ويبدأ عند اعتماد أول خطة لك.", stTrial:function(d){return "اشتراكك ساري حتى "+d+".";}, payLater:"ستظهر بيانات الدفع هنا قبل انتهاء الأشهر المجانية.", stActive:function(d){return "اشتراكك ساري حتى "+d+".";}, stPaused:"خطتك متوقفة.", stClosed:"حسابك مغلق.",
   signedOutMem:"سجّل أو سجّل الدخول لترى اشتراكك.",
-  wkEyebrow:"أسبوعي", wkNone:"يجري إعداد خطتك الأولى", wkNoneP:"تُكتب الخطط مساء كل أربعاء للأسبوع الذي يبدأ يوم الجمعة. ويُتحقق من كل خطة وفق قواعد السلامة قبل إرسالها، وإذا لم يستطع المدقق تصحيح خطة راجعها د. صقر بن سلمان آل خليفة. أكمل ملفك واربط ساعتك وأرسل تسجيلك اليومي.",
+  wkEyebrow:"أسبوعي", wkNone:"يجري إعداد خطتك الأولى", wkNoneP:"تصل خطتك كل يوم جمعة وتغطي من السبت إلى السبت الذي يليه. ويُتحقق من كل خطة وفق قواعد السلامة قبل إرسالها، وإذا لم يستطع المدقق تصحيح خطة راجعها د. صقر بن سلمان آل خليفة. أكمل ملفك واربط ساعتك وأرسل تسجيلك اليومي.",
   wkPending:"حسابك قيد الإعداد", wkPendingP:"الاشتراك مجاني، ولا يلزم أي دفع. وتصلك خطتك الأولى عندما يصبح حسابك جاهزا.",
   wkPaused:"خطتك متوقفة", wkPausedP:"توقفت خطتك بعد بلاغ عن ألم أو مرض أو أعراض، أو سحب موافقة. وقد أُبلغ د. صقر بن سلمان آل خليفة.",
   wkH:function(i,ph){return "الأسبوع "+i+"، مرحلة "+ph;}, wkLead:function(r,d,w){var n = Number(w), s = (w === "" || w === null || w === undefined || isNaN(n)) ? "" : n === 0 ? " أسبوع السباق." : n === 1 ? " بقي أسبوع واحد." : n === 2 ? " بقي أسبوعان." : n <= 10 ? " بقيت " + n + " أسابيع." : " بقي " + n + " أسبوعا."; var nm = String(r || "").replace(/[\u2068\u2069]/g, "").trim(); return nm && d ? "السباق المستهدف: "+r+"، "+d+"."+s : nm ? "السباق المستهدف: "+r+". لم تحدد تاريخ السباق بعد، لذلك فهذا تدريب لبناء القاعدة." : d ? "يوم السباق: "+d+"."+s : "";},
@@ -288,8 +288,8 @@ ar:{
   fitNote:"اللياقة هي متوسط حمل تدريبك اليومي خلال آخر ستة أسابيع، والتعب هو المتوسط نفسه خلال آخر سبعة أيام. الجاهزية هي اللياقة ناقص التعب، فتنخفض بعد الأسابيع الشاقة وترتفع عندما ترتاح.",
   fitEarly:"تستقر هذه الخطوط بعد وصول ستة أسابيع من التمارين من ساعتك.",
   fitSrc:"مبني على نموذج حمل التدريب الذي وضعه بانيستر وزملاؤه (1975) ويستخدمه المدربون على نطاق واسع. يصف التدريب الذي أنجزته ولا يتنبأ بنتيجة السباق.",
-  hrsH:"التدريب المنجز خلال آخر 8 أسابيع", hrsNote:"الساعات التي سجلتها ساعتك في كل أسبوع تدريبي، من الجمعة إلى الخميس.", hrsUnit:"س",
-  hrsH2:"المخطط والمنجز خلال آخر 8 أسابيع", hrsPlan:"المخطط", hrsNote2:"الأعمدة هي الساعات التي سجلتها ساعتك في كل أسبوع تدريبي، من الجمعة إلى الخميس، والخط فوق كل عمود هو الوقت الذي حددته خطتك.",
+  hrsH:"التدريب المنجز خلال آخر 8 أسابيع", hrsNote:"الساعات التي سجلتها ساعتك في كل أسبوع تدريبي، من السبت إلى الجمعة (ومن الجمعة إلى الخميس قبل 9 يناير 2027).", hrsUnit:"س",
+  hrsH2:"المخطط والمنجز خلال آخر 8 أسابيع", hrsPlan:"المخطط", hrsNote2:"الأعمدة هي الساعات التي سجلتها ساعتك في كل أسبوع تدريبي، من السبت إلى الجمعة (ومن الجمعة إلى الخميس قبل 9 يناير 2027)، والخط فوق كل عمود هو الوقت الذي حددته خطتك.",
   znH:"الوقت حسب الشدة خلال آخر 8 أسابيع", znLow:"منخفضة", znMod:"متوسطة", znHigh:"عالية", znNote:"يقسم كل عمود أسبوعا من التدريب إلى شدة منخفضة ومتوسطة وعالية، بحسب مناطق النبض المسجلة مع كل تمرين. والرقم هو نسبة الشدة المنخفضة.",
   bestH:"أطول ما أنجزته حتى الآن", bestRun:"أطول جري", bestBike:"أطول ركوب دراجة", bestSwim:"أطول سباحة",
   wdPace:"الوتيرة", wdSpeed:"السرعة", wdHr:"متوسط النبض", wdMore:"عرض التفاصيل",
@@ -358,7 +358,7 @@ function raceOn(day){
 }
 // True when the latest race of the plan week is over (its day has passed, or a result is saved) and the coach note was not rewritten for it.
 async function raceOverUnnoted(plan, today){
-  var p = STATE.profile || {}, end = addDays(plan.week_start, 6), days = [];
+  var p = STATE.profile || {}, end = weekEndOf(plan.week_start), days = [];
   var add = function(d){ if(d && d >= plan.week_start && d <= end) days.push(d); };
   if(p.race_distance || p.race_name) add(p.race_date);
   (Array.isArray(p.other_races) ? p.other_races : []).forEach(function(r){ if(r) add(r.day); });
@@ -369,7 +369,22 @@ async function raceOverUnnoted(plan, today){
   return !!over && !(plan.post_race && plan.post_race.day >= over);
 }
 function sundayOf(s){ var day = new Date(s + "T00:00:00Z").getUTCDay(); return addDays(s, -day); }
-function weekStartOf(s){ var day = new Date(s + "T00:00:00Z").getUTCDay(); return addDays(s, -((day + 2) % 7)); }
+// Friday plan cycle (Dr. Saqer AlKhalifa's decision of 19 December 2026, schedule approved 22 December 2026). Until Thursday
+// 31 December 2026 a training week runs Friday to Thursday. The changeover week starts Friday 1 January 2027 and also holds
+// Friday 8 January. From Saturday 9 January 2027 a week runs Saturday to Friday. A plan also holds the first day of the next
+// week (the changeover plan holds Friday 8 and Saturday 9 January), which the next plan rewrites. Weeks counted before the
+// change keep their Friday start. The same rules are in the edge functions (week block) and the database (am_week_start).
+var CYCLE_CHANGE = "2027-01-01", CYCLE_START = "2027-01-09";
+function weekStartOf(s){
+  var day = new Date(s + "T00:00:00Z").getUTCDay();
+  if(s >= CYCLE_START) return addDays(s, -((day + 1) % 7));
+  if(s > addDays(CYCLE_CHANGE, 6)) return CYCLE_CHANGE;
+  return addDays(s, -((day + 2) % 7));
+}
+function weekEndOf(ws){ return addDays(ws, ws === CYCLE_CHANGE ? 7 : 6); }
+function nextWeekStart(ws){ return addDays(weekEndOf(ws), 1); }
+function prevWeekStart(ws){ return weekStartOf(addDays(ws, -1)); }
+function planEndOf(ws){ return ws === CYCLE_CHANGE ? addDays(ws, 8) : ws >= CYCLE_START ? addDays(ws, 7) : addDays(ws, 6); }
 function dowKey(s){ return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(s + "T00:00:00Z").getUTCDay()]; }
 function fmtDate(s){ try{ return new Intl.DateTimeFormat(LANG === "ar" ? "ar-BH-u-nu-latn" : "en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(s + "T00:00:00Z")); }catch(e){ return s; } }
 function hm(min){
@@ -452,6 +467,22 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+ {
+  "id": "2026-12-31-friday",
+  "date": "2026-12-31",
+  "title_en": "Your plan now arrives every Friday",
+  "title_ar": "خطتك تصل الآن كل يوم جمعة",
+  "en": [
+   "Your plan now arrives every Friday and covers Saturday to the following Saturday, so My week always shows the whole coming week, the Friday long session included.",
+   "The training week for the week star and your weeks in a row now runs Saturday to Friday. Weeks you already kept stay as they are.",
+   "The plan sent on Thursday 31 December covers nine days, Friday 1 to Saturday 9 January, so no day is left without a plan."
+  ],
+  "ar": [
+   "تصل خطتك الآن كل يوم جمعة وتغطي من السبت إلى السبت الذي يليه، فتعرض صفحة أسبوعي دائما الأسبوع القادم كاملا، ومنه الحصة الطويلة يوم الجمعة.",
+   "الأسبوع التدريبي لنجمة الأسبوع وللأسابيع المتتالية يبدأ الآن يوم السبت وينتهي يوم الجمعة. والأسابيع التي أكملتها تبقى كما هي.",
+   "الخطة المرسلة يوم الخميس 31 ديسمبر تغطي تسعة أيام، من الجمعة 1 يناير إلى السبت 9 يناير، فلا يبقى يوم بلا خطة."
+  ]
+ },
  {
   "id": "2026-12-21-agreement",
   "date": "2026-12-21",
@@ -1526,7 +1557,8 @@ function coachLine(s, weekNowKept, firstBadge){
 }
 var WATCH = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 5V2.5h5V5M7.5 15v2.5h5V15M10 7.6V10l1.6 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var TICK = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M5.8 10.4l2.7 2.7 5.7-6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-/* The week star: the site's eight pointed star. Seven points are the days Friday to Thursday, the eighth is the week. */
+/* The week star: the site's eight pointed star. Seven points are the days of the training week, the eighth is the week.
+   The changeover week of 1 to 8 January 2027 has eight days, so its seventh point stands for Thursday 7 and Friday 8 together. */
 function starSvg(lit, count, total, flash){
   var R = 76, r = 58, dir = LANG === "ar" ? -1 : 1;
   function P(rad, deg){ var a = deg * Math.PI / 180; return (rad * Math.cos(a)).toFixed(1) + "," + (rad * Math.sin(a)).toFixed(1); }
@@ -1546,6 +1578,7 @@ function drawStar(flashDay){
   if(!marksOn() || !WEEKCTX || !WEEKCTX.sessions.length){ box.hidden = true; box.innerHTML = ""; return; }
   var ss = WEEKCTX.sessions, tally = weekTally(ss), lit = [];
   for(var i = 0; i < 7; i++) lit.push(dayKept(ss, addDays(WEEKCTX.ws, i), WEEKCTX.today));
+  if(weekEndOf(WEEKCTX.ws) > addDays(WEEKCTX.ws, 6)) lit[6] = lit[6] && dayKept(ss, addDays(WEEKCTX.ws, 7), WEEKCTX.today);
   lit.push(tally.weekKept);
   var flash = flashDay == null ? null : flashDay;
   box.innerHTML = starSvg(lit, tally.kept, tally.total, flash);
@@ -1719,7 +1752,7 @@ function drawWeek(sessions, meta, view){
   if(view) sessions = view.sessions;
   for(var i = 0; i < 7; i++){
     var day = addDays(ws, i), list = sessions.filter(function(s){ return s.day === day; });
-    var notYet = !!view && !list.length && day > view.coveredTo; // days of next week's plan, which is written on Wednesday night
+    var notYet = !!view && !list.length && day > view.coveredTo; // days of next week's plan, which is written on Friday
     if(!list.length) list = [{sport:"rest", minutes:0, title_en:"Rest", title_ar:"راحة", intensity:"rest", steps:[], day:day}];
     var dayBox = el("div",{cls:"wday" + (day === today ? " today" : ""), "data-day":day});
     var extra = WEEKCTX && !WEEKCTX.sample ? WEEKCTX.workouts.filter(function(w){ return w.day === day && !list.some(function(s){ return isWork(s) && sportMatch(s.sport, w.sport); }); }) : [];
@@ -1731,7 +1764,7 @@ function drawWeek(sessions, meta, view){
       var raceDay = rest && raceOn(day); // a day with no training session shows the race the athlete entered on it, inside a plan week too (17 December 2026)
       line.appendChild(sportDot(raceDay ? "other" : rest ? "rest" : s.sport));
       line.appendChild(n === 0 ? dayLabel(day) : el("span",{cls:"wdn"}));
-      line.appendChild(rest || notYet ? el("span",{cls:"wtt", text: raceDay ? L("Race: ", "سباق: ") + shortRace(raceDay) : notYet ? L("Next week's plan arrives on Wednesday night", "تصل خطة الأسبوع القادم مساء الأربعاء") : t("rest")}) : el("span",{cls:"wtt"},[(LANG === "ar" ? s.title_ar : s.title_en) + sep(), durSpan(s.minutes)]));
+      line.appendChild(rest || notYet ? el("span",{cls:"wtt", text: raceDay ? L("Race: ", "سباق: ") + shortRace(raceDay) : notYet ? L("Next week's plan arrives on Friday", "تصل خطة الأسبوع القادم يوم الجمعة") : t("rest")}) : el("span",{cls:"wtt"},[(LANG === "ar" ? s.title_ar : s.title_en) + sep(), durSpan(s.minutes)]));
       var stEl = el("span",{cls:"wst " + st.cls});
       var pf = !rest && st.cls === "done" ? planFit(s, day) : null;
       if(st.cls === "done"){ stEl.innerHTML = TICK; }
@@ -1910,11 +1943,10 @@ async function renderWeek(){
   if(p.status === "pending_payment"){ $("wkH").textContent = t("wkPending"); lead.textContent = t("wkPendingP"); clearWeek(); return; }
   if(p.status === "paused"){ $("wkH").textContent = t("wkPaused"); lead.textContent = t("wkPausedP"); clearWeek(); return; }
   var ws = weekStartOf(today);
-  // Show the plan that covers today; if there is none yet (plans are written on Wednesday night for the week
-  // starting Friday), show the coming week so athletes can see tomorrow's session. The range also finds
-  // plans from before the change to Friday weeks, which started on a Saturday.
-  var plans = (await sb.from("plans").select("*").eq("user_id", STATE.user.id).gte("week_start", addDays(ws, -6)).lte("week_start", addDays(ws, 7)).in("status",["approved","sent"]).order("week_start",{ascending:true}).order("created_at",{ascending:false})).data || [];
-  var plan = plans.filter(function(x){ return x.week_start <= today && addDays(x.week_start, 6) >= today; })[0] || plans.filter(function(x){ return x.week_start > today; })[0];
+  // Show the plan whose training week covers today; if there is none yet, show the coming week so athletes can see
+  // tomorrow's session; and on the extra day of a plan, before the next plan is approved, show that plan.
+  var plans = (await sb.from("plans").select("*").eq("user_id", STATE.user.id).gte("week_start", addDays(today, -9)).lte("week_start", nextWeekStart(ws)).in("status",["approved","sent"]).order("week_start",{ascending:true}).order("created_at",{ascending:false})).data || [];
+  var plan = plans.filter(function(x){ return x.week_start <= today && weekEndOf(x.week_start) >= today; })[0] || plans.filter(function(x){ return x.week_start > today; })[0] || plans.filter(function(x){ return x.week_start <= today && planEndOf(x.week_start) >= today; }).pop();
   if(!plan){
     // T1 fixes (10 December 2026): a first week waiting for Dr. Saqer's approval says so, in place of "being prepared".
     var held = null; try{ held = (await sb.rpc("my_plan_waiting")).data; }catch(e){}
@@ -1924,6 +1956,10 @@ async function renderWeek(){
   }
   else{
     var sessions = (await sb.from("sessions").select("*").eq("plan_id", plan.id).order("day")).data || [];
+    // The star and the tally count the days of the training week. The extra day of the plan belongs to the next week,
+    // so it is left out here unless today is that day and the next plan is not approved yet. The list below shows every day.
+    var wkEnd = today > weekEndOf(plan.week_start) ? planEndOf(plan.week_start) : weekEndOf(plan.week_start);
+    sessions = sessions.filter(function(s){ return s.day <= wkEnd; });
     FEEDBACK = {}; DONE = {};
     var ids = sessions.map(function(s){ return s.id; });
     if(ids.length){
@@ -1932,8 +1968,8 @@ async function renderWeek(){
     }
     var pws = plan.week_start;
     // My week is shown Sunday to Saturday, the GCC work week (Dr. Saqer, 15 December 2026). Plans, the star and the
-    // tally still follow the Friday to Thursday training week, so the list reads sessions from every approved plan in range.
-    var vs = addDays(sundayOf(today), 7 * WEEKOFF), view = { start:vs, off:WEEKOFF, sessions:[], coveredTo: plans.reduce(function(m, x){ var e = addDays(x.week_start, 6); return e > m ? e : m; }, addDays(pws, 6)) };
+    // tally still follow the training week of the plan, so the list reads sessions from every approved plan in range.
+    var vs = addDays(sundayOf(today), 7 * WEEKOFF), view = { start:vs, off:WEEKOFF, sessions:[], coveredTo: plans.reduce(function(m, x){ var e = planEndOf(x.week_start); return e > m ? e : m; }, planEndOf(pws)) };
     var vr = (await sb.from("sessions").select("*, plans!inner(status, week_start)").eq("user_id", STATE.user.id).gte("day", vs).lte("day", addDays(vs, 6)).in("plans.status", ["approved","sent"]).order("day")).data || [];
     var latest = {}; vr.forEach(function(x){ var w = x.plans && x.plans.week_start; if(!latest[x.day] || w > latest[x.day]) latest[x.day] = w; });
     view.sessions = vr.filter(function(x){ return !x.plans || x.plans.week_start === latest[x.day]; });
@@ -1942,7 +1978,7 @@ async function renderWeek(){
       ((await sb.from("session_feedback").select("session_id,rpe,created_at").in("session_id", vids).order("created_at")).data || []).forEach(function(f){ if(f.rpe) FEEDBACK[f.session_id] = f.rpe; });
       ((await sb.from("session_done").select("session_id,source,created_at").in("session_id", vids)).data || []).forEach(function(d){ DONE[d.session_id] = { source:d.source, created_at:d.created_at }; });
     }
-    var wFrom = vs < pws ? vs : pws, wTo = addDays(vs, 6) > addDays(pws, 6) ? addDays(vs, 6) : addDays(pws, 6);
+    var wFrom = vs < pws ? vs : pws, wTo = addDays(vs, 6) > planEndOf(pws) ? addDays(vs, 6) : planEndOf(pws);
     var wk = ((await sb.from("workouts").select("id,started_at,sport,duration_s,distance_m,duplicate_of").eq("user_id", STATE.user.id).gte("started_at", addDays(wFrom, -1) + "T00:00:00Z").lte("started_at", addDays(wTo, 2) + "T00:00:00Z").order("started_at")).data || []).filter(function(w){ return !w.duplicate_of; }); // a record the athlete left out as a duplicate is not listed
     var wks = [];
     wk.forEach(function(w){
@@ -2140,7 +2176,8 @@ function drawFit(all){
 }
 function hoursWeeks(wk){
   var cur = weekStartOf(todayStr()), weeks = [];
-  for(var i = 7; i >= 0; i--) weeks.push({week_start:addDays(cur, -7 * i), swim:0, bike:0, run:0, other:0, z1:0, z2:0, z3:0});
+  var wsl = [cur]; while(wsl.length < 8) wsl.unshift(prevWeekStart(wsl[0]));
+  wsl.forEach(function(w0){ weeks.push({week_start:w0, swim:0, bike:0, run:0, other:0, z1:0, z2:0, z3:0}); });
   wk.forEach(function(w){
     var ws = weekStartOf(bahrainDay(w.started_at)), row = weeks.filter(function(x){ return x.week_start === ws; })[0]; if(!row) return;
     var k = sportKey(w.sport); if(k !== "swim" && k !== "bike" && k !== "run") k = "other";
@@ -2776,13 +2813,13 @@ async function drawProgressData(){
   }
   var ws = weekStartOf(todayStr());
   var cur = (await sb.from("plans").select("id,week_start").eq("user_id", STATE.user.id).in("status",["approved","sent"]).lte("week_start", todayStr()).order("week_start",{ascending:false}).limit(1)).data || [];
-  var ses = cur[0] && cur[0].week_start >= addDays(ws, -6) ? ((await sb.from("sessions").select("minutes,steps,intensity").eq("plan_id", cur[0].id)).data || []) : [];
+  var ses = cur[0] && planEndOf(cur[0].week_start) >= todayStr() ? ((await sb.from("sessions").select("minutes,steps,intensity").eq("plan_id", cur[0].id).lte("day", weekEndOf(cur[0].week_start))).data || []) : [];
   var cks = (await sb.from("checkins").select("day,sleep_hours,resting_hr").eq("user_id", STATE.user.id).gte("day", addDays(todayStr(), -7))).data || [];
   drawStats(ses, cks);
   var hist = (await sb.from("plans").select("id,week_start,is_recovery").eq("user_id", STATE.user.id).in("status",["approved","sent"]).order("week_start",{ascending:false}).limit(8)).data || [];
   var weeks = [];
   for(var i = hist.length - 1; i >= 0; i--){
-    var s2 = (await sb.from("sessions").select("minutes").eq("plan_id", hist[i].id)).data || [];
+    var s2 = (await sb.from("sessions").select("minutes").eq("plan_id", hist[i].id).lte("day", weekEndOf(hist[i].week_start))).data || []; // the days of the training week, without the extra day
     weeks.push({week_start:hist[i].week_start, minutes:s2.reduce(function(a,b){ return a + b.minutes; },0), recovery:hist[i].is_recovery});
   }
   drawChart(weeks);
@@ -3478,7 +3515,7 @@ async function renderConnect(){
       rb.disabled = false;
       rm.textContent = !j || j.error || j.none === "unavailable" || j.none === "busy" ? L("The week could not be sent just now. Please try again in a few minutes.", "تعذر إرسال الأسبوع الآن. حاول مجددا بعد دقائق.")
         : j.none === "not_connected" ? L("Connect Intervals.icu first.", "اربط Intervals.icu أولا.")
-        : !j.sent ? L("There are no sessions to send yet. Next week's plan arrives on Wednesday night.", "لا توجد حصص لإرسالها بعد. خطة الأسبوع القادم تصل ليلة الأربعاء.")
+        : !j.sent ? L("There are no sessions to send yet. Next week's plan arrives on Friday.", "لا توجد حصص لإرسالها بعد. خطة الأسبوع القادم تصل يوم الجمعة.")
         : L("Sent " + j.sent + " sessions with your current zones. They reach a Garmin watch at its next sync.", "تم إرسال " + arD(j.sent) + " حصص بمناطقك الحالية. تصل إلى ساعة Garmin عند مزامنتها التالية.");
     });
     rs.appendChild(rb); rs.appendChild(rm); $("g-off").parentNode.appendChild(rs);
@@ -4192,7 +4229,7 @@ async function shareImage(it, W, H){
 /* ---------- Step G3, the paths (10 December 2026) ---------- */
 function weeksAr(n){ return n === 1 ? "أسبوع واحد" : n === 2 ? "أسبوعان" : n <= 10 ? arD(n) + " أسابيع" : arD(n) + " أسبوعا"; }
 function daysTo(a, b){ return Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5); }
-// Weeks to the race, the way weekly-plans sets weeks_to_race: whole weeks from the Friday that starts the current training week to
+// Weeks to the race, the way weekly-plans sets weeks_to_race: whole weeks from the day that starts the current training week to
 // the race day, rounded up and never below zero. My week and the road on Progress both use it, so they always show the same number.
 function weeksToRace(rd){ return rd ? Math.max(0, Math.ceil(daysTo(weekStartOf(todayStr()), rd) / 7)) : ""; }
 /* c. The road to the race at the top of Progress: the phases as stages on one line, following the calendar the way weekly-plans
@@ -5193,7 +5230,7 @@ async function athleteView(pane){
   if(!rows.length) wk.appendChild(el("p",{cls:"note", text:L("No plan reaches this week yet. A new week arrives each week.", "لا تصل أي خطة إلى هذا الأسبوع بعد. يصل أسبوع جديد كل أسبوع.")}));
   var plans = {}; rows.forEach(function(s){ plans[s.plan_id] = s; });
   Object.keys(plans).forEach(function(pid){ var s = plans[pid];
-    var ws = s.week_start, we = addDays(ws, 6);
+    var ws = s.week_start, we = addDays(ws, 6); // the coach's limit is checked on the seven days of the week (coach_plan_cap)
     wk.appendChild(el("div",{cls:"cmtotal", text: L("Plan week " + dayName(ws) + " to " + dayName(we) + ": ", "أسبوع الخطة من " + dayName(ws) + " إلى " + dayName(we) + ": ") + hm(+s.plan_total) + L(" planned. The most it can rise to is ", " مخططة. وأقصى ما يمكن أن يصل إليه ") + hm(+s.plan_cap) + L(" (rule 1.2, 10 percent above the week before).", " (القاعدة ١٫٢، ١٠٪ فوق الأسبوع السابق).") + (s.phase ? L(" Phase: ", " المرحلة: ") + phaseWord(s.phase) + "." : "")}));
   });
   rows.forEach(function(s){
