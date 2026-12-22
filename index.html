@@ -997,7 +997,7 @@ html[lang="ar"] .lpways .lp3h{font-size:21px;}
 .lptryh p{margin:8px 0 0;font-size:16px;line-height:1.55;color:#4A5466;}
 @media (max-width:899px){.lphero{padding:18px 0 26px !important;}}
 @media (min-width:900px){.lphero{padding:36px 0 40px !important;}}
-/* Scroll story and reveal on the front page (build 20261222a) */
+/* Scroll story and reveal on the front page (build 20261222b) */
 .story{display:none;}
 html.storyon .storied{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);}
 html.storyon .story{display:block;height:calc(var(--n,3) * 55vh + 45vh);margin-top:8px;}
@@ -1041,7 +1041,7 @@ html.rvon #v-overview .rv.rvin{opacity:1;transform:none;}
 #hero h1,#hero .lpsub,#hero .lpacts{animation:heroUp .8s cubic-bezier(.2,.7,.2,1) both;}
 #hero .lpsub{animation-delay:.12s;}#hero .lpacts{animation-delay:.24s;}
 @media (prefers-reduced-motion:reduce){#hero h1,#hero .lpsub,#hero .lpacts{animation:none;}.stslide{transition:none;}}
-/* Whole front page as scroll chapters (build 20261222a) */
+/* Whole front page as scroll chapters (build 20261222b) */
 html.storyon #v-overview .lps{padding-top:40px;}
 html.storyon #v-overview .lpch{display:block;padding:56px 0 8px;}
 html.storyon #hero{min-height:calc(88svh - 64px);display:flex;align-items:center;padding:40px 0 64px !important;border-radius:0 0 32px 32px;}
@@ -1212,6 +1212,14 @@ html[lang="ar"] .pvrow p{line-height:1.7;}
 .pvcard p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--text);}
 html[lang="ar"] .pvcard p{line-height:1.8;}
 .pvrestline{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:14px;color:var(--muted);}
+.pvnext{list-style:none;margin:18px 0 0;padding:16px;background:#fff;border-radius:16px;display:grid;gap:12px;}
+.pvnext li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;font-size:15px;line-height:1.5;color:var(--text);}
+.pvnext svg{margin-top:2px;}
+html[lang="ar"] .pvnext li{line-height:1.8;}
+html[lang="ar"] .pvnext svg{margin-top:5px;}
+.pvres .pvc .ck-cta{margin-top:16px;}
+.pvres .pvc .ck-cta .btn{width:100%;justify-content:center;}
+@media (min-width:900px){.pvres .pvc .ck-cta .btn{width:auto;min-width:220px;}.pvweek{align-self:start;}}
 .lp .namesec p:not(.eyebrow){font-size:15px;line-height:1.6;margin:10px 0 0;}
 html[lang="ar"] .lp .namesec p:not(.eyebrow){line-height:1.8;}
 .lp #name{padding-bottom:0;}
@@ -1539,9 +1547,12 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
     </div>
     <div class="pvweek" id="pvWeek"></div>
     <div class="pvc">
-      <p class="note"><span data-lang="en">A first week holds at most one harder session, and every plan is checked against the rules. After you register, your coach asks two more questions and writes your own week.</span><span data-lang="ar">يضم الأسبوع الأول حصة شاقة واحدة على الأكثر، وتُراجع كل خطة وفق القواعد. وبعد التسجيل يسألك مدربك سؤالين آخرين ثم يكتب أسبوعك أنت.</span></p>
+      <ul class="pvnext">
+        <li><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#0F1B2D"/><path d="M5.5 10.3l3 3 6-6.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span data-lang="en">A first week holds at most one harder session, and every plan is checked against the rules.</span><span data-lang="ar">يضم الأسبوع الأول حصة شاقة واحدة على الأكثر، وتُراجع كل خطة وفق القواعد.</span></span></li>
+        <li><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#0F1B2D"/><path d="M5.5 10.3l3 3 6-6.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span data-lang="en">After you register, your coach asks two more questions and writes your own week.</span><span data-lang="ar">بعد التسجيل يسألك مدربك سؤالين آخرين ثم يكتب أسبوعك أنت.</span></span></li>
+        <li><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#0F1B2D"/><path d="M5.5 10.3l3 3 6-6.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span data-lang="en">Membership is free, and no payment details are needed.</span><span data-lang="ar">الاشتراك مجاني، ولا حاجة إلى أي بيانات دفع.</span></span></li>
+      </ul>
       <div class="ck-cta"><button class="btn" type="button" id="pvSave"><span data-lang="en">Save this plan</span><span data-lang="ar">احفظ هذه الخطة</span></button></div>
-      <p class="free"><span data-lang="en">Membership is free, and no payment details are needed.</span><span data-lang="ar">الاشتراك مجاني، ولا حاجة إلى أي بيانات دفع.</span></p>
     </div>
   </div></div>
 
@@ -2473,7 +2484,7 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach-agreement.js?v=20261222a"></script>
-<script src="coach.js?v=20261222a"></script>
+<script src="coach-agreement.js?v=20261222b"></script>
+<script src="coach.js?v=20261222b"></script>
 </body>
 </html>
