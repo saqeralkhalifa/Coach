@@ -7,8 +7,8 @@ var CONFIG = {
   supabaseUrl: "https://rptntnofsuozxnmtzulk.supabase.co",          // e.g. https://abcdefgh.supabase.co
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
-  consentVersion: "2026-12-04",
-  build: "20261222d", // must match /version.json; a different published build shows the reload prompt
+  consentVersion: "2026-12-22",
+  build: "20261222e", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -61,7 +61,7 @@ en:{
   cTerms:'I have read and accept the <a href="#terms" data-go="terms">terms and medical disclaimer</a>. I understand the coach does not give medical advice, and I will get clearance from a doctor before starting.',
   cHealth:'I give my explicit consent to the collection and processing of my health data (heart rate, sleep, workouts, and reports of pain, illness or symptoms) to write and adjust my training plans, as set out in the <a href="#privacy" data-go="privacy">privacy notice</a>.',
   cTransfer:"I consent to my data being stored and processed in the European Union (Germany and Ireland) and the United States, by the service providers named in the privacy notice, and exchanged with Intervals.icu if I connect it.",
-  cAi:"I understand that my plans are proposed by an AI system, checked against fixed training rules and supervised by Dr. Saqer AlKhalifa, and that I can ask for any plan to be reviewed by him.",
+  cAi:"I understand that my plans are proposed by an AI system, checked against fixed training rules and supervised by the Arabian Method team, and that I can ask for any plan to be reviewed by the team.",
   regBtn:"Create account", regOk:"Check your email and open the confirmation link. Your account opens once your address is confirmed, and your coach then asks a few short questions and writes your first week straight away.",
   eName:"Enter your full name.", eEmail:"Enter a valid email address.", ePass:"The password needs at least 10 characters.", eLeaked:"This password has appeared in a known data leak elsewhere, so it is easy to guess. Please choose a different one.", ePass2:"The two passwords do not match.",
   eYear:"Enter your year of birth.", eAge:"Registration is open to adults aged 18 and over.", eConsent:"Every consent box is required to register.",
@@ -199,7 +199,7 @@ ar:{
   cTerms:'قرأت <a href="#terms" data-go="terms">الشروط وإخلاء المسؤولية الطبية</a> وأقبلها، وأدرك أن المدرب لا يقدم مشورة طبية، وسأحصل على إذن من طبيب قبل البدء.',
   cHealth:'أوافق صراحة على جمع بياناتي الصحية (نبض القلب والنوم والتمارين وبلاغات الألم أو المرض أو الأعراض) ومعالجتها لإعداد خططي التدريبية وتعديلها، على النحو المبين في <a href="#privacy" data-go="privacy">إشعار الخصوصية</a>.',
   cTransfer:"أوافق على حفظ بياناتي ومعالجتها في الاتحاد الأوروبي (ألمانيا وأيرلندا) والولايات المتحدة، لدى مزودي الخدمات المذكورين في إشعار الخصوصية، وعلى تبادلها مع Intervals.icu إذا ربطته.",
-  cAi:"أدرك أن خططي يقترحها نظام ذكاء اصطناعي، ويُتحقق منها وفق قواعد تدريب ثابتة، تحت إشراف د. صقر بن سلمان آل خليفة، وأن لي أن أطلب منه مراجعة أي خطة.",
+  cAi:"أدرك أن خططي يقترحها نظام ذكاء اصطناعي، ويُتحقق منها وفق قواعد تدريب ثابتة، تحت إشراف فريق المنهج العربي، وأن لي أن أطلب من الفريق مراجعة أي خطة.",
   regBtn:"إنشاء الحساب", regOk:"افتح بريدك الإلكتروني واضغط رابط التأكيد. يُفعّل حسابك بعد تأكيد عنوانك، ثم تظهر خمسة أسئلة قصيرة للإعداد ليكتب مدربك خطتك الأولى.",
   eName:"اكتب اسمك الكامل.", eEmail:"اكتب بريدا إلكترونيا صحيحا.", ePass:"يجب ألا تقل كلمة المرور عن 10 أحرف.", eLeaked:"ظهرت كلمة المرور هذه في تسريب بيانات معروف في مكان آخر، لذلك يسهل تخمينها. يرجى اختيار كلمة مرور أخرى.", ePass2:"كلمتا المرور غير متطابقتين.",
   eYear:"اكتب سنة ميلادك.", eAge:"التسجيل متاح للبالغين الذين أتموا 18 عاما.", eConsent:"جميع خانات الموافقة مطلوبة للتسجيل.",
@@ -452,6 +452,22 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+ {
+  "id": "2026-12-22-ache",
+  "date": "2026-12-22",
+  "title_en": "A mild ache no longer pauses your plan",
+  "title_ar": "الوجع الخفيف لم يعد يوقف خطتك",
+  "en": [
+   "Tell your coach about a mild ache and it asks how strong it is out of 10 and whether it changes how you walk or run.",
+   "At 3 or below with a normal stride, the coach eases or skips the sessions you ask for and your plan keeps running.",
+   "Illness, an injury, sharp pain, swelling or pain above 3 still pauses the plan until a doctor has cleared you."
+  ],
+  "ar": [
+   "أخبر مدربك بوجع خفيف فيسألك عن شدته من ١٠ وهل يغيّر طريقة مشيك أو جريك.",
+   "عند ٣ أو أقل مع مشية طبيعية، يخفف المدرب الحصص التي تطلبها أو يتخطاها وتستمر خطتك.",
+   "المرض أو الإصابة أو الألم الحاد أو التورم أو الألم فوق ٣ ما زال يوقف الخطة إلى أن يأذن لك الطبيب."
+  ]
+ },
  {
   "id": "2026-12-21-agreement",
   "date": "2026-12-21",
