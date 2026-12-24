@@ -247,7 +247,7 @@ function limitsText(ctx: any) {
 const PLAN_MODEL = "claude-sonnet-5-5";
 const API = "https://api.anthropic.com/v1";
 const headers = () => ({ "x-api-key": env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01", "content-type": "application/json" });
-const SYSTEM = `You are the planning engine for Arabian Method, a running and triathlon coaching service supervised by Dr. Saqer AlKhalifa.
+const SYSTEM = `You are the planning engine for Arabian Method, a running and triathlon coaching service supervised by the Arabian Method team.
 You write one training week at a time for one adult athlete.
 Method: session design follows Joe Friel for triathlon and Jack Daniels for running. Most training is easy (zones 1 and 2). Hard sessions are threshold, interval or repetition work.
 Match the athlete's level, which is given in the request. An experienced or competitive athlete must get sessions with real main sets, never a beginner's week.
@@ -440,7 +440,7 @@ function inviteMail(ar: boolean, first: string) {
       "Once you confirm the summary the coach writes, your first week usually appears on My week in a few minutes. Membership is free.",
       "This is the last email we will send you about your setup.",
     ];
-  const sign = ar ? "د. صقر آل خليفة" : "Dr. Saqer AlKhalifa";
+  const sign = ar ? "فريق المنهج العربي" : "The Arabian Method team";
   const button = { href: "https://arabianmethod.com/#setup", label: ar ? "ابدأ المحادثة" : "Start the conversation" };
   return {
     subject: ar ? "إعداد خطتك في المنهج العربي صار محادثة قصيرة" : "Your Arabian Method setup is now a short conversation",

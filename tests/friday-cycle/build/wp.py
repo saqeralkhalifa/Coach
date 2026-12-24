@@ -52,5 +52,6 @@ E_=[
     }
     const seasonAll = [...(p.race_date && p.race_date >= weekStart''',1),
 ('.lt("starts_at", addDays(weekStart, 7) + "T00:00:00Z")','.lt("starts_at", addDays(planEndOf(weekStart), 1) + "T00:00:00Z")',1),
+ ("coaching service supervised by Dr. Saqer AlKhalifa.","coaching service supervised by the Arabian Method team.",1),
 ]
 apply('/home/claude/work/live/weekly-plans.ts','/home/claude/work/build/weekly-plans-v25.ts',E_)

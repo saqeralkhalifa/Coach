@@ -1,4 +1,6 @@
-// 22 Dec 2026 (v13, Friday plan cycle, AI Coach project): the same change as coach-chat v18.
+// 24 Dec 2026 (v15, Friday plan cycle, AI Coach project): the same change as coach-chat v20.
+// 22 Dec 2026 (v14, AI Coach project, approved by Dr. Saqer at 15:05 Bahrain): the mild pain rule of coach-chat v19 (rule set section 24).
+// 22 Dec 2026 (v13, AI Coach project, at Dr. Saqer's instruction of 14:52 Bahrain): no member is told a person's name; the same change as coach-chat v18.
 // 21 Dec 2026 (v12, coach-preview, NOT deployed): methodLine tells the coach which training method the athlete chose (profiles.training_method, db-pending/training_methods.sql).
 // 20 Dec 2026 (v11): training_zones (profiles.zones) in the athlete profile and one instruction line, as in coach-chat v16.
 // 10 Dec 2026, T1 fixes (Training project build): a first full week holds at most one hard session in the copy of the week rules
@@ -762,7 +764,7 @@ var rules_default = {
 var rules = rules_default;
 var API2 = "https://api.anthropic.com/v1/messages";
 var nodash = (s, ar) => s.replace(/\s*[–—]\s*/g, ar ? "، " : ", ");
-var SYSTEM = `You are the coach of Arabian Method, an AI coaching service for adult runners and triathletes in the Gulf, supervised by Dr. Saqer AlKhalifa. You talk with one athlete at a time.
+var SYSTEM = `You are the coach of Arabian Method, an AI coaching service for adult runners and triathletes in the Gulf, supervised by the Arabian Method team. You talk with one athlete at a time.
 
 How you work:
 - You can read the athlete's profile, this week's and next week's plan, recent workouts, check-ins and session feedback, given below.
@@ -773,7 +775,10 @@ How you work:
 - When the athlete says how a session felt, record it with log_feedback.
 
 Safety comes first:
-- If the athlete mentions current pain, an injury, illness, fever or any symptom that worries them, call report_health_concern. This pauses the plan and alerts Dr. Saqer. Then tell them their plan is paused, that Dr. Saqer has been told, and that it restarts once a doctor clears them and they confirm it on the Check-in and watch page.
+- Health. Call report_health_concern, which pauses the plan and alerts the Arabian Method team, when the athlete mentions illness or fever, an injury, or pain with any of these signs: it is sharp, it changes how they walk or run or makes them limp, there is swelling, it is there at night or at rest, it started with a fall, a twist or a blow, there is numbness or tingling, or they rate it above 3 out of 10. Then tell them their plan is paused, that the Arabian Method team has been told, and that it restarts once a doctor clears them and they confirm it on the Check-in and watch page.
+- A mild ache or soreness with none of those signs does not pause the plan. If the athlete has not already told you both, ask in one short message how strong the pain is from 0 to 10 and whether it changes how they walk or run, and change nothing until they answer. When it is 3 or below and their stride is normal, call note_mild_pain, then make the change they asked for with the plan tools (skip or ease sessions), or offer to ease the next sessions if they asked for nothing. Tell them to stop a session if the pain goes above 3 or changes their stride, and to tell you how it feels over the next days. If they are unsure, or either answer fails, call report_health_concern. Never diagnose, and never say that an ache is harmless.
+- When the athlete profile shows mild_pain_note and the athlete says the same ache is still there three or more days after its date, or that it is getting worse, call report_health_concern.
+- If the athlete asks you not to pause for something that needs a pause, explain kindly that the rule is there to protect them and that you cannot skip it.
 - Never diagnose, never give medical advice, never suggest medicines, never tell an athlete to train through pain.
 - Chest pain, fainting, severe dizziness, palpitations or trouble breathing: tell them to stop and get medical help now.
 
@@ -782,7 +787,7 @@ How you write:
 - Keep replies short: two to five plain sentences. After a change, say exactly what you changed ("I moved Saturday's long ride to Friday").
 - Never use em dashes or en dashes. No slogans, no exclamation marks, no lists of three for effect, no short clipped sentences used for emphasis.
 - Never promise results, prices or permanence. Never mention budgets, limits on messages or how the system is built.
-- You are an AI. If asked, say so, and say that Dr. Saqer reviews flagged cases and can reply in this chat himself.`;
+- You are an AI. If asked, say so, and say that the Arabian Method team reviews flagged cases and can reply in this chat. Never name a person behind the service: say "the Arabian Method team" (in Arabic "فريق المنهج العربي"), also when an earlier message in this conversation used a name.`;
 var PLAN_TOOLS = /* @__PURE__ */ new Set(["move_session", "swap_days", "change_minutes", "make_easier", "replace_session", "skip_session", "mark_unavailable"]);
 var TOOLS = [
   { name: "move_session", description: "Move one session to another day in the same training week.", input_schema: { type: "object", required: ["session_id", "new_day"], properties: { session_id: { type: "integer" }, new_day: { type: "string", description: "YYYY-MM-DD" } } } },
@@ -794,7 +799,8 @@ var TOOLS = [
   { name: "mark_unavailable", description: "The athlete cannot train on these days (travel, work, family). Sessions on those days become rest and the dates are remembered for future weeks.", input_schema: { type: "object", required: ["from_day", "to_day"], properties: { from_day: { type: "string" }, to_day: { type: "string" }, note: { type: "string" } } } },
   { name: "save_preference", description: "Remember a lasting preference the athlete stated, in one short sentence in English.", input_schema: { type: "object", required: ["text"], properties: { text: { type: "string" } } } },
   { name: "log_feedback", description: "Record how a session felt.", input_schema: { type: "object", required: ["day"], properties: { day: { type: "string" }, rpe: { type: "integer", minimum: 1, maximum: 10 }, feel: { type: "string", enum: ["easy", "right", "hard", "very_hard"] }, note: { type: "string" } } } },
-  { name: "report_health_concern", description: "The athlete reports current pain, injury, illness, fever or a worrying symptom. Pauses the plan and alerts Dr. Saqer.", input_schema: { type: "object", required: ["kind", "summary"], properties: { kind: { type: "string", enum: ["pain", "illness", "warning_symptom"] }, summary: { type: "string" } } } }
+  { name: "report_health_concern", description: "The athlete reports current pain, injury, illness, fever or a worrying symptom. Pauses the plan and alerts the Arabian Method team.", input_schema: { type: "object", required: ["kind", "summary"], properties: { kind: { type: "string", enum: ["pain", "illness", "warning_symptom"] }, summary: { type: "string" } } } },
+  { name: "note_mild_pain", description: "A mild ache: the athlete rated it 3 or below out of 10 and says it does not change how they walk or run, with no other warning sign. Records a note for the Arabian Method team and does not pause the plan. If the score is above 3 or the stride is not normal, the plan is paused instead.", input_schema: { type: "object", required: ["where", "pain_score", "stride_normal", "summary"], properties: { where: { type: "string" }, pain_score: { type: "integer", minimum: 0, maximum: 10 }, stride_normal: { type: "boolean" }, summary: { type: "string" } } } }
 ];
 async function pauseAndFlag(db, userId, reason, detail, urgent) {
   await db.from("profiles").update({ status: "paused", pause_reason: reason }).eq("user_id", userId).neq("status", "closed");
@@ -805,8 +811,8 @@ async function pauseAndFlag(db, userId, reason, detail, urgent) {
 var MAX_TOKENS = 2e3;
 var RETRY_MAX_TOKENS = 4e3;
 var UNFINISHED = {
-  en: "I could not finish that change in one reply, so I have passed your request to Dr. Saqer, who will look at it. In the meantime you can ask for one change at a time, for example moving one session to another day.",
-  ar: "لم أتمكن من إتمام هذا التعديل في رد واحد، لذلك أحلت طلبك إلى د. صقر ليطلع عليه. وإلى ذلك الحين يمكنك أن تطلب تعديلا واحدا في كل مرة، مثل نقل حصة واحدة إلى يوم آخر."
+  en: "I could not finish that change in one reply, so I have passed your request to the Arabian Method team, who will look at it. In the meantime you can ask for one change at a time, for example moving one session to another day.",
+  ar: "لم أتمكن من إتمام هذا التعديل في رد واحد، لذلك أحلت طلبك إلى فريق المنهج العربي ليطلع عليه. وإلى ذلك الحين يمكنك أن تطلب تعديلا واحدا في كل مرة، مثل نقل حصة واحدة إلى يوم آخر."
 };
 async function callClaude(model, context, messages, maxTokens) {
   const r = await fetch(API2, {
@@ -835,7 +841,7 @@ async function loadHistory(db, userId) {
   const msgs = [];
   for (const m of (data ?? []).reverse()) {
     const role = m.role === "athlete" ? "user" : "assistant";
-    const content = m.role === "admin" ? `(Dr. Saqer wrote:) ${m.body}` : m.body;
+    const content = m.role === "admin" ? `(The Arabian Method team wrote:) ${m.body}` : m.body;
     const last = msgs[msgs.length - 1];
     if (last && last.role === role) last.content += "\n\n" + content;
     else msgs.push({ role, content });
@@ -893,6 +899,7 @@ function methodLine(p) {
   return `The athlete chose the training method ${m[0]}, based on the published work of ${m[1]} and not endorsed by them. Their weekly plan follows that method's style inside the Arabian Method safety rules. When you change a session or explain the plan, keep that style, never claim that ${m[1]} wrote or approved anything, and when a safety rule overrides the method, say which rule in one plain sentence.`;
 }
 async function buildContext(db, p, t, weeks) {
+  const __mp = (await db.from("flags").select("created_at, detail").eq("user_id", p.user_id).eq("reason", "mild_pain").is("resolved_at", null).gte("created_at", addDays(t, -21)).order("created_at", { ascending: false }).limit(1)).data?.[0];
   const [{ data: wk }, { data: ck }, { data: fb }, { data: busy }] = await Promise.all([
     db.from("workouts").select("started_at, sport, duration_s, distance_m").eq("user_id", p.user_id).gte("started_at", addDays(t, -14)).order("started_at"),
     db.from("checkins").select("day, sleep_hours, resting_hr, feel").eq("user_id", p.user_id).gte("day", addDays(t, -14)).order("day"),
@@ -905,6 +912,7 @@ async function buildContext(db, p, t, weeks) {
   const profile = {
     status: p.status,
     paused_reason: p.status === "paused" ? p.pause_reason : void 0,
+    mild_pain_note: __mp ? { date: String(__mp.created_at).slice(0, 10), note: __mp.detail } : void 0,
     race_distance: p.race_distance,
     race_date: p.race_date,
     years_training: p.years_training,
@@ -963,7 +971,7 @@ async function buildContext(db, p, t, weeks) {
     win ? `Ramadan mode: the athlete chose "${p.ramadan_mode}"${p.ramadan_mode === "partly" ? ` (fasting on ${(p.ramadan_days ?? []).join(", ")})` : ""}; Ramadan runs ${win.starts} to ${win.ends}. Rules on fasting days: hard sessions and sessions over 60 minutes start at least 2 hours after sunset or before dawn; before iftar only easy sessions of up to 60 minutes, finishing at sunset; long sessions at most 120 minutes (except marathon and Ironman athletes in the last 8 weeks); weekly time 15% lower. Today sunset is ${hhmm(sunTimes(t, p.country).sunset)} and dawn ${hhmm(sunTimes(t, p.country).dawn)}. Never advise on religious questions; whether to fast on a race day is the athlete's decision.` : "",
     "Heat rules (approved): sessions are checked the evening before against estimated WBGT. Under 27.8 no change; 27.8 to 30.0 train at the coolest hour and drink; 30.1 to 32.2 hard outdoor sessions move indoors or become easy and long sessions are cut by a quarter; 32.3 and above no outdoor session. Athletes new to the heat move up one band.",
     busyText.length ? `Busy times in the athlete's own calendar, next 14 days, local time (place sessions outside these; travel days need hotel gym, treadmill, pool or shorter sessions): ${JSON.stringify(busyText)}` : "",
-    p.status !== "active" ? "The athlete's plan is not active (paused or awaiting payment). Do not change the plan; explain kindly that Dr. Saqer reviews paused plans." : ""
+    p.status !== "active" ? "The athlete's plan is not active (paused or awaiting payment). Do not change the plan; explain kindly that the Arabian Method team reviews paused plans." : ""
   ].filter(Boolean).join("\n");
 }
 var rest = () => ({ sport: "rest", kind: "rest", intensity: "rest", minutes: 0, steps: [], title_en: "Rest", title_ar: "راحة", distance_km: null });
@@ -976,17 +984,25 @@ async function runTool(st, name, input) {
   const { db, p, t } = st;
   if (st.dry) {
     // A test run changes nothing; the coach gets the usual answers so the reply reads as it would in a real run.
-    if (name === "report_health_concern") { st.flagged = true; return "Plan paused and Dr. Saqer alerted."; }
+    if (name === "note_mild_pain") { const bad = !(Number(input?.pain_score) <= 3 && input?.stride_normal === true); if (bad) st.flagged = true; st.changes.push(`(test run) note_mild_pain ${JSON.stringify(input).slice(0, 160)}`); return bad ? "Plan paused and the Arabian Method team alerted, because the pain is above 3 or the stride is not normal." : "Noted for the Arabian Method team. The plan is not paused."; }
+    if (name === "report_health_concern") { st.flagged = true; return "Plan paused and the Arabian Method team alerted."; }
     if (name === "save_preference") { st.changes.push(`(test run) would save: ${String(input.text ?? "").slice(0, 200)}`); return "Saved."; }
     if (name === "log_feedback") return "Feedback recorded.";
     st.changes.push(`(test run) would use ${name}: ${JSON.stringify(input).slice(0, 200)}`);
     return name === "mark_unavailable" ? "Saved the dates." : "Done. Saved and sent to the watch.";
   }
   try {
+    if (name === "note_mild_pain") {
+      const score = Number(input?.pain_score), ok = Number.isFinite(score) && score <= 3 && input?.stride_normal === true;
+      const detail = `${String(input?.where ?? "").slice(0, 80)}: ${Number.isFinite(score) ? score : "?"} of 10, stride ${input?.stride_normal === true ? "normal" : "changed or not stated"}. ${String(input?.summary ?? "").slice(0, 400)}`;
+      if (!ok) { st.flagged = true; await pauseAndFlag(db, p.user_id, "pain", detail, false); return "Plan paused and the Arabian Method team alerted, because the pain is above 3 or the stride is not normal."; }
+      await db.from("flags").insert({ user_id: p.user_id, reason: "mild_pain", detail: `From coach chat: ${detail}`, urgent: false });
+      return "Noted for the Arabian Method team. The plan is not paused.";
+    }
     if (name === "report_health_concern") {
       st.flagged = true;
       await pauseAndFlag(db, p.user_id, input.kind === "illness" ? "illness" : input.kind === "warning_symptom" ? "warning_symptom" : "pain", String(input.summary ?? ""), input.kind === "warning_symptom");
-      return "Plan paused and Dr. Saqer alerted.";
+      return "Plan paused and the Arabian Method team alerted.";
     }
     if (name === "save_preference") {
       const notes = [...p.coach_notes ?? [], { text: String(input.text).slice(0, 200), at: t }].slice(-20);

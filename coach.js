@@ -7,8 +7,8 @@ var CONFIG = {
   supabaseUrl: "https://rptntnofsuozxnmtzulk.supabase.co",          // e.g. https://abcdefgh.supabase.co
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
-  consentVersion: "2026-12-04",
-  build: "20261222c", // must match /version.json; a different published build shows the reload prompt
+  consentVersion: "2026-12-22",
+  build: "20261224c", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -61,7 +61,7 @@ en:{
   cTerms:'I have read and accept the <a href="#terms" data-go="terms">terms and medical disclaimer</a>. I understand the coach does not give medical advice, and I will get clearance from a doctor before starting.',
   cHealth:'I give my explicit consent to the collection and processing of my health data (heart rate, sleep, workouts, and reports of pain, illness or symptoms) to write and adjust my training plans, as set out in the <a href="#privacy" data-go="privacy">privacy notice</a>.',
   cTransfer:"I consent to my data being stored and processed in the European Union (Germany and Ireland) and the United States, by the service providers named in the privacy notice, and exchanged with Intervals.icu if I connect it.",
-  cAi:"I understand that my plans are proposed by an AI system, checked against fixed training rules and supervised by Dr. Saqer AlKhalifa, and that I can ask for any plan to be reviewed by him.",
+  cAi:"I understand that my plans are proposed by an AI system, checked against fixed training rules and supervised by the Arabian Method team, and that I can ask for any plan to be reviewed by the team.",
   regBtn:"Create account", regOk:"Check your email and open the confirmation link. Your account opens once your address is confirmed, and your coach then asks a few short questions and writes your first week straight away.",
   eName:"Enter your full name.", eEmail:"Enter a valid email address.", ePass:"The password needs at least 10 characters.", eLeaked:"This password has appeared in a known data leak elsewhere, so it is easy to guess. Please choose a different one.", ePass2:"The two passwords do not match.",
   eYear:"Enter your year of birth.", eAge:"Registration is open to adults aged 18 and over.", eConsent:"Every consent box is required to register.",
@@ -75,8 +75,8 @@ en:{
   ciPain:"I have pain or an injury", ciIll:"I feel unwell or have cold or flu symptoms", ciFever:"I have a fever",
   ciWarn:"I have had chest pain, fainting, dizziness, palpitations or unusual breathlessness",
   ciNote:"Anything else the coach should know", ciSend:"Send check-in",
-  ciPaused:"Your plan is paused. Please see a doctor before training again. Dr. Saqer AlKhalifa has been told and will contact you.",
-  ciUrgent:"Stop training now. If you have chest pain, have fainted or feel very unwell, call your local emergency number or go to the nearest emergency department. Dr. Saqer AlKhalifa has been told.",
+  ciPaused:"Your plan is paused. Please see a doctor before training again. The Arabian Method team has been told and will contact you.",
+  ciUrgent:"Stop training now. If you have chest pain, have fainted or feel very unwell, call your local emergency number or go to the nearest emergency department. The Arabian Method team has been told.",
   eSleep:"Enter how many hours you slept.", eFeel:"Choose how you feel today.",
   gH:"Garmin through Intervals.icu", gNot:"Not connected", gOk:"Connected",
   gP:"Intervals.icu links to Garmin Connect. Sessions from your plan go to your watch, and finished workouts, sleep and resting heart rate come back.",
@@ -88,14 +88,14 @@ en:{
   planned:"Planned", notYet:"Not yet available", notSupported:"Not supported",
   tpP:"Partner access will be requested from TrainingPeaks. If it is approved, your sessions will also appear in your TrainingPeaks calendar.",
   stravaP:"Strava's API terms do not allow its data to be used by AI systems, so it cannot be connected. If your watch also syncs to Strava, connect the watch here directly.",
-  clearH:"Restarting your plan", clearP:"Your plan was paused after a report of pain, illness or symptoms. Once a doctor has cleared you to train, confirm it below and Dr. Saqer AlKhalifa will restart your plan.",
-  clearCheck:"A doctor has examined me and cleared me to return to training.", clearBtn:"Send confirmation", clearOk:"Thank you. Dr. Saqer AlKhalifa will review this and restart your plan.", eClear:"Tick the box to confirm.",
+  clearH:"Restarting your plan", clearP:"Your plan was paused after a report of pain, illness or symptoms. Once a doctor has cleared you to train, confirm it below and the Arabian Method team will restart your plan.",
+  clearCheck:"A doctor has examined me and cleared me to return to training.", clearBtn:"Send confirmation", clearOk:"Thank you. The Arabian Method team will review this and restart your plan.", eClear:"Tick the box to confirm.",
   profH:"Your race and your week", profLead:"The plan is built from these answers. You can change them at any time, and next week's plan adjusts.",
   pRace:"Target race", pDate:"Race date", pDist:"Distance", pYears:"Years of endurance training", pHours:"Hours you train now, per week",
   pDays:"Days you can train", pSwim:"Preferred swim days", pSwimH:"Choose the days you have pool or open water access",
   pLong:"Day for your long session", pTime:"Usual training time", pEquip:"Equipment you use",
   pHr:"Heart rate monitor (watch or chest strap)", pPower:"Power meter on the bike", pTrainer:"Indoor trainer",
-  pInj:"Injuries or health conditions the coach should know about", pInjH:"Leave blank if none. This is kept for Dr. Saqer AlKhalifa and is not sent to the AI system.",
+  pInj:"Injuries or health conditions the coach should know about", pInjH:"Leave blank if none. This is kept for the Arabian Method team and is not sent to the AI system.",
   profOk:"Profile saved.", eDate:"Enter a race date in the future.", eDist:"Choose a race distance.", eDays:"Choose at least three days you can train.", eYears:"Choose your years of training.",
   rightsEyebrow:"Your data", rightsH:"Download, withdraw or delete", rightsLead:"These are your rights under the data protection law that applies to you, and you can use them here at any time.",
   dlH:"Download your data", dlP:"A file with everything held about you: profile, consents, check-ins, workouts, plans and payments, if any.", dlBtn:"Download",
@@ -107,7 +107,7 @@ en:{
   outH:"Sign out", outP:"Sign out of this browser.",
   memH:"Membership", memLead:"Membership is free, and no payment details are needed.",
   memFee:"Monthly fee", memPrice:"US$20 a month, first month free",
-  memIncl:"Weekly plans, daily sessions sent to your watch, the daily check-in, and review of any flagged report by Dr. Saqer AlKhalifa, who runs Arabian Method.",
+  memIncl:"Weekly plans, daily sessions sent to your watch, the daily check-in, and review of any flagged report by the Arabian Method team.",
   bpH:"BenefitPay", bpP:"Send US$20, or the equivalent, for each month by BenefitPay to:", bankMicro:"Bank transfer", bankH:"From any bank", bankP:"Send US$20 for each month, or the equivalent, by bank transfer. Bank charges are paid by the sender.",
   dName:"Name", dNumber:"BenefitPay", dHolder:"Account holder", dBank:"Bank", dIban:"IBAN", dSwift:"SWIFT", dRef:"Reference",
   reportMicro:"After paying", reportH:"Report your payment", payMethod:"Method", payMonths:"Months paid", payRef:"Payment reference",
@@ -116,16 +116,16 @@ en:{
   memTerms:'Membership terms are in the <a href="#terms" data-go="terms">terms and medical disclaimer</a>.',
   stPending:"Your account is being set up. Membership is free, and no payment is needed.", stTrialWait:"Your membership is free. It starts when your first plan is approved.", stTrial:function(d){return "Your membership is active until "+d+".";}, payLater:"Payment details will appear here before the free months end.", stActive:function(d){return "Your membership is active until "+d+".";}, stPaused:"Your plan is paused.", stClosed:"Your account is closed.",
   signedOutMem:"Register or sign in to see your membership.",
-  wkEyebrow:"My week", wkNone:"Your first plan is being prepared", wkNoneP:"Your plan arrives every Friday and covers Saturday to the following Saturday. Every plan is checked against the safety rules before it is sent, and a plan the checker cannot correct is reviewed by Dr. Saqer AlKhalifa. Complete your profile, connect your watch and send your daily check-in.",
+  wkEyebrow:"My week", wkNone:"Your first plan is being prepared", wkNoneP:"Your plan arrives every Friday and covers Saturday to the following Saturday. Every plan is checked against the safety rules before it is sent, and a plan the checker cannot correct is reviewed by the Arabian Method team. Complete your profile, connect your watch and send your daily check-in.",
   wkPending:"Your account is being set up", wkPendingP:"Membership is free, and no payment is needed. Your first plan will follow once your account is ready.",
-  wkPaused:"Your plan is paused", wkPausedP:"Your plan was paused after a report of pain, illness or symptoms, or a withdrawn consent. Dr. Saqer AlKhalifa has been told.",
+  wkPaused:"Your plan is paused", wkPausedP:"Your plan was paused after a report of pain, illness or symptoms, or a withdrawn consent. The Arabian Method team has been told.",
   wkH:function(i,ph){return "Week "+i+", "+ph+" phase";}, wkLead:function(r,d,w){var n = Number(w), s = (w === "" || w === null || w === undefined || isNaN(n)) ? "" : n === 0 ? " Race week." : n === 1 ? " 1 week to go." : " " + n + " weeks to go."; var nm = String(r || "").replace(/[\u2068\u2069]/g, "").trim(); return nm && d ? "Target race: "+r+", "+d+"."+s : nm ? "Target race: "+r+". No race date yet, so this is base training." : d ? "Race day: "+d+"."+s : "";},
   todayL:"Today", rest:"Rest day", min:"min", sentGarmin:"Sent to Intervals.icu and Garmin Connect. It appears on your watch after the next sync.", notSent:"It is sent to your watch early on the morning of the session.",
   easy:"Easy", moderate:"Moderate", hard:"Hard", zone:"zone", made_easier:"Made easier",
   chH:"Talk to your coach", chLead:"Ask about a session, travel or how you feel.",
   chDo:"Your coach can move, shorten or change sessions within the safety rules, and changes go to your watch and calendar.",
   chAi:"Your coach is an AI that follows a scientifically designed algorithm, built on published research. Anything it flags is reviewed by the Arabian Method team, who can reply here. Report pain or illness here or in the daily check-in, and your plan will pause until a doctor clears you.",
-  chLabel:"Your message", chSend:"Send", chEmpty:"Write a message first.", chYou:"You", chCoach:"Coach", chDr:"Dr. Saqer AlKhalifa", chThinking:"Your coach is replying.", chHello:"Your conversation with your coach will appear here.",
+  chLabel:"Your message", chSend:"Send", chEmpty:"Write a message first.", chYou:"You", chCoach:"Coach", chDr:"Arabian Method team", chThinking:"Your coach is replying.", chHello:"Your conversation with your coach will appear here.",
   chMic:"Speak", chMicStop:"Stop", chMicHint:"Speak now. Check the words before you send them.", chMicNo:"Voice input is not available in this browser. On an iPhone it works in Safari, and on a computer or Android phone it works in Chrome. You can also type your message.", chListen:"Listen", chMicErr:"Voice input stopped. Check that the site may use your microphone, or type your message.",
   pHeatH:"Heat", pHeat:"I am new to hot weather, or just back from a cooler climate. Your coach takes extra care with heat for the next two weeks.",
   pRamH:"Ramadan", pRamHint:"Optional. If you fast in Ramadan, your coach plans sessions around iftar and suhoor during the month. This choice is used only for your training plan.",
@@ -199,7 +199,7 @@ ar:{
   cTerms:'قرأت <a href="#terms" data-go="terms">الشروط وإخلاء المسؤولية الطبية</a> وأقبلها، وأدرك أن المدرب لا يقدم مشورة طبية، وسأحصل على إذن من طبيب قبل البدء.',
   cHealth:'أوافق صراحة على جمع بياناتي الصحية (نبض القلب والنوم والتمارين وبلاغات الألم أو المرض أو الأعراض) ومعالجتها لإعداد خططي التدريبية وتعديلها، على النحو المبين في <a href="#privacy" data-go="privacy">إشعار الخصوصية</a>.',
   cTransfer:"أوافق على حفظ بياناتي ومعالجتها في الاتحاد الأوروبي (ألمانيا وأيرلندا) والولايات المتحدة، لدى مزودي الخدمات المذكورين في إشعار الخصوصية، وعلى تبادلها مع Intervals.icu إذا ربطته.",
-  cAi:"أدرك أن خططي يقترحها نظام ذكاء اصطناعي، ويُتحقق منها وفق قواعد تدريب ثابتة، تحت إشراف د. صقر بن سلمان آل خليفة، وأن لي أن أطلب منه مراجعة أي خطة.",
+  cAi:"أدرك أن خططي يقترحها نظام ذكاء اصطناعي، ويُتحقق منها وفق قواعد تدريب ثابتة، تحت إشراف فريق المنهج العربي، وأن لي أن أطلب من الفريق مراجعة أي خطة.",
   regBtn:"إنشاء الحساب", regOk:"افتح بريدك الإلكتروني واضغط رابط التأكيد. يُفعّل حسابك بعد تأكيد عنوانك، ثم تظهر خمسة أسئلة قصيرة للإعداد ليكتب مدربك خطتك الأولى.",
   eName:"اكتب اسمك الكامل.", eEmail:"اكتب بريدا إلكترونيا صحيحا.", ePass:"يجب ألا تقل كلمة المرور عن 10 أحرف.", eLeaked:"ظهرت كلمة المرور هذه في تسريب بيانات معروف في مكان آخر، لذلك يسهل تخمينها. يرجى اختيار كلمة مرور أخرى.", ePass2:"كلمتا المرور غير متطابقتين.",
   eYear:"اكتب سنة ميلادك.", eAge:"التسجيل متاح للبالغين الذين أتموا 18 عاما.", eConsent:"جميع خانات الموافقة مطلوبة للتسجيل.",
@@ -213,8 +213,8 @@ ar:{
   ciPain:"أشعر بألم أو لدي إصابة", ciIll:"أشعر بتوعك أو لدي أعراض زكام أو إنفلونزا", ciFever:"لدي حمى",
   ciWarn:"شعرت بألم في الصدر أو إغماء أو دوار أو خفقان أو ضيق غير معتاد في التنفس",
   ciNote:"أي أمر آخر ينبغي أن يعرفه المدرب", ciSend:"إرسال التسجيل",
-  ciPaused:"توقفت خطتك. يُرجى مراجعة طبيب قبل العودة إلى التدريب. أُبلغ د. صقر بن سلمان آل خليفة وسيتواصل معك.",
-  ciUrgent:"توقف عن التدريب الآن. إذا كنت تشعر بألم في الصدر أو أصابك إغماء أو تشعر بتوعك شديد، فاتصل برقم الطوارئ في بلدك أو توجه إلى أقرب قسم طوارئ. أُبلغ د. صقر بن سلمان آل خليفة.",
+  ciPaused:"توقفت خطتك. يُرجى مراجعة طبيب قبل العودة إلى التدريب. أُبلغ فريق المنهج العربي وسيتواصل معك.",
+  ciUrgent:"توقف عن التدريب الآن. إذا كنت تشعر بألم في الصدر أو أصابك إغماء أو تشعر بتوعك شديد، فاتصل برقم الطوارئ في بلدك أو توجه إلى أقرب قسم طوارئ. أُبلغ فريق المنهج العربي.",
   eSleep:"اكتب عدد ساعات نومك.", eFeel:"اختر كيف تشعر اليوم.",
   gH:"Garmin عبر Intervals.icu", gNot:"غير مرتبط", gOk:"مرتبط",
   gP:"يرتبط Intervals.icu بخدمة Garmin Connect، فتصل حصص خطتك إلى ساعتك وتعود التمارين المكتملة وبيانات النوم ونبض الراحة.",
@@ -226,14 +226,14 @@ ar:{
   planned:"مخطط له", notYet:"غير متاح بعد", notSupported:"غير مدعوم",
   tpP:"سيُطلب الوصول بصفة شريك من TrainingPeaks، وإذا وافقت عليه ستظهر حصصك في تقويمك على TrainingPeaks أيضا.",
   stravaP:"لا تسمح شروط الواجهة البرمجية لخدمة Strava باستخدام بياناتها في أنظمة الذكاء الاصطناعي، لذلك لا يمكن ربطها. وإذا كانت ساعتك تتزامن مع Strava أيضا، فاربط الساعة هنا مباشرة.",
-  clearH:"استئناف خطتك", clearP:"توقفت خطتك بعد بلاغ عن ألم أو مرض أو أعراض. بعد أن يأذن لك طبيب بالتدريب، أكد ذلك أدناه وسيستأنف د. صقر بن سلمان آل خليفة خطتك.",
-  clearCheck:"فحصني طبيب وأذن لي بالعودة إلى التدريب.", clearBtn:"إرسال التأكيد", clearOk:"شكرا لك. سيراجع د. صقر بن سلمان آل خليفة التأكيد ويستأنف خطتك.", eClear:"ضع علامة في الخانة للتأكيد.",
+  clearH:"استئناف خطتك", clearP:"توقفت خطتك بعد بلاغ عن ألم أو مرض أو أعراض. بعد أن يأذن لك طبيب بالتدريب، أكد ذلك أدناه وسيستأنف فريق المنهج العربي خطتك.",
+  clearCheck:"فحصني طبيب وأذن لي بالعودة إلى التدريب.", clearBtn:"إرسال التأكيد", clearOk:"شكرا لك. سيراجع فريق المنهج العربي التأكيد ويستأنف خطتك.", eClear:"ضع علامة في الخانة للتأكيد.",
   profH:"سباقك وأسبوعك", profLead:"تُبنى الخطة على هذه الإجابات، ويمكنك تعديلها في أي وقت فتتكيف خطة الأسبوع التالي.",
   pRace:"السباق المستهدف", pDate:"تاريخ السباق", pDist:"المسافة", pYears:"سنوات التدريب على رياضات التحمل", pHours:"ساعات تدريبك الحالية أسبوعيا",
   pDays:"الأيام التي تستطيع التدرب فيها", pSwim:"أيام السباحة المفضلة", pSwimH:"اختر الأيام التي يتاح لك فيها مسبح أو مياه مفتوحة",
   pLong:"يوم الحصة الطويلة", pTime:"وقت التدريب المعتاد", pEquip:"المعدات التي تستخدمها",
   pHr:"جهاز قياس نبض القلب (ساعة أو حزام صدر)", pPower:"مقياس القدرة على الدراجة", pTrainer:"جهاز تدريب منزلي للدراجة",
-  pInj:"الإصابات أو الحالات الصحية التي ينبغي أن يعرفها المدرب", pInjH:"اتركها فارغة إن لم يكن هناك شيء. تُحفظ لاطلاع د. صقر بن سلمان آل خليفة ولا تُرسل إلى نظام الذكاء الاصطناعي.",
+  pInj:"الإصابات أو الحالات الصحية التي ينبغي أن يعرفها المدرب", pInjH:"اتركها فارغة إن لم يكن هناك شيء. تُحفظ لاطلاع فريق المنهج العربي ولا تُرسل إلى نظام الذكاء الاصطناعي.",
   profOk:"حُفظ الملف.", eDate:"اكتب تاريخا قادما للسباق.", eDist:"اختر مسافة السباق.", eDays:"اختر ثلاثة أيام على الأقل للتدريب.", eYears:"اختر سنوات تدريبك.",
   rightsEyebrow:"بياناتك", rightsH:"التنزيل أو سحب الموافقة أو الحذف", rightsLead:"هذه حقوقك بموجب قانون حماية البيانات الذي ينطبق عليك، ويمكنك ممارستها هنا في أي وقت.",
   dlH:"تنزيل بياناتك", dlP:"ملف يتضمن كل ما يُحفظ عنك: الملف والموافقات والتسجيلات اليومية والتمارين والخطط والمدفوعات إن وجدت.", dlBtn:"تنزيل",
@@ -245,7 +245,7 @@ ar:{
   outH:"تسجيل الخروج", outP:"تسجيل الخروج من هذا المتصفح.",
   memH:"الاشتراك", memLead:"الاشتراك مجاني، ولا حاجة إلى أي بيانات دفع.",
   memFee:"الرسوم الشهرية", memPrice:"20 دولارا أمريكيا شهريا، والشهر الأول مجاني",
-  memIncl:"خطط أسبوعية، وحصص يومية تُرسل إلى ساعتك، والتسجيل اليومي، ومراجعة د. صقر بن سلمان آل خليفة، القائم على المنهج العربي، لأي بلاغ يُرفع إليه.",
+  memIncl:"خطط أسبوعية، وحصص يومية تُرسل إلى ساعتك، والتسجيل اليومي، ومراجعة فريق المنهج العربي لأي بلاغ يُرفع إليه.",
   bpH:"BenefitPay", bpP:"أرسل 20 دولارا أو ما يعادلها عن كل شهر عبر BenefitPay إلى:", bankMicro:"التحويل البنكي", bankH:"من أي بنك", bankP:"أرسل 20 دولارا عن كل شهر أو ما يعادلها بالتحويل البنكي، ويتحمل المرسل الرسوم البنكية.",
   dName:"الاسم", dNumber:"BenefitPay", dHolder:"صاحب الحساب", dBank:"البنك", dIban:"IBAN", dSwift:"SWIFT", dRef:"المرجع",
   reportMicro:"بعد الدفع", reportH:"أبلغ عن دفعتك", payMethod:"طريقة الدفع", payMonths:"عدد الأشهر المدفوعة", payRef:"الرقم المرجعي للدفعة",
@@ -254,16 +254,16 @@ ar:{
   memTerms:'شروط الاشتراك واردة في <a href="#terms" data-go="terms">الشروط وإخلاء المسؤولية الطبية</a>.',
   stPending:"حسابك قيد الإعداد. الاشتراك مجاني، ولا يلزم أي دفع.", stTrialWait:"اشتراكك مجاني، ويبدأ عند اعتماد أول خطة لك.", stTrial:function(d){return "اشتراكك ساري حتى "+d+".";}, payLater:"ستظهر بيانات الدفع هنا قبل انتهاء الأشهر المجانية.", stActive:function(d){return "اشتراكك ساري حتى "+d+".";}, stPaused:"خطتك متوقفة.", stClosed:"حسابك مغلق.",
   signedOutMem:"سجّل أو سجّل الدخول لترى اشتراكك.",
-  wkEyebrow:"أسبوعي", wkNone:"يجري إعداد خطتك الأولى", wkNoneP:"تصل خطتك كل يوم جمعة وتغطي من السبت إلى السبت الذي يليه. ويُتحقق من كل خطة وفق قواعد السلامة قبل إرسالها، وإذا لم يستطع المدقق تصحيح خطة راجعها د. صقر بن سلمان آل خليفة. أكمل ملفك واربط ساعتك وأرسل تسجيلك اليومي.",
+  wkEyebrow:"أسبوعي", wkNone:"يجري إعداد خطتك الأولى", wkNoneP:"تصل خطتك كل يوم جمعة وتغطي من السبت إلى السبت الذي يليه. ويُتحقق من كل خطة وفق قواعد السلامة قبل إرسالها، وإذا لم يستطع المدقق تصحيح خطة راجعها فريق المنهج العربي. أكمل ملفك واربط ساعتك وأرسل تسجيلك اليومي.",
   wkPending:"حسابك قيد الإعداد", wkPendingP:"الاشتراك مجاني، ولا يلزم أي دفع. وتصلك خطتك الأولى عندما يصبح حسابك جاهزا.",
-  wkPaused:"خطتك متوقفة", wkPausedP:"توقفت خطتك بعد بلاغ عن ألم أو مرض أو أعراض، أو سحب موافقة. وقد أُبلغ د. صقر بن سلمان آل خليفة.",
+  wkPaused:"خطتك متوقفة", wkPausedP:"توقفت خطتك بعد بلاغ عن ألم أو مرض أو أعراض، أو سحب موافقة. وقد أُبلغ فريق المنهج العربي.",
   wkH:function(i,ph){return "الأسبوع "+i+"، مرحلة "+ph;}, wkLead:function(r,d,w){var n = Number(w), s = (w === "" || w === null || w === undefined || isNaN(n)) ? "" : n === 0 ? " أسبوع السباق." : n === 1 ? " بقي أسبوع واحد." : n === 2 ? " بقي أسبوعان." : n <= 10 ? " بقيت " + n + " أسابيع." : " بقي " + n + " أسبوعا."; var nm = String(r || "").replace(/[\u2068\u2069]/g, "").trim(); return nm && d ? "السباق المستهدف: "+r+"، "+d+"."+s : nm ? "السباق المستهدف: "+r+". لم تحدد تاريخ السباق بعد، لذلك فهذا تدريب لبناء القاعدة." : d ? "يوم السباق: "+d+"."+s : "";},
   todayL:"اليوم", rest:"يوم راحة", min:"دقيقة", sentGarmin:"أُرسلت إلى \u2068Intervals.icu\u2069 وإلى \u2068Garmin Connect\u2069، وتظهر على ساعتك بعد المزامنة التالية.", notSent:"تُرسل إلى ساعتك في الصباح الباكر من يوم الحصة.",
   easy:"سهلة", moderate:"متوسطة", hard:"شاقة", zone:"منطقة", made_easier:"خُففت",
   chH:"تحدث مع مدربك", chLead:"اسأل عن حصة أو سفر، أو صف شعورك.",
   chDo:"يستطيع مدربك نقل الحصص أو تقصيرها أو تغييرها ضمن قواعد السلامة، وتصل التغييرات إلى ساعتك وتقويمك.",
   chAi:"مدربك نظام ذكاء اصطناعي يعمل وفق خوارزمية مصممة علميا ومبنية على أبحاث منشورة. ويراجع فريق المنهج العربي أي حالة ينبه إليها النظام ويستطيع الرد هنا. أبلغ عن أي ألم أو مرض هنا أو في التسجيل اليومي، وستتوقف خطتك مؤقتا حتى يأذن لك الطبيب.",
-  chLabel:"رسالتك", chSend:"إرسال", chEmpty:"اكتب رسالة أولا.", chYou:"أنت", chCoach:"المدرب", chDr:"د. صقر بن سلمان آل خليفة", chThinking:"مدربك يكتب الرد.", chHello:"ستظهر هنا محادثتك مع مدربك.",
+  chLabel:"رسالتك", chSend:"إرسال", chEmpty:"اكتب رسالة أولا.", chYou:"أنت", chCoach:"المدرب", chDr:"فريق المنهج العربي", chThinking:"مدربك يكتب الرد.", chHello:"ستظهر هنا محادثتك مع مدربك.",
   chMic:"تحدث", chMicStop:"إيقاف", chMicHint:"تحدث الآن، وراجع الكلمات قبل الإرسال.", chMicNo:"الإدخال الصوتي غير متاح في هذا المتصفح. يعمل في Safari على iPhone، وفي Chrome على الحاسوب وهواتف Android، ويمكنك أيضا كتابة رسالتك.", chListen:"استمع", chMicErr:"توقف الإدخال الصوتي. تأكد من السماح للموقع باستخدام الميكروفون، أو اكتب رسالتك.",
   pHeatH:"الحرارة", pHeat:"أنا جديد على الطقس الحار، أو عدت للتو من مناخ أبرد. سيأخذ مدربك الحرارة بحذر إضافي خلال الأسبوعين القادمين.",
   pRamH:"رمضان", pRamHint:"اختياري. إذا كنت تصوم رمضان فسيخطط مدربك حصصك حول الإفطار والسحور خلال الشهر. ويُستخدم هذا الاختيار لخطتك التدريبية فقط.",
@@ -468,19 +468,67 @@ function pageView(hash){
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
  {
-  "id": "2026-12-31-friday",
-  "date": "2026-12-31",
-  "title_en": "Your plan now arrives every Friday",
-  "title_ar": "خطتك تصل الآن كل يوم جمعة",
+  "id": "2026-12-24-friday",
+  "date": "2026-12-24",
+  "title_en": "From January your plan arrives every Friday",
+  "title_ar": "ابتداء من يناير تصل خطتك كل يوم جمعة",
   "en": [
-   "Your plan now arrives every Friday and covers Saturday to the following Saturday, so My week always shows the whole coming week, the Friday long session included.",
-   "The training week for the week star and your weeks in a row now runs Saturday to Friday. Weeks you already kept stay as they are.",
+   "From 8 January 2027 your plan arrives every Friday and covers Saturday to the following Saturday, so My week always shows the whole coming week, the Friday long session included.",
+   "The training week for the week star and your weeks in a row runs Saturday to Friday from 9 January. Weeks you already kept stay as they are.",
    "The plan sent on Thursday 31 December covers nine days, Friday 1 to Saturday 9 January, so no day is left without a plan."
   ],
   "ar": [
-   "تصل خطتك الآن كل يوم جمعة وتغطي من السبت إلى السبت الذي يليه، فتعرض صفحة أسبوعي دائما الأسبوع القادم كاملا، ومنه الحصة الطويلة يوم الجمعة.",
-   "الأسبوع التدريبي لنجمة الأسبوع وللأسابيع المتتالية يبدأ الآن يوم السبت وينتهي يوم الجمعة. والأسابيع التي أكملتها تبقى كما هي.",
+   "ابتداء من 8 يناير 2027 تصل خطتك كل يوم جمعة وتغطي من السبت إلى السبت الذي يليه، فتعرض صفحة أسبوعي دائما الأسبوع القادم كاملا، ومنه الحصة الطويلة يوم الجمعة.",
+   "الأسبوع التدريبي لنجمة الأسبوع وللأسابيع المتتالية يبدأ يوم السبت وينتهي يوم الجمعة ابتداء من 9 يناير. والأسابيع التي أكملتها تبقى كما هي.",
    "الخطة المرسلة يوم الخميس 31 ديسمبر تغطي تسعة أيام، من الجمعة 1 يناير إلى السبت 9 يناير، فلا يبقى يوم بلا خطة."
+  ]
+ },
+ {
+  "id": "2026-12-24-plans",
+  "date": "2026-12-24",
+  "title_en": "Training plan pages for every distance and race, and your own invitation link",
+  "title_ar": "صفحات خطط تدريب لكل مسافة وسباق، ورابط دعوة خاص بك",
+  "en": [
+   "You can now read what a plan looks like for each distance from 5 km to the full distance triathlon, and for each upcoming race in our list, with every rule and its source, in English and Arabic.",
+   "Each page opens the plan preview already set to its distance or race, so a friend can see a first week before registering.",
+   "Your Profile page has your own invitation link to copy or share, with a count of the athletes who joined through it.",
+   "You can share your race estimate and your race plan as an image from your Progress page."
+  ],
+  "ar": [
+   "يمكنك الآن أن تقرأ كيف تبدو الخطة لكل مسافة من ٥ كم حتى الترايثلون بالمسافة الكاملة، ولكل سباق قادم في قائمتنا، مع كل قاعدة ومصدرها، بالعربية والإنجليزية.",
+   "تفتح كل صفحة معاينة الخطة مضبوطة على مسافتها أو سباقها، فيستطيع صديقك أن يرى أسبوعا أول قبل التسجيل.",
+   "في صفحة ملفك رابط دعوة خاص بك تنسخه أو تشاركه، مع عدد الرياضيين الذين انضموا عبره.",
+   "يمكنك مشاركة تقدير زمن سباقك وخطة سباقك صورة من صفحة التقدم."
+  ]
+ },
+ {
+  "id": "2026-12-24-notice",
+  "date": "2026-12-24",
+  "title_en": "A notification about your session now opens that session",
+  "title_ar": "الإشعار عن حصتك يفتح الآن تلك الحصة",
+  "en": [
+   "When you tap a notification about a session your watch recorded, My week opens on that session, and the coach's line from the notification is shown there.",
+   "Every session done from your watch now has Open the full workout, which shows the chart, the route, the splits and the laps without going through Progress."
+  ],
+  "ar": [
+   "عند الضغط على إشعار عن حصة سجلتها ساعتك، تفتح صفحة أسبوعي على تلك الحصة، ويظهر فيها سطر المدرب الذي ورد في الإشعار.",
+   "في كل حصة أُنجزت من ساعتك الآن زر افتح التمرين كاملا، ويعرض الرسم والمسار والمقاطع والأشواط دون المرور بصفحة التقدم."
+  ]
+ },
+ {
+  "id": "2026-12-22-ache",
+  "date": "2026-12-22",
+  "title_en": "A mild ache no longer pauses your plan",
+  "title_ar": "الوجع الخفيف لم يعد يوقف خطتك",
+  "en": [
+   "Tell your coach about a mild ache and it asks how strong it is out of 10 and whether it changes how you walk or run.",
+   "At 3 or below with a normal stride, the coach eases or skips the sessions you ask for and your plan keeps running.",
+   "Illness, an injury, sharp pain, swelling or pain above 3 still pauses the plan until a doctor has cleared you."
+  ],
+  "ar": [
+   "أخبر مدربك بوجع خفيف فيسألك عن شدته من ١٠ وهل يغيّر طريقة مشيك أو جريك.",
+   "عند ٣ أو أقل مع مشية طبيعية، يخفف المدرب الحصص التي تطلبها أو يتخطاها وتستمر خطتك.",
+   "المرض أو الإصابة أو الألم الحاد أو التورم أو الألم فوق ٣ ما زال يوقف الخطة إلى أن يأذن لك الطبيب."
   ]
  },
  {
@@ -921,10 +969,10 @@ var WHATSNEW = /*WHATSNEW-START*/[
  }
 ]/*WHATSNEW-END*/;
 var WN_PLAN = {
-  now:{en:["My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation","Your first plan from a short conversation with the coach","A preview of a first week before registration","Charts of fitness, fatigue and form, planned and done time, and intensity","A month view and the details of each workout","Choose how you are coached: the Arabian Method, a published method or your own coach"],
-       ar:["صفحة أسبوعي مع زر تم ونجمة الأسبوع","صفحة التقدم مع الأسابيع المتتالية والمستويات والشارات والميداليات","الطريق إلى سباقك","مدينتك لتوقعات الطقس","المجموعات بالدعوة","خطتك الأولى من محادثة قصيرة مع المدرب","معاينة الأسبوع الأول قبل التسجيل","رسوم اللياقة والتعب والجاهزية والوقت المخطط والمنجز والشدة","عرض شهري وتفاصيل كل تمرين","اختر طريقة تدريبك: المنهج العربي أو منهج منشور أو مدربك الخاص"]},
-  next:{en:["Pages for each race distance","Your own invitation link","A shorter Profile page"],
-        ar:["صفحات لكل مسافة سباق","رابط دعوة خاص بك","صفحة ملف شخصي أقصر"]},
+  now:{en:["Training plan pages for each distance and race","Your own invitation link","My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation","Your first plan from a short conversation with the coach","A preview of a first week before registration","Charts of fitness, fatigue and form, planned and done time, and intensity","A month view and the details of each workout","Choose how you are coached: the Arabian Method, a published method or your own coach"],
+       ar:["صفحات خطط تدريب لكل مسافة وسباق","رابط دعوة خاص بك","صفحة أسبوعي مع زر تم ونجمة الأسبوع","صفحة التقدم مع الأسابيع المتتالية والمستويات والشارات والميداليات","الطريق إلى سباقك","مدينتك لتوقعات الطقس","المجموعات بالدعوة","خطتك الأولى من محادثة قصيرة مع المدرب","معاينة الأسبوع الأول قبل التسجيل","رسوم اللياقة والتعب والجاهزية والوقت المخطط والمنجز والشدة","عرض شهري وتفاصيل كل تمرين","اختر طريقة تدريبك: المنهج العربي أو منهج منشور أو مدربك الخاص"]},
+  next:{en:["Your sleep and resting heart rate filled in from your watch on My week","A shorter Profile page"],
+        ar:["نومك ونبض راحتك من ساعتك مباشرة في صفحة أسبوعي","صفحة ملف شخصي أقصر"]},
   later:{en:["Creating your own group","Seasonal group challenges"],
          ar:["إنشاء مجموعتك الخاصة","تحديات موسمية للمجموعات"]}
 };
@@ -1196,7 +1244,7 @@ async function loadUser(){
     STATE.profile = p.data;
     var a = await sb.from("admins").select("user_id").eq("user_id", STATE.user.id).maybeSingle();
     STATE.admin = !!a.data;
-    await pvApply();
+    await pvApply(); inviteClaim();
     if(STATE.profile && STATE.profile.lang !== LANG && !/[?&]lang=/.test(location.search)){ /* keep the browser choice; profile language is used for emails */ }
   }
   setTabs();
@@ -1259,7 +1307,8 @@ $("regForm").addEventListener("submit", async function(e){
   if(!sb){ ok("regOk"); $("regOk").textContent = t("ePreview"); return; }
   var r = await sb.auth.signUp({ email:m, password:p, options:{ emailRedirectTo: location.origin + location.pathname,
     data:{ full_name:n, country:$("r-country").value, birth_year:String(y), lang:LANG, consent_version:CONFIG.consentVersion,
-      consents:{ age:true, terms:true, medical:true, health_data:true, transfer:true, ai_processing:true }, preview: pvKept() || undefined } } });
+      consents:{ age:true, terms:true, medical:true, health_data:true, transfer:true, ai_processing:true }, preview: pvKept() || undefined,
+      ref: refCode() || undefined, group: g4Code() || undefined } } }); // step T4: the inviter and the group link survive a confirmation opened in another browser
   if(r.error) return err("regErr", t("eNet") + " " + r.error.message);
   trackOnce("register_submitted", "register");
   window.__regEmail = m; $("regForm").reset(); $("regOk").textContent = t("regOk"); ok("regOk"); $("regResendBox").hidden = false;
@@ -1607,7 +1656,15 @@ function doneControl(s, onDark){
       u.addEventListener("click", function(){ undoDone(s); }); wrap.appendChild(u);
     }
     if(sb && STATE.user) wrap.appendChild(effortControl(s));
-    if(s._line && marksOn()) wrap.appendChild(el("p",{cls:"coachline", text:s._line}));
+    // 24 December 2026, after Dr. Saqer tapped a notification and could not find its text: the coach's line that the notification
+    // carries is shown on every kept session, also one kept by the watch, and each workout from the watch opens in full from here.
+    var cl = s._line || COACH_LINES[LANG === "ar" ? "ar" : "en"][Number(s.id) % 12];
+    if(cl && marksOn()) wrap.appendChild(el("p",{cls:"coachline", text:L("From your coach: ", "من مدربك: ") + cl}));
+    if(WEEKCTX && !WEEKCTX.sample) WEEKCTX.workouts.filter(function(w){ return w.day === s.day && sportMatch(s.sport, w.sport); }).forEach(function(wx, i, all){
+      var fb = el("button",{type:"button", cls:"btn ghost small wsfull", text:L("Open the full workout", "افتح التمرين كاملا") + (all.length > 1 ? sep() + hm(wx.minutes) : "")});
+      fb.addEventListener("click", function(){ openWorkout({ id:wx.id, sport:wx.sport, started_at:new Date(wx.t).toISOString(), duration_s:wx.secs, distance_m:wx.km ? wx.km * 1000 : 0 }, null); });
+      wrap.appendChild(fb);
+    });
     return wrap;
   }
   var b = el("button",{cls:"btn small donebtn" + (onDark ? " gold" : ""), type:"button", text:L("Done", "تم")});
@@ -1680,6 +1737,19 @@ async function undoDone(s){
   }
   delete DONE[s.id]; delete SAMPLE_LINES[s.id]; s._line = null; redrawWeek(null);
 }
+/* A tapped notification about a session kept today (24 December 2026): the service worker opens My week with ?open=today, and
+   today's kept sessions are opened and brought into view, so the coach's line from the notification is on the screen. */
+function openFromNotice(){
+  if(!/[?&]open=today/.test(location.hash)) return;
+  try{ history.replaceState(history.state, "", location.pathname + location.search + "#week"); }catch(e){}
+  var rows = document.querySelectorAll("#weekGrid .wday.today details.wrow"), first = null;
+  rows.forEach(function(r){ if(r.querySelector(".donetick")){ r.open = true; first = first || r; } });
+  if(first) setTimeout(function(){ try{ first.scrollIntoView({ block:"center" }); }catch(e){} }, 60);
+}
+if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", function(e){
+  var u = e.data && e.data.amOpen, h = u ? String(u).split("#")[1] : ""; if(!h) return;
+  if(location.hash.slice(1) === h) go(h, false); else location.hash = h;
+});
 function redrawWeek(flash){ if(!WEEKCTX) return; drawWeek(WEEKCTX.sessions, WEEKCTX.meta); drawStar(flash); }
 function dotKey(){
   var k = $("dotKey"); if(!k) return; k.innerHTML = "";
@@ -1764,7 +1834,7 @@ function drawWeek(sessions, meta, view){
       var raceDay = rest && raceOn(day); // a day with no training session shows the race the athlete entered on it, inside a plan week too (17 December 2026)
       line.appendChild(sportDot(raceDay ? "other" : rest ? "rest" : s.sport));
       line.appendChild(n === 0 ? dayLabel(day) : el("span",{cls:"wdn"}));
-      line.appendChild(rest || notYet ? el("span",{cls:"wtt", text: raceDay ? L("Race: ", "سباق: ") + shortRace(raceDay) : notYet ? L("Next week's plan arrives on Friday", "تصل خطة الأسبوع القادم يوم الجمعة") : t("rest")}) : el("span",{cls:"wtt"},[(LANG === "ar" ? s.title_ar : s.title_en) + sep(), durSpan(s.minutes)]));
+      line.appendChild(rest || notYet ? el("span",{cls:"wtt", text: raceDay ? L("Race: ", "سباق: ") + shortRace(raceDay) : notYet ? (todayStr() < "2026-12-31" ? L("Next week's plan arrives on Thursday 31 December", "تصل خطة الأسبوع القادم يوم الخميس 31 ديسمبر") : L("Next week's plan arrives on Friday", "تصل خطة الأسبوع القادم يوم الجمعة")) : t("rest")}) : el("span",{cls:"wtt"},[(LANG === "ar" ? s.title_ar : s.title_en) + sep(), durSpan(s.minutes)]));
       var stEl = el("span",{cls:"wst " + st.cls});
       var pf = !rest && st.cls === "done" ? planFit(s, day) : null;
       if(st.cls === "done"){ stEl.innerHTML = TICK; }
@@ -1950,7 +2020,7 @@ async function renderWeek(){
   if(!plan){
     // T1 fixes (10 December 2026): a first week waiting for Dr. Saqer's approval says so, in place of "being prepared".
     var held = null; try{ held = (await sb.rpc("my_plan_waiting")).data; }catch(e){}
-    if(held){ $("wkH").textContent = L("Your first week is with Dr. Saqer AlKhalifa", "أسبوعك الأول لدى د. صقر بن سلمان آل خليفة"); lead.textContent = L(HELD_EN, HELD_AR); }
+    if(held){ $("wkH").textContent = L("Your first week is being checked", "أسبوعك الأول قيد المراجعة"); lead.textContent = L(HELD_EN, HELD_AR); }
     else { $("wkH").textContent = t("wkNone"); lead.textContent = t("wkNoneP"); }
     clearWeek();
   }
@@ -2000,12 +2070,13 @@ async function renderWeek(){
     if(p.race_date && (p.race_date < today || (p.race_date === today && plan.post_race && plan.post_race.day === today))) isoText(lead, L("Your race, \u2068" + (p.race_name || distName(p.race_distance)) + "\u2069, was on " + fmtDate(p.race_date) + ".", "كان سباقك \u2068" + (p.race_name || distName(p.race_distance)) + "\u2069 في " + fmtDate(p.race_date) + "."));
     else isoText(lead, p.race_name || p.race_date ? t("wkLead")("\u2068" + (p.race_name || "") + "\u2069", p.race_date ? fmtDate(p.race_date) : "", (p.race_date ? weeksToRace(p.race_date) : plan.weeks_to_race) || "") : "");
     drawWeek(sessions, meta, view); drawStar(null);
+    openFromNotice();
     var cond = (await sb.from("session_conditions").select("session_id,wbgt,action").in("session_id", ids.concat(vids))).data || [];
     cond.forEach(function(c){ var b = document.querySelector('#weekGrid [data-sid="' + c.session_id + '"]'); if(b && c.wbgt != null) b.appendChild(el("p",{cls:"note cond", text:t("condL")(c.wbgt, (t("condA") || {})[c.action] || "")})); });
     var hist = (await sb.from("plans").select("id").eq("user_id", STATE.user.id).in("status",["approved","sent"]).limit(2)).data || [];
     if(hist.length <= 1) trackOnce("first_plan_shown", "week"); // the athlete's first plan, once per page load
   }
-  drawRacePlanCard(); drawCityCard(); drawRaceDoneCard(); drawTestCard(); drawNewCard(); autoRaceTest();
+  drawRacePlanCard(); drawCityCard(); drawGroupInvCard(); drawRaceDoneCard(); drawTestCard(); drawNewCard(); autoRaceTest();
   if(plan && g3On()) returnLine(WEEKCTX && WEEKCTX.sessions || [], plan, today, st);
   loadProg().then(function(){ if(WEEKCTX) drawStar(null); drawPushAsk(); });
 }
@@ -2813,13 +2884,13 @@ async function drawProgressData(){
   }
   var ws = weekStartOf(todayStr());
   var cur = (await sb.from("plans").select("id,week_start").eq("user_id", STATE.user.id).in("status",["approved","sent"]).lte("week_start", todayStr()).order("week_start",{ascending:false}).limit(1)).data || [];
-  var ses = cur[0] && planEndOf(cur[0].week_start) >= todayStr() ? ((await sb.from("sessions").select("minutes,steps,intensity").eq("plan_id", cur[0].id).lte("day", weekEndOf(cur[0].week_start))).data || []) : [];
+  var ses = cur[0] && planEndOf(cur[0].week_start) >= todayStr() ? ((await sb.from("sessions").select("minutes,steps,intensity").eq("plan_id", cur[0].id)).data || []) : [];
   var cks = (await sb.from("checkins").select("day,sleep_hours,resting_hr").eq("user_id", STATE.user.id).gte("day", addDays(todayStr(), -7))).data || [];
   drawStats(ses, cks);
   var hist = (await sb.from("plans").select("id,week_start,is_recovery").eq("user_id", STATE.user.id).in("status",["approved","sent"]).order("week_start",{ascending:false}).limit(8)).data || [];
   var weeks = [];
   for(var i = hist.length - 1; i >= 0; i--){
-    var s2 = (await sb.from("sessions").select("minutes").eq("plan_id", hist[i].id).lte("day", weekEndOf(hist[i].week_start))).data || []; // the days of the training week, without the extra day
+    var s2 = (await sb.from("sessions").select("minutes").eq("plan_id", hist[i].id)).data || [];
     weeks.push({week_start:hist[i].week_start, minutes:s2.reduce(function(a,b){ return a + b.minutes; },0), recovery:hist[i].is_recovery});
   }
   drawChart(weeks);
@@ -3364,8 +3435,8 @@ async function suChatSend(text){
   finally{ $("suChatSend").disabled = false; }
 }
 // T1 fixes (10 December 2026): the honest words for a first week that waits for approval, used on the setup screen and on My week.
-var HELD_EN = "Dr. Saqer AlKhalifa checks some first weeks himself. Your first week appears here once he has approved it.";
-var HELD_AR = "يراجع د. صقر بن سلمان آل خليفة بعض الأسابيع الأولى بنفسه، وسيظهر أسبوعك الأول هنا بعد أن يعتمده.";
+var HELD_EN = "The Arabian Method team checks some first weeks. Your first week appears here once it has been approved.";
+var HELD_AR = "يراجع فريق المنهج العربي بعض الأسابيع الأولى، وسيظهر أسبوعك الأول هنا بعد اعتماده.";
 // Once the profile is finished, look every 15 seconds for the first approved week and open My week when it is there (at most 10 minutes).
 async function suWaitPlan(){
   if(SUC.waiting) return;
@@ -3640,7 +3711,7 @@ function drawAboutMe(){
   });
   box.appendChild(el("div",{cls:"full", text:L("To change your name, email or country, write to contact@arabianmethod.com. The language follows the button at the top of the page.", "لتغيير اسمك أو بريدك أو بلدك، راسلنا على contact@arabianmethod.com. وتتبع اللغة الزر الموجود أعلى الصفحة.")}));
 }
-async function renderProfile(){ try{ await renderProfile0(); } finally { setApply(); } }
+async function renderProfile(){ try{ await renderProfile0(); } finally { setApply(); drawInvite(); } }
 async function renderProfile0(){
   drawAboutMe();
   var p = STATE.profile;
@@ -4021,13 +4092,17 @@ async function drawPrediction(){
   // after Dr. Saqer found a bare range with a small label above it unreadable (18 December 2026).
   var prRace = (STATE.profile && STATE.profile.race_name) ? shortRace(STATE.profile.race_name) : "", prDist = (function(x){ x = String(x || "").split(/, |، /).pop(); return x.charAt(0).toUpperCase() + x.slice(1); })(distName(pr.race_distance)), prLab = el("h3",{cls:"predh"});
   isoText(prLab, L(prDist + " finish time estimate" + (prRace ? ": \u2068" + prRace + "\u2069" : ""), "تقدير زمن إنهاء " + prDist + (prRace ? ": \u2068" + prRace + "\u2069" : ""))); c.appendChild(prLab);
+  var predShare = null;
   if(pr.mid_s){
     // Arabic shows the range in Arabic words with Arabic-Indic digits; each time is isolated so it keeps its order (final audit, 10 December 2026).
-    c.appendChild(el("p",{cls:"predv", text:hm(Math.round((own ? own.low : pr.low_s) / 60)) + L(" to ", " إلى ") + hm(Math.round((own ? own.high : pr.high_s) / 60))}));
+    var predRange = hm(Math.round((own ? own.low : pr.low_s) / 60)) + L(" to ", " إلى ") + hm(Math.round((own ? own.high : pr.high_s) / 60));
+    c.appendChild(el("p",{cls:"predv", text:predRange}));
+    predShare = { title:predRange, label:L(prDist + " finish time estimate", "تقدير زمن إنهاء " + prDist) };
     if(own) c.appendChild(el("p",{text:L("This starts from your own marathon of " + shortDate(own.day) + ", adjusted for the weather that day and for how your critical speed has changed since. The range comes from " + (own.n > 1 ? "the spread of your own marathons" : "the one marathon on record") + ". It is an estimate for a cool, flat road course, not a target.", "ينطلق هذا التقدير من ماراثونك بتاريخ " + shortDate(own.day) + "، بعد تعديله بحسب طقس ذلك اليوم وبحسب تغير سرعتك الحرجة منذ ذلك الحين. والمدى مأخوذ من " + (own.n > 1 ? "تفاوت أزمنة ماراثوناتك" : "الماراثون الوحيد المسجل") + ". وهو تقدير لمسار مستو معبد في جو معتدل، وليس هدفا.")}));
     else c.appendChild(el("p",{text:L("This is where your latest race or test result and your recent running point, not a target. It assumes a cool, flat road course, so a result from a trail, sand or hot race makes it slower than you are on the road. It updates when you add a newer result.", "هذا ما تشير إليه آخر نتيجة سباق أو اختبار لك وجريك الأخير، وليس هدفا. يفترض مسارا مستويا معبدا وجوا معتدلا، لذلك تجعله نتيجة من سباق على مسار ترابي أو رملي أو في الحر أبطأ من مستواك على الطريق. يتحدث عند إضافة نتيجة أحدث.")}));
     if(pr.heat_low_s && !own) c.appendChild(el("p",{text:L("With the race-day forecast (WBGT about " + pr.heat_wbgt + " degrees): " + mmss(pr.heat_low_s) + " to " + mmss(pr.heat_high_s) + ".", "مع توقعات طقس يوم السباق (مؤشر الحرارة الرطبة حوالي " + pr.heat_wbgt + " درجة): من " + mmss(pr.heat_low_s) + " إلى " + mmss(pr.heat_high_s) + ".")}));
     var h = (pr.history || []).slice(-8);
+    if(predShare) c.appendChild(shareRow(predShare, L("The image shows this estimate, your race, your name and the site address.", "تُظهر الصورة هذا التقدير وسباقك واسمك وعنوان الموقع.")));
     if(h.length > 1 && !own) c.appendChild(LANG === "ar" ? el("p",{cls:"note", text:h.map(function(x){ return dayMonth(x.day) + " \u2066" + mmss(x.mid_s) + "\u2069"; }).join("، ")}) : el("p",{cls:"note", dir:"ltr", text:h.map(function(x){ return dayMonth(x.day) + " " + mmss(x.mid_s); }).join("   ")}));
   } else {
     var why = {triathlon:L("There is no finish time estimate for triathlon, because no tested method predicts it well. Your race plan gives targets for each discipline instead.", "لا نقدم زمنا متوقعا للترايثلون لعدم وجود طريقة مجربة تتنبأ به بدقة، وتعطيك خطة السباق أهدافا لكل رياضة بدلا من ذلك."), result:L("Add a race from the last eight weeks or a 30 minute running test in Training settings to see an estimate.", "أضف سباقا من الأسابيع الثمانية الأخيرة أو اختبار جري لمدة 30 دقيقة في إعدادات التدريب لترى التقدير."), four_weeks:L("A marathon estimate needs four weeks of training data. It will appear once that is in.", "يحتاج تقدير الماراثون إلى أربعة أسابيع من بيانات التدريب، وسيظهر عند توفرها."), ultra:L("There is no finish time estimate for ultramarathons, because no tested method predicts one well from training data. Your race plan gives effort, fuel and fluid targets instead.", "لا نقدم زمنا متوقعا لسباقات الألترا ماراثون لعدم وجود طريقة مجربة تتنبأ به بدقة من بيانات التدريب، وتعطيك خطة السباق أهدافا للجهد والوقود والسوائل بدلا من ذلك.")}[pr.missing];
@@ -4226,6 +4301,82 @@ async function shareImage(it, W, H){
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }, "image/png");
 }
+/* ---------- Step T4, sharing and invitations (24 December 2026) ----------
+   shareRow: one line and two buttons that draw the image of shareImage for a race estimate or a race plan.
+   refCode: a personal invitation link (?ref=<8 letters>) is kept on the device for 30 days and sent with the registration in the
+   account metadata (key ref); the database records the inviter on the new profile. inviteClaim sends a kept code once after the
+   first sign-in, for a sign-in with Google or Apple or a confirmation opened in another browser. The inviter sees only counts. */
+function shareRow(it, note){
+  var b1 = el("button",{cls:"btn small", type:"button", text:L("Image for a story", "صورة للقصص")}), b2 = el("button",{cls:"btn ghost small", type:"button", text:L("Square image", "صورة مربعة")});
+  b1.addEventListener("click", function(){ shareImage(it, 1080, 1920); }); b2.addEventListener("click", function(){ shareImage(it, 1080, 1080); });
+  return el("div",{cls:"shr"},[el("p",{cls:"note", text:note}), el("div",{cls:"ck-cta"},[b1, b2])]);
+}
+function refCode(){
+  try{ var q = new URLSearchParams(location.search).get("ref"); if(q && /^[a-z0-9]{8}$/i.test(q)){ localStorage.setItem("am-ref", JSON.stringify({ c:q.toLowerCase(), t:Date.now() })); return q.toLowerCase(); } }catch(e){}
+  try{ var k = JSON.parse(localStorage.getItem("am-ref") || "null"); if(k && /^[a-z0-9]{8}$/.test(k.c) && Date.now() - k.t < 30 * 864e5) return k.c; }catch(e){}
+  return "";
+}
+refCode();
+function refForget(){
+  try{ localStorage.removeItem("am-ref"); }catch(e){}
+  if(sb && STATE.user && STATE.user.user_metadata && STATE.user.user_metadata.ref){ STATE.user.user_metadata.ref = null; sb.auth.updateUser({ data:{ ref:null } }).catch(function(){}); }
+}
+var INV_BUSY = false;
+async function inviteClaim(){
+  if(!sb || !STATE.user || !STATE.profile || STATE.profile.status !== "active" || INV_BUSY) return;
+  var m = STATE.user.user_metadata || {}, code = refCode() || (/^[a-z0-9]{8}$/.test(m.ref || "") ? m.ref : "");
+  if(!code) return;
+  if(STATE.profile.invited_by || code === STATE.profile.invite_code) return refForget(); // already recorded at registration, or the member's own link
+  INV_BUSY = true;
+  try{ var r = await sb.rpc("invite_claim", { p_code:code }); if(!r.error) refForget(); } // an error keeps the code for the next visit
+  catch(e){} finally{ INV_BUSY = false; }
+}
+var INVITES = null;
+async function drawInvite(){
+  var c = $("inviteCard"); if(!c) return;
+  if(!sb){ INVITES = { code:"k7m2p9x4", joined:2, finished:1 }; }
+  else { if(!STATE.user) { c.hidden = true; return; } try{ var r = await sb.rpc("my_invites"); INVITES = r.error ? null : r.data; }catch(e){ INVITES = null; } }
+  if(!INVITES || !INVITES.code){ c.hidden = true; return; } // shown once the invitation code exists for this account
+  var url = "https://arabianmethod.com/?ref=" + INVITES.code + (LANG === "ar" ? "&lang=ar" : "");
+  $("invLink").value = url;
+  var j = INVITES.joined || 0, f = INVITES.finished || 0;
+  $("invCount").textContent = j ? L(j + (j === 1 ? " athlete has" : " athletes have") + " joined through your link, and " + f + (j === 1 ? (f ? " finished setup." : " has not finished setup yet.") : " of them finished setup."), (j === 1 ? "انضم رياضي واحد" : j === 2 ? "انضم رياضيان" : j <= 10 ? "انضم " + arD(j) + " رياضيين" : "انضم " + arD(j) + " رياضيا") + " عبر رابطك، " + (f === 0 ? "ولم يكمل أحد منهم الإعداد بعد." : f === 1 ? "وأكمل واحد منهم الإعداد." : f === 2 ? "وأكمل اثنان منهم الإعداد." : "وأكمل " + arD(f) + " منهم الإعداد.")) : L("Nobody has joined through your link yet.", "لم ينضم أحد عبر رابطك بعد.");
+  c.hidden = false;
+}
+$("invCopy").addEventListener("click", async function(){
+  var v = $("invLink").value, b = this; if(!v) return;
+  try{ await navigator.clipboard.writeText(v); }catch(e){ $("invLink").select(); try{ document.execCommand("copy"); }catch(x){} }
+  b.textContent = L("Copied", "نُسخ"); setTimeout(function(){ b.textContent = L("Copy link", "انسخ الرابط"); }, 2000);
+});
+$("invShare").addEventListener("click", async function(){
+  var v = $("invLink").value; if(!v) return;
+  var text = L("I train with Arabian Method, a free running and triathlon plan that adjusts every day. Join me here:", "أتدرب مع المنهج العربي، خطة مجانية للجري والترايثلون تتعدل كل يوم. انضم إلي من هنا:");
+  try{ if(navigator.share){ await navigator.share({ title:L("Arabian Method", "المنهج العربي"), text:text, url:v }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
+  location.href = "https://wa.me/?text=" + encodeURIComponent(text + " " + v);
+});
+// After a registration through a group link, one notice in the slot leads to the invitation on Progress.
+function drawGroupInvCard(){
+  var c = $("groupInvCard"); if(!c) return; c.hidden = true; c.innerHTML = "";
+  if(!sb || !STATE.user || !g4On() || SLOT_DISMISSED.groupInvCard || !g4Code() || STATE.view !== "week") return;
+  c.appendChild(el("p",{text:L("You were invited to join a group. The invitation, and what its members would see, are on your Progress page.", "وصلتك دعوة للانضمام إلى مجموعة. تجد الدعوة وما سيراه أعضاؤها في صفحة التقدم.")}));
+  var a = el("a",{href:"#raceplan", "data-go":"raceplan", cls:"btn small", text:L("See the invitation", "اطلع على الدعوة")});
+  var x = el("button",{type:"button", cls:"btn ghost small", text:L("Not now", "ليس الآن")});
+  x.addEventListener("click", function(){ SLOT_DISMISSED.groupInvCard = 1; c.hidden = true; });
+  c.appendChild(el("div",{cls:"ck-cta"},[a, x])); c.hidden = false;
+}
+// Step T3: a search page opens the preview set to its distance (?pv=) and race date (?pvdate=) and shows the week at once.
+(function pvPreset(){
+  var q; try{ q = new URLSearchParams(location.search); }catch(e){ return; }
+  var d = q.get("pv"), dt = q.get("pvdate") || "", n = 0; if(!d || !PV_DIST[d]) return;
+  var t = setInterval(function(){
+    if(++n > 40){ clearInterval(t); return; }
+    if(!STATE.view) return; clearInterval(t);
+    if(STATE.view !== "overview" || !$("pvForm")) return;
+    PV.dist = d; pvPress("pvDist", [d]);
+    if(/^\d{4}-\d{2}-\d{2}$/.test(dt) && dt > todayStr() && dt <= addDays(todayStr(), 1095)) $("pvDate").value = dt;
+    var f = $("pvForm"); if(f.requestSubmit) f.requestSubmit(); else $("pvGo").click();
+  }, 150);
+})();
 /* ---------- Step G3, the paths (10 December 2026) ---------- */
 function weeksAr(n){ return n === 1 ? "أسبوع واحد" : n === 2 ? "أسبوعان" : n <= 10 ? arD(n) + " أسابيع" : arD(n) + " أسبوعا"; }
 function daysTo(a, b){ return Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5); }
@@ -4270,9 +4421,17 @@ function g4CanCreate(){ return !sb || !!STATE.admin || (!!FLAGS.g4_open && !isBa
 function g4On(){ return !!CONFIG.g4 && !!FLAGS.g4; }
 function g4Code(){
   try{ var q = new URLSearchParams(location.search).get("group"); if(q && /^[a-z0-9]{10}$/i.test(q)){ localStorage.setItem("am-group", q.toLowerCase()); return q.toLowerCase(); } }catch(e){}
-  try{ return localStorage.getItem("am-group") || ""; }catch(e){ return ""; }
+  try{ var k = localStorage.getItem("am-group"); if(k) return k; }catch(e){}
+  // A registration through a group link carries the code in the account metadata, so the invitation still shows when the
+  // confirmation link is opened in another browser (step T4, 24 December 2026).
+  try{ var m = STATE.user && STATE.user.user_metadata && STATE.user.user_metadata.group; if(m && /^[a-z0-9]{10}$/.test(m)) return m; }catch(e){}
+  return "";
 }
-function g4Forget(){ try{ localStorage.removeItem("am-group"); }catch(e){} }
+function g4Forget(){
+  try{ localStorage.removeItem("am-group"); }catch(e){}
+  if(sb && STATE.user && STATE.user.user_metadata && STATE.user.user_metadata.group){ STATE.user.user_metadata.group = null; sb.auth.updateUser({ data:{ group:null } }).catch(function(){}); }
+  var c = $("groupInvCard"); if(c) c.hidden = true;
+}
 var SAMPLE_GROUPS = [{ id:"s1", name:"Manama Tri Club", coach:true, join_code:"k7m2p9x4qa", kudos_sent:false, kudos_received:1, members:[
   { me:true, coach:true, first_name:null, level:1, founding_no:7, kept_week:false },
   { uid:"a", first_name:"Mariam", level:2, founding_no:3, kept_week:true },
@@ -4545,6 +4704,12 @@ async function renderRacePlan(){
   $("rpH").textContent = L("Race day, ", "يوم السباق، ") + fmtDate(rp.race_date);
   var lines = (LANG === "ar" ? rp.content.ar : rp.content.en) || [];
   var card = el("div",{cls:"card"}); lines.forEach(function(l){ card.appendChild(el("p",{text:l})); }); b.appendChild(card);
+  // Step T4 (24 December 2026): the race plan can be shared as an image with the days or weeks to the race, never its pacing.
+  var dd = daysTo(todayStr(), rp.race_date), wk = Math.floor(dd / 7);
+  var it = dd >= 14 ? { big:wk, label:L("weeks to my race", wk <= 10 ? "أسابيع حتى سباقي" : "أسبوعا حتى سباقي") }
+    : dd > 0 ? { big:dd, label:L(dd === 1 ? "day to my race" : "days to my race", dd === 1 ? "يوم حتى سباقي" : dd <= 10 ? "أيام حتى سباقي" : "يوما حتى سباقي") }
+    : { title:L("Race day", "يوم السباق"), label:L("My race plan is ready", "خطة سباقي جاهزة") };
+  b.appendChild(shareRow(it, L("The image shows the time to your race, your race, your name and the site address, and never your pacing.", "تُظهر الصورة الوقت المتبقي حتى سباقك وسباقك واسمك وعنوان الموقع، ولا تُظهر إيقاعك أبدا.")));
 }
 var FIT_FIELDS = {
   run_test:[["hr_last20", "Average heart rate, last 20 minutes", "متوسط النبض في آخر 20 دقيقة", 80, 220], ["distance_m", "Distance covered in 30 minutes (meters)", "المسافة المقطوعة في 30 دقيقة (متر)", 2000, 12000]],

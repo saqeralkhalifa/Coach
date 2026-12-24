@@ -17,33 +17,33 @@ function weekEndOf(ws){ return addDays(ws, ws === CYCLE_CHANGE ? 7 : 6); }
 function nextWeekStart(ws){ return addDays(weekEndOf(ws), 1); }
 function prevWeekStart(ws){ return weekStartOf(addDays(ws, -1)); }
 function planEndOf(ws){ return ws === CYCLE_CHANGE ? addDays(ws, 8) : ws >= CYCLE_START ? addDays(ws, 7) : addDays(ws, 6); }'''
-NEW_EN='''  "id": "2026-12-31-friday",
-  "date": "2026-12-31",
-  "title_en": "Your plan now arrives every Friday",
-  "title_ar": "خطتك تصل الآن كل يوم جمعة",
+NEW_EN='''  "id": "2026-12-24-friday",
+  "date": "2026-12-24",
+  "title_en": "From January your plan arrives every Friday",
+  "title_ar": "ابتداء من يناير تصل خطتك كل يوم جمعة",
   "en": [
-   "Your plan now arrives every Friday and covers Saturday to the following Saturday, so My week always shows the whole coming week, the Friday long session included.",
-   "The training week for the week star and your weeks in a row now runs Saturday to Friday. Weeks you already kept stay as they are.",
+   "From 8 January 2027 your plan arrives every Friday and covers Saturday to the following Saturday, so My week always shows the whole coming week, the Friday long session included.",
+   "The training week for the week star and your weeks in a row runs Saturday to Friday from 9 January. Weeks you already kept stay as they are.",
    "The plan sent on Thursday 31 December covers nine days, Friday 1 to Saturday 9 January, so no day is left without a plan."
   ],
   "ar": [
-   "تصل خطتك الآن كل يوم جمعة وتغطي من السبت إلى السبت الذي يليه، فتعرض صفحة أسبوعي دائما الأسبوع القادم كاملا، ومنه الحصة الطويلة يوم الجمعة.",
-   "الأسبوع التدريبي لنجمة الأسبوع وللأسابيع المتتالية يبدأ الآن يوم السبت وينتهي يوم الجمعة. والأسابيع التي أكملتها تبقى كما هي.",
+   "ابتداء من 8 يناير 2027 تصل خطتك كل يوم جمعة وتغطي من السبت إلى السبت الذي يليه، فتعرض صفحة أسبوعي دائما الأسبوع القادم كاملا، ومنه الحصة الطويلة يوم الجمعة.",
+   "الأسبوع التدريبي لنجمة الأسبوع وللأسابيع المتتالية يبدأ يوم السبت وينتهي يوم الجمعة ابتداء من 9 يناير. والأسابيع التي أكملتها تبقى كما هي.",
    "الخطة المرسلة يوم الخميس 31 ديسمبر تغطي تسعة أيام، من الجمعة 1 يناير إلى السبت 9 يناير، فلا يبقى يوم بلا خطة."
   ]
  },
  {
-  "id": "2026-12-21-agreement",'''
+  "id": "2026-12-24-plans",'''
 E_=[
  ('function weekStartOf(s){ var day = new Date(s + "T00:00:00Z").getUTCDay(); return addDays(s, -((day + 2) % 7)); }',HELP,1),
- ('var WHATSNEW = /*WHATSNEW-START*/[\n {\n  "id": "2026-12-21-agreement",','var WHATSNEW = /*WHATSNEW-START*/[\n {\n'+NEW_EN,1),
+ ('var WHATSNEW = /*WHATSNEW-START*/[\n {\n  "id": "2026-12-24-plans",','var WHATSNEW = /*WHATSNEW-START*/[\n {\n'+NEW_EN,1),
  ('wkNoneP:"Plans are written each Wednesday evening for the week starting Friday. ','wkNoneP:"Your plan arrives every Friday and covers Saturday to the following Saturday. ',1),
  ('wkNoneP:"تُكتب الخطط مساء كل أربعاء للأسبوع الذي يبدأ يوم الجمعة. ','wkNoneP:"تصل خطتك كل يوم جمعة وتغطي من السبت إلى السبت الذي يليه. ',1),
  ('in each training week, Friday to Thursday."','in each training week, Saturday to Friday (Friday to Thursday before 9 January 2027)."',1),
  ('in each training week, Friday to Thursday, and the line','in each training week, Saturday to Friday (Friday to Thursday before 9 January 2027), and the line',1),
  ('في كل أسبوع تدريبي، من الجمعة إلى الخميس."','في كل أسبوع تدريبي، من السبت إلى الجمعة (ومن الجمعة إلى الخميس قبل 9 يناير 2027)."',1),
  ('في كل أسبوع تدريبي، من الجمعة إلى الخميس، والخط','في كل أسبوع تدريبي، من السبت إلى الجمعة (ومن الجمعة إلى الخميس قبل 9 يناير 2027)، والخط',1),
- ('L("Next week\'s plan arrives on Wednesday night", "تصل خطة الأسبوع القادم مساء الأربعاء")','L("Next week\'s plan arrives on Friday", "تصل خطة الأسبوع القادم يوم الجمعة")',1),
+ ('L("Next week\'s plan arrives on Wednesday night", "تصل خطة الأسبوع القادم مساء الأربعاء")','(todayStr() < "2026-12-31" ? L("Next week\'s plan arrives on Thursday 31 December", "تصل خطة الأسبوع القادم يوم الخميس 31 ديسمبر") : L("Next week\'s plan arrives on Friday", "تصل خطة الأسبوع القادم يوم الجمعة"))',1),
  ('L("There are no sessions to send yet. Next week\'s plan arrives on Wednesday night.", "لا توجد حصص لإرسالها بعد. خطة الأسبوع القادم تصل ليلة الأربعاء.")','L("There are no sessions to send yet. Next week\'s plan arrives on Friday.", "لا توجد حصص لإرسالها بعد. خطة الأسبوع القادم تصل يوم الجمعة.")',1),
  ('var p = STATE.profile || {}, end = addDays(plan.week_start, 6), days = [];','var p = STATE.profile || {}, end = weekEndOf(plan.week_start), days = [];',1),
  ('/* The week star: the site\'s eight pointed star. Seven points are the days Friday to Thursday, the eighth is the week. */','/* The week star: the site\'s eight pointed star. Seven points are the days of the training week, the eighth is the week.\n   The changeover week of 1 to 8 January 2027 has eight days, so its seventh point stands for Thursday 7 and Friday 8 together. */',1),

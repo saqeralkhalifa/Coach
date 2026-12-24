@@ -1,6 +1,6 @@
 // Arabian Method service worker: keeps a copy of the pages so the Home Screen app opens without a connection,
 // always asking the network first, and shows coach notifications, opening the Coach page when one is tapped.
-var CACHE = "am-shell-20261222c";
+var CACHE = "am-shell-20261224c";
 self.addEventListener("install", function(e){
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(["/", "/manifest.webmanifest", "/icon-192.png"]); }).catch(function(){}));
@@ -36,8 +36,15 @@ self.addEventListener("push", function(e){
 self.addEventListener("notificationclick", function(e){
   e.notification.close();
   var url = (e.notification.data && e.notification.data.url) || "/#coach";
+  // 24 December 2026: a notification about a session kept today opens that session on My week. If the open page cannot be
+  // moved by the service worker, the page is asked to move itself.
+  if(/#week$/.test(url)) url += "?open=today";
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function(list){
-    for(var i = 0; i < list.length; i++){ if("focus" in list[i]){ list[i].navigate(url); return list[i].focus(); } }
+    for(var i = 0; i < list.length; i++){ if("focus" in list[i]){
+      var c = list[i], tell = function(){ try{ c.postMessage({ amOpen: url }); }catch(err){} };
+      try{ var n = c.navigate(url); if(n && n.catch) n.catch(tell); }catch(err){ tell(); }
+      return c.focus();
+    } }
     return self.clients.openWindow(url);
   }));
 });

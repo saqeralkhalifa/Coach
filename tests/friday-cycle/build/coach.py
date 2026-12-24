@@ -31,7 +31,7 @@ chat=common+[
       [...w.rows, ...(w.extra ?? []).map((r) => ({ ...r, __extra: !0 }))].map((r) => ({
         next_week_preview: r.__extra || void 0,''',1),
  ('const { data: s } = await db.from("sessions").select("sport, minutes").eq("plan_id", w.id);','const { data: s } = await db.from("sessions").select("sport, minutes").eq("plan_id", w.id).lte("day", addDays(w.week_start, 6));',1),
- ("// 21 Dec 2026 (v17, coach-preview, NOT deployed)","// 22 Dec 2026 (v18, Friday plan cycle, AI Coach project): weeks run Saturday to Friday from 9 Jan 2027; the coach sees the extra day of a plan and does not change it.\n// 21 Dec 2026 (v17, coach-preview, NOT deployed)",1),
+ ("// 22 Dec 2026 (v19, AI Coach project,","// 24 Dec 2026 (v20, Friday plan cycle, AI Coach project): weeks run Saturday to Friday from 9 Jan 2027; the coach sees the extra day of a plan and does not change it.\n// 22 Dec 2026 (v19, AI Coach project,",1),
 ]
 nudge=common+[
  ('.gte("week_start", addDays(ws, -6)).lte("week_start", addDays(ws, 7))','.gte("week_start", addDays(t, -9)).lte("week_start", nextWeekStart(ws))',1),
@@ -40,7 +40,7 @@ nudge=common+[
   'const all = (rows ?? []).map((r) => ({ ...r, steps: r.steps ?? [] })), capEnd = addDays(w, 6);\n    out.push({ plan_id: pl.id, week_start: w, phase: pl.phase ?? "", rows: all.filter((r) => r.day <= capEnd), extra: all.filter((r) => r.day > capEnd) });',1),
  ('const sessions = weeks.flatMap((w) => w.rows.map((r) => ({','const sessions = weeks.flatMap((w) => [...w.rows, ...(w.extra ?? []).map((r) => ({ ...r, __extra: true }))].map((r) => ({\n    next_week_preview: r.__extra || void 0,',1),
  ('const { data: s } = await db.from("sessions").select("sport, minutes").eq("plan_id", w.id);','const { data: s } = await db.from("sessions").select("sport, minutes").eq("plan_id", w.id).lte("day", addDays(w.week_start, 6));',1),
- ("// 21 Dec 2026 (v12, coach-preview, NOT deployed)","// 22 Dec 2026 (v13, Friday plan cycle, AI Coach project): the same change as coach-chat v18.\n// 21 Dec 2026 (v12, coach-preview, NOT deployed)",1),
+ ("// 22 Dec 2026 (v14, AI Coach project,","// 24 Dec 2026 (v15, Friday plan cycle, AI Coach project): the same change as coach-chat v20.\n// 22 Dec 2026 (v14, AI Coach project,",1),
 ]
-apply('/home/claude/work/live/coach-chat.ts','/home/claude/coach/fn-pending/coach-chat-v18.ts',chat)
-apply('/home/claude/work/live/coach-nudge.ts','/home/claude/coach/fn-pending/coach-nudge-v13.ts',nudge)
+apply('/home/claude/coach/fn-applied/coach-chat-v19.ts','/home/claude/coach/fn-pending/coach-chat-v20.ts',chat)
+apply('/home/claude/coach/fn-applied/coach-nudge-v14.ts','/home/claude/coach/fn-pending/coach-nudge-v15.ts',nudge)
