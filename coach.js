@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-22",
-  build: "20261224a", // must match /version.json; a different published build shows the reload prompt
+  build: "20261224b", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -452,6 +452,24 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+ {
+  "id": "2026-12-24-plans",
+  "date": "2026-12-24",
+  "title_en": "Training plan pages for every distance and race, and your own invitation link",
+  "title_ar": "صفحات خطط تدريب لكل مسافة وسباق، ورابط دعوة خاص بك",
+  "en": [
+   "You can now read what a plan looks like for each distance from 5 km to the full distance triathlon, and for each upcoming race in our list, with every rule and its source, in English and Arabic.",
+   "Each page opens the plan preview already set to its distance or race, so a friend can see a first week before registering.",
+   "Your Profile page has your own invitation link to copy or share, with a count of the athletes who joined through it.",
+   "You can share your race estimate and your race plan as an image from your Progress page."
+  ],
+  "ar": [
+   "يمكنك الآن أن تقرأ كيف تبدو الخطة لكل مسافة من ٥ كم حتى الترايثلون بالمسافة الكاملة، ولكل سباق قادم في قائمتنا، مع كل قاعدة ومصدرها، بالعربية والإنجليزية.",
+   "تفتح كل صفحة معاينة الخطة مضبوطة على مسافتها أو سباقها، فيستطيع صديقك أن يرى أسبوعا أول قبل التسجيل.",
+   "في صفحة ملفك رابط دعوة خاص بك تنسخه أو تشاركه، مع عدد الرياضيين الذين انضموا عبره.",
+   "يمكنك مشاركة تقدير زمن سباقك وخطة سباقك صورة من صفحة التقدم."
+  ]
+ },
  {
   "id": "2026-12-24-notice",
   "date": "2026-12-24",
@@ -920,10 +938,10 @@ var WHATSNEW = /*WHATSNEW-START*/[
  }
 ]/*WHATSNEW-END*/;
 var WN_PLAN = {
-  now:{en:["My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation","Your first plan from a short conversation with the coach","A preview of a first week before registration","Charts of fitness, fatigue and form, planned and done time, and intensity","A month view and the details of each workout","Choose how you are coached: the Arabian Method, a published method or your own coach"],
-       ar:["صفحة أسبوعي مع زر تم ونجمة الأسبوع","صفحة التقدم مع الأسابيع المتتالية والمستويات والشارات والميداليات","الطريق إلى سباقك","مدينتك لتوقعات الطقس","المجموعات بالدعوة","خطتك الأولى من محادثة قصيرة مع المدرب","معاينة الأسبوع الأول قبل التسجيل","رسوم اللياقة والتعب والجاهزية والوقت المخطط والمنجز والشدة","عرض شهري وتفاصيل كل تمرين","اختر طريقة تدريبك: المنهج العربي أو منهج منشور أو مدربك الخاص"]},
-  next:{en:["Pages for each race distance","Your own invitation link","A shorter Profile page"],
-        ar:["صفحات لكل مسافة سباق","رابط دعوة خاص بك","صفحة ملف شخصي أقصر"]},
+  now:{en:["Training plan pages for each distance and race","Your own invitation link","My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation","Your first plan from a short conversation with the coach","A preview of a first week before registration","Charts of fitness, fatigue and form, planned and done time, and intensity","A month view and the details of each workout","Choose how you are coached: the Arabian Method, a published method or your own coach"],
+       ar:["صفحات خطط تدريب لكل مسافة وسباق","رابط دعوة خاص بك","صفحة أسبوعي مع زر تم ونجمة الأسبوع","صفحة التقدم مع الأسابيع المتتالية والمستويات والشارات والميداليات","الطريق إلى سباقك","مدينتك لتوقعات الطقس","المجموعات بالدعوة","خطتك الأولى من محادثة قصيرة مع المدرب","معاينة الأسبوع الأول قبل التسجيل","رسوم اللياقة والتعب والجاهزية والوقت المخطط والمنجز والشدة","عرض شهري وتفاصيل كل تمرين","اختر طريقة تدريبك: المنهج العربي أو منهج منشور أو مدربك الخاص"]},
+  next:{en:["Your sleep and resting heart rate filled in from your watch on My week","A shorter Profile page"],
+        ar:["نومك ونبض راحتك من ساعتك مباشرة في صفحة أسبوعي","صفحة ملف شخصي أقصر"]},
   later:{en:["Creating your own group","Seasonal group challenges"],
          ar:["إنشاء مجموعتك الخاصة","تحديات موسمية للمجموعات"]}
 };
@@ -1195,7 +1213,7 @@ async function loadUser(){
     STATE.profile = p.data;
     var a = await sb.from("admins").select("user_id").eq("user_id", STATE.user.id).maybeSingle();
     STATE.admin = !!a.data;
-    await pvApply();
+    await pvApply(); inviteClaim();
     if(STATE.profile && STATE.profile.lang !== LANG && !/[?&]lang=/.test(location.search)){ /* keep the browser choice; profile language is used for emails */ }
   }
   setTabs();
@@ -1258,7 +1276,8 @@ $("regForm").addEventListener("submit", async function(e){
   if(!sb){ ok("regOk"); $("regOk").textContent = t("ePreview"); return; }
   var r = await sb.auth.signUp({ email:m, password:p, options:{ emailRedirectTo: location.origin + location.pathname,
     data:{ full_name:n, country:$("r-country").value, birth_year:String(y), lang:LANG, consent_version:CONFIG.consentVersion,
-      consents:{ age:true, terms:true, medical:true, health_data:true, transfer:true, ai_processing:true }, preview: pvKept() || undefined } } });
+      consents:{ age:true, terms:true, medical:true, health_data:true, transfer:true, ai_processing:true }, preview: pvKept() || undefined,
+      ref: refCode() || undefined, group: g4Code() || undefined } } }); // step T4: the inviter and the group link survive a confirmation opened in another browser
   if(r.error) return err("regErr", t("eNet") + " " + r.error.message);
   trackOnce("register_submitted", "register");
   window.__regEmail = m; $("regForm").reset(); $("regOk").textContent = t("regOk"); ok("regOk"); $("regResendBox").hidden = false;
@@ -2021,7 +2040,7 @@ async function renderWeek(){
     var hist = (await sb.from("plans").select("id").eq("user_id", STATE.user.id).in("status",["approved","sent"]).limit(2)).data || [];
     if(hist.length <= 1) trackOnce("first_plan_shown", "week"); // the athlete's first plan, once per page load
   }
-  drawRacePlanCard(); drawCityCard(); drawRaceDoneCard(); drawTestCard(); drawNewCard(); autoRaceTest();
+  drawRacePlanCard(); drawCityCard(); drawGroupInvCard(); drawRaceDoneCard(); drawTestCard(); drawNewCard(); autoRaceTest();
   if(plan && g3On()) returnLine(WEEKCTX && WEEKCTX.sessions || [], plan, today, st);
   loadProg().then(function(){ if(WEEKCTX) drawStar(null); drawPushAsk(); });
 }
@@ -3655,7 +3674,7 @@ function drawAboutMe(){
   });
   box.appendChild(el("div",{cls:"full", text:L("To change your name, email or country, write to contact@arabianmethod.com. The language follows the button at the top of the page.", "لتغيير اسمك أو بريدك أو بلدك، راسلنا على contact@arabianmethod.com. وتتبع اللغة الزر الموجود أعلى الصفحة.")}));
 }
-async function renderProfile(){ try{ await renderProfile0(); } finally { setApply(); } }
+async function renderProfile(){ try{ await renderProfile0(); } finally { setApply(); drawInvite(); } }
 async function renderProfile0(){
   drawAboutMe();
   var p = STATE.profile;
@@ -4036,13 +4055,17 @@ async function drawPrediction(){
   // after Dr. Saqer found a bare range with a small label above it unreadable (18 December 2026).
   var prRace = (STATE.profile && STATE.profile.race_name) ? shortRace(STATE.profile.race_name) : "", prDist = (function(x){ x = String(x || "").split(/, |، /).pop(); return x.charAt(0).toUpperCase() + x.slice(1); })(distName(pr.race_distance)), prLab = el("h3",{cls:"predh"});
   isoText(prLab, L(prDist + " finish time estimate" + (prRace ? ": \u2068" + prRace + "\u2069" : ""), "تقدير زمن إنهاء " + prDist + (prRace ? ": \u2068" + prRace + "\u2069" : ""))); c.appendChild(prLab);
+  var predShare = null;
   if(pr.mid_s){
     // Arabic shows the range in Arabic words with Arabic-Indic digits; each time is isolated so it keeps its order (final audit, 10 December 2026).
-    c.appendChild(el("p",{cls:"predv", text:hm(Math.round((own ? own.low : pr.low_s) / 60)) + L(" to ", " إلى ") + hm(Math.round((own ? own.high : pr.high_s) / 60))}));
+    var predRange = hm(Math.round((own ? own.low : pr.low_s) / 60)) + L(" to ", " إلى ") + hm(Math.round((own ? own.high : pr.high_s) / 60));
+    c.appendChild(el("p",{cls:"predv", text:predRange}));
+    predShare = { title:predRange, label:L(prDist + " finish time estimate", "تقدير زمن إنهاء " + prDist) };
     if(own) c.appendChild(el("p",{text:L("This starts from your own marathon of " + shortDate(own.day) + ", adjusted for the weather that day and for how your critical speed has changed since. The range comes from " + (own.n > 1 ? "the spread of your own marathons" : "the one marathon on record") + ". It is an estimate for a cool, flat road course, not a target.", "ينطلق هذا التقدير من ماراثونك بتاريخ " + shortDate(own.day) + "، بعد تعديله بحسب طقس ذلك اليوم وبحسب تغير سرعتك الحرجة منذ ذلك الحين. والمدى مأخوذ من " + (own.n > 1 ? "تفاوت أزمنة ماراثوناتك" : "الماراثون الوحيد المسجل") + ". وهو تقدير لمسار مستو معبد في جو معتدل، وليس هدفا.")}));
     else c.appendChild(el("p",{text:L("This is where your latest race or test result and your recent running point, not a target. It assumes a cool, flat road course, so a result from a trail, sand or hot race makes it slower than you are on the road. It updates when you add a newer result.", "هذا ما تشير إليه آخر نتيجة سباق أو اختبار لك وجريك الأخير، وليس هدفا. يفترض مسارا مستويا معبدا وجوا معتدلا، لذلك تجعله نتيجة من سباق على مسار ترابي أو رملي أو في الحر أبطأ من مستواك على الطريق. يتحدث عند إضافة نتيجة أحدث.")}));
     if(pr.heat_low_s && !own) c.appendChild(el("p",{text:L("With the race-day forecast (WBGT about " + pr.heat_wbgt + " degrees): " + mmss(pr.heat_low_s) + " to " + mmss(pr.heat_high_s) + ".", "مع توقعات طقس يوم السباق (مؤشر الحرارة الرطبة حوالي " + pr.heat_wbgt + " درجة): من " + mmss(pr.heat_low_s) + " إلى " + mmss(pr.heat_high_s) + ".")}));
     var h = (pr.history || []).slice(-8);
+    if(predShare) c.appendChild(shareRow(predShare, L("The image shows this estimate, your race, your name and the site address.", "تُظهر الصورة هذا التقدير وسباقك واسمك وعنوان الموقع.")));
     if(h.length > 1 && !own) c.appendChild(LANG === "ar" ? el("p",{cls:"note", text:h.map(function(x){ return dayMonth(x.day) + " \u2066" + mmss(x.mid_s) + "\u2069"; }).join("، ")}) : el("p",{cls:"note", dir:"ltr", text:h.map(function(x){ return dayMonth(x.day) + " " + mmss(x.mid_s); }).join("   ")}));
   } else {
     var why = {triathlon:L("There is no finish time estimate for triathlon, because no tested method predicts it well. Your race plan gives targets for each discipline instead.", "لا نقدم زمنا متوقعا للترايثلون لعدم وجود طريقة مجربة تتنبأ به بدقة، وتعطيك خطة السباق أهدافا لكل رياضة بدلا من ذلك."), result:L("Add a race from the last eight weeks or a 30 minute running test in Training settings to see an estimate.", "أضف سباقا من الأسابيع الثمانية الأخيرة أو اختبار جري لمدة 30 دقيقة في إعدادات التدريب لترى التقدير."), four_weeks:L("A marathon estimate needs four weeks of training data. It will appear once that is in.", "يحتاج تقدير الماراثون إلى أربعة أسابيع من بيانات التدريب، وسيظهر عند توفرها."), ultra:L("There is no finish time estimate for ultramarathons, because no tested method predicts one well from training data. Your race plan gives effort, fuel and fluid targets instead.", "لا نقدم زمنا متوقعا لسباقات الألترا ماراثون لعدم وجود طريقة مجربة تتنبأ به بدقة من بيانات التدريب، وتعطيك خطة السباق أهدافا للجهد والوقود والسوائل بدلا من ذلك.")}[pr.missing];
@@ -4241,6 +4264,82 @@ async function shareImage(it, W, H){
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }, "image/png");
 }
+/* ---------- Step T4, sharing and invitations (24 December 2026) ----------
+   shareRow: one line and two buttons that draw the image of shareImage for a race estimate or a race plan.
+   refCode: a personal invitation link (?ref=<8 letters>) is kept on the device for 30 days and sent with the registration in the
+   account metadata (key ref); the database records the inviter on the new profile. inviteClaim sends a kept code once after the
+   first sign-in, for a sign-in with Google or Apple or a confirmation opened in another browser. The inviter sees only counts. */
+function shareRow(it, note){
+  var b1 = el("button",{cls:"btn small", type:"button", text:L("Image for a story", "صورة للقصص")}), b2 = el("button",{cls:"btn ghost small", type:"button", text:L("Square image", "صورة مربعة")});
+  b1.addEventListener("click", function(){ shareImage(it, 1080, 1920); }); b2.addEventListener("click", function(){ shareImage(it, 1080, 1080); });
+  return el("div",{cls:"shr"},[el("p",{cls:"note", text:note}), el("div",{cls:"ck-cta"},[b1, b2])]);
+}
+function refCode(){
+  try{ var q = new URLSearchParams(location.search).get("ref"); if(q && /^[a-z0-9]{8}$/i.test(q)){ localStorage.setItem("am-ref", JSON.stringify({ c:q.toLowerCase(), t:Date.now() })); return q.toLowerCase(); } }catch(e){}
+  try{ var k = JSON.parse(localStorage.getItem("am-ref") || "null"); if(k && /^[a-z0-9]{8}$/.test(k.c) && Date.now() - k.t < 30 * 864e5) return k.c; }catch(e){}
+  return "";
+}
+refCode();
+function refForget(){
+  try{ localStorage.removeItem("am-ref"); }catch(e){}
+  if(sb && STATE.user && STATE.user.user_metadata && STATE.user.user_metadata.ref){ STATE.user.user_metadata.ref = null; sb.auth.updateUser({ data:{ ref:null } }).catch(function(){}); }
+}
+var INV_BUSY = false;
+async function inviteClaim(){
+  if(!sb || !STATE.user || !STATE.profile || STATE.profile.status !== "active" || INV_BUSY) return;
+  var m = STATE.user.user_metadata || {}, code = refCode() || (/^[a-z0-9]{8}$/.test(m.ref || "") ? m.ref : "");
+  if(!code) return;
+  if(STATE.profile.invited_by || code === STATE.profile.invite_code) return refForget(); // already recorded at registration, or the member's own link
+  INV_BUSY = true;
+  try{ var r = await sb.rpc("invite_claim", { p_code:code }); if(!r.error) refForget(); } // an error keeps the code for the next visit
+  catch(e){} finally{ INV_BUSY = false; }
+}
+var INVITES = null;
+async function drawInvite(){
+  var c = $("inviteCard"); if(!c) return;
+  if(!sb){ INVITES = { code:"k7m2p9x4", joined:2, finished:1 }; }
+  else { if(!STATE.user) { c.hidden = true; return; } try{ var r = await sb.rpc("my_invites"); INVITES = r.error ? null : r.data; }catch(e){ INVITES = null; } }
+  if(!INVITES || !INVITES.code){ c.hidden = true; return; } // shown once the invitation code exists for this account
+  var url = "https://arabianmethod.com/?ref=" + INVITES.code + (LANG === "ar" ? "&lang=ar" : "");
+  $("invLink").value = url;
+  var j = INVITES.joined || 0, f = INVITES.finished || 0;
+  $("invCount").textContent = j ? L(j + (j === 1 ? " athlete has" : " athletes have") + " joined through your link, and " + f + (j === 1 ? (f ? " finished setup." : " has not finished setup yet.") : " of them finished setup."), (j === 1 ? "انضم رياضي واحد" : j === 2 ? "انضم رياضيان" : j <= 10 ? "انضم " + arD(j) + " رياضيين" : "انضم " + arD(j) + " رياضيا") + " عبر رابطك، " + (f === 0 ? "ولم يكمل أحد منهم الإعداد بعد." : f === 1 ? "وأكمل واحد منهم الإعداد." : f === 2 ? "وأكمل اثنان منهم الإعداد." : "وأكمل " + arD(f) + " منهم الإعداد.")) : L("Nobody has joined through your link yet.", "لم ينضم أحد عبر رابطك بعد.");
+  c.hidden = false;
+}
+$("invCopy").addEventListener("click", async function(){
+  var v = $("invLink").value, b = this; if(!v) return;
+  try{ await navigator.clipboard.writeText(v); }catch(e){ $("invLink").select(); try{ document.execCommand("copy"); }catch(x){} }
+  b.textContent = L("Copied", "نُسخ"); setTimeout(function(){ b.textContent = L("Copy link", "انسخ الرابط"); }, 2000);
+});
+$("invShare").addEventListener("click", async function(){
+  var v = $("invLink").value; if(!v) return;
+  var text = L("I train with Arabian Method, a free running and triathlon plan that adjusts every day. Join me here:", "أتدرب مع المنهج العربي، خطة مجانية للجري والترايثلون تتعدل كل يوم. انضم إلي من هنا:");
+  try{ if(navigator.share){ await navigator.share({ title:L("Arabian Method", "المنهج العربي"), text:text, url:v }); return; } }catch(e){ if(e && e.name === "AbortError") return; }
+  location.href = "https://wa.me/?text=" + encodeURIComponent(text + " " + v);
+});
+// After a registration through a group link, one notice in the slot leads to the invitation on Progress.
+function drawGroupInvCard(){
+  var c = $("groupInvCard"); if(!c) return; c.hidden = true; c.innerHTML = "";
+  if(!sb || !STATE.user || !g4On() || SLOT_DISMISSED.groupInvCard || !g4Code() || STATE.view !== "week") return;
+  c.appendChild(el("p",{text:L("You were invited to join a group. The invitation, and what its members would see, are on your Progress page.", "وصلتك دعوة للانضمام إلى مجموعة. تجد الدعوة وما سيراه أعضاؤها في صفحة التقدم.")}));
+  var a = el("a",{href:"#raceplan", "data-go":"raceplan", cls:"btn small", text:L("See the invitation", "اطلع على الدعوة")});
+  var x = el("button",{type:"button", cls:"btn ghost small", text:L("Not now", "ليس الآن")});
+  x.addEventListener("click", function(){ SLOT_DISMISSED.groupInvCard = 1; c.hidden = true; });
+  c.appendChild(el("div",{cls:"ck-cta"},[a, x])); c.hidden = false;
+}
+// Step T3: a search page opens the preview set to its distance (?pv=) and race date (?pvdate=) and shows the week at once.
+(function pvPreset(){
+  var q; try{ q = new URLSearchParams(location.search); }catch(e){ return; }
+  var d = q.get("pv"), dt = q.get("pvdate") || "", n = 0; if(!d || !PV_DIST[d]) return;
+  var t = setInterval(function(){
+    if(++n > 40){ clearInterval(t); return; }
+    if(!STATE.view) return; clearInterval(t);
+    if(STATE.view !== "overview" || !$("pvForm")) return;
+    PV.dist = d; pvPress("pvDist", [d]);
+    if(/^\d{4}-\d{2}-\d{2}$/.test(dt) && dt > todayStr() && dt <= addDays(todayStr(), 1095)) $("pvDate").value = dt;
+    var f = $("pvForm"); if(f.requestSubmit) f.requestSubmit(); else $("pvGo").click();
+  }, 150);
+})();
 /* ---------- Step G3, the paths (10 December 2026) ---------- */
 function weeksAr(n){ return n === 1 ? "أسبوع واحد" : n === 2 ? "أسبوعان" : n <= 10 ? arD(n) + " أسابيع" : arD(n) + " أسبوعا"; }
 function daysTo(a, b){ return Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5); }
@@ -4285,9 +4384,17 @@ function g4CanCreate(){ return !sb || !!STATE.admin || (!!FLAGS.g4_open && !isBa
 function g4On(){ return !!CONFIG.g4 && !!FLAGS.g4; }
 function g4Code(){
   try{ var q = new URLSearchParams(location.search).get("group"); if(q && /^[a-z0-9]{10}$/i.test(q)){ localStorage.setItem("am-group", q.toLowerCase()); return q.toLowerCase(); } }catch(e){}
-  try{ return localStorage.getItem("am-group") || ""; }catch(e){ return ""; }
+  try{ var k = localStorage.getItem("am-group"); if(k) return k; }catch(e){}
+  // A registration through a group link carries the code in the account metadata, so the invitation still shows when the
+  // confirmation link is opened in another browser (step T4, 24 December 2026).
+  try{ var m = STATE.user && STATE.user.user_metadata && STATE.user.user_metadata.group; if(m && /^[a-z0-9]{10}$/.test(m)) return m; }catch(e){}
+  return "";
 }
-function g4Forget(){ try{ localStorage.removeItem("am-group"); }catch(e){} }
+function g4Forget(){
+  try{ localStorage.removeItem("am-group"); }catch(e){}
+  if(sb && STATE.user && STATE.user.user_metadata && STATE.user.user_metadata.group){ STATE.user.user_metadata.group = null; sb.auth.updateUser({ data:{ group:null } }).catch(function(){}); }
+  var c = $("groupInvCard"); if(c) c.hidden = true;
+}
 var SAMPLE_GROUPS = [{ id:"s1", name:"Manama Tri Club", coach:true, join_code:"k7m2p9x4qa", kudos_sent:false, kudos_received:1, members:[
   { me:true, coach:true, first_name:null, level:1, founding_no:7, kept_week:false },
   { uid:"a", first_name:"Mariam", level:2, founding_no:3, kept_week:true },
@@ -4560,6 +4667,12 @@ async function renderRacePlan(){
   $("rpH").textContent = L("Race day, ", "يوم السباق، ") + fmtDate(rp.race_date);
   var lines = (LANG === "ar" ? rp.content.ar : rp.content.en) || [];
   var card = el("div",{cls:"card"}); lines.forEach(function(l){ card.appendChild(el("p",{text:l})); }); b.appendChild(card);
+  // Step T4 (24 December 2026): the race plan can be shared as an image with the days or weeks to the race, never its pacing.
+  var dd = daysTo(todayStr(), rp.race_date), wk = Math.floor(dd / 7);
+  var it = dd >= 14 ? { big:wk, label:L("weeks to my race", wk <= 10 ? "أسابيع حتى سباقي" : "أسبوعا حتى سباقي") }
+    : dd > 0 ? { big:dd, label:L(dd === 1 ? "day to my race" : "days to my race", dd === 1 ? "يوم حتى سباقي" : dd <= 10 ? "أيام حتى سباقي" : "يوما حتى سباقي") }
+    : { title:L("Race day", "يوم السباق"), label:L("My race plan is ready", "خطة سباقي جاهزة") };
+  b.appendChild(shareRow(it, L("The image shows the time to your race, your race, your name and the site address, and never your pacing.", "تُظهر الصورة الوقت المتبقي حتى سباقك وسباقك واسمك وعنوان الموقع، ولا تُظهر إيقاعك أبدا.")));
 }
 var FIT_FIELDS = {
   run_test:[["hr_last20", "Average heart rate, last 20 minutes", "متوسط النبض في آخر 20 دقيقة", 80, 220], ["distance_m", "Distance covered in 30 minutes (meters)", "المسافة المقطوعة في 30 دقيقة (متر)", 2000, 12000]],
