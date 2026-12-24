@@ -604,3 +604,9 @@ T4, the rest
 - What is new has the entry 2026-12-24-plans, and WN_PLAN lists the pages and the invitation link under Now.
 - Athlete note: fn-pending/announce-email-v13.ts, signed by the Arabian Method team, NOT deployed, because the live announce-email still holds the note of 17 December 2026 that waits for Dr. Saqer's yes. Send it only after db-pending/t4_invites.sql is applied.
 - Tests: tests/pages/check.mjs (206 pages, 0 faults), tests/t3t4/e2e.py (55 of 55, stand-in database), tests/t4/dbtest.sh (13 of 13). The Friday plan cycle on the branch friday-cycle was not part of this row and was not touched.
+
+## Friday plan cycle, go-live started (24 December 2026, 13:00 Bahrain, changed outside the build)
+
+- LIVE: collect-plans v11 (verify_jwt true, source fn-applied/collect-plans-v11.ts, read back byte for byte identical). It accepts the present seven day plans and the coming eight day plans, so nothing changes for members yet.
+- NOT LIVE: the migration friday_cycle, the other seven functions and the site build 20261224c, all on the branch friday-cycle. The migration waits for the confirmation Supabase shows Dr. Saqer on screen; the first attempt closed unanswered and nothing ran (checked: no new table, function or job time).
+- Apply the migration before Wednesday 30 December 2026 at 21:00 Bahrain, when the present planner would otherwise run for the week of 1 January 2027. Do not deploy the other functions before the migration.
