@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-22",
-  build: "20261224d", // must match /version.json; a different published build shows the reload prompt
+  build: "20261224e", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -6315,4 +6315,14 @@ window.__methods = { list:function(){ return METHODS.map(function(m){ return m.k
   }
   function start(){ setup(); mark(); update(); }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+
+/* The film at the top of the front page (24 December 2026). One tap plays it with sound; nothing of it loads before the tap.
+   The narration is English, so the Arabic page shows each line in Arabic under the picture. */
+(function(){
+  var v=document.getElementById("filmV"),b=document.getElementById("filmPlay"),s=document.getElementById("filmSub"); if(!v||!b) return;
+  var L=[[0.4,5.4,"النوم والعمل والحر والسفر تغيّر كل أسبوع تدريبي."],[5.9,9.2,"هذا هو المنهج العربي."],[9.7,17.2,"يبدأ بمحادثة من دقيقتين مع مدربك."],[17.4,25.2,"يصل أسبوعك الأول خلال دقائق، ويذهب إلى ساعتك."],[25.4,28.7,"بعد ليلة نوم قصيرة، تصبح حصة الغد أسهل."],[28.8,32.3,"وفي يوم حار أو مغبر، تنتقل الحصة إلى الداخل."],[32.6,38.2,"تابع لياقتك والوقت المتوقع لسباقك أسبوعا بعد أسبوع."],[41.9,44.8,"تدرّب أو درّب بالعلم."],[45.2,48.2,"المنهج العربي."]],first=s?s.textContent:"";
+  b.addEventListener("click",function(){ b.hidden=true; v.controls=true; var p=v.play(); if(p&&p.catch) p.catch(function(){ b.hidden=false; v.controls=false; }); v.focus(); });
+  v.addEventListener("ended",function(){ v.controls=false; b.hidden=false; if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen(); v.load(); if(s) s.textContent=first; });
+  if(s) v.addEventListener("timeupdate",function(){ if(v.ended||b.hidden===false) return; var t=v.currentTime,x=""; for(var i=0;i<L.length;i++) if(t>=L[i][0]&&t<L[i][1]) x=L[i][2]; s.textContent=x||"\u00a0"; });
 })();

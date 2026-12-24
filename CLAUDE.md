@@ -628,3 +628,12 @@ Dr. Saqer AlKhalifa's decision of 19 December 2026 (rule set section 22); he con
 - Assumptions Dr. Saqer has been told and may change: the hours above, the Saturday to Friday training week with the eighth day counted in the next week, the easy only rule for extra days, no session on a race that falls on an extra day.
 - STILL TO DO: a plan audit after the changeover run of 31 December; rule set sections 21 and 23; mark_unavailable does not reach the extra day; four members still have a target race in the past.
 - Build 20261224d, the same day: the Arabic heading of My week says التعافي for the recovery phase (it showed the English word).
+
+## The film on the front page (24 December 2026, website build 20261224e, changed outside the build)
+
+At Dr. Saqer AlKhalifa's request of 24 December 2026 (16:53 Bahrain). The 48 second film Arabian Method in action sits at the top of the front page (div.lpfilm in #hero): beside the headline from 900 px, above everything else in the opening block below that. Files: media/arabian-method-film-2.mp4 (3.6 MB, English narration and captions) and media/arabian-method-film-poster.jpg.
+- Nothing of the film loads before the tap (preload none). One tap plays it with sound; at the end the button returns. The script is at the end of coach.js.
+- The Arabic page shows each spoken line in Arabic under the picture (p#filmSub, list L in the script). An Arabic film does not exist yet.
+- sw.js leaves .mp4 requests to the browser, because the cache cannot hold partial answers.
+- The narration line that ended "as the weeks build" now says "Follow your fitness and your race estimate, week by week.", because the word "as" was not clear. When the film changes, give the file a new name and keep the times in L in step.
+- The opening headline is smaller on computers (44 to 60 px in English, 40 to 54 in Arabic) to leave room for the film. The branch front-page-before-scroll is unchanged.
