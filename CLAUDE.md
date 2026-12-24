@@ -570,3 +570,16 @@ At Dr. Saqer AlKhalifa's yes of 22 December 2026 (15:05 Bahrain) to both points 
 - Stored coach replies: the 11 coach_messages rows that named him (ids 126, 138, 158, 162, 174, 192, 216, 310, 312, 387, 389) now say the Arabian Method team. The two messages written by athletes that name him were not changed.
 - Still naming him, on purpose: the privacy notice, the Terms of Use (the pain paragraph included), the coach terms and the coach protection agreement. The planner request text in weekly-plans and starter-plans and the setup invitation signature change with the Friday cycle versions.
 - Not changed: the daily check-in still pauses on its pain box, and the Arabic coach replies still use Western digits in the stored text.
+
+## A tapped notification opens its session, and the full workout opens from My week (24 December 2026, website build 20261224a, changed outside the build)
+
+Dr. Saqer tapped the notification that progress-marks sends when the watch records today's session. It opened My week, and the text of the notification was nowhere on the page. He also could not open the workout from the session and had to go through Progress. Changed from the AI Coach project at his direct request. No edge function and nothing in the database changed.
+
+- coach.js, doneControl: every kept session shows the coach's line (the same COACH_LINES line that progress-marks sends, chosen by session id) with "From your coach:" before it, also when the watch kept the session and after a reload. Until now the line showed only right after a tap on Done. It follows the "Show my progress marks" switch as before.
+- coach.js, doneControl: each watch workout that matches the session (same day, same sport) gets the button "Open the full workout", which calls openWorkout as the rows of unplanned workouts already do. Two workouts on one day give two buttons, each with its duration. In the dark block for today the button uses the on-night colors (index.html, one CSS rule).
+- sw.js, notificationclick: an address that ends in #week becomes #week?open=today. If the open page cannot be moved with navigate, the service worker sends the page a message ({ amOpen: address }) and the page moves itself. Coach messages still open #coach.
+- coach.js, openFromNotice (called at the end of renderWeek): with ?open=today in the address, today's kept sessions are opened and scrolled into view, and the address goes back to #week.
+- What is new entry 2026-12-24-notice in both languages.
+- Tests in tests/notice: e2e.py (a made-up member with the stand-in database, 390 px and 1280 px, English and Arabic, 124 of 124) and sw_test.mjs (the tap handler, 6 of 6). Not tested on a real phone with a real notification.
+- For the Friday cycle branch: it changes the CACHE line of sw.js and other parts of coach.js. Merge main into it before go-live and keep build 20261224a or later.
+- Not built: a separate page that lists past notifications. Coach messages are already kept on the Coach page, and the session line is now on the session.

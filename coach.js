@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-22",
-  build: "20261222e", // must match /version.json; a different published build shows the reload prompt
+  build: "20261224a", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -452,6 +452,20 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+ {
+  "id": "2026-12-24-notice",
+  "date": "2026-12-24",
+  "title_en": "A notification about your session now opens that session",
+  "title_ar": "الإشعار عن حصتك يفتح الآن تلك الحصة",
+  "en": [
+   "When you tap a notification about a session your watch recorded, My week opens on that session, and the coach's line from the notification is shown there.",
+   "Every session done from your watch now has Open the full workout, which shows the chart, the route, the splits and the laps without going through Progress."
+  ],
+  "ar": [
+   "عند الضغط على إشعار عن حصة سجلتها ساعتك، تفتح صفحة أسبوعي على تلك الحصة، ويظهر فيها سطر المدرب الذي ورد في الإشعار.",
+   "في كل حصة أُنجزت من ساعتك الآن زر افتح التمرين كاملا، ويعرض الرسم والمسار والمقاطع والأشواط دون المرور بصفحة التقدم."
+  ]
+ },
  {
   "id": "2026-12-22-ache",
   "date": "2026-12-22",
@@ -1590,7 +1604,15 @@ function doneControl(s, onDark){
       u.addEventListener("click", function(){ undoDone(s); }); wrap.appendChild(u);
     }
     if(sb && STATE.user) wrap.appendChild(effortControl(s));
-    if(s._line && marksOn()) wrap.appendChild(el("p",{cls:"coachline", text:s._line}));
+    // 24 December 2026, after Dr. Saqer tapped a notification and could not find its text: the coach's line that the notification
+    // carries is shown on every kept session, also one kept by the watch, and each workout from the watch opens in full from here.
+    var cl = s._line || COACH_LINES[LANG === "ar" ? "ar" : "en"][Number(s.id) % 12];
+    if(cl && marksOn()) wrap.appendChild(el("p",{cls:"coachline", text:L("From your coach: ", "من مدربك: ") + cl}));
+    if(WEEKCTX && !WEEKCTX.sample) WEEKCTX.workouts.filter(function(w){ return w.day === s.day && sportMatch(s.sport, w.sport); }).forEach(function(wx, i, all){
+      var fb = el("button",{type:"button", cls:"btn ghost small wsfull", text:L("Open the full workout", "افتح التمرين كاملا") + (all.length > 1 ? sep() + hm(wx.minutes) : "")});
+      fb.addEventListener("click", function(){ openWorkout({ id:wx.id, sport:wx.sport, started_at:new Date(wx.t).toISOString(), duration_s:wx.secs, distance_m:wx.km ? wx.km * 1000 : 0 }, null); });
+      wrap.appendChild(fb);
+    });
     return wrap;
   }
   var b = el("button",{cls:"btn small donebtn" + (onDark ? " gold" : ""), type:"button", text:L("Done", "تم")});
@@ -1663,6 +1685,19 @@ async function undoDone(s){
   }
   delete DONE[s.id]; delete SAMPLE_LINES[s.id]; s._line = null; redrawWeek(null);
 }
+/* A tapped notification about a session kept today (24 December 2026): the service worker opens My week with ?open=today, and
+   today's kept sessions are opened and brought into view, so the coach's line from the notification is on the screen. */
+function openFromNotice(){
+  if(!/[?&]open=today/.test(location.hash)) return;
+  try{ history.replaceState(history.state, "", location.pathname + location.search + "#week"); }catch(e){}
+  var rows = document.querySelectorAll("#weekGrid .wday.today details.wrow"), first = null;
+  rows.forEach(function(r){ if(r.querySelector(".donetick")){ r.open = true; first = first || r; } });
+  if(first) setTimeout(function(){ try{ first.scrollIntoView({ block:"center" }); }catch(e){} }, 60);
+}
+if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", function(e){
+  var u = e.data && e.data.amOpen, h = u ? String(u).split("#")[1] : ""; if(!h) return;
+  if(location.hash.slice(1) === h) go(h, false); else location.hash = h;
+});
 function redrawWeek(flash){ if(!WEEKCTX) return; drawWeek(WEEKCTX.sessions, WEEKCTX.meta); drawStar(flash); }
 function dotKey(){
   var k = $("dotKey"); if(!k) return; k.innerHTML = "";
@@ -1980,6 +2015,7 @@ async function renderWeek(){
     if(p.race_date && (p.race_date < today || (p.race_date === today && plan.post_race && plan.post_race.day === today))) isoText(lead, L("Your race, \u2068" + (p.race_name || distName(p.race_distance)) + "\u2069, was on " + fmtDate(p.race_date) + ".", "كان سباقك \u2068" + (p.race_name || distName(p.race_distance)) + "\u2069 في " + fmtDate(p.race_date) + "."));
     else isoText(lead, p.race_name || p.race_date ? t("wkLead")("\u2068" + (p.race_name || "") + "\u2069", p.race_date ? fmtDate(p.race_date) : "", (p.race_date ? weeksToRace(p.race_date) : plan.weeks_to_race) || "") : "");
     drawWeek(sessions, meta, view); drawStar(null);
+    openFromNotice();
     var cond = (await sb.from("session_conditions").select("session_id,wbgt,action").in("session_id", ids.concat(vids))).data || [];
     cond.forEach(function(c){ var b = document.querySelector('#weekGrid [data-sid="' + c.session_id + '"]'); if(b && c.wbgt != null) b.appendChild(el("p",{cls:"note cond", text:t("condL")(c.wbgt, (t("condA") || {})[c.action] || "")})); });
     var hist = (await sb.from("plans").select("id").eq("user_id", STATE.user.id).in("status",["approved","sent"]).limit(2)).data || [];
