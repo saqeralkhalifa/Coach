@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-22",
-  build: "20261224c", // must match /version.json; a different published build shows the reload prompt
+  build: "20261224d", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -162,7 +162,7 @@ en:{
   dupOut:function(n){ return n === 1 ? "You left out one record as a duplicate. Review it" : "You left out " + n + " records as duplicates. Review them"; },
   coachT:"For coaches: join Arabian Method as a coach | Arabian Method",
   fitOk:"Done as planned", fitNear:"Done, somewhat different from the plan", fitFar:"Done, very different from the plan", fitPl:"Planned", fitDn:"done",
-  phases:{base:"base",build:"build",peak:"peak",taper:"taper",race:"race",finish_safely:"finish safely"},
+  phases:{base:"base",build:"build",peak:"peak",taper:"taper",race:"race",finish_safely:"finish safely",recovery:"recovery"},
   admH:"Items that need you", admFlags:"Open flags", admPlans:"Plans awaiting approval", admPays:"Payments to confirm", admClear:"Clearance confirmations", admAth:"Athletes",
   approve:"Approve and send", reject:"Reject", confirm:"Confirm", notFound:"Not found", resolve:"Resolve", reactivate:"Restart plan", none:"Nothing here.",
   ruleNotes:"Rule checks", fixed:"fixed automatically", unresolved:"needs your decision",
@@ -300,7 +300,7 @@ ar:{
   dupOut:function(n){ return n === 1 ? "استبعدت سجلا واحدا لأنه مكرر. راجعه" : n === 2 ? "استبعدت سجلين لأنهما مكرران. راجعهما" : "استبعدت " + n + (n <= 10 ? " سجلات" : " سجلا") + " لأنها مكررة. راجعها"; },
   coachT:"للمدربين: انضم إلى المنهج العربي مدربا | المنهج العربي",
   fitOk:"تم كما في الخطة", fitNear:"تم مع اختلاف بسيط عن الخطة", fitFar:"تم مع اختلاف كبير عن الخطة", fitPl:"المخطط", fitDn:"المنجز",
-  phases:{base:"الأساس",build:"البناء",peak:"الذروة",taper:"التخفيف",race:"السباق",finish_safely:"الإنهاء الآمن"},
+  phases:{base:"الأساس",build:"البناء",peak:"الذروة",taper:"التخفيف",race:"السباق",finish_safely:"الإنهاء الآمن",recovery:"التعافي"},
   admH:"ما يحتاج إليك", admFlags:"البلاغات المفتوحة", admPlans:"خطط بانتظار الاعتماد", admPays:"مدفوعات بانتظار التأكيد", admClear:"تأكيدات الإذن الطبي", admAth:"الرياضيون",
   approve:"اعتماد وإرسال", reject:"رفض", confirm:"تأكيد", notFound:"لم يُعثر عليها", resolve:"إغلاق", reactivate:"استئناف الخطة", none:"لا شيء هنا.",
   ruleNotes:"فحوص القواعد", fixed:"صُححت آليا", unresolved:"تحتاج إلى قرارك",
