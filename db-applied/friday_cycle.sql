@@ -1,6 +1,5 @@
 -- Friday plan cycle (Dr. Saqer AlKhalifa's decision of 19 December 2026, rule section 22; schedule approved 22 December 2026).
--- NOT APPLIED. Apply between Thursday 24 and Wednesday 30 December 2026, after the Wednesday 23 December planner run,
--- together with the functions in fn-pending and the site build on the branch friday-cycle.
+-- APPLIED 24 December 2026 at about 13:11 Bahrain as the migration friday_cycle, confirmed on screen by Dr. Saqer AlKhalifa.
 -- Until Thursday 31 December 2026 a week runs Friday to Thursday. The changeover week starts Friday 1 January 2027 and also holds
 -- Friday 8 January. From Saturday 9 January 2027 a week runs Saturday to Friday. A plan also holds the first day of the next
 -- week (the changeover plan holds Friday 8 and Saturday 9 January), and the next approved plan removes and rewrites that day.

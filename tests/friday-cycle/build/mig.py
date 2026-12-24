@@ -118,5 +118,5 @@ select cron.alter_job((select jobid from cron.job where jobname = 'coach-thresho
 select cron.schedule('coach-changeover-plans', '0 3 31 12 *',
   $job$select public.season_continuity(); select public.call_function('weekly-plans'); select public.call_function('starter-plans?next=1'); select cron.unschedule('coach-changeover-plans');$job$);
 ''')
-open('/home/claude/coach/db-pending/friday_cycle.sql','w').write('\n'.join(out))
+open('/home/claude/coach/db-applied/friday_cycle.sql','w').write('\n'.join(out))
 print('written',sum(len(x) for x in out))
