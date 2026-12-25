@@ -134,7 +134,7 @@ async def run():
         # T4: the invitation card on Profile, and the share buttons on Progress
         for width in (390, 1440):
             for lang in ("en", "ar"):
-                ctx, pg, errs = await page(width, lang, seed(lang))
+                ctx, pg, errs = await page(width, lang, seed(lang, rpc={"progress_summary": dict(weeks_in_row=2, total_kept=4, spares=1, level=1, badges=[dict(kind="first_week", earned_at="2026-12-20")], medals=[])}))
                 await pg.goto(B + f"/index.html?lang={lang}#profile")
                 await pg.wait_for_selector("#inviteCard:not([hidden])", state="attached", timeout=10000)
                 await pg.wait_for_timeout(600)
@@ -147,17 +147,20 @@ async def run():
                 await pg.goto(B + f"/index.html?lang={lang}#raceplan")
                 await pg.wait_for_timeout(2000)
                 await pg.evaluate(WHOLE)
-                n_pred = await pg.evaluate("() => document.querySelectorAll('#predCard .shr button').length")
-                n_rp = await pg.evaluate("() => document.querySelectorAll('#rpBody .shr button').length")
-                chk(f"Progress ({lang}, {width}): share buttons on the estimate and the race plan", n_pred == 2 and n_rp == 2, [n_pred, n_rp])
+                n = await pg.evaluate("() => document.querySelectorAll('#predCard button, #rpBody button').length")
+                shown = await pg.evaluate("() => document.querySelector('#predCard .predv') && document.querySelector('#rpBody .card') ? 1 : 0")
+                chk(f"Progress ({lang}, {width}): estimate and race plan show, with no share buttons", n == 0 and shown == 1, [n, shown])
+                fold = await pg.query_selector("#shareFold")
+                chk(f"Progress ({lang}, {width}): sharing an earned mark is closed until tapped", fold is not None and not await pg.is_visible("#pgShareSel"))
+                await pg.click("#shareFold > summary"); names = await pg.evaluate("() => [...document.querySelectorAll('#shareFold button')].map(b => b.textContent)")
+                chk(f"Progress ({lang}, {width}): share button names", names == (["Share to a story", "Share as a post"] if lang == "en" else ["شارك في القصص", "شارك في منشور"]) and await pg.is_visible("#pgShareSel"), names)
                 if width == 390:
-                    await pg.evaluate("() => { window.__shots = []; const o = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = function(cb, t){ window.__shots.push(this.toDataURL('image/png')); }; }")
-                    await pg.click("#predCard .shr button"); await pg.click("#rpBody .shr button")
-                    await pg.wait_for_function("() => window.__shots && window.__shots.length === 2", timeout=10000)
-                    imgs = await pg.evaluate("() => window.__shots")
-                    import base64
-                    for i, u in enumerate(imgs): open(os.path.join(SHOTS, f"t4_share_{lang}_{'estimate' if i == 0 else 'raceplan'}.png"), "wb").write(base64.b64decode(u.split(",")[1]))
-                    chk(f"share images drawn ({lang})", len(imgs) == 2 and all(len(u) > 20000 for u in imgs))
+                    await (await pg.query_selector("#pgShare")).screenshot(path=os.path.join(SHOTS, f"share_{lang}.png"))
+                    await (await pg.query_selector("#predCard")).screenshot(path=os.path.join(SHOTS, f"pred_{lang}.png"))
+                    await pg.evaluate("() => { window.__shots = []; const o = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = function(cb, t){ window.__shots.push(this.width + 'x' + this.height); }; }")
+                    for b in await pg.query_selector_all("#shareFold button"): await b.click()
+                    await pg.wait_for_function("() => window.__shots.length === 2", timeout=10000)
+                    sz = await pg.evaluate("() => window.__shots"); chk(f"share images drawn ({lang})", sorted(sz) == ["1080x1080", "1080x1920"], sz)
                 chk(f"Progress ({lang}, {width}): no script error, no sideways scroll", not errs and not await pg.evaluate(over), errs)
                 await ctx.close()
 

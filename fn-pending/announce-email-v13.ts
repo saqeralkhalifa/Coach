@@ -32,8 +32,6 @@ function render(p, ar) {
       "Arabian Method now has a page for each distance, from 5 km to the full distance triathlon, and for each upcoming race in our list, in English and Arabic. Each page shows how a plan for it is built, with every rule and its source, and opens the first week preview already set to that race.",
       "Your Profile page now has your own invitation link. When a friend registers through it, we record that you invited them, and you see how many joined, never who they are."
     ],
-    listIntro: "You can also share your race estimate and your race plan as an image from your Progress page.",
-    items: [],
     after: [
       "If a friend is training for one of these races, the race page is a good place to send them. The next improvement arrives next week."
     ],
@@ -48,8 +46,6 @@ function render(p, ar) {
       "صار للمنهج العربي صفحة لكل مسافة، من ٥ كم حتى الترايثلون بالمسافة الكاملة، ولكل سباق قادم في قائمتنا، بالعربية والإنجليزية. تعرض كل صفحة كيف تُبنى خطته، مع كل قاعدة ومصدرها، وتفتح معاينة الأسبوع الأول مضبوطة على ذلك السباق.",
       "وفي صفحة ملفك الآن رابط دعوة خاص بك. عندما يسجل صديق عبره، نسجل أنك دعوته، وترى عدد من انضموا دون أن ترى من هم."
     ],
-    listIntro: "ويمكنك أيضا مشاركة تقدير زمن سباقك وخطة سباقك صورة من صفحة التقدم.",
-    items: [],
     after: [
       "وإن كان لك صديق يتدرب لأحد هذه السباقات، فصفحة السباق مكان مناسب لترسلها إليه. ويصل التحسين التالي في الأسبوع القادم."
     ],
@@ -68,13 +64,13 @@ function render(p, ar) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border:1px solid #E5DED2;border-radius:12px;overflow:hidden">
 <tr><td dir="${dir}" style="background:#0F1B2D;padding:18px 24px;font-family:${font};font-size:18px;font-weight:600;color:#E2A93B;text-align:${align}">${ar ? "المنهج العربي" : "Arabian Method"}</td></tr>
 <tr><td dir="${dir}" style="padding:24px;font-family:${font};font-size:16px;line-height:${ar ? "1.8" : "1.65"};color:#374151;text-align:${align}">
-${P(H.hello)}${H.paras.map(P).join("")}${P(H.listIntro)}${list}${H.after.map(P).join("")}
+${P(H.hello)}${H.paras.map(P).join("")}${H.after.map(P).join("")}
 <p style="margin:0 0 16px">${esc(H.more[0])}<a href="${news}" style="color:#0F1B2D;font-weight:600">${esc(H.more[1])}</a>${esc(H.more[2])}</p>
 <p style="margin:24px 0"><a href="${site}" style="display:inline-block;background:#0F1B2D;color:#FFFFFF;text-decoration:none;font-family:${font};font-weight:600;font-size:16px;padding:12px 22px;border-radius:8px">${esc(H.btn)}</a></p>
 <p style="margin:16px 0 0;color:#5B6472;font-size:14px">${esc(H.sign)}</p></td></tr>
 <tr><td dir="${dir}" style="background:#0F1B2D;padding:14px 24px;font-family:${font};font-size:13px;text-align:${align}"><a href="https://arabianmethod.com" style="color:#E2A93B;text-decoration:none">arabianmethod.com</a></td></tr>
 </table></td></tr></table></body></html>`;
-  const text = [H.hello, "", ...H.paras.flatMap((t) => [t, ""]), H.listIntro, ...H.items.map((t) => "* " + t), "", ...H.after.flatMap((t) => [t, ""]), `${H.more[0]}${H.more[1]}${H.more[2]} ${news}`, "", `${H.btn}: ${site}`, "", H.sign].join("\n");
+  const text = [H.hello, "", ...H.paras.flatMap((t) => [t, ""]), ...H.after.flatMap((t) => [t, ""]), `${H.more[0]}${H.more[1]}${H.more[2]} ${news}`, "", `${H.btn}: ${site}`, "", H.sign].join("\n");
   return { subject: H.subj, html, text };
 }
 

@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-22",
-  build: "20261224e", // must match /version.json; a different published build shows the reload prompt
+  build: "20261225a", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -491,14 +491,12 @@ var WHATSNEW = /*WHATSNEW-START*/[
   "en": [
    "You can now read what a plan looks like for each distance from 5 km to the full distance triathlon, and for each upcoming race in our list, with every rule and its source, in English and Arabic.",
    "Each page opens the plan preview already set to its distance or race, so a friend can see a first week before registering.",
-   "Your Profile page has your own invitation link to copy or share, with a count of the athletes who joined through it.",
-   "You can share your race estimate and your race plan as an image from your Progress page."
+   "Your Profile page has your own invitation link to copy or share, with a count of the athletes who joined through it."
   ],
   "ar": [
    "يمكنك الآن أن تقرأ كيف تبدو الخطة لكل مسافة من ٥ كم حتى الترايثلون بالمسافة الكاملة، ولكل سباق قادم في قائمتنا، مع كل قاعدة ومصدرها، بالعربية والإنجليزية.",
    "تفتح كل صفحة معاينة الخطة مضبوطة على مسافتها أو سباقها، فيستطيع صديقك أن يرى أسبوعا أول قبل التسجيل.",
-   "في صفحة ملفك رابط دعوة خاص بك تنسخه أو تشاركه، مع عدد الرياضيين الذين انضموا عبره.",
-   "يمكنك مشاركة تقدير زمن سباقك وخطة سباقك صورة من صفحة التقدم."
+   "في صفحة ملفك رابط دعوة خاص بك تنسخه أو تشاركه، مع عدد الرياضيين الذين انضموا عبره."
   ]
  },
  {
@@ -4092,17 +4090,14 @@ async function drawPrediction(){
   // after Dr. Saqer found a bare range with a small label above it unreadable (18 December 2026).
   var prRace = (STATE.profile && STATE.profile.race_name) ? shortRace(STATE.profile.race_name) : "", prDist = (function(x){ x = String(x || "").split(/, |، /).pop(); return x.charAt(0).toUpperCase() + x.slice(1); })(distName(pr.race_distance)), prLab = el("h3",{cls:"predh"});
   isoText(prLab, L(prDist + " finish time estimate" + (prRace ? ": \u2068" + prRace + "\u2069" : ""), "تقدير زمن إنهاء " + prDist + (prRace ? ": \u2068" + prRace + "\u2069" : ""))); c.appendChild(prLab);
-  var predShare = null;
   if(pr.mid_s){
     // Arabic shows the range in Arabic words with Arabic-Indic digits; each time is isolated so it keeps its order (final audit, 10 December 2026).
     var predRange = hm(Math.round((own ? own.low : pr.low_s) / 60)) + L(" to ", " إلى ") + hm(Math.round((own ? own.high : pr.high_s) / 60));
     c.appendChild(el("p",{cls:"predv", text:predRange}));
-    predShare = { title:predRange, label:L(prDist + " finish time estimate", "تقدير زمن إنهاء " + prDist) };
     if(own) c.appendChild(el("p",{text:L("This starts from your own marathon of " + shortDate(own.day) + ", adjusted for the weather that day and for how your critical speed has changed since. The range comes from " + (own.n > 1 ? "the spread of your own marathons" : "the one marathon on record") + ". It is an estimate for a cool, flat road course, not a target.", "ينطلق هذا التقدير من ماراثونك بتاريخ " + shortDate(own.day) + "، بعد تعديله بحسب طقس ذلك اليوم وبحسب تغير سرعتك الحرجة منذ ذلك الحين. والمدى مأخوذ من " + (own.n > 1 ? "تفاوت أزمنة ماراثوناتك" : "الماراثون الوحيد المسجل") + ". وهو تقدير لمسار مستو معبد في جو معتدل، وليس هدفا.")}));
     else c.appendChild(el("p",{text:L("This is where your latest race or test result and your recent running point, not a target. It assumes a cool, flat road course, so a result from a trail, sand or hot race makes it slower than you are on the road. It updates when you add a newer result.", "هذا ما تشير إليه آخر نتيجة سباق أو اختبار لك وجريك الأخير، وليس هدفا. يفترض مسارا مستويا معبدا وجوا معتدلا، لذلك تجعله نتيجة من سباق على مسار ترابي أو رملي أو في الحر أبطأ من مستواك على الطريق. يتحدث عند إضافة نتيجة أحدث.")}));
     if(pr.heat_low_s && !own) c.appendChild(el("p",{text:L("With the race-day forecast (WBGT about " + pr.heat_wbgt + " degrees): " + mmss(pr.heat_low_s) + " to " + mmss(pr.heat_high_s) + ".", "مع توقعات طقس يوم السباق (مؤشر الحرارة الرطبة حوالي " + pr.heat_wbgt + " درجة): من " + mmss(pr.heat_low_s) + " إلى " + mmss(pr.heat_high_s) + ".")}));
     var h = (pr.history || []).slice(-8);
-    if(predShare) c.appendChild(shareRow(predShare, L("The image shows this estimate, your race, your name and the site address.", "تُظهر الصورة هذا التقدير وسباقك واسمك وعنوان الموقع.")));
     if(h.length > 1 && !own) c.appendChild(LANG === "ar" ? el("p",{cls:"note", text:h.map(function(x){ return dayMonth(x.day) + " \u2066" + mmss(x.mid_s) + "\u2069"; }).join("، ")}) : el("p",{cls:"note", dir:"ltr", text:h.map(function(x){ return dayMonth(x.day) + " " + mmss(x.mid_s); }).join("   ")}));
   } else {
     var why = {triathlon:L("There is no finish time estimate for triathlon, because no tested method predicts it well. Your race plan gives targets for each discipline instead.", "لا نقدم زمنا متوقعا للترايثلون لعدم وجود طريقة مجربة تتنبأ به بدقة، وتعطيك خطة السباق أهدافا لكل رياضة بدلا من ذلك."), result:L("Add a race from the last eight weeks or a 30 minute running test in Training settings to see an estimate.", "أضف سباقا من الأسابيع الثمانية الأخيرة أو اختبار جري لمدة 30 دقيقة في إعدادات التدريب لترى التقدير."), four_weeks:L("A marathon estimate needs four weeks of training data. It will appear once that is in.", "يحتاج تقدير الماراثون إلى أربعة أسابيع من بيانات التدريب، وسيظهر عند توفرها."), ultra:L("There is no finish time estimate for ultramarathons, because no tested method predicts one well from training data. Your race plan gives effort, fuel and fluid targets instead.", "لا نقدم زمنا متوقعا لسباقات الألترا ماراثون لعدم وجود طريقة مجربة تتنبأ به بدقة من بيانات التدريب، وتعطيك خطة السباق أهدافا للجهد والوقود والسوائل بدلا من ذلك.")}[pr.missing];
@@ -4228,15 +4223,16 @@ function drawG2(){
   }
   var items = shareItems(pr);
   if(items.length){
-    share.appendChild(el("h3",{text:L("Share", "مشاركة")}));
-    share.appendChild(el("p",{cls:"note", text:L("The image shows the mark you earned, your name and the site address, and never your pace or distance.", "تُظهر الصورة العلامة التي حققتها واسمك وعنوان الموقع، ولا تُظهر سرعتك أو مسافاتك أبدا.")}));
+    // Closed until tapped (25 December 2026): sharing is the athlete's own choice and never sits among their training data.
+    var fold = el("details",{cls:"fold", id:"shareFold"},[el("summary",{},[el("h3",{text:L("Share what you earned", "شارك ما حققته")})])]); share.appendChild(fold);
+    fold.appendChild(el("p",{cls:"note", text:L("The image shows the mark you earned, your name and the site address, and never your pace or distance.", "تُظهر الصورة العلامة التي حققتها واسمك وعنوان الموقع، ولا تُظهر سرعتك أو مسافاتك أبدا.")}));
     var sel = el("select",{cls:"sel", id:"pgShareSel"});
     items.forEach(function(it, i){ sel.appendChild(el("option",{value:String(i), text:it.option})); });
-    var b1 = el("button",{cls:"btn", type:"button", text:L("Image for a story", "صورة للقصص")});
-    var b2 = el("button",{cls:"btn ghost", type:"button", text:L("Square image", "صورة مربعة")});
+    var b1 = el("button",{cls:"btn", type:"button", text:L("Share to a story", "شارك في القصص")});
+    var b2 = el("button",{cls:"btn ghost", type:"button", text:L("Share as a post", "شارك في منشور")});
     b1.addEventListener("click", function(){ shareImage(items[Number(sel.value)], 1080, 1920); });
     b2.addEventListener("click", function(){ shareImage(items[Number(sel.value)], 1080, 1080); });
-    share.appendChild(el("div",{cls:"field"},[el("label",{"for":"pgShareSel", text:L("What to share", "ما الذي تشاركه")}), sel])); share.appendChild(el("div",{cls:"ck-cta"},[b1, b2])); share.hidden = false;
+    fold.appendChild(el("div",{cls:"field"},[el("label",{"for":"pgShareSel", text:L("What to share", "ما الذي تشاركه")}), sel])); fold.appendChild(el("div",{cls:"ck-cta"},[b1, b2])); share.hidden = false;
   }
 }
 function shareItems(pr){
@@ -4302,15 +4298,10 @@ async function shareImage(it, W, H){
   }, "image/png");
 }
 /* ---------- Step T4, sharing and invitations (24 December 2026) ----------
-   shareRow: one line and two buttons that draw the image of shareImage for a race estimate or a race plan.
+   The share buttons on the race estimate and the race plan were removed on 25 December 2026: only something earned can be shared.
    refCode: a personal invitation link (?ref=<8 letters>) is kept on the device for 30 days and sent with the registration in the
    account metadata (key ref); the database records the inviter on the new profile. inviteClaim sends a kept code once after the
    first sign-in, for a sign-in with Google or Apple or a confirmation opened in another browser. The inviter sees only counts. */
-function shareRow(it, note){
-  var b1 = el("button",{cls:"btn small", type:"button", text:L("Image for a story", "صورة للقصص")}), b2 = el("button",{cls:"btn ghost small", type:"button", text:L("Square image", "صورة مربعة")});
-  b1.addEventListener("click", function(){ shareImage(it, 1080, 1920); }); b2.addEventListener("click", function(){ shareImage(it, 1080, 1080); });
-  return el("div",{cls:"shr"},[el("p",{cls:"note", text:note}), el("div",{cls:"ck-cta"},[b1, b2])]);
-}
 function refCode(){
   try{ var q = new URLSearchParams(location.search).get("ref"); if(q && /^[a-z0-9]{8}$/i.test(q)){ localStorage.setItem("am-ref", JSON.stringify({ c:q.toLowerCase(), t:Date.now() })); return q.toLowerCase(); } }catch(e){}
   try{ var k = JSON.parse(localStorage.getItem("am-ref") || "null"); if(k && /^[a-z0-9]{8}$/.test(k.c) && Date.now() - k.t < 30 * 864e5) return k.c; }catch(e){}
@@ -4704,12 +4695,6 @@ async function renderRacePlan(){
   $("rpH").textContent = L("Race day, ", "يوم السباق، ") + fmtDate(rp.race_date);
   var lines = (LANG === "ar" ? rp.content.ar : rp.content.en) || [];
   var card = el("div",{cls:"card"}); lines.forEach(function(l){ card.appendChild(el("p",{text:l})); }); b.appendChild(card);
-  // Step T4 (24 December 2026): the race plan can be shared as an image with the days or weeks to the race, never its pacing.
-  var dd = daysTo(todayStr(), rp.race_date), wk = Math.floor(dd / 7);
-  var it = dd >= 14 ? { big:wk, label:L("weeks to my race", wk <= 10 ? "أسابيع حتى سباقي" : "أسبوعا حتى سباقي") }
-    : dd > 0 ? { big:dd, label:L(dd === 1 ? "day to my race" : "days to my race", dd === 1 ? "يوم حتى سباقي" : dd <= 10 ? "أيام حتى سباقي" : "يوما حتى سباقي") }
-    : { title:L("Race day", "يوم السباق"), label:L("My race plan is ready", "خطة سباقي جاهزة") };
-  b.appendChild(shareRow(it, L("The image shows the time to your race, your race, your name and the site address, and never your pacing.", "تُظهر الصورة الوقت المتبقي حتى سباقك وسباقك واسمك وعنوان الموقع، ولا تُظهر إيقاعك أبدا.")));
 }
 var FIT_FIELDS = {
   run_test:[["hr_last20", "Average heart rate, last 20 minutes", "متوسط النبض في آخر 20 دقيقة", 80, 220], ["distance_m", "Distance covered in 30 minutes (meters)", "المسافة المقطوعة في 30 دقيقة (متر)", 2000, 12000]],
