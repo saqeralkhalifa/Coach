@@ -1049,7 +1049,7 @@ Deno.serve(async (req) => {
     }
     await sync(db, p.user_id, addDays(t, -35), t).catch((e) => console.error("sync", e));
     const [{ data: wsRaw }, { data: cks }, { data: past }, { data: first }] = await Promise.all([
-      db.from("workouts").select("started_at, sport, duration_s, distance_m, minutes_z1, minutes_z2, minutes_z3").eq("user_id", p.user_id).gte("started_at", addDays(t, -35)),
+      db.from("workouts").select("started_at, sport, duration_s, distance_m, minutes_z1, minutes_z2, minutes_z3, duplicate_of").eq("user_id", p.user_id).gte("started_at", addDays(t, -35)),
       db.from("checkins").select("day, sleep_hours, resting_hr, feel, pain, ill, fever, warning_symptom").eq("user_id", p.user_id).gte("day", addDays(t, -40)),
       db.from("plans").select("id, week_start, is_recovery, is_taper").eq("user_id", p.user_id).in("status", ["approved", "sent"]).lt("week_start", weekStart).order("week_start"),
       db.from("plans").select("week_start").eq("user_id", p.user_id).order("week_start").limit(1)
