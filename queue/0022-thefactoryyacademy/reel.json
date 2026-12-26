@@ -1,0 +1,48 @@
+{
+ "track": "cinematic-taiko.m4a",
+ "style": "cinematic build with taiko drums, strings and brass hits, D minor, 120 bpm",
+ "seconds": 23.8,
+ "segments": [
+  [
+   0.0,
+   4.0,
+   "photo-1.jpg"
+  ],
+  [
+   4.0,
+   6.0,
+   "photo-2.jpg"
+  ],
+  [
+   6.0,
+   8.0,
+   "photo-3.jpg"
+  ],
+  [
+   8.0,
+   10.0,
+   "photo-4.jpg"
+  ],
+  [
+   10.0,
+   12.0,
+   "photo-5.jpg"
+  ],
+  [
+   12.0,
+   14.0,
+   "photo-2.jpg"
+  ],
+  [
+   14.0,
+   16.0,
+   "photo-3.jpg"
+  ],
+  [
+   16.0,
+   18.0,
+   "photo-4.jpg"
+  ]
+ ],
+ "card_from": 18.0
+}
