@@ -1,0 +1,47 @@
+[
+ {
+  "file": "electro-drive.m4a",
+  "style": "energetic electronic, D minor, 140 bpm",
+  "bpm": 140,
+  "bar": 1.7143,
+  "drop": 3.4286,
+  "card": 15.4286,
+  "end": 20.6571
+ },
+ {
+  "file": "rock-riff.m4a",
+  "style": "distorted guitar riff with live style drums, E minor, 150 bpm",
+  "bpm": 150,
+  "bar": 1.6,
+  "drop": 3.2,
+  "card": 14.4,
+  "end": 19.4
+ },
+ {
+  "file": "cinematic-taiko.m4a",
+  "style": "cinematic build with taiko drums, strings and brass hits, D minor, 120 bpm",
+  "bpm": 120,
+  "bar": 2.0,
+  "drop": 4.0,
+  "card": 18.0,
+  "end": 23.8
+ },
+ {
+  "file": "drum-and-bass.m4a",
+  "style": "fast breakbeat over a rolling bass, F minor, 172 bpm",
+  "bpm": 172,
+  "bar": 1.3953,
+  "drop": 2.7907,
+  "card": 12.5581,
+  "end": 17.1488
+ },
+ {
+  "file": "electro-rise.m4a",
+  "style": "bright electronic, A minor, 128 bpm",
+  "bpm": 128,
+  "bar": 1.875,
+  "drop": 3.75,
+  "card": 16.875,
+  "end": 22.425
+ }
+]
