@@ -9,12 +9,16 @@ Reads  PACKAGE_DIR/photos/photos.json  [{"file": "photo-1.jpg", "pos": "50% 20%"
 Writes PACKAGE_DIR/reel.mp4 (1080 x 1920, 30 fps, H.264 and AAC, what Instagram Reels expects),
        PACKAGE_DIR/cover.jpg (the card on the night background, used as the reel's cover)
        and PACKAGE_DIR/reel.json (the track and the timing used).
-Without TRACK_FILE the track rotates with the package number, so neighbouring days sound different.
+Needs logo-arabian-method.png next to this script; it is laid over every photo in the top left corner (the closing card has it in its header).
+No photo is shown twice. Without TRACK_FILE the track rotates with the package number, so neighbouring days sound different.
 """
 import json, os, re, subprocess, sys
 from PIL import Image, ImageEnhance
 
 W, H, FPS = 1080, 1920, 30
+# the Arabian Method logo, static in the top left corner on every photo (Dr. Saqer, 26 December 2026);
+# 230 px down so the Reels tab's own title bar does not cover it
+LOGO_W, LOGO_X, LOGO_Y = 360, 56, 230
 NIGHT = (0x0F, 0x1B, 0x2D)
 
 
@@ -63,17 +67,21 @@ def card_frame(card, s=1.0):
 def plan(n_photos, tr):
     """Segments (start, end, photo index). Photo 0 under the build; the rest share the drop in half bar slots."""
     bar, drop, card = tr["bar"], tr["drop"], tr["card"]
+    if n_photos == 1:
+        return [(0.0, card, 0)]
     segs = [(0.0, drop, 0)]
-    rest = list(range(1, n_photos)) or [0]
+    rest = list(range(1, n_photos))
     slots = int(round((card - drop) / (bar / 2)))  # 14 half bars
-    # one cut per bar keeps the pace up; with more photos than bars, cut every half bar.
-    # With fewer photos than bars the photos come round again in the same order.
-    per = 1 if len(rest) * 2 > slots else 2
-    t0, i = drop, 0
-    while t0 < card - 1e-6:
-        t1 = min(card, t0 + per * bar / 2)
-        segs.append((t0, t1, rest[i % len(rest)]))
-        t0, i = t1, i + 1
+    # Dr. Saqer's rule of 26 December 2026: no photo is shown twice. The photos after the first share
+    # the drop evenly, each cut on a half bar line; with more photos than half bars the extra ones are left out.
+    rest = rest[:slots]
+    base, extra = divmod(slots, len(rest))
+    t0 = drop
+    for i, p in enumerate(rest):
+        n = base + (1 if i < extra else 0)
+        t1 = card if i == len(rest) - 1 else min(card, t0 + n * bar / 2)
+        segs.append((t0, t1, p))
+        t0 = t1
     return segs
 
 
@@ -99,6 +107,9 @@ def main():
                            "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
                            "-pix_fmt", "yuv420p", "-profile:v", "high", "-c:a", "aac", "-b:a", "192k", "-ar", "44100",
                            "-shortest", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
+    logo_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo-arabian-method.png")
+    logo = Image.open(logo_path).convert("RGBA")
+    logo = logo.resize((LOGO_W, round(logo.height * LOGO_W / logo.width)), Image.LANCZOS)
     final_card = card_frame(card)
     for fi in range(nframes):
         t = fi / FPS
@@ -120,6 +131,8 @@ def main():
             frame = im.crop((int(dx), int(dy), int(dx) + cw, int(dy) + chh)).resize((W, H), Image.BILINEAR)
             if i > 0 and t - s0 < 0.07:
                 frame = ImageEnhance.Brightness(frame).enhance(1.35 if i == 1 else 1.18)
+        if t < tr["card"]:  # on every photo, never moving; the closing card carries the same logo in its own header
+            frame = frame.copy(); frame.paste(logo, (LOGO_X, LOGO_Y), logo)
         ff.stdin.write(frame.tobytes())
     ff.stdin.close(); ff.wait()
     assert ff.returncode == 0, "ffmpeg failed"
