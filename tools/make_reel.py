@@ -5,7 +5,7 @@ action track, ending on the Night and sand card. Dr. Saqer AlKhalifa's instructi
 Usage: python3 make_reel.py PACKAGE_DIR MUSIC_DIR [TRACK_FILE]
 Reads  PACKAGE_DIR/photos/photos.json  [{"file": "photo-1.jpg", "pos": "50% 20%"}, ...] in showing order
        (the first photo plays under the build, the others are cut on the beat after the drop),
-       PACKAGE_DIR/card.jpg (1080 x 1350) and MUSIC_DIR/tracks.json.
+       PACKAGE_DIR/card-vertical.jpg (1080 x 1920, from tools/card-vertical.js), or card.jpg (1080 x 1350) if there is none and MUSIC_DIR/tracks.json.
 Writes PACKAGE_DIR/reel.mp4 (1080 x 1920, 30 fps, H.264 and AAC, what Instagram Reels expects),
        PACKAGE_DIR/cover.jpg (the card on the night background, used as the reel's cover)
        and PACKAGE_DIR/reel.json (the track and the timing used).
@@ -57,6 +57,12 @@ def prepare(path, p):
 
 
 def card_frame(card, s=1.0):
+    if card.size == (W, H):  # the vertical 9:16 card fills the frame; s > 1 zooms in slightly from the centre
+        if s == 1.0:
+            return card.copy()
+        cw, ch = int(W / max(s, 1.0)), int(H / max(s, 1.0))
+        x, y = (W - cw) // 2, (H - ch) // 2
+        return card.crop((x, y, x + cw, y + ch)).resize((W, H), Image.LANCZOS)
     f = Image.new("RGB", (W, H), NIGHT)
     cw = int(1040 * s); ch = int(card.height * cw / card.width)
     c = card.resize((cw, ch), Image.LANCZOS)
@@ -95,7 +101,11 @@ def main():
         tr = tracks[num % len(tracks)]
     photos = json.load(open(os.path.join(pkg, "photos", "photos.json"), encoding="utf-8"))
     assert photos, "no photos"
-    card = Image.open(os.path.join(pkg, "card.jpg")).convert("RGB")
+    vpath = os.path.join(pkg, "card-vertical.jpg")
+    vertical = os.path.exists(vpath)  # the 9:16 closing card (Dr. Saqer, 26 December 2026); card.jpg is the old 4:5 fallback
+    card = Image.open(vpath if vertical else os.path.join(pkg, "card.jpg")).convert("RGB")
+    if vertical:
+        card = card.resize((W, H), Image.LANCZOS)
     # each photo is prepared once at 1.12 times the frame so the slow zoom never shows an edge
     big = [prepare(os.path.join(pkg, "photos", p["file"]), p) for p in photos]
     segs = plan(len(big), tr)
@@ -115,7 +125,9 @@ def main():
         t = fi / FPS
         if t >= tr["card"]:
             k = min(1.0, (t - tr["card"]) / 0.35)
-            frame = card_frame(card, 0.94 + 0.06 * (1 - (1 - k) ** 3)) if k < 1 else final_card
+            ease = 1 - (1 - k) ** 3
+            s_ = (1.06 - 0.06 * ease) if vertical else (0.94 + 0.06 * ease)
+            frame = card_frame(card, s_) if k < 1 else final_card
             if t - tr["card"] < 0.1:
                 frame = ImageEnhance.Brightness(frame).enhance(1.5 - 5 * (t - tr["card"]))
         else:
@@ -131,12 +143,16 @@ def main():
             frame = im.crop((int(dx), int(dy), int(dx) + cw, int(dy) + chh)).resize((W, H), Image.BILINEAR)
             if i > 0 and t - s0 < 0.07:
                 frame = ImageEnhance.Brightness(frame).enhance(1.35 if i == 1 else 1.18)
-        if t < tr["card"]:  # on every photo, never moving; the closing card carries the same logo in its own header
+        # the logo never moves: on every photo, and on the vertical card, whose night band leaves its place free.
+        # The old 4:5 card carries the logo in its own header, so there it is not doubled.
+        if vertical or t < tr["card"]:
             frame = frame.copy(); frame.paste(logo, (LOGO_X, LOGO_Y), logo)
         ff.stdin.write(frame.tobytes())
     ff.stdin.close(); ff.wait()
     assert ff.returncode == 0, "ffmpeg failed"
     cover = card_frame(card)
+    if vertical:
+        cover.paste(logo, (LOGO_X, LOGO_Y), logo)
     cover.save(os.path.join(pkg, "cover.jpg"), "JPEG", quality=92, optimize=True)
     json.dump({"track": tr["file"], "style": tr["style"], "seconds": round(total, 2),
                "segments": [[round(a, 3), round(b, 3), photos[p]["file"]] for a, b, p in segs],
