@@ -30,3 +30,24 @@ Two scheduled tasks use it:
 
 Private research notes (candidates.txt, skipped.txt, balance.txt, log.txt) stay on the Mac and
 are never pushed here. Packages carry only what is published anyway.
+
+## Reels (Dr. Saqer's instruction of 26 December 2026)
+
+Every spotlight now goes to Instagram as a reel instead of a single image post: four to eight photos
+of the person or team from their own posts, cut to an original action track, ending on the Night and
+sand card. The website and the WhatsApp message are unchanged.
+
+- `tools/music/` five original tracks composed in code by `tools/make_tracks.py` (electronic, rock riff,
+  cinematic taiko, drum and bass, bright electronic), with their timing in `tracks.json`. They are
+  synthesized from scratch, so they carry no third party rights and Instagram cannot mute or claim them.
+  The reel builder rotates them by package number.
+- `tools/photo-capture.js` and `tools/photo_stitch.py` get full size photos out of Chrome (two zoom
+  captures per photo, stitched), because the cloud and Mac shells cannot reach Instagram's image servers.
+- `tools/make_reel.py PACKAGE MUSIC_DIR` reads `PACKAGE/photos/photos.json`, the photos and `card.jpg`,
+  and writes `reel.mp4` (1080 x 1920, 30 fps, H.264 and AAC), `cover.jpg` (the card on the night
+  background, the reel's cover) and `reel.json`. The raw photos stay on the Mac; the package keeps
+  `reel-photos.json` as the record of which posts they came from.
+- `tools/daily.py` copies `reel.mp4` and `cover.jpg` to `notables/cards/DATE.mp4` and
+  `notables/cards/DATE-cover.jpg` on main and reports `reel_url` and `cover_url`. The cloud task posts
+  the reel through ig-publish (`video_url`, `cover_url`). A package without a reel, or a reel that
+  Instagram refuses, is posted as the card image as before, so no day is missed.
