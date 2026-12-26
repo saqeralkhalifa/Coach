@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tests db-pending/t4_invites.sql on a throwaway local Postgres with stand-ins for auth.users, auth.uid() and profiles.
+# Tests db-applied/t4_invites.sql on a throwaway local Postgres with stand-ins for auth.users, auth.uid() and profiles.
 # Usage: tests/t4/dbtest.sh [psql connection options]
 P="psql ${1:--h /tmp/pgt -p 54399} -U postgres -q -v ON_ERROR_STOP=1"
 $P -c "drop database if exists t4 with (force)" -c "create database t4"
@@ -17,7 +17,7 @@ create trigger on_auth_user_created after insert on auth.users for each row exec
 grant usage on schema public, auth to authenticated, anon; grant select, update on public.profiles to authenticated;
 insert into auth.users (id, created_at) values ('00000000-0000-0000-0000-00000000000a', now() - interval '30 days');
 SQL
-$P -d t4 -f "$(dirname "$0")/../../db-pending/t4_invites.sql"
+$P -d t4 -f "$(dirname "$0")/../../db-applied/t4_invites.sql"
 $P -d t4 <<'SQL'
 create table public.r (n int, ok boolean, what text); grant all on public.r to public;
 do $$
