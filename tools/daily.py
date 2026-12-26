@@ -7,7 +7,9 @@ Takes the oldest package in queue/ that has no posted.json, sets its date, build
 Notables pages from src/, and swaps ONLY the spotlight section into the live
 notables/index.html and notables/ar.html of the coach main checkout, so changes made by the
 weekly update (This week, cards, photos) are never overwritten. Copies the card to
-notables/cards/DATE.jpg. Prints one JSON line describing the package.
+notables/cards/DATE.jpg. If the package has a reel (reel.mp4 and cover.jpg, Dr. Saqer's instruction of
+26 December 2026) they are copied to notables/cards/DATE.mp4 and notables/cards/DATE-cover.jpg too,
+and the JSON line carries reel_url and cover_url. Prints one JSON line describing the package.
 Exit code 3 means the queue is empty.
 """
 import datetime, json, os, re, shutil, subprocess, sys
@@ -54,12 +56,21 @@ def main():
         open(live_path, "w", encoding="utf-8").write(out)
     os.makedirs(os.path.join(coach, "notables", "cards"), exist_ok=True)
     shutil.copyfile(os.path.join(p, "card.jpg"), os.path.join(coach, "notables", "cards", f"{date}.jpg"))
+    reel = None
+    if os.path.exists(os.path.join(p, "reel.mp4")) and os.path.exists(os.path.join(p, "cover.jpg")):
+        shutil.copyfile(os.path.join(p, "reel.mp4"), os.path.join(coach, "notables", "cards", f"{date}.mp4"))
+        shutil.copyfile(os.path.join(p, "cover.jpg"), os.path.join(coach, "notables", "cards", f"{date}-cover.jpg"))
+        reel = {"reel_url": f"https://arabianmethod.com/notables/cards/{date}.mp4",
+                "reel_bytes": os.path.getsize(os.path.join(p, "reel.mp4")),
+                "cover_url": f"https://arabianmethod.com/notables/cards/{date}-cover.jpg",
+                "cover_bytes": os.path.getsize(os.path.join(p, "cover.jpg"))}
     meta = json.load(open(os.path.join(p, "meta.json"), encoding="utf-8")) if os.path.exists(os.path.join(p, "meta.json")) else {}
     print(json.dumps({
         "status": "ready", "package": pkg, "handle": f.get("handle"), "kind": f.get("kind"),
         "name": f["en"]["name"], "card_url": f"https://arabianmethod.com/notables/cards/{date}.jpg",
         "caption_file": os.path.join(p, "caption.txt"), "collaborators": [f["handle"]] if f.get("handle") else [],
-        "left_after_today": len(todo) - 1, "meta": meta}, ensure_ascii=False))
+        "card_bytes": os.path.getsize(os.path.join(p, "card.jpg")),
+        "reel": reel, "left_after_today": len(todo) - 1, "meta": meta}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
