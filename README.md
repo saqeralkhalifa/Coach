@@ -37,13 +37,15 @@ Every spotlight now goes to Instagram as a reel instead of a single image post: 
 of the person or team from their own posts, cut to an original action track, ending on the Night and
 sand card. The website and the WhatsApp message are unchanged.
 
-- `tools/music/` five original tracks composed in code by `tools/make_tracks.py` (electronic, rock riff,
-  cinematic taiko, drum and bass, bright electronic), with their timing in `tracks.json`. They are
-  synthesized from scratch, so they carry no third party rights and Instagram cannot mute or claim them.
-  The reel builder rotates them by package number.
+- Music: Dr. Saqer rejected the synthesized tracks in `tools/music/` the same evening, so they are not used.
+  The reel music is royalty free Mixkit tracks (Stock Music Free License: social media videos allowed, no
+  credit, but the audio files may not be passed on by themselves). They live only on the Mac
+  (triathlon-notables/spotlight/music/ and its clips/ folder with tracks.json, made by music_prep.py there)
+  and are never committed here. The preparation task stages the clips and bakes the music into each reel,
+  so the cloud task needs no music files.
 - `tools/photo-capture.js` and `tools/photo_stitch.py` get full size photos out of Chrome (two zoom
   captures per photo, stitched), because the cloud and Mac shells cannot reach Instagram's image servers.
-- `tools/make_reel.py PACKAGE MUSIC_DIR` reads `PACKAGE/photos/photos.json`, the photos and `card.jpg`,
+- `tools/make_reel.py PACKAGE MUSIC_DIR` (MUSIC_DIR is the staged clips folder) reads `PACKAGE/photos/photos.json`, the photos and `card.jpg`,
   and writes `reel.mp4` (1080 x 1920, 30 fps, H.264 and AAC), `cover.jpg` (the card on the night
   background, the reel's cover) and `reel.json`. The raw photos stay on the Mac; the package keeps
   `reel-photos.json` as the record of which posts they came from.
