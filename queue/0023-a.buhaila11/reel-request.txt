@@ -1,0 +1,5 @@
+Request from Dr. Saqer AlKhalifa, 27 December 2026, 09:55 Bahrain:
+a.buhaila11 posted a photo of himself together with Dr. Saqer AlKhalifa. Find that post on his profile
+(his own posts and the posts he is tagged in) and include the photo in this package's reel, as long as it
+meets the photo rules (adults only, no sponsor shot, no AI label). Keep the DHL Cross Island and Gulf Bank
+Marathon photos already chosen. If the photo cannot be found, build the reel without it and say so in meta.json.

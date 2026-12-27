@@ -53,3 +53,6 @@ sand card. The website and the WhatsApp message are unchanged.
   `notables/cards/DATE-cover.jpg` on main and reports `reel_url` and `cover_url`. The cloud task posts
   the reel through ig-publish (`video_url`, `cover_url`). A package without a reel, or a reel that
   Instagram refuses, is posted as the card image as before, so no day is missed.
+- A package may hold `reel-request.txt` with Dr. Saqer's own request for its reel (for example a photo to include).
+  The preparation task reads it before building that package's reel and follows it within the photo rules.
+
