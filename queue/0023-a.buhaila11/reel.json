@@ -1,0 +1,28 @@
+{
+ "track": "mixkit-51-sports-highlights.m4a",
+ "style": "mixkit-51-sports-highlights (Mixkit Stock Music Free License)",
+ "seconds": 23.06,
+ "segments": [
+  [
+   0.0,
+   3.901,
+   "photo-2.jpg"
+  ],
+  [
+   3.901,
+   8.777,
+   "photo-3.jpg"
+  ],
+  [
+   8.777,
+   13.653,
+   "photo-5.jpg"
+  ],
+  [
+   13.653,
+   17.554,
+   "photo-4.jpg"
+  ]
+ ],
+ "card_from": 17.5543
+}
