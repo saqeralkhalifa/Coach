@@ -66,6 +66,8 @@ PH = H - PIC_TOP
 HEAD_LINE = 5                 # the gold line that closes the night header, the same as on the text bands
 BRAND_MID = 256               # vertical centre of both logos in the header
 WIPE = 0.27                   # the night panel with the gold edge that carries the last picture into the end screen
+# The only tracks Dr. Saqer accepted (27 December 2026). He dislikes rock and heavy drums, so add a track here only after he has heard it.
+APPROVED = ["mixkit-471-rising-forest.m4a", "mixkit-1183-karma.m4a", "mixkit-989-dirty-thinkin.m4a"]
 KIND_RANK = {"action": 0, "portrait": 1, "group": 2}
 MOTIONS = ["punch", "slide", "whip"]
 
@@ -284,7 +286,7 @@ def frame_of(big, motion, t, dur, first=False):
     z = max(1.0, min(m, z))
     cw, chh = bw / z, bh / z
     x0 = (bw - cw) / 2 + dx * (bw - cw) / 2
-    y0 = (bh - chh) / 2
+    y0 = (bh - chh) * 0.1  # zoom towards the top of the picture, so heads near its top edge stay in frame
     x0 = max(0, min(bw - cw, x0))
     fr = big.crop((int(x0), int(y0), int(x0 + cw), int(y0 + chh))).resize((W, PH), Image.BILINEAR)
     if motion == "whip" and not first and t < 0.12:
@@ -296,8 +298,8 @@ def frame_of(big, motion, t, dur, first=False):
 def pick_track(pkg, tracks, forced=None):
     if forced:
         return next(t for t in tracks if t["file"] == forced)
-    ok = [t for t in tracks if t.get("bpm", 0) >= MIN_BPM and t["end"] - (t["drop"] - DROP_AT) >= 18.2]
-    assert ok, "no track of 115 BPM or more in tracks.json; run music_prep.py"
+    ok = [t for t in tracks if t["file"] in APPROVED and t.get("bpm", 0) >= MIN_BPM and t["end"] - (t["drop"] - DROP_AT) >= 18.2]
+    assert ok, "none of the approved tracks is in tracks.json"
     base = os.path.basename(os.path.normpath(pkg))
     num = int(re.match(r"(\d+)", base).group(1))
     parent = os.path.dirname(os.path.normpath(pkg))
@@ -423,6 +425,8 @@ def main():
     else:
         head_y = high_y
         name_y = head_y + head.height + 16
+    if f0 < 0.5 and head_y / H < f0 + 0.05:
+        print("WARNING: the headline covers the face in the opening picture. Open with a picture whose face is higher, or shorten the hook to one line in each language.")
     assert head_y >= SAFE_TOP and name_y + name.height <= SAFE_BOTTOM, "headline and name do not fit the safe zone"
 
     # texts: the headline over the whole first shot, the name from the drop; facts every two or three cuts
@@ -434,11 +438,14 @@ def main():
         step = 2 if len(later_cuts) >= 2 * nf else max(1, len(later_cuts) // nf)
         if len(later_cuts) >= 3 * nf + 1:
             step = 3
-        fi = 0
-        for ci in range(0, len(later_cuts), step):
-            if fi >= nf:
-                break
-            span = later_cuts[ci:min(ci + step, len(later_cuts))]
+        sizes = [step] * nf
+        if len(later_cuts) < 2 * nf:  # few cuts: share all of them between the facts
+            q, extra = divmod(len(later_cuts), nf)
+            sizes = [q + (1 if i < extra else 0) for i in range(nf)]
+        fi = ci = 0
+        while fi < nf and ci < len(later_cuts) and sizes[fi]:
+            span = later_cuts[ci:ci + sizes[fi]]
+            ci += sizes[fi]
             t0, t1 = span[0][0], span[-1][1]
             low = all(face_y(c) < 0.55 for c in span)
             fy = SAFE_BOTTOM - facts[fi].height - 20 if low else high_y
@@ -458,7 +465,7 @@ def main():
                            "-r", str(FPS), "-i", "-", "-ss", f"{offset:.3f}", "-t", f"{total:.3f}", "-i", os.path.join(music, tr["file"]),
                            "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
                            "-pix_fmt", "yuv420p", "-profile:v", "high",
-                           "-af", f"afade=t=in:d=0.04,afade=t=out:st={total - 0.35:.3f}:d=0.35,loudnorm=I=-14:TP=-1:LRA=11",
+                           "-af", f"afade=t=in:d=0.04,afade=t=out:st={total - 0.35:.3f}:d=0.35,loudnorm=I=-15:TP=-2:LRA=11",
                            "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-t", f"{total:.3f}", "-movflags", "+faststart", out],
                           stdin=subprocess.PIPE)
     nframes = int(round(total * FPS))

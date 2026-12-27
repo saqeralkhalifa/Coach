@@ -1,28 +1,169 @@
 {
- "track": "mixkit-51-sports-highlights.m4a",
- "style": "mixkit-51-sports-highlights (Mixkit Stock Music Free License)",
- "seconds": 23.06,
- "segments": [
-  [
-   0.0,
-   3.901,
-   "photo-2.jpg"
-  ],
-  [
-   3.901,
-   8.777,
-   "photo-3.jpg"
-  ],
-  [
-   8.777,
-   13.653,
-   "photo-5.jpg"
-  ],
-  [
-   13.653,
-   17.554,
-   "photo-4.jpg"
-  ]
+ "standard": "REEL STANDARD 2026-12-27",
+ "track": "mixkit-989-dirty-thinkin.m4a",
+ "style": "mixkit-989-dirty-thinkin (Mixkit Stock Music Free License)",
+ "bpm": 117.45,
+ "audio_offset": 3.587,
+ "drop_at": 0.5,
+ "seconds": 14.25,
+ "beats_per_cut": 3,
+ "hold_beats": 5,
+ "cuts": [
+  {
+   "t0": 0.0,
+   "t1": 3.054,
+   "file": "photo-5.jpg",
+   "post": "DgUjiR0DhpM slide 1, Gulf Bank Marathon 10 km Kuwait, Nov 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    360,
+    0,
+    1081,
+    1052
+   ],
+   "motion": "push"
+  },
+  {
+   "t0": 3.054,
+   "t1": 4.587,
+   "file": "photo-2.jpg",
+   "post": "DhIhwFmgFgh slide 1, DHL Cross Island finish salute, 19 Dec 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    31,
+    0,
+    1259,
+    1792
+   ],
+   "motion": "punch"
+  },
+  {
+   "t0": 4.587,
+   "t1": 6.119,
+   "file": "photo-2.jpg",
+   "post": "DhIhwFmgFgh slide 1, DHL Cross Island finish salute, 19 Dec 2026",
+   "kind": "action",
+   "crop": "close up",
+   "box": [
+    261,
+    0,
+    1028,
+    1120
+   ],
+   "motion": "slide"
+  },
+  {
+   "t0": 6.119,
+   "t1": 7.652,
+   "file": "photo-3.jpg",
+   "post": "DhIhwFmgFgh slide 4, DHL Cross Island on the sand",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    17,
+    0,
+    1245,
+    1792
+   ],
+   "motion": "whip"
+  },
+  {
+   "t0": 7.652,
+   "t1": 9.185,
+   "file": "photo-3.jpg",
+   "post": "DhIhwFmgFgh slide 4, DHL Cross Island on the sand",
+   "kind": "action",
+   "crop": "close up",
+   "box": [
+    234,
+    0,
+    1001,
+    1120
+   ],
+   "motion": "punch"
+  },
+  {
+   "t0": 9.185,
+   "t1": 10.717,
+   "file": "photo-4.jpg",
+   "post": "DhIhwFmgFgh slide 6, DHL Cross Island finish at 1:09:51",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    98,
+    0,
+    1326,
+    1792
+   ],
+   "motion": "slide"
+  },
+  {
+   "t0": 10.717,
+   "t1": 12.25,
+   "file": "photo-4.jpg",
+   "post": "DhIhwFmgFgh slide 6, DHL Cross Island finish at 1:09:51",
+   "kind": "action",
+   "crop": "close up",
+   "box": [
+    328,
+    336,
+    1096,
+    1456
+   ],
+   "motion": "whip"
+  }
  ],
- "card_from": 17.5543
+ "texts": [
+  {
+   "t0": 0.0,
+   "t1": 3.054,
+   "what": "headline",
+   "en": "3 personal bests in 3 countries in 2026",
+   "ar": "3 أرقام شخصية في 3 دول"
+  },
+  {
+   "t0": 0.5,
+   "t1": 3.054,
+   "what": "name",
+   "en": "In the spotlight: Abdulrahman Buhaila",
+   "ar": "عبدالرحمن بوهيلة"
+  },
+  {
+   "t0": 3.054,
+   "t1": 6.119,
+   "what": "fact 1",
+   "en": "Second in age group at Cross Island",
+   "ar": "الثاني في فئته العمرية في كروس آيلاند"
+  },
+  {
+   "t0": 6.119,
+   "t1": 9.185,
+   "what": "fact 2",
+   "en": "Personal bests at 3, 5 and 10 km",
+   "ar": "أرقام شخصية في 3 و5 و10 كم"
+  },
+  {
+   "t0": 9.185,
+   "t1": 12.25,
+   "what": "fact 3",
+   "en": "Proud to represent the Kingdom of Bahrain",
+   "ar": "فخور بتمثيل مملكة البحرين"
+  }
+ ],
+ "end_screen": {
+  "t0": 12.25,
+  "t1": 14.25,
+  "en": [
+   "Abdulrahman Buhaila",
+   "Read the full story",
+   "arabianmethod.com/notables"
+  ],
+  "ar": [
+   "عبدالرحمن بوهيلة",
+   "اقرأ القصة كاملة"
+  ]
+ },
+ "loop": "last 0.3 s fade into the first frame"
 }

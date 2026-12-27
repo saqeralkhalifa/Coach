@@ -56,3 +56,11 @@ sand card. The website and the WhatsApp message are unchanged.
 - A package may hold `reel-request.txt` with Dr. Saqer's own request for its reel (for example a photo to include).
   The preparation task reads it before building that package's reel and follows it within the photo rules.
 
+
+## Dr. Saqer's branding and music rules, 27 December 2026 (these replace the REEL STANDARD where they differ)
+
+- Every reel carries Team Bahrain and Arabian Method together. Team Bahrain is on the left and larger, Arabian Method is on the right, from the first frame to the end screen and on the cover. `tools/make_reel.py` draws both; do not add a logo by hand. The check "the logo sits in the top left corner" now means the Team Bahrain logo.
+- The pictures start under the dark blue header, so no logo covers a face. They fill the frame below the header.
+- Music: only the tracks in `APPROVED` in `tools/make_reel.py` (Rising Forest, Karma, Dirty Thinkin). He called the other tracks very bad. He does not like rock or heavy drums and wants something lighter. Never add a track to `APPROVED` until he has heard it and said yes. The rule asking for a fast track with a strong drop no longer decides the choice.
+- The headline must not cover the face in the opening picture. The builder prints a WARNING when it does: open with a picture whose face is higher in the frame, or shorten the headline to one line in each language.
+- When a package has fewer than eight usable photos, give each photo two or three different crops in photos.json so the reel still reaches 14 seconds.

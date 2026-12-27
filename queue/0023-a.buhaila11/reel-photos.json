@@ -1,4 +1,80 @@
-[{"file": "photo-2.jpg", "pos": "50% 30%", "post": "DhIhwFmgFgh slide 1, DHL Cross Island finish salute, 19 Dec 2026"},
- {"file": "photo-3.jpg", "pos": "45% 35%", "post": "DhIhwFmgFgh slide 4, DHL Cross Island on the sand"},
- {"file": "photo-5.jpg", "post": "DgUjiR0DhpM slide 1, Gulf Bank Marathon 10 km Kuwait, Nov 2026"},
- {"file": "photo-4.jpg", "pos": "53% 40%", "post": "DhIhwFmgFgh slide 6, DHL Cross Island finish at 1:09:51"}]
+[
+ {
+  "file": "photo-5.jpg",
+  "kind": "action",
+  "face": "46% 6%",
+  "pos": "46% 6%",
+  "post": "DgUjiR0DhpM slide 1, Gulf Bank Marathon 10 km Kuwait, Nov 2026",
+  "crops": [
+   {
+    "x": 0.46,
+    "y": 0.5,
+    "zoom": 1.0,
+    "label": "full"
+   }
+  ]
+ },
+ {
+  "file": "photo-2.jpg",
+  "kind": "action",
+  "face": "48% 20%",
+  "pos": "48% 20%",
+  "post": "DhIhwFmgFgh slide 1, DHL Cross Island finish salute, 19 Dec 2026",
+  "crops": [
+   {
+    "x": 0.48,
+    "y": 0.5,
+    "zoom": 1.0,
+    "label": "full"
+   },
+   {
+    "x": 0.48,
+    "y": 0.3,
+    "zoom": 1.6,
+    "label": "close up"
+   }
+  ]
+ },
+ {
+  "file": "photo-3.jpg",
+  "kind": "action",
+  "face": "47% 18%",
+  "pos": "47% 18%",
+  "post": "DhIhwFmgFgh slide 4, DHL Cross Island on the sand",
+  "crops": [
+   {
+    "x": 0.47,
+    "y": 0.5,
+    "zoom": 1.0,
+    "label": "full"
+   },
+   {
+    "x": 0.46,
+    "y": 0.28,
+    "zoom": 1.6,
+    "label": "close up"
+   }
+  ]
+ },
+ {
+  "file": "photo-4.jpg",
+  "kind": "action",
+  "face": "53% 41%",
+  "pos": "53% 41%",
+  "post": "DhIhwFmgFgh slide 6, DHL Cross Island finish at 1:09:51",
+  "crops": [
+   {
+    "x": 0.53,
+    "y": 0.5,
+    "zoom": 1.0,
+    "label": "full"
+   },
+   {
+    "x": 0.53,
+    "y": 0.5,
+    "zoom": 1.6,
+    "label": "close up"
+   }
+  ]
+ }
+]

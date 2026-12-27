@@ -1,18 +1,154 @@
 {
- "track": "mixkit-706-games-music.m4a",
- "style": "mixkit-706-games-music (Mixkit Stock Music Free License)",
- "seconds": 19.99,
- "segments": [
-  [
-   0.0,
-   3.344,
-   "photo-2.jpg"
-  ],
-  [
-   3.344,
-   15.046,
-   "photo-1.jpg"
-  ]
+ "standard": "REEL STANDARD 2026-12-27",
+ "track": "mixkit-1183-karma.m4a",
+ "style": "mixkit-1183-karma (Mixkit Stock Music Free License)",
+ "bpm": 129.2,
+ "audio_offset": 3.215,
+ "drop_at": 0.5,
+ "seconds": 14.11,
+ "beats_per_cut": 4,
+ "hold_beats": 5,
+ "cuts": [
+  {
+   "t0": 0.0,
+   "t1": 2.822,
+   "file": "photo-1.jpg",
+   "post": "Dgkubx6CJ0o slide 4, last test ride before IRONMAN 70.3 Bahrain, Nov 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    115,
+    0,
+    1344,
+    1792
+   ],
+   "motion": "push"
+  },
+  {
+   "t0": 2.822,
+   "t1": 4.68,
+   "file": "photo-2.jpg",
+   "post": "Dg4smroEQoI slide 3, IRONMAN 70.3 Bahrain bike, 11 Dec 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    115,
+    0,
+    1344,
+    1792
+   ],
+   "motion": "punch"
+  },
+  {
+   "t0": 4.68,
+   "t1": 6.537,
+   "file": "photo-1.jpg",
+   "post": "Dgkubx6CJ0o slide 4, last test ride before IRONMAN 70.3 Bahrain, Nov 2026",
+   "kind": "action",
+   "crop": "close up",
+   "box": [
+    404,
+    0,
+    1127,
+    1054
+   ],
+   "motion": "slide"
+  },
+  {
+   "t0": 6.537,
+   "t1": 8.395,
+   "file": "photo-1.jpg",
+   "post": "Dgkubx6CJ0o slide 4, last test ride before IRONMAN 70.3 Bahrain, Nov 2026",
+   "kind": "action",
+   "crop": "middle",
+   "box": [
+    261,
+    35,
+    1243,
+    1469
+   ],
+   "motion": "whip"
+  },
+  {
+   "t0": 8.395,
+   "t1": 10.252,
+   "file": "photo-2.jpg",
+   "post": "Dg4smroEQoI slide 3, IRONMAN 70.3 Bahrain bike, 11 Dec 2026",
+   "kind": "action",
+   "crop": "close up",
+   "box": [
+    557,
+    85,
+    1324,
+    1205
+   ],
+   "motion": "punch"
+  },
+  {
+   "t0": 10.252,
+   "t1": 12.11,
+   "file": "photo-2.jpg",
+   "post": "Dg4smroEQoI slide 3, IRONMAN 70.3 Bahrain bike, 11 Dec 2026",
+   "kind": "action",
+   "crop": "on the bike",
+   "box": [
+    70,
+    233,
+    1138,
+    1792
+   ],
+   "motion": "slide"
+  }
  ],
- "card_from": 15.0465
+ "texts": [
+  {
+   "t0": 0.0,
+   "t1": 2.822,
+   "what": "headline",
+   "en": "Next goal: Samla 100",
+   "ar": "هدفه القادم صملة 100"
+  },
+  {
+   "t0": 0.5,
+   "t1": 2.822,
+   "what": "name",
+   "en": "In the spotlight: Abdulla Al-Eid",
+   "ar": "عبدالله العيد"
+  },
+  {
+   "t0": 2.822,
+   "t1": 6.537,
+   "what": "fact 1",
+   "en": "Finished IRONMAN 70.3 Bahrain",
+   "ar": "أنهى الرجل الحديدي 70.3 البحرين"
+  },
+  {
+   "t0": 6.537,
+   "t1": 10.252,
+   "what": "fact 2",
+   "en": "Explains running to a large following",
+   "ar": "يبسّط معلومات الجري لجمهور واسع"
+  },
+  {
+   "t0": 10.252,
+   "t1": 12.11,
+   "what": "fact 3",
+   "en": "Published a calendar of Bahrain races",
+   "ar": "نشر جدولا بسباقات البحرين"
+  }
+ ],
+ "end_screen": {
+  "t0": 12.11,
+  "t1": 14.11,
+  "en": [
+   "Abdulla Al-Eid",
+   "Read the full story",
+   "arabianmethod.com/notables"
+  ],
+  "ar": [
+   "عبدالله العيد",
+   "اقرأ القصة كاملة"
+  ]
+ },
+ "loop": "last 0.3 s fade into the first frame"
 }
