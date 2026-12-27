@@ -20,7 +20,7 @@ Writes PACKAGE_DIR/OUT_NAME (1080 x 1920, 30 fps, H.264 and AAC, 14 to 18 second
   reel json with "standard": "REEL STANDARD 2026-12-27", the track, BPM, every cut, crop, motion and text time.
 
 Branding (Dr. Saqer, 27 December 2026): Team Bahrain and Arabian Method on every video. A night header with a gold
-line holds Arabian Method top left and Team Bahrain top right for the whole reel, the pictures start under it so no
+line holds Team Bahrain top left and Arabian Method top right for the whole reel, the pictures start under it so no
 logo covers a face, a gold edged panel carries the last picture into the end screen, and the end screen and the cover
 carry both logos. tools/logo-team-bahrain.png is his logo, drawn here in the Arabian Method gold.
 
@@ -61,10 +61,10 @@ DROP_AT = 0.5
 END_LEN = 2.0
 LOOP_LEN = 0.3
 # Co-branding (Dr. Saqer, 27 December 2026): Team Bahrain with Arabian Method on every video.
-PIC_TOP = 304                 # pictures start here, under the brand header, so no logo ever covers a face
+PIC_TOP = 344                 # pictures start here, under the brand header, so no logo ever covers a face
 PH = H - PIC_TOP
 HEAD_LINE = 5                 # the gold line that closes the night header, the same as on the text bands
-BRAND_MID = 240               # vertical centre of both logos in the header
+BRAND_MID = 256               # vertical centre of both logos in the header
 WIPE = 0.27                   # the night panel with the gold edge that carries the last picture into the end screen
 KIND_RANK = {"action": 0, "portrait": 1, "group": 2}
 MOTIONS = ["punch", "slide", "whip"]
@@ -105,9 +105,9 @@ def sized(im, w=None, h=None):
 def brand_header(am, tb):
     im = Image.new("RGBA", (W, PIC_TOP), NIGHT + (255,))
     ImageDraw.Draw(im).rectangle((0, PIC_TOP - HEAD_LINE, W, PIC_TOP), fill=GOLD + (255,))
-    a, t = sized(am, w=400), sized(tb, h=116)
-    im.alpha_composite(a, (LOGO_X, BRAND_MID - a.height // 2))
-    im.alpha_composite(t, (W - LOGO_X - t.width, BRAND_MID - t.height // 2))
+    a, t = sized(am, w=400), sized(tb, h=158)  # Team Bahrain on the left and larger (Dr. Saqer, 27 December 2026)
+    im.alpha_composite(t, (LOGO_X, BRAND_MID - t.height // 2))
+    im.alpha_composite(a, (W - LOGO_X - a.width, BRAND_MID - a.height // 2))
     return im
 
 
@@ -192,9 +192,9 @@ def end_screen(en, ar, am, tb):
     im = Image.new("RGB", (W, H), NIGHT)
     d = ImageDraw.Draw(im)
     # the two marks side by side, Team Bahrain first because it is the account's own name
-    t, a = sized(tb, h=230), sized(am, w=470)
+    t, a = sized(tb, h=290), sized(am, w=440)
     x = (W - (t.width + 90 + a.width)) // 2
-    im.paste(t, (x, 300), t)
+    im.paste(t, (x, 270), t)
     d.line((x + t.width + 45, 330, x + t.width + 45, 500), fill=ONM, width=3)
     im.paste(a, (x + t.width + 90, 415 - a.height // 2), a)
     fe, le = fit_lines(FONT_B, 96, en, W - 140, 2)
@@ -217,9 +217,9 @@ def brand_cover(cover, am, tb):
     where "Team Bahrain Triathlon" was written."""
     d = ImageDraw.Draw(cover)
     d.rectangle((0, 200, W, 316), fill=cover.getpixel((W // 2, 150)))
-    a, t = sized(am, w=400), sized(tb, h=104)
-    cover.paste(a, (LOGO_X, BRAND_MID + 14 - a.height // 2), a)
-    cover.paste(t, (W - LOGO_X - t.width, BRAND_MID + 14 - t.height // 2), t)
+    a, t = sized(am, w=400), sized(tb, h=146)
+    cover.paste(t, (LOGO_X, 238 - t.height // 2), t)
+    cover.paste(a, (W - LOGO_X - a.width, 238 - a.height // 2), a)
     sand = cover.getpixel((W // 2, 395))
     d.rectangle((50, 360, 540, 432), fill=sand)
     d.text((60, 395), "In the spotlight", font=font(FONT_B, 36), fill=(0x8A, 0x5A, 0x00), anchor="lm")
@@ -458,7 +458,7 @@ def main():
                            "-r", str(FPS), "-i", "-", "-ss", f"{offset:.3f}", "-t", f"{total:.3f}", "-i", os.path.join(music, tr["file"]),
                            "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
                            "-pix_fmt", "yuv420p", "-profile:v", "high",
-                           "-af", f"afade=t=in:d=0.04,afade=t=out:st={total - 0.35:.3f}:d=0.35,alimiter=limit=0.95",
+                           "-af", f"afade=t=in:d=0.04,afade=t=out:st={total - 0.35:.3f}:d=0.35,loudnorm=I=-14:TP=-1:LRA=11",
                            "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-t", f"{total:.3f}", "-movflags", "+faststart", out],
                           stdin=subprocess.PIPE)
     nframes = int(round(total * FPS))
