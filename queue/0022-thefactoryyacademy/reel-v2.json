@@ -1,0 +1,206 @@
+{
+ "standard": "REEL STANDARD 2026-12-27",
+ "track": "mixkit-1068-ko.m4a",
+ "style": "mixkit-1068-ko (Mixkit Stock Music Free License)",
+ "bpm": 117.45,
+ "audio_offset": 3.587,
+ "drop_at": 0.5,
+ "seconds": 17.315,
+ "beats_per_cut": 3,
+ "hold_beats": 5,
+ "cuts": [
+  {
+   "t0": 0.0,
+   "t1": 3.054,
+   "file": "photo-3.jpg",
+   "post": "DgKpEA3MOMb, Diyar Run group with medals in Factory shirts, sponsor banner cropped off",
+   "kind": "action",
+   "crop": "right pair",
+   "box": [
+    741,
+    0,
+    1164,
+    752
+   ],
+   "motion": "push"
+  },
+  {
+   "t0": 3.054,
+   "t1": 4.587,
+   "file": "photo-2.jpg",
+   "post": "DfCT92sDEdQ slide 1, Athletes of the Month October 2026",
+   "kind": "portrait",
+   "crop": "full",
+   "box": [
+    0,
+    0,
+    1008,
+    1792
+   ],
+   "motion": "punch"
+  },
+  {
+   "t0": 4.587,
+   "t1": 6.119,
+   "file": "photo-4.jpg",
+   "post": "DfCT92sDEdQ slide 2, Athletes of the Month October 2026",
+   "kind": "portrait",
+   "crop": "full",
+   "box": [
+    329,
+    0,
+    1337,
+    1792
+   ],
+   "motion": "slide"
+  },
+  {
+   "t0": 6.119,
+   "t1": 7.652,
+   "file": "photo-1.jpg",
+   "post": "Df4bCyUDALt slide 1, the IRONMAN 70.3 squad with Factory bags",
+   "kind": "group",
+   "crop": "face side",
+   "box": [
+    20,
+    0,
+    634,
+    1092
+   ],
+   "motion": "whip"
+  },
+  {
+   "t0": 7.652,
+   "t1": 9.185,
+   "file": "photo-3.jpg",
+   "post": "DgKpEA3MOMb, Diyar Run group with medals in Factory shirts, sponsor banner cropped off",
+   "kind": "action",
+   "crop": "left pair",
+   "box": [
+    11,
+    0,
+    434,
+    752
+   ],
+   "motion": "punch"
+  },
+  {
+   "t0": 9.185,
+   "t1": 10.717,
+   "file": "photo-3.jpg",
+   "post": "DgKpEA3MOMb, Diyar Run group with medals in Factory shirts, sponsor banner cropped off",
+   "kind": "action",
+   "crop": "centre, the kneeling athlete and two beside him",
+   "box": [
+    376,
+    0,
+    799,
+    752
+   ],
+   "motion": "slide"
+  },
+  {
+   "t0": 10.717,
+   "t1": 12.25,
+   "file": "photo-1.jpg",
+   "post": "Df4bCyUDALt slide 1, the IRONMAN 70.3 squad with Factory bags",
+   "kind": "group",
+   "crop": "other side",
+   "box": [
+    477,
+    0,
+    1092,
+    1092
+   ],
+   "motion": "whip"
+  },
+  {
+   "t0": 12.25,
+   "t1": 13.782,
+   "file": "photo-5.jpg",
+   "post": "Df4bCyUDALt slide 2, the IRONMAN 70.3 squad at night",
+   "kind": "group",
+   "crop": "face side",
+   "box": [
+    129,
+    0,
+    743,
+    1092
+   ],
+   "motion": "punch"
+  },
+  {
+   "t0": 13.782,
+   "t1": 15.315,
+   "file": "photo-5.jpg",
+   "post": "Df4bCyUDALt slide 2, the IRONMAN 70.3 squad at night",
+   "kind": "group",
+   "crop": "other side",
+   "box": [
+    477,
+    0,
+    1092,
+    1092
+   ],
+   "motion": "slide"
+  }
+ ],
+ "texts": [
+  {
+   "t0": 0.0,
+   "t1": 3.054,
+   "what": "headline",
+   "en": "5 first half marathons. 13 at IRONMAN 70.3 Bahrain.",
+   "ar": "5 يكملون أول نصف ماراثون، و13 في الرجل الحديدي 70.3 البحرين"
+  },
+  {
+   "t0": 0.5,
+   "t1": 3.054,
+   "what": "name",
+   "en": "In the spotlight: The Factory Academy",
+   "ar": "أكاديمية ذا فاكتوري"
+  },
+  {
+   "t0": 3.054,
+   "t1": 6.119,
+   "what": "fact 1",
+   "en": "Opened to members in July 2026",
+   "ar": "استقبلت أول أعضائها في يوليو 2026"
+  },
+  {
+   "t0": 6.119,
+   "t1": 9.185,
+   "what": "fact 2",
+   "en": "Running, cycling, swimming and fitness",
+   "ar": "الجري والدراجات والسباحة واللياقة"
+  },
+  {
+   "t0": 9.185,
+   "t1": 12.25,
+   "what": "fact 3",
+   "en": "Third in the October sprint triathlon",
+   "ar": "المركز الثالث في ترايثلون أكتوبر السريع"
+  },
+  {
+   "t0": 12.25,
+   "t1": 15.315,
+   "what": "fact 4",
+   "en": "Swimming classes for women, female coaches",
+   "ar": "حصص سباحة للنساء مع مدربات"
+  }
+ ],
+ "end_screen": {
+  "t0": 15.315,
+  "t1": 17.315,
+  "en": [
+   "The Factory Academy",
+   "Read the full story",
+   "arabianmethod.com/notables"
+  ],
+  "ar": [
+   "أكاديمية ذا فاكتوري",
+   "اقرأ القصة كاملة"
+  ]
+ },
+ "loop": "last 0.3 s fade into the first frame"
+}

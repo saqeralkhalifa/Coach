@@ -1,0 +1,57 @@
+[
+ {
+  "file": "photo-3.jpg",
+  "kind": "action",
+  "face": "50% 15%",
+  "pos": "50% 30%",
+  "post": "DgKpEA3MOMb, Diyar Run group with medals in Factory shirts, sponsor banner cropped off",
+  "crops": [
+   {
+    "x": 0.81,
+    "y": 0.5,
+    "zoom": 1.0,
+    "label": "right pair"
+   },
+   {
+    "x": 0.19,
+    "y": 0.5,
+    "zoom": 1.0,
+    "label": "left pair"
+   },
+   {
+    "x": 0.5,
+    "y": 0.5,
+    "zoom": 1.0,
+    "label": "centre, the kneeling athlete and two beside him"
+   }
+  ]
+ },
+ {
+  "file": "photo-2.jpg",
+  "kind": "portrait",
+  "pos": "35% 25%",
+  "face": "30% 22%",
+  "post": "DfCT92sDEdQ slide 1, Athletes of the Month October 2026"
+ },
+ {
+  "file": "photo-4.jpg",
+  "kind": "portrait",
+  "pos": "62% 30%",
+  "face": "62% 30%",
+  "post": "DfCT92sDEdQ slide 2, Athletes of the Month October 2026"
+ },
+ {
+  "file": "photo-1.jpg",
+  "kind": "group",
+  "pos": "50% 45%",
+  "face": "30% 42%",
+  "post": "Df4bCyUDALt slide 1, the IRONMAN 70.3 squad with Factory bags"
+ },
+ {
+  "file": "photo-5.jpg",
+  "kind": "group",
+  "pos": "50% 70%",
+  "face": "40% 66%",
+  "post": "Df4bCyUDALt slide 2, the IRONMAN 70.3 squad at night"
+ }
+]
