@@ -19,6 +19,11 @@ Reads
 Writes PACKAGE_DIR/OUT_NAME (1080 x 1920, 30 fps, H.264 and AAC, 14 to 18 seconds), cover.jpg, and the
   reel json with "standard": "REEL STANDARD 2026-12-27", the track, BPM, every cut, crop, motion and text time.
 
+Branding (Dr. Saqer, 27 December 2026): Team Bahrain and Arabian Method on every video. A night header with a gold
+line holds Arabian Method top left and Team Bahrain top right for the whole reel, the pictures start under it so no
+logo covers a face, a gold edged panel carries the last picture into the end screen, and the end screen and the cover
+carry both logos. tools/logo-team-bahrain.png is his logo, drawn here in the Arabian Method gold.
+
 What it does (numbers refer to the standard):
   7  1080 x 1920, 30 fps, H.264 high and AAC 192k, 14 to 18 seconds.
   8  the strongest action picture first, with the headline on screen from frame one and a fast push in.
@@ -28,7 +33,7 @@ What it does (numbers refer to the standard):
   11 cuts on the beat every 1.2 to 1.8 s, one hold of about 2.5 s on the first picture, and each cut a
      different motion (punch in, slide, whip) in turn.
   12 one fact every two or three cuts, English above Arabic, timed to the cut.
-  13 all text between y 250 and y 1520 (nothing in the top 250 px or the bottom 400 px); the logo stays at 56,230.
+  13 all text between y 250 and y 1520 (nothing in the top 250 px or the bottom 400 px); both logos sit in the header.
   14 a 2 s end screen: the name, "Read the full story", arabianmethod.com/notables and اقرأ القصة كاملة.
   15 the last 0.3 s fades into the first frame, so the reel loops cleanly.
   16 only tracks of about 120 BPM or faster (115 and up); the audio starts so the drop lands at 0.5 s, with the
@@ -38,7 +43,7 @@ Arabic is shaped with Pillow's raqm layout (tools/fonts/ReadexPro-700.ttf and -5
 Readex Pro woff2 files with fonttools: the Latin and Arabic subsets merged, so Western digits work in Arabic lines).
 """
 import json, math, os, re, subprocess, sys
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, features
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont, features
 
 STANDARD = "REEL STANDARD 2026-12-27"
 W, H, FPS = 1080, 1920, 30
@@ -55,6 +60,12 @@ MIN_BPM = 115
 DROP_AT = 0.5
 END_LEN = 2.0
 LOOP_LEN = 0.3
+# Co-branding (Dr. Saqer, 27 December 2026): Team Bahrain with Arabian Method on every video.
+PIC_TOP = 304                 # pictures start here, under the brand header, so no logo ever covers a face
+PH = H - PIC_TOP
+HEAD_LINE = 5                 # the gold line that closes the night header, the same as on the text bands
+BRAND_MID = 240               # vertical centre of both logos in the header
+WIPE = 0.27                   # the night panel with the gold edge that carries the last picture into the end screen
 KIND_RANK = {"action": 0, "portrait": 1, "group": 2}
 MOTIONS = ["punch", "slide", "whip"]
 
@@ -68,6 +79,36 @@ def font(path, size):
 def xy(s, default=(0.5, 0.35)):
     m = re.findall(r"(-?\d+(?:\.\d+)?)%", s or "")
     return (float(m[0]) / 100, float(m[1]) / 100) if len(m) >= 2 else default
+
+
+# ---------- brand ----------
+def brand_logos():
+    """Arabian Method without its pill, and the Team Bahrain logo in the same gold, both trimmed RGBA."""
+    am = Image.open(os.path.join(HERE, "logo-arabian-method.png")).convert("RGBA")
+    red, own = am.getchannel("R"), am.getchannel("A")
+    a = ImageChops.multiply(red.point(lambda v: max(0, min(255, int((v - 24) * 255 / 195)))), own)
+    cream = Image.new("RGBA", am.size, (0xEF, 0xE8, 0xDC, 255))
+    cut = int(am.width * 0.19)  # the star sits left of the name
+    cream.paste(GOLD + (255,), (0, 0, cut, am.height))
+    cream.putalpha(a)
+    am = cream.crop(a.point(lambda v: 255 if v > 40 else 0).getbbox())
+    tb0 = Image.open(os.path.join(HERE, "logo-team-bahrain.png")).convert("RGBA")
+    tb = Image.new("RGBA", tb0.size, GOLD + (255,)); tb.putalpha(tb0.getchannel("A"))
+    return am, tb.crop(tb.getchannel("A").getbbox())
+
+
+def sized(im, w=None, h=None):
+    k = w / im.width if w else h / im.height
+    return im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+
+
+def brand_header(am, tb):
+    im = Image.new("RGBA", (W, PIC_TOP), NIGHT + (255,))
+    ImageDraw.Draw(im).rectangle((0, PIC_TOP - HEAD_LINE, W, PIC_TOP), fill=GOLD + (255,))
+    a, t = sized(am, w=400), sized(tb, h=116)
+    im.alpha_composite(a, (LOGO_X, BRAND_MID - a.height // 2))
+    im.alpha_composite(t, (W - LOGO_X - t.width, BRAND_MID - t.height // 2))
+    return im
 
 
 # ---------- text ----------
@@ -118,6 +159,7 @@ def block(rows, band_alpha=205, pad=34, gap=14):
     h += pad - gap
     im = Image.new("RGBA", (W, h), NIGHT + (band_alpha,))
     d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, W, 5), fill=GOLD + (255,))
     y = pad
     for f, lines, fill, rtl in rows:
         y = draw_lines(d, f, lines, y, fill, rtl, 1.42 if rtl else 1.22) + gap
@@ -146,25 +188,41 @@ def fact_img(en, ar):
     return block([(fe, le, WHITE, False), (fa, la, WHITE, True)], band_alpha=210)
 
 
-def end_screen(en, ar, logo):
+def end_screen(en, ar, am, tb):
     im = Image.new("RGB", (W, H), NIGHT)
     d = ImageDraw.Draw(im)
-    fe, le = fit_lines(FONT_B, 100, en, W - 140, 2)
-    fa, la = fit_lines(FONT_B, 84, ar, W - 140, 2, rtl=True)
-    f2 = font(FONT_B, 72)
-    f3 = font(FONT_M, 54)
-    f4 = font(FONT_B, 66)
-    y = 560
+    # the two marks side by side, Team Bahrain first because it is the account's own name
+    t, a = sized(tb, h=230), sized(am, w=470)
+    x = (W - (t.width + 90 + a.width)) // 2
+    im.paste(t, (x, 300), t)
+    d.line((x + t.width + 45, 330, x + t.width + 45, 500), fill=ONM, width=3)
+    im.paste(a, (x + t.width + 90, 415 - a.height // 2), a)
+    fe, le = fit_lines(FONT_B, 96, en, W - 140, 2)
+    fa, la = fit_lines(FONT_B, 80, ar, W - 140, 2, rtl=True)
+    y = 690 if len(le) + len(la) < 4 else 640
     y = draw_lines(d, fe, le, y, WHITE)
     y = draw_lines(d, fa, la, y + 10, WHITE, rtl=True, lh=1.42)
-    d.line((W / 2 - 160, y + 40, W / 2 + 160, y + 40), fill=GOLD, width=6)
-    y += 110
-    d.text((W / 2, y), "Read the full story", font=f2, fill=GOLD, anchor="ma"); y += 112
-    d.text((W / 2, y), "اقرأ القصة كاملة", font=f4, fill=GOLD, anchor="ma", direction="rtl", language="ar"); y += 120
-    d.text((W / 2, y), "arabianmethod.com/notables", font=f3, fill=WHITE, anchor="ma"); y += 80
+    d.line((W / 2 - 160, y + 36, W / 2 + 160, y + 36), fill=GOLD, width=6)
+    y += 92
+    d.text((W / 2, y), "Read the full story", font=font(FONT_B, 68), fill=GOLD, anchor="ma"); y += 102
+    d.text((W / 2, y), "اقرأ القصة كاملة", font=font(FONT_B, 62), fill=GOLD, anchor="ma", direction="rtl", language="ar"); y += 118
+    d.text((W / 2, y), "arabianmethod.com/notables", font=font(FONT_M, 52), fill=WHITE, anchor="ma"); y += 76
     assert y < SAFE_BOTTOM, "end screen text runs into the bottom safe zone"
-    im.paste(logo, (LOGO_X, LOGO_Y), logo)
     return im
+
+
+def brand_cover(cover, am, tb):
+    """Both logos on the night band of the vertical card. The Team Bahrain logo takes the place of the gold
+    "In the spotlight" pill, and those words move to the line below, opposite the same words in Arabic,
+    where "Team Bahrain Triathlon" was written."""
+    d = ImageDraw.Draw(cover)
+    d.rectangle((0, 200, W, 316), fill=cover.getpixel((W // 2, 150)))
+    a, t = sized(am, w=400), sized(tb, h=104)
+    cover.paste(a, (LOGO_X, BRAND_MID + 14 - a.height // 2), a)
+    cover.paste(t, (W - LOGO_X - t.width, BRAND_MID + 14 - t.height // 2), t)
+    sand = cover.getpixel((W // 2, 395))
+    d.rectangle((50, 360, 540, 432), fill=sand)
+    d.text((60, 395), "In the spotlight", font=font(FONT_B, 36), fill=(0x8A, 0x5A, 0x00), anchor="lm")
 
 
 # ---------- pictures ----------
@@ -187,15 +245,15 @@ def auto_crops(im, p):
 def upright(im, c, margin=1.16):
     """The upright 9:16 crop of im around c, resized to W*margin x H*margin, so motion never shows an edge."""
     ch = im.height / c.get("zoom", 1.0)
-    cw = ch * W / H
+    cw = ch * W / PH
     if cw > im.width:
-        cw = im.width; ch = cw * H / W
+        cw = im.width; ch = cw * PH / W
     cx = min(max(c["x"] * im.width, cw / 2), im.width - cw / 2)
     cy = min(max(c["y"] * im.height, ch / 2), im.height - ch / 2)
     box = (int(cx - cw / 2), int(cy - ch / 2), int(cx + cw / 2), int(cy + ch / 2))
-    tw, th = int(W * margin), int(H * margin)
+    tw, th = int(W * margin), int(PH * margin)
     # crop a little wider than the frame so the motions have room; fall back to scaling when at the edge
-    out = im.crop(box).resize((W, H), Image.LANCZOS)
+    out = im.crop(box).resize((W, PH), Image.LANCZOS)
     big = out.resize((tw, th), Image.LANCZOS)
     return big, box
 
@@ -228,7 +286,7 @@ def frame_of(big, motion, t, dur, first=False):
     x0 = (bw - cw) / 2 + dx * (bw - cw) / 2
     y0 = (bh - chh) / 2
     x0 = max(0, min(bw - cw, x0))
-    fr = big.crop((int(x0), int(y0), int(x0 + cw), int(y0 + chh))).resize((W, H), Image.BILINEAR)
+    fr = big.crop((int(x0), int(y0), int(x0 + cw), int(y0 + chh))).resize((W, PH), Image.BILINEAR)
     if motion == "whip" and not first and t < 0.12:
         fr = fr.filter(ImageFilter.BoxBlur(int(18 * (1 - t / 0.12)) + 1))
     return fr
@@ -338,24 +396,24 @@ def main():
     total = photo_end + END_LEN
     assert 14.0 <= total <= 18.0 + 1e-6 or len(photos) < 4, f"length {total:.2f} s outside 14 to 18 s"
 
-    logo = Image.open(os.path.join(HERE, "logo-arabian-method.png")).convert("RGBA")
-    logo = logo.resize((LOGO_W, round(logo.height * LOGO_W / logo.width)), Image.LANCZOS)
+    am, tb = brand_logos()
+    header = brand_header(am, tb)
     en_name, ar_name = feat["en"]["name"], feat["ar"]["name"]
     head = headline_img(feat["hook_en"], feat["hook_ar"])
     name = name_img(en_name, ar_name)
     facts = [fact_img(f["en"], f["ar"]) for f in feat["facts"][:4]]
-    high_y = LOGO_Y + logo.height + 40
+    high_y = PIC_TOP + 30
 
     def face_y(cut):  # where the main face sits in the frame for this cut, 0 top to 1 bottom
         p, c = cut[2]
         im = ims[p]
         fx, fy = xy(photos[p].get("face"), xy(photos[p].get("pos"), (0.5, 0.35)))
         ch = im.height / c.get("zoom", 1.0)
-        cw = ch * W / H
+        cw = ch * W / PH
         if cw > im.width:
-            cw = im.width; ch = cw * H / W
+            cw = im.width; ch = cw * PH / W
         cy = min(max(c["y"] * im.height, ch / 2), im.height - ch / 2)
-        return (fy * im.height - (cy - ch / 2)) / ch
+        return (PIC_TOP + PH * (fy * im.height - (cy - ch / 2)) / ch) / H
 
     # text keeps clear of the face: low bands when the face is in the upper part of the frame, high bands otherwise
     f0 = face_y(cuts[0])
@@ -392,7 +450,7 @@ def main():
     bigs = {}
     for ci, (t0, t1, (p, c)) in enumerate(cuts):
         bigs[ci], c["box"] = upright(ims[p], c)
-    end = end_screen(en_name, ar_name, logo)
+    end = end_screen(en_name, ar_name, am, tb)
 
     out = os.path.join(pkg, out_name)
     offset = max(0.0, tr["drop"] - DROP_AT)
@@ -412,8 +470,6 @@ def main():
         t = fi / FPS
         if t >= photo_end:
             frame = end.copy()
-            if t - photo_end < 0.12:  # a quick flash into the end screen on the beat
-                frame = ImageEnhance.Brightness(frame).enhance(1.6 - 5 * (t - photo_end))
             if t >= total - LOOP_LEN and first_frame is not None:
                 a = (t - (total - LOOP_LEN)) / LOOP_LEN
                 frame = Image.blend(frame, first_frame, ease_io(a))
@@ -423,7 +479,8 @@ def main():
             frame = frame_of(bigs[ci], motions[ci], t - t0, t1 - t0, first=(ci == 0))
             if ci > 0 and t - t0 < 0.06:
                 frame = ImageEnhance.Brightness(frame).enhance(1.25)
-            frame = frame.convert("RGBA")
+            canvas = Image.new("RGBA", (W, H), NIGHT + (255,))
+            canvas.paste(frame, (0, PIC_TOP)); frame = canvas
             for tx in texts:
                 if tx["t0"] <= t < tx["t1"]:
                     k = (t - tx["t0"]) / 0.18 if tx["anim"] else 1.0
@@ -434,8 +491,12 @@ def main():
                         frame.alpha_composite(img, (0, int(tx["y"] + 40 * (1 - e))))
                     else:
                         frame.alpha_composite(img, (0, tx["y"]))
-            frame.alpha_composite(logo, (LOGO_X, LOGO_Y))
+            frame.alpha_composite(header, (0, 0))
             frame = frame.convert("RGB")
+            if t > photo_end - WIPE:  # the end screen slides up behind a gold edge and lands on the beat
+                edge = int(H * (1 - ease_io((t - photo_end + WIPE) / WIPE)))
+                frame.paste(end.crop((0, edge, W, H)), (0, edge))
+                ImageDraw.Draw(frame).rectangle((0, edge - 10, W, edge), fill=GOLD)
             if fi == 0:
                 first_frame = frame.copy()
         ff.stdin.write(frame.tobytes())
@@ -446,7 +507,7 @@ def main():
         vpath = os.path.join(pkg, "card-vertical.jpg")
         if os.path.exists(vpath):
             cover = Image.open(vpath).convert("RGB").resize((W, H), Image.LANCZOS)
-            cover.paste(logo, (LOGO_X, LOGO_Y), logo)
+            brand_cover(cover, am, tb)
         else:
             cover = first_frame
         cover.save(os.path.join(pkg, "cover.jpg"), "JPEG", quality=92, optimize=True)
