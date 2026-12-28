@@ -66,10 +66,11 @@ PH = H - PIC_TOP
 FACE_MIN = 0.235              # a face higher than this is moved down, so it stays clear of the logos
 BRAND_MID = 256               # vertical centre of both logos in the header
 WIPE = 0.27                   # the night panel with the gold edge that carries the last picture into the end screen
-# The only tracks Dr. Saqer accepted (27 and 28 December 2026). The five he picked himself on 28 December come first and
-# are used for new reels; the first three stay so older reels can be rebuilt. Add a track only after he has heard it.
-PREFERRED = ["mixkit-53-training.m4a", "mixkit-969-my-last-breath.m4a", "mixkit-413-pd.m4a", "mixkit-306-trill-beat.m4a", "mixkit-455-through-the-struggle.m4a"]
-APPROVED = PREFERRED + ["mixkit-471-rising-forest.m4a", "mixkit-1183-karma.m4a", "mixkit-989-dirty-thinkin.m4a"]
+# Tracks Dr. Saqer agreed to (28 December 2026). New reels use the three NoCopyrightSounds songs in PREFERRED. The Mixkit tracks
+# he picked earlier that day are the fallback, and the last three stay so older reels can be rebuilt. Add a track only after his yes.
+PREFERRED = ["ncs-heroes-tonight.m4a", "ncs-cradles.m4a", "ncs-liar.m4a"]  # 28 Dec 2026; caption must carry the "credit" of tracks.json and #ncs
+MIXKIT_PICKS = ["mixkit-53-training.m4a", "mixkit-969-my-last-breath.m4a", "mixkit-413-pd.m4a", "mixkit-306-trill-beat.m4a", "mixkit-455-through-the-struggle.m4a"]
+APPROVED = PREFERRED + MIXKIT_PICKS + ["mixkit-471-rising-forest.m4a", "mixkit-1183-karma.m4a", "mixkit-989-dirty-thinkin.m4a"]
 KIND_RANK = {"action": 0, "portrait": 1, "group": 2}
 MOTIONS = ["punch", "slide", "whip"]
 
