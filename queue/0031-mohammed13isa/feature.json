@@ -1,0 +1,46 @@
+{
+ "kind": "person",
+ "handle": "mohammed13isa",
+ "photo": "2026/12/mohamed-alqais-theeb-2026.jpg",
+ "pos": "52% 5%",
+ "date": {
+  "en": "TBD",
+  "ar": "TBD"
+ },
+ "en": {
+  "name": "Mohamed AlQais",
+  "role": "National team triathlete and duathlete",
+  "body": [
+   "Mohamed AlQais is Bahrain's longest serving national team triathlete and duathlete. He has raced for the country since the Asian Games in Incheon in 2014, and he was the first Bahraini man home at IRONMAN 70.3 Bahrain in 2018, 2019 and 2025. His profile also lists the summits of Everest in 2021 and Manaslu.",
+   "He raced on different ground through 2026. In January he finished 18th in 8:08 at the Samla race in Qatar, which he called a test of will and endurance, and in November he brought back gold from Theeb 2026, also in Qatar, with 25 km on the mountain bike and 25 km of running. Between them he ran 10 km in 34:34, eighth overall.",
+   "In December 2026 he started IRONMAN 70.3 Bahrain for the ninth time and finished second among Bahraini athletes and third in the Gulf, for which he was honored by His Royal Highness Prince Salman Bin Hamad Al Khalifa, the Crown Prince and Prime Minister. He wrote that he had stayed in the top three in all his earlier starts there, and that staying at the top takes work, discipline and sacrifice."
+  ],
+  "caption": "On the mountain bike at Theeb 2026 in Qatar, from his post of November 2026"
+ },
+ "ar": {
+  "name": "محمد الغيص",
+  "role": "لاعب المنتخب الوطني للترايثلون والدواثلون",
+  "body": [
+   "محمد الغيص أطول لاعبي المنتخب البحريني للترايثلون والدواثلون خدمة. مثّل البحرين منذ دورة الألعاب الآسيوية في إنشيون عام 2014، وكان أول بحريني يصل إلى خط النهاية في آيرون مان 70.3 البحرين في 2018 و2019 و2025. ويذكر حسابه أيضا صعوده قمة إيفرست عام 2021 وقمة ماناسلو.",
+   "وتنوعت سباقاته في 2026. ففي يناير حل في المركز الثامن عشر بزمن 8:08 في سباق صملة في قطر، الذي وصفه بأنه اختبار حقيقي للإرادة والتحمل، وفي نوفمبر عاد بالذهبية من سباق ذيب 2026 في قطر، وفيه 25 كيلومترا على الدراجة الجبلية و25 كيلومترا من الجري. وبينهما أنهى سباق 10 كيلومترات في 34:34 وحل ثامنا في الترتيب العام.",
+   "وفي ديسمبر 2026 شارك للمرة التاسعة في آيرون مان 70.3 البحرين، وحل ثانيا على مستوى البحرين وثالثا على مستوى الخليج، ونال على ذلك تكريم صاحب السمو الملكي الأمير سلمان بن حمد آل خليفة ولي العهد رئيس مجلس الوزراء. وكتب أنه لم يغب عن المراكز الثلاثة الأولى في مشاركاته السابقة، وأن الاستمرار في القمة يحتاج إلى عمل وانضباط وتضحيات."
+  ],
+  "caption": "على الدراجة الجبلية في سباق ذيب 2026 في قطر، من منشوره في نوفمبر 2026"
+ },
+ "hook_en": "Nine starts in Bahrain",
+ "hook_ar": "تسع مشاركات في البحرين",
+ "facts": [
+  {
+   "en": "Third in the Gulf at 70.3 Bahrain 2026",
+   "ar": "الثالث خليجيا في 70.3 البحرين 2026"
+  },
+  {
+   "en": "Gold at Theeb 2026 in Qatar",
+   "ar": "ذهبية سباق ذيب 2026 في قطر"
+  },
+  {
+   "en": "On the national team since 2014",
+   "ar": "في المنتخب الوطني منذ 2014"
+  }
+ ]
+}

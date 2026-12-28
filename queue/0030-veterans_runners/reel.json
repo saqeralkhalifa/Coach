@@ -1,0 +1,154 @@
+{
+ "standard": "REEL STANDARD 2026-12-27",
+ "track": "mixkit-1183-karma.m4a",
+ "style": "mixkit-1183-karma (Mixkit Stock Music Free License)",
+ "bpm": 129.2,
+ "audio_offset": 3.215,
+ "drop_at": 0.5,
+ "seconds": 14.11,
+ "beats_per_cut": 4,
+ "hold_beats": 5,
+ "cuts": [
+  {
+   "t0": 0.0,
+   "t1": 2.822,
+   "file": "photo-2.jpg",
+   "post": "DT5bPDcjN7i slide 4, Beach to Beach, Jan 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    158,
+    0,
+    1309,
+    1680
+   ],
+   "motion": "push"
+  },
+  {
+   "t0": 2.822,
+   "t1": 4.68,
+   "file": "photo-3.jpg",
+   "post": "DT5bPDcjN7i slide 10, finish of Beach to Beach, Jan 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    0,
+    0,
+    1151,
+    1680
+   ],
+   "motion": "punch"
+  },
+  {
+   "t0": 4.68,
+   "t1": 6.537,
+   "file": "photo-1.jpg",
+   "post": "DT5bPDcjN7i slide 1, medals at Beach to Beach, Jan 2026",
+   "kind": "action",
+   "crop": "left side",
+   "box": [
+    0,
+    0,
+    1151,
+    1680
+   ],
+   "motion": "slide"
+  },
+  {
+   "t0": 6.537,
+   "t1": 8.395,
+   "file": "photo-4.jpg",
+   "post": "DSRmwTZDa8K slide 4, Sharqiyah half marathon, Dec 2025",
+   "kind": "action",
+   "crop": "two runners",
+   "box": [
+    212,
+    0,
+    979,
+    1120
+   ],
+   "motion": "whip"
+  },
+  {
+   "t0": 8.395,
+   "t1": 10.252,
+   "file": "photo-4.jpg",
+   "post": "DSRmwTZDa8K slide 4, Sharqiyah half marathon, Dec 2025",
+   "kind": "action",
+   "crop": "third runner",
+   "box": [
+    732,
+    26,
+    1463,
+    1093
+   ],
+   "motion": "punch"
+  },
+  {
+   "t0": 10.252,
+   "t1": 12.11,
+   "file": "photo-5.jpg",
+   "post": "DSRmwTZDa8K slide 2, team with the flag, Dec 2025",
+   "kind": "action",
+   "crop": "team and flag",
+   "box": [
+    243,
+    0,
+    1010,
+    1120
+   ],
+   "motion": "slide"
+  }
+ ],
+ "texts": [
+  {
+   "t0": 0.0,
+   "t1": 2.822,
+   "what": "headline",
+   "en": "No age limit",
+   "ar": "الشغف لا يعترف بالعمر"
+  },
+  {
+   "t0": 0.5,
+   "t1": 2.822,
+   "what": "name",
+   "en": "In the spotlight: Veteran Runners",
+   "ar": "فيترن رنرز"
+  },
+  {
+   "t0": 2.822,
+   "t1": 6.537,
+   "what": "fact 1",
+   "en": "Crossed Bahrain at Beach to Beach",
+   "ar": "عبروا البحرين في بيتش تو بيتش"
+  },
+  {
+   "t0": 6.537,
+   "t1": 10.252,
+   "what": "fact 2",
+   "en": "Ran together at Sharqiyah in 2025",
+   "ar": "شاركوا معا في سباق الشرقية 2025"
+  },
+  {
+   "t0": 10.252,
+   "t1": 12.11,
+   "what": "fact 3",
+   "en": "First in their category at the 2026 relay",
+   "ar": "الأول في فئتهم في ماراثون التتابع 2026"
+  }
+ ],
+ "end_screen": {
+  "t0": 12.11,
+  "t1": 14.11,
+  "en": [
+   "Veteran Runners",
+   "Read the full story",
+   "arabianmethod.com/notables"
+  ],
+  "ar": [
+   "فيترن رنرز",
+   "اقرأ القصة كاملة"
+  ]
+ },
+ "loop": "last 0.3 s fade into the first frame"
+}

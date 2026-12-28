@@ -1,0 +1,92 @@
+[
+ {
+  "file": "photo-1.jpg",
+  "kind": "action",
+  "face": "50% 13%",
+  "pos": "50% 13%",
+  "post": "DhXgMyFI2Ae slide 2, race run in the Bahrain suit, posted Dec 2026",
+  "crops": [
+   {
+    "x": 0.5,
+    "y": 0.5,
+    "zoom": 1,
+    "label": "full"
+   }
+  ]
+ },
+ {
+  "file": "photo-2.jpg",
+  "kind": "action",
+  "face": "46% 12%",
+  "pos": "46% 12%",
+  "post": "DhXgMyFI2Ae slide 3, race run, posted Dec 2026",
+  "crops": [
+   {
+    "x": 0.45,
+    "y": 0.5,
+    "zoom": 1,
+    "label": "full"
+   }
+  ]
+ },
+ {
+  "file": "photo-1.jpg",
+  "kind": "action",
+  "face": "50% 13%",
+  "pos": "50% 13%",
+  "post": "DhXgMyFI2Ae slide 2, race run in the Bahrain suit, posted Dec 2026",
+  "crops": [
+   {
+    "x": 0.5,
+    "y": 0.32,
+    "zoom": 1.45,
+    "label": "close up"
+   }
+  ]
+ },
+ {
+  "file": "photo-5.jpg",
+  "kind": "action",
+  "face": "54% 14%",
+  "pos": "54% 14%",
+  "post": "DgKLc2fjadM slide 2, mountain bike at Theeb 2026, Nov 2026",
+  "crops": [
+   {
+    "x": 0.55,
+    "y": 0.5,
+    "zoom": 1,
+    "label": "full"
+   }
+  ]
+ },
+ {
+  "file": "photo-4.jpg",
+  "kind": "action",
+  "face": "41% 11%",
+  "pos": "41% 11%",
+  "post": "DgKLc2fjadM slide 8, run at Theeb 2026, Nov 2026",
+  "crops": [
+   {
+    "x": 0.47,
+    "y": 0.5,
+    "zoom": 1,
+    "label": "full"
+   }
+  ]
+ },
+ {
+  "file": "photo-3.jpg",
+  "kind": "action",
+  "face": "50% 20%",
+  "pos": "50% 20%",
+  "post": "DgKLc2fjadM slide 7, Bahrain jersey, Theeb 2026, Nov 2026",
+  "crops": [
+   {
+    "x": 0.5,
+    "y": 0.5,
+    "zoom": 1,
+    "label": "full"
+   }
+  ]
+ }
+]

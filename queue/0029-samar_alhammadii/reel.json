@@ -1,0 +1,154 @@
+{
+ "standard": "REEL STANDARD 2026-12-27",
+ "track": "mixkit-989-dirty-thinkin.m4a",
+ "style": "mixkit-989-dirty-thinkin (Mixkit Stock Music Free License)",
+ "bpm": 117.45,
+ "audio_offset": 3.587,
+ "drop_at": 0.5,
+ "seconds": 15.271,
+ "beats_per_cut": 4,
+ "hold_beats": 5,
+ "cuts": [
+  {
+   "t0": 0.0,
+   "t1": 3.054,
+   "file": "photo-4.jpg",
+   "post": "DTiQ45ECEmp slide 1, CrossFit Riffa, Jan 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    325,
+    0,
+    1399,
+    1568
+   ],
+   "motion": "push"
+  },
+  {
+   "t0": 3.054,
+   "t1": 5.098,
+   "file": "photo-1.jpg",
+   "post": "DTH5LYsiP8Z slide 6, Battle of Valour, posted Jan 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    489,
+    0,
+    1204,
+    1044
+   ],
+   "motion": "punch"
+  },
+  {
+   "t0": 5.098,
+   "t1": 7.141,
+   "file": "photo-2.jpg",
+   "post": "DTH5LYsiP8Z slide 8, Battle of Valour, posted Jan 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    441,
+    0,
+    1157,
+    1044
+   ],
+   "motion": "slide"
+  },
+  {
+   "t0": 7.141,
+   "t1": 9.185,
+   "file": "photo-3.jpg",
+   "post": "DWqqIF5CPnf, CrossFit Riffa, Apr 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    140,
+    0,
+    1257,
+    1629
+   ],
+   "motion": "whip"
+  },
+  {
+   "t0": 9.185,
+   "t1": 11.228,
+   "file": "photo-4.jpg",
+   "post": "DTiQ45ECEmp slide 1, CrossFit Riffa, Jan 2026",
+   "kind": "action",
+   "crop": "close up",
+   "box": [
+    504,
+    0,
+    1220,
+    1045
+   ],
+   "motion": "punch"
+  },
+  {
+   "t0": 11.228,
+   "t1": 13.271,
+   "file": "photo-5.jpg",
+   "post": "DRAJxZWCO4r, Bahrain Road Runners podium, Nov 2025",
+   "kind": "action",
+   "crop": "her on the podium",
+   "box": [
+    543,
+    0,
+    1311,
+    1120
+   ],
+   "motion": "slide"
+  }
+ ],
+ "texts": [
+  {
+   "t0": 0.0,
+   "t1": 3.054,
+   "what": "headline",
+   "en": "Running and CrossFit",
+   "ar": "الجري والكروسفت"
+  },
+  {
+   "t0": 0.5,
+   "t1": 3.054,
+   "what": "name",
+   "en": "In the spotlight: Samar Alhammadi",
+   "ar": "سمر الحمادي"
+  },
+  {
+   "t0": 3.054,
+   "t1": 7.141,
+   "what": "fact 1",
+   "en": "First competition: Battle of Valour",
+   "ar": "باتل أوف فالور أول بطولة لها"
+  },
+  {
+   "t0": 7.141,
+   "t1": 11.228,
+   "what": "fact 2",
+   "en": "Trains at CrossFit Riffa",
+   "ar": "تتدرب في كروسفت الرفاع"
+  },
+  {
+   "t0": 11.228,
+   "t1": 13.271,
+   "what": "fact 3",
+   "en": "On the podium at a BRR race in 2025",
+   "ar": "على منصة التتويج في سباق للجري 2025"
+  }
+ ],
+ "end_screen": {
+  "t0": 13.271,
+  "t1": 15.271,
+  "en": [
+   "Samar Alhammadi",
+   "Read the full story",
+   "arabianmethod.com/notables"
+  ],
+  "ar": [
+   "سمر الحمادي",
+   "اقرأ القصة كاملة"
+  ]
+ },
+ "loop": "last 0.3 s fade into the first frame"
+}

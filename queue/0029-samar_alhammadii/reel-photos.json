@@ -1,0 +1,92 @@
+[
+ {
+  "file": "photo-4.jpg",
+  "kind": "action",
+  "face": "55% 15%",
+  "pos": "55% 15%",
+  "post": "DTiQ45ECEmp slide 1, CrossFit Riffa, Jan 2026",
+  "crops": [
+   {
+    "x": 0.55,
+    "y": 0.5,
+    "zoom": 1,
+    "label": "full"
+   }
+  ]
+ },
+ {
+  "file": "photo-1.jpg",
+  "kind": "action",
+  "face": "52% 42%",
+  "pos": "52% 42%",
+  "post": "DTH5LYsiP8Z slide 6, Battle of Valour, posted Jan 2026",
+  "crops": [
+   {
+    "x": 0.54,
+    "y": 0.5,
+    "zoom": 1,
+    "label": "full"
+   }
+  ]
+ },
+ {
+  "file": "photo-2.jpg",
+  "kind": "action",
+  "face": "51% 32%",
+  "pos": "51% 32%",
+  "post": "DTH5LYsiP8Z slide 8, Battle of Valour, posted Jan 2026",
+  "crops": [
+   {
+    "x": 0.51,
+    "y": 0.5,
+    "zoom": 1,
+    "label": "full"
+   }
+  ]
+ },
+ {
+  "file": "photo-3.jpg",
+  "kind": "action",
+  "face": "52% 32%",
+  "pos": "52% 32%",
+  "post": "DWqqIF5CPnf, CrossFit Riffa, Apr 2026",
+  "crops": [
+   {
+    "x": 0.52,
+    "y": 0.42,
+    "zoom": 1.1,
+    "label": "full"
+   }
+  ]
+ },
+ {
+  "file": "photo-4.jpg",
+  "kind": "action",
+  "face": "55% 15%",
+  "pos": "55% 15%",
+  "post": "DTiQ45ECEmp slide 1, CrossFit Riffa, Jan 2026",
+  "crops": [
+   {
+    "x": 0.55,
+    "y": 0.3,
+    "zoom": 1.5,
+    "label": "close up"
+   }
+  ]
+ },
+ {
+  "file": "photo-5.jpg",
+  "kind": "action",
+  "face": "68% 14%",
+  "pos": "68% 14%",
+  "post": "DRAJxZWCO4r, Bahrain Road Runners podium, Nov 2025",
+  "crops": [
+   {
+    "x": 0.69,
+    "y": 0.3,
+    "zoom": 1.6,
+    "label": "her on the podium"
+   }
+  ]
+ }
+]

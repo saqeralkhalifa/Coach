@@ -1,0 +1,46 @@
+{
+ "kind": "person",
+ "handle": "samar_alhammadii",
+ "photo": "2026/12/samar-alhammadi-battle-of-valour-2025.jpg",
+ "pos": "58% 20%",
+ "date": {
+  "en": "TBD",
+  "ar": "TBD"
+ },
+ "en": {
+  "name": "Samar Alhammadi",
+  "role": "Runner and CrossFit athlete",
+  "body": [
+   "Samar Alhammadi is a Bahraini runner and CrossFit athlete with a following of more than eleven thousand people on Instagram. Her profile says that she is built for the distance and that CrossFit is home, and she trains at CrossFit Riffa.",
+   "She came to CrossFit from running. In November 2025 she was on the podium at a Bahrain Road Runners race, a day she described as smiling through every mile. A few weeks later she shared a first place that she won together with a teammate, and she thanked her coaches for keeping them focused.",
+   "At the end of December 2025 she wrote that her CrossFit journey had begun three months earlier and that she had just finished her first competition, Battle of Valour. She called it a tough one, said that she enjoyed every moment and met amazing people, and wrote that she had learned a lot and was proud of the performance."
+  ],
+  "caption": "Competing at Battle of Valour, from her post of January 2026"
+ },
+ "ar": {
+  "name": "سمر الحمادي",
+  "role": "عداءة ولاعبة كروسفت",
+  "body": [
+   "سمر الحمادي عداءة ولاعبة كروسفت بحرينية يتابعها أكثر من أحد عشر ألف شخص على إنستغرام. وتقول في حسابها إنها خُلقت للمسافات الطويلة وإن الكروسفت بيتها، وتتدرب في كروسفت الرفاع.",
+   "وقد جاءت إلى الكروسفت من الجري. ففي نوفمبر 2025 كانت على منصة التتويج في أحد سباقات نادي البحرين للجري، وكتبت عن ذلك اليوم أنها ابتسمت في كل ميل منه. وبعد أسابيع نشرت خبر فوزها مع زميلتها بالمركز الأول، وشكرت مدربيها على دعمهم.",
+   "وفي نهاية ديسمبر 2025 كتبت أن رحلتها في الكروسفت بدأت قبل ثلاثة أشهر، وأنها أنهت أول بطولة لها، وهي بطولة باتل أوف فالور. ووصفتها بأنها متعبة لكنها جميلة جدا، وقالت إنها استمتعت بكل لحظة وتعرفت على ناس رائعين، وإنها فخورة بأدائها."
+  ],
+  "caption": "خلال بطولة باتل أوف فالور، من منشورها في يناير 2026"
+ },
+ "hook_en": "Running and CrossFit",
+ "hook_ar": "الجري والكروسفت",
+ "facts": [
+  {
+   "en": "First competition: Battle of Valour",
+   "ar": "باتل أوف فالور أول بطولة لها"
+  },
+  {
+   "en": "Trains at CrossFit Riffa",
+   "ar": "تتدرب في كروسفت الرفاع"
+  },
+  {
+   "en": "On the podium at a BRR race in 2025",
+   "ar": "على منصة التتويج في سباق للجري 2025"
+  }
+ ]
+}

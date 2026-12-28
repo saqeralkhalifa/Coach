@@ -1,0 +1,154 @@
+{
+ "standard": "REEL STANDARD 2026-12-27",
+ "track": "mixkit-471-rising-forest.m4a",
+ "style": "mixkit-471-rising-forest (Mixkit Stock Music Free License)",
+ "bpm": 123.05,
+ "audio_offset": 3.401,
+ "drop_at": 0.5,
+ "seconds": 14.69,
+ "beats_per_cut": 4,
+ "hold_beats": 5,
+ "cuts": [
+  {
+   "t0": 0.0,
+   "t1": 2.938,
+   "file": "photo-1.jpg",
+   "post": "DhXgMyFI2Ae slide 2, race run in the Bahrain suit, posted Dec 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    254,
+    0,
+    1313,
+    1546
+   ],
+   "motion": "push"
+  },
+  {
+   "t0": 2.938,
+   "t1": 4.888,
+   "file": "photo-2.jpg",
+   "post": "DhXgMyFI2Ae slide 3, race run, posted Dec 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    175,
+    0,
+    1236,
+    1548
+   ],
+   "motion": "punch"
+  },
+  {
+   "t0": 4.888,
+   "t1": 6.839,
+   "file": "photo-1.jpg",
+   "post": "DhXgMyFI2Ae slide 2, race run in the Bahrain suit, posted Dec 2026",
+   "kind": "action",
+   "crop": "close up",
+   "box": [
+    418,
+    0,
+    1149,
+    1066
+   ],
+   "motion": "slide"
+  },
+  {
+   "t0": 6.839,
+   "t1": 8.789,
+   "file": "photo-5.jpg",
+   "post": "DgKLc2fjadM slide 2, mountain bike at Theeb 2026, Nov 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    325,
+    0,
+    1399,
+    1568
+   ],
+   "motion": "whip"
+  },
+  {
+   "t0": 8.789,
+   "t1": 10.74,
+   "file": "photo-4.jpg",
+   "post": "DgKLc2fjadM slide 8, run at Theeb 2026, Nov 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    199,
+    0,
+    1274,
+    1568
+   ],
+   "motion": "punch"
+  },
+  {
+   "t0": 10.74,
+   "t1": 12.69,
+   "file": "photo-3.jpg",
+   "post": "DgKLc2fjadM slide 7, Bahrain jersey, Theeb 2026, Nov 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    246,
+    0,
+    1321,
+    1568
+   ],
+   "motion": "slide"
+  }
+ ],
+ "texts": [
+  {
+   "t0": 0.0,
+   "t1": 2.938,
+   "what": "headline",
+   "en": "Nine starts in Bahrain",
+   "ar": "تسع مشاركات في البحرين"
+  },
+  {
+   "t0": 0.5,
+   "t1": 2.938,
+   "what": "name",
+   "en": "In the spotlight: Mohamed AlQais",
+   "ar": "محمد الغيص"
+  },
+  {
+   "t0": 2.938,
+   "t1": 6.839,
+   "what": "fact 1",
+   "en": "Third in the Gulf at 70.3 Bahrain 2026",
+   "ar": "الثالث خليجيا في 70.3 البحرين 2026"
+  },
+  {
+   "t0": 6.839,
+   "t1": 10.74,
+   "what": "fact 2",
+   "en": "Gold at Theeb 2026 in Qatar",
+   "ar": "ذهبية سباق ذيب 2026 في قطر"
+  },
+  {
+   "t0": 10.74,
+   "t1": 12.69,
+   "what": "fact 3",
+   "en": "On the national team since 2014",
+   "ar": "في المنتخب الوطني منذ 2014"
+  }
+ ],
+ "end_screen": {
+  "t0": 12.69,
+  "t1": 14.69,
+  "en": [
+   "Mohamed AlQais",
+   "Read the full story",
+   "arabianmethod.com/notables"
+  ],
+  "ar": [
+   "محمد الغيص",
+   "اقرأ القصة كاملة"
+  ]
+ },
+ "loop": "last 0.3 s fade into the first frame"
+}

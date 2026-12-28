@@ -1,0 +1,46 @@
+{
+ "kind": "team",
+ "handle": "veterans_runners",
+ "photo": "2026/12/veteran-runners-beach-to-beach-2026.jpg",
+ "pos": "50% 0%",
+ "date": {
+  "en": "TBD",
+  "ar": "TBD"
+ },
+ "en": {
+  "name": "Veteran Runners",
+  "role": "Running team",
+  "body": [
+   "Veteran Runners is a Bahraini running team whose members race together at home and across the Gulf in the same blue and orange shirts. Its profile describes it simply as a Bahraini group that loves to run, and one line comes back again and again in its posts, that there is no finish line and every finish is the start of a new challenge.",
+   "The team had a full year in 2026. In January its runners took on the Beach to Beach trail marathon across Bahrain and then the Ooredoo marathon in Qatar, where they wrote that determination has no age limit. In February two of its teams of four ran the relay marathon of the Bahrain Road Runners, and in June the team completed the Al Areen run.",
+   "In November 2026 Veteran Runners took first place in its category at the NBK Bahrain Marathon Relay, and the team thanked its captain and every runner for their teamwork. It followed that with the Gulf Bank 642 Marathon in Kuwait, and wrote that its athletes are proud to represent the Kingdom of Bahrain."
+  ],
+  "caption": "With their medals at Beach to Beach, from the team's post of January 2026"
+ },
+ "ar": {
+  "name": "فيترن رنرز",
+  "role": "فريق جري",
+  "body": [
+   "فيترن رنرز فريق جري بحريني يشارك أعضاؤه معا في السباقات داخل البحرين وفي دول الخليج بقمصانهم الزرقاء والبرتقالية. ويصف الفريق نفسه بأنه مجموعة بحرينية تحب الجري، وتتكرر في منشوراته عبارة واحدة، وهي أنه لا يوجد خط نهاية، فكل نهاية هي بداية لتحد جديد.",
+   "وكان عام 2026 حافلا للفريق. ففي يناير خاض عداؤوه ماراثون التريل بيتش تو بيتش عبر البحرين من الشرق إلى الغرب، ثم ماراثون أوريدو في قطر، وكتبوا بعده أن الشغف لا يعترف بالعمر. وفي فبراير شارك الفريق بمجموعتين من أربعة عدائين في ماراثون التتابع لنادي البحرين للجري، وفي يونيو أنهى سباق محمية العرين.",
+   "وفي نوفمبر 2026 فاز فيترن رنرز بالمركز الأول في فئته في ماراثون البحرين للتتابع NBK Bahrain Marathon Relay، وشكر الفريق قائده وكل عداء على روح الفريق. وبعد ذلك شارك في ماراثون بنك الخليج 642 في الكويت، وكتب أنه يفخر بتمثيل مملكة البحرين."
+  ],
+  "caption": "مع ميدالياتهم في سباق بيتش تو بيتش، من منشور الفريق في يناير 2026"
+ },
+ "hook_en": "No age limit",
+ "hook_ar": "الشغف لا يعترف بالعمر",
+ "facts": [
+  {
+   "en": "Crossed Bahrain at Beach to Beach",
+   "ar": "عبروا البحرين في بيتش تو بيتش"
+  },
+  {
+   "en": "Ran together at Sharqiyah in 2025",
+   "ar": "شاركوا معا في سباق الشرقية 2025"
+  },
+  {
+   "en": "First in their category at the 2026 relay",
+   "ar": "الأول في فئتهم في ماراثون التتابع 2026"
+  }
+ ]
+}
