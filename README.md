@@ -73,9 +73,3 @@ commercial song into a reel file.
 No blue strip on top, 28 December 2026 (Dr. Saqer): photos fill the whole 9:16 frame. Both logos sit straight on the picture with a soft
 shadow, Team Bahrain on the left and larger. tools/make_reel.py moves each picture so that the face stays below the logos, and softly
 continues the background above it when a head is close to the top edge. The cover's photo runs to the top edge too.
-
-Known songs from NoCopyrightSounds, 28 December 2026 (Dr. Saqer): new reels use Heroes Tonight, Cradles and liar (`PREFERRED` in
-tools/make_reel.py), a different one for neighbouring packages. This replaces the five Mixkit picks, which stay as a fallback. The label
-lets an organization post its music on its own accounts for free, but never in a paid ad, so never boost these reels. The caption of
-such a reel must have the line in "credit" of tracks.json just before the hashtags, and #ncs as the last hashtag (at most six hashtags
-in all). Cutting a song to length is allowed, changing it in any other way is not. Rule: https://ncs.io/usage-policy
