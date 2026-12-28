@@ -665,3 +665,10 @@ At Dr. Saqer AlKhalifa's instruction of 28 December 2026 (08:02 Bahrain). Keep t
 - When the watch steps, Progress or the names of the pages change, change this email in both languages too.
 - The name was already in use: until this day it held a one time email sent by hand to the first 11 athletes on 6 November 2026, which nothing called. It was replaced without checking the live list first. Always list the live functions before deploying a new name.
 - Sent once with ?backlog=1 on 28 December 2026 at about 08:20 Bahrain to the 33 active athletes who joined before 27 December, at Dr. Saqer's yes of 08:11. The 13 athletes who had been told on 14 December that the setup invitation was the last email about setup got it without the setup part. Paused and unconfirmed accounts were left out.
+
+## Race page labels for Google (28 December 2026, changed outside the build)
+
+Google Search Console wrote on 26 and 28 December 2026 that the event labels (SportsEvent) of the race pages miss organizer, performer and offers, all non-critical. At Dr. Saqer AlKhalifa's yes of 10:22 Bahrain:
+- race_events.organizer filled for the eight races without one: Bahrain Marathon (Bahrain Road Runners) and Desert Palm X-Country Run 2 and 3 (Super Sports UAE, from the registration page on premieronline.com). A race added to race_events should always carry its organizer.
+- tools/pages/build.mjs: the description of the event label now describes the race (name, distance, date, place, organizer) and never the training plan, because Google does not allow a product or service to be marked as an event. tests/pages/check.mjs refuses the old form. The visible page and its meta description are unchanged, apart from "an" before ultramarathon and Olympic (helper an).
+- performer and offers stay empty on purpose: a race has no performer, and the site holds no entry price or booking terms. Do not invent them to clear the notice.

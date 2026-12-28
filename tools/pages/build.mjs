@@ -80,7 +80,7 @@ const CITY_AR = { Manama: "المنامة", Ajman: "عجمان", Dubai: "دبي"
 const RULE = {
   build: (d, w) => ({
     h: ["How long to prepare", "مدة الاستعداد"],
-    p: [`A full build for a ${d.en} takes at least ${w} weeks in an Arabian Method plan. With less time before the race, the plan aims to bring you to the finish safely rather than build toward a time.`,
+    p: [`A full build for ${an(d.en)} takes at least ${w} weeks in an Arabian Method plan. With less time before the race, the plan aims to bring you to the finish safely rather than build toward a time.`,
         `يستغرق البناء الكامل لـ${d.ar} ${weeksAr(w)} على الأقل في خطة المنهج العربي. وإذا كان الوقت قبل السباق أقل من ذلك، تهدف الخطة إلى إيصالك إلى خط النهاية بأمان بدلا من البناء نحو زمن محدد.`],
     src: ["Arabian Method rule set, minimum build lengths by distance taken from published coach plans (Joe Friel, Jack Daniels, Pete Pfitzinger).", "مجموعة قواعد المنهج العربي، الحد الأدنى لمدة البناء لكل مسافة مأخوذ من الخطط المنشورة للمدربين (Joe Friel وJack Daniels وPete Pfitzinger)."],
     std: ["Coach practice.", "ممارسة تدريبية."] }),
@@ -296,33 +296,38 @@ ${r.source_url ? `<p class="small">${esc(T("We list this race from a public anno
 <p class="weeks" id="wk" data-day="${r.day}" data-min="${minW}" hidden></p>
 </section>`;
   const plan = `<section class="rule"><h2>${T("Key dates for this race", "مواعيد مهمة لهذا السباق")}</h2>
-<p>${esc(T(`A full build for a ${RACE_DIST[r.distance][0]} takes at least ${minW} weeks, which counts back from race day to ${dateText(addDays(r.day, -minW * 7), "en")}. The taper covers the last ${tA} to ${tB} days, from about ${dateText(addDays(r.day, -tB), "en")}.`,
+<p>${esc(T(`A full build for ${an(RACE_DIST[r.distance][0])} takes at least ${minW} weeks, which counts back from race day to ${dateText(addDays(r.day, -minW * 7), "en")}. The taper covers the last ${tA} to ${tB} days, from about ${dateText(addDays(r.day, -tB), "en")}.`,
   `يستغرق البناء الكامل لـ${RACE_DIST[r.distance][1]} ${weeksAr(minW)} على الأقل، وهي مدة تعود من يوم السباق إلى ${dateText(addDays(r.day, -minW * 7), "ar")}. ويغطي التخفيف الأيام الأخيرة من ${tA} إلى ${tB} يوما، بدءا من نحو ${dateText(addDays(r.day, -tB), "ar")}.`))}</p>
 <dl><dt>${T("Source", "المصدر")}</dt><dd>${esc(T("Arabian Method rule set (minimum build lengths from published coach plans); Wang and colleagues (2023, PLOS ONE) for the taper.", "مجموعة قواعد المنهج العربي (الحد الأدنى لمدة البناء من الخطط المنشورة للمدربين)؛ Wang وزملاؤه (2023، PLOS ONE) للتخفيف."))}</dd><dt>${T("How strong the evidence is", "مستوى الدليل")}</dt><dd>${esc(T("Coach practice for the build length; meta-analysis for the taper.", "ممارسة تدريبية لمدة البناء، وتحليل تجميعي للتخفيف."))}</dd></dl></section>`;
   const rules = rulesFor(r.distance, r.km, { short: true }).slice(1).map((x) => ruleBlock(x, lang)).join("\n");
   const same = all.filter((x) => x.distance === r.distance && x.id !== r.id).slice(0, 8);
   const rel = `<section class="rel"><h2>${T("Related", "صفحات ذات صلة")}</h2><ul>
-${dpage ? `<li><a href="${ar ? "/ar" : ""}/plans/${dpage.slug}/">${esc(T(`Training plan for a ${dpage.en}`, `خطة تدريب لـ${dpage.ar}`))}</a></li>` : ""}
+${dpage ? `<li><a href="${ar ? "/ar" : ""}/plans/${dpage.slug}/">${esc(T(`Training plan for ${an(dpage.en)}`, `خطة تدريب لـ${dpage.ar}`))}</a></li>` : ""}
 ${same.map((x) => `<li><a href="${ar ? "/ar" : ""}/races/${x.slug}/">${esc(raceName(x, lang))}</a>, ${esc(dateText(x.day, lang))}</li>`).join("\n")}
 <li><a href="${homeOf(lang)}#rules">${T("All rules and their sources", "كل القواعد ومصادرها")}</a></li></ul></section>`;
   const rr = raceRecovery(r.distance, r.km);
   const faq = [
     [T(`When is ${r.name}?`, `متى يقام ${nm}؟`), T(`${when}, in ${place}${host ? `, according to the announcement on ${host}` : ""}. Check the details with the organizer.`, `يوم ${when} في ${place}${host ? `، بحسب الإعلان المنشور في ${host}` : ""}. تحقق من التفاصيل مع المنظم.`)],
-    [T(`How many weeks do I need to prepare for ${r.name}?`, `كم أسبوعا أحتاج للاستعداد لـ${nm}؟`), T(`An Arabian Method plan builds a ${RACE_DIST[r.distance][0]} over at least ${minW} weeks (coach practice from published plans). With less time, the plan aims to bring you to the finish safely.`, `تبني خطة المنهج العربي الاستعداد لـ${RACE_DIST[r.distance][1]} على مدى ${weeksAr(minW)} على الأقل (ممارسة تدريبية مأخوذة من خطط منشورة). وإذا كان الوقت أقل، تهدف الخطة إلى إيصالك إلى خط النهاية بأمان.`)],
-    [T(`When can I train hard again after ${r.name}?`, `متى أستطيع التدريب بقوة بعد ${nm}؟`), T(`Under rule 17.1, sessions stay easy for the first ${rr.easy} days after a ${RACE_DIST[r.distance][0]}, and the first hard session comes after day ${rr.noHard}.${rr.noRun ? ` There is no running for the first ${rr.noRun} days.` : ""}`, `وفق القاعدة 17.1، تبقى الحصص سهلة في أول ${daysAr(rr.easy)} بعد ${RACE_DIST[r.distance][1]}، ولا تأتي أول حصة شاقة إلا بعد اليوم ${rr.noHard}.${rr.noRun ? ` ولا جري في أول ${daysAr(rr.noRun)}.` : ""}`)],
+    [T(`How many weeks do I need to prepare for ${r.name}?`, `كم أسبوعا أحتاج للاستعداد لـ${nm}؟`), T(`An Arabian Method plan builds ${an(RACE_DIST[r.distance][0])} over at least ${minW} weeks (coach practice from published plans). With less time, the plan aims to bring you to the finish safely.`, `تبني خطة المنهج العربي الاستعداد لـ${RACE_DIST[r.distance][1]} على مدى ${weeksAr(minW)} على الأقل (ممارسة تدريبية مأخوذة من خطط منشورة). وإذا كان الوقت أقل، تهدف الخطة إلى إيصالك إلى خط النهاية بأمان.`)],
+    [T(`When can I train hard again after ${r.name}?`, `متى أستطيع التدريب بقوة بعد ${nm}؟`), T(`Under rule 17.1, sessions stay easy for the first ${rr.easy} days after ${an(RACE_DIST[r.distance][0])}, and the first hard session comes after day ${rr.noHard}.${rr.noRun ? ` There is no running for the first ${rr.noRun} days.` : ""}`, `وفق القاعدة 17.1، تبقى الحصص سهلة في أول ${daysAr(rr.easy)} بعد ${RACE_DIST[r.distance][1]}، ولا تأتي أول حصة شاقة إلا بعد اليوم ${rr.noHard}.${rr.noRun ? ` ولا جري في أول ${daysAr(rr.noRun)}.` : ""}`)],
     [T(`Can Arabian Method write my plan for ${r.name}?`, `هل يكتب المنهج العربي خطتي لـ${nm}؟`), T("Yes. Choose the race from the list when you set up your plan. Membership is free, and no payment details are needed.", "نعم. اختر السباق من القائمة عند إعداد خطتك. العضوية مجانية، ولا حاجة إلى بيانات دفع.")],
   ];
   const crumbs = [[T("Arabian Method", "المنهج العربي"), SITE + homeOf(lang)], [T("Training plans", "خطط التدريب"), urlOf("/plans/", lang)], [nm, urlOf(pathEn, lang)]];
   const c = COUNTRY[r.country];
-  const ev = { "@context": "https://schema.org", "@type": "SportsEvent", name: nm, description: desc, startDate: r.day, endDate: r.day, sport: RACE_DIST[r.distance][0],
+  // The event label describes the race itself, never the plan: Google does not allow a product or service to be marked as an event.
+  const evDesc = T(`${r.name} is ${an(dn)}${/^\d+ km$/.test(dn) ? " race" : ""} on ${when} in ${place}${r.organizer ? `, organized by ${r.organizer}` : ""}.`,
+    `${nm}: ${dn} يوم ${when} في ${place}${r.organizer ? `، من تنظيم ${r.organizer}` : ""}.`);
+  const ev = { "@context": "https://schema.org", "@type": "SportsEvent", name: nm, description: evDesc, startDate: r.day, endDate: r.day, sport: RACE_DIST[r.distance][0],
     eventStatus: "https://schema.org/EventScheduled", eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode", url: urlOf(pathEn, lang), inLanguage: lang,
     location: { "@type": "Place", name: place, address: { "@type": "PostalAddress", ...(r.city ? { addressLocality: r.city } : {}), addressCountry: c ? c[0] : r.country } },
     ...(r.organizer ? { organizer: { "@type": "Organization", name: r.organizer, ...(r.source_url ? { url: r.source_url } : {}) } } : {}), image: `${SITE}/og-arabian-method.jpg` };
   const body = [facts, plan, rules, faqBlock(faq, lang), previewBlock(r.distance, r.day, lang, !!PREVIEW_OF[r.distance]), rel].join("\n");
   return frame({ lang, pathEn, title, desc, h1: T(`${r.name}: training plan`, `خطة تدريب ${nm}`),
-    lead: T(`${when}, ${place}. A ${dn}. What a plan for this race looks like, with each rule and its source.`, `${when}، ${place}. ${dn}. كيف تبدو خطة التدريب لهذا السباق، مع كل قاعدة ومصدرها.`),
+    lead: T(`${when}, ${place}. ${An(dn)}. What a plan for this race looks like, with each rule and its source.`, `${when}، ${place}. ${dn}. كيف تبدو خطة التدريب لهذا السباق، مع كل قاعدة ومصدرها.`),
     body, lds: [ev, faqLd(faq), crumbsLd(crumbs), serviceLd(lang)], crumbs, view: "race_page" });
 }
+const an = (w) => (/^(8|11|18|[aeiou])/i.test(w) ? "an " : "a ") + w;
+const An = (w) => an(w).replace(/^a/, "A");
 function addDays(d, n) { const t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
 
 // ---------- distance pages ----------
@@ -332,17 +337,17 @@ function distPage(d, lang, races) {
   const title = T(`${Name} training plan, free and adjusted every day | Arabian Method`, `خطة تدريب مجانية لـ${d.ar} تتعدل كل يوم | المنهج العربي`);
   const desc = T(`A free ${d.en} training plan built on published research: at least ${minW} weeks to prepare, at most two hard sessions a week, a ${tA} to ${tB} day taper. See your first week.`,
     `خطة تدريب مجانية لـ${d.ar} مبنية على الأبحاث المنشورة: ${weeksAr(minW)} على الأقل للاستعداد، وحصتان شاقتان على الأكثر في الأسبوع، وتخفيف من ${tA} إلى ${tB} يوما. شاهد أسبوعك الأول.`);
-  const intro = `<section class="intro"><p>${esc(T(`A ${d.en} is ${d.legs[0]}. An Arabian Method plan for it is built from your race date, the days you can train and the hours you train now, and it changes every day with your sleep, your resting heart rate and the heat where you train. Each rule below names its source and how strong the evidence is.`,
+  const intro = `<section class="intro"><p>${esc(T(`${An(d.en)} is ${d.legs[0]}. An Arabian Method plan for it is built from your race date, the days you can train and the hours you train now, and it changes every day with your sleep, your resting heart rate and the heat where you train. Each rule below names its source and how strong the evidence is.`,
   `${d.ar} يعني ${d.legs[1]}. تُبنى خطة المنهج العربي له من تاريخ سباقك والأيام التي تستطيع التدريب فيها وساعات تدريبك الحالية، وتتغير كل يوم بحسب نومك ونبض راحتك والحرارة حيث تتدرب. تذكر كل قاعدة أدناه مصدرها ومدى قوة الدليل عليها.`))}</p></section>`;
   const rules = rulesFor(d.key).map((x) => ruleBlock(x, lang)).join("\n");
   const mine = races.filter((x) => x.distance === d.key);
   const raceList = mine.length ? `<section class="rel"><h2>${T(`Upcoming ${d.en} races`, `سباقات ${d.short_ar} القادمة`)}</h2><ul>${mine.map((x) => `<li><a href="${ar ? "/ar" : ""}/races/${x.slug}/">${esc(raceName(x, lang))}</a>, ${esc(dateText(x.day, lang))}, ${esc(placeOf(x, lang))}</li>`).join("")}</ul></section>` : "";
   const others = `<section class="rel"><h2>${T("Other distances", "مسافات أخرى")}</h2><ul class="chips">${DIST.filter((x) => x !== d).map((x) => `<li><a href="${ar ? "/ar" : ""}/plans/${x.slug}/">${esc(T(x.en.charAt(0).toUpperCase() + x.en.slice(1), x.ar))}</a></li>`).join("")}</ul><p><a href="${homeOf(lang)}#rules">${T("All rules and their sources", "كل القواعد ومصادرها")}</a></p></section>`;
   const faq = [
-    [T(`How many weeks do I need to train for a ${d.en}?`, `كم أسبوعا أحتاج للتدريب لـ${d.ar}؟`), T(`An Arabian Method plan builds a ${d.en} over at least ${minW} weeks, a length taken from published coach plans (coach practice). With less time, the plan aims to bring you to the finish safely.`, `تبني خطة المنهج العربي الاستعداد لـ${d.ar} على مدى ${weeksAr(minW)} على الأقل، وهي مدة مأخوذة من الخطط المنشورة للمدربين (ممارسة تدريبية). وإذا كان الوقت أقل، تهدف الخطة إلى إيصالك إلى خط النهاية بأمان.`)],
+    [T(`How many weeks do I need to train for ${an(d.en)}?`, `كم أسبوعا أحتاج للتدريب لـ${d.ar}؟`), T(`An Arabian Method plan builds ${an(d.en)} over at least ${minW} weeks, a length taken from published coach plans (coach practice). With less time, the plan aims to bring you to the finish safely.`, `تبني خطة المنهج العربي الاستعداد لـ${d.ar} على مدى ${weeksAr(minW)} على الأقل، وهي مدة مأخوذة من الخطط المنشورة للمدربين (ممارسة تدريبية). وإذا كان الوقت أقل، تهدف الخطة إلى إيصالك إلى خط النهاية بأمان.`)],
     [T("How many hard sessions a week?", "كم حصة شاقة في الأسبوع؟"), T("At most two, at least 48 hours apart, with at least 75% of training time at low intensity (Seiler 2010 and later work, widely accepted). From age 45 they are at least 72 hours apart, and a first week holds at most one.", "حصتان على الأكثر بينهما 48 ساعة على الأقل، مع ما لا يقل عن 75٪ من وقت التدريب بشدة منخفضة (Seiler 2010 وأعمال لاحقة، مقبول على نطاق واسع). ومن سن الخامسة والأربعين يفصل بينهما 72 ساعة على الأقل، ولا يتضمن الأسبوع الأول إلا حصة واحدة على الأكثر.")],
-    [T(`How long is the taper before a ${d.en}?`, `كم تستمر فترة التخفيف قبل ${d.ar}؟`), T(`${tA} to ${tB} days, with volume down 41 to 60% and the intensity kept (Wang and colleagues 2023, a meta-analysis${TAPER_CLASS(d.key) === "long" ? "; the longer taper is coach practice" : ""}).`, `من ${tA} إلى ${tB} يوما، مع خفض الحجم بنسبة 41 إلى 60٪ والإبقاء على الشدة (Wang وزملاؤه 2023، تحليل تجميعي${TAPER_CLASS(d.key) === "long" ? "، أما التخفيف الأطول فممارسة تدريبية" : ""}).`)],
-    [T(`When can I train hard again after a ${d.en}?`, `متى أستطيع التدريب بقوة بعد ${d.ar}؟`), T(`Sessions stay easy for the first ${rr.easy} days and the first hard session comes after day ${rr.noHard}${rr.noRun ? `, with no running for the first ${rr.noRun} days` : ""} (Arabian Method rule 17.1).`, `تبقى الحصص سهلة في أول ${daysAr(rr.easy)}، ولا تأتي أول حصة شاقة إلا بعد اليوم ${rr.noHard}${rr.noRun ? `، ولا جري في أول ${daysAr(rr.noRun)}` : ""} (القاعدة 17.1 في المنهج العربي).`)],
+    [T(`How long is the taper before ${an(d.en)}?`, `كم تستمر فترة التخفيف قبل ${d.ar}؟`), T(`${tA} to ${tB} days, with volume down 41 to 60% and the intensity kept (Wang and colleagues 2023, a meta-analysis${TAPER_CLASS(d.key) === "long" ? "; the longer taper is coach practice" : ""}).`, `من ${tA} إلى ${tB} يوما، مع خفض الحجم بنسبة 41 إلى 60٪ والإبقاء على الشدة (Wang وزملاؤه 2023، تحليل تجميعي${TAPER_CLASS(d.key) === "long" ? "، أما التخفيف الأطول فممارسة تدريبية" : ""}).`)],
+    [T(`When can I train hard again after ${an(d.en)}?`, `متى أستطيع التدريب بقوة بعد ${d.ar}؟`), T(`Sessions stay easy for the first ${rr.easy} days and the first hard session comes after day ${rr.noHard}${rr.noRun ? `, with no running for the first ${rr.noRun} days` : ""} (Arabian Method rule 17.1).`, `تبقى الحصص سهلة في أول ${daysAr(rr.easy)}، ولا تأتي أول حصة شاقة إلا بعد اليوم ${rr.noHard}${rr.noRun ? `، ولا جري في أول ${daysAr(rr.noRun)}` : ""} (القاعدة 17.1 في المنهج العربي).`)],
     [T("Is the plan free?", "هل الخطة مجانية؟"), T("Yes. Membership is free, and no payment details are needed.", "نعم. العضوية مجانية، ولا حاجة إلى بيانات دفع.")],
   ];
   const crumbs = [[T("Arabian Method", "المنهج العربي"), SITE + homeOf(lang)], [T("Training plans", "خطط التدريب"), urlOf("/plans/", lang)], [T(Name, d.ar), urlOf(pathEn, lang)]];

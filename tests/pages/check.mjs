@@ -45,6 +45,7 @@ for (const f of files) {
     else {
       events++;
       if (!ev.name || !/^\d{4}-\d{2}-\d{2}$/.test(ev.startDate) || !ev.location?.address?.addressCountry || !ev.location?.name || !ev.eventStatus || !ev.eventAttendanceMode) bad(rel, "SportsEvent incomplete");
+      if (/training plan|خطة تدريب/i.test(ev.description || "training plan")) bad(rel, "SportsEvent description is about the plan and not the race");
     }
     const m = html.match(/[?&]pv=([^&"#]+)/); key = m && decodeURIComponent(m[1]);
     if (!key || !html.includes("pvdate=" + ev?.startDate)) bad(rel, "preview link without the race date");
