@@ -21,7 +21,8 @@ def seed(lang, case):
     w(5001, "03:10:00", 1800)
     if case == "mistake": w(5002, "04:31:00", 5)
     if case == "twins": w(5002, "03:10:20", 1790); w(5003, "03:11:00", 1700, 5001)
-    DN.append(dict(session_id=706, user_id=UID, day="2026-12-24", source="device", created_at="2026-12-24T04:05:00Z", pushed_at="2026-12-24T04:05:00Z"))
+    if case == "extra": W[0]["sport"] = "bike"; S[6].update(sport="rest", kind="rest", minutes=0, steps=[])  # a ride on a rest day
+    else: DN.append(dict(session_id=706, user_id=UID, day="2026-12-24", source="device", created_at="2026-12-24T04:05:00Z", pushed_at="2026-12-24T04:05:00Z"))
     prof = dict(user_id=UID, full_name="Test Member", status="active", lang=lang, country="Bahrain", birth_year=1990, race_distance="half_marathon", race_name="Test Half", race_date="2027-03-12", years_training="3to5", weekly_hours=7, train_days=["Sat","Sun","Mon","Wed","Thu","Fri"], swim_days=["Mon"], long_day="Fri", progress_marks=True, first_plan_approved=True, paid_until="2099-01-01", other_races=[], consent_version="x", founding_no=7, training_method="am")
     return dict(user=dict(id=UID, email="member@example.invalid", email_confirmed_at="2026-11-01T00:00:00Z", user_metadata={}, app_metadata={}),
                 tables=dict(profiles=[prof], plans=P, sessions=S, workouts=W, session_done=DN, feature_flags=[dict(name=n, enabled=True) for n in ("g1","g2","g3")], consents=[], admins=[]), rpc={})
@@ -44,7 +45,7 @@ async def run():
         br = await pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
         for width in (390, 1280):
           for lang in ("en", "ar"):
-            for case in ("one", "mistake", "near", "twins"):
+            for case in ("one", "mistake", "near", "twins", "extra"):
                 ctx = await br.new_context(viewport=dict(width=width, height=844), locale="en-GB", timezone_id="Asia/Bahrain")
                 errs = []
                 sd = seed(lang, case)
@@ -66,34 +67,36 @@ async def run():
                 row = '#weekGrid .wday[data-day="2026-12-24"] details.wrow'
                 async def ids(): return await pg.evaluate("window.__SEED.tables.workouts.map(w=>w.id).sort()")
                 await pg.eval_on_selector(row, "e => { e.open = true; }")
-                rems = pg.locator(row + " .wrem .linkbtn"); n = await rems.count()
-                want = {"one":1, "mistake":2, "near":2, "twins":1}[case]
-                chk(tag + ": %d remove link(s) in today's row" % want, n == want, n)
-                ntop = await pg.locator("#todayCard .wrem .linkbtn").count(); chk(tag + ": same in the top block", ntop == want, ntop)
-                cr = await pg.evaluate(LUM, "#todayCard .wrem .linkbtn"); chk(tag + ": link contrast on the dark block", cr >= 4.5, round(cr, 2))
-                k = {"one":0, "mistake":1, "near":0, "twins":0}[case]
-                before = await ids()
-                if case == "near":  # from the top block
-                    scope = "#todayCard"
-                else: scope = row
-                link = pg.locator(scope + " .wrem .linkbtn").nth(k); txt = await link.text_content()
-                if want > 1: chk(tag + ": the link names the short record", ("under a minute" if lang == "en" else "أقل من دقيقة") in txt, txt)
-                h = await link.evaluate("e => e.getBoundingClientRect().height"); chk(tag + ": link is 44 px tall or more", h >= 44, h)
-                await link.click()
-                chk(tag + ": nothing goes before the confirmation", await ids() == before)
-                await pg.screenshot(path=os.path.join(SHOTS, "ask_%s_%d_%s.png" % (case, width, lang)), full_page=True)
-                keep = pg.locator(scope + " .wremb .btn").nth(1); await keep.click(); chk(tag + ": Keep it keeps it", await ids() == before)
-                await pg.locator(scope + " .wrem .linkbtn").nth(k).click()
-                await pg.locator(scope + " .wremb .btn").nth(0).click(); await pg.wait_for_timeout(900)
-                left = await ids(); exp = {"one":[], "mistake":[5001], "near":[5001], "twins":[]}[case]
+                n = await pg.locator(row + " .wkedit").count()
+                want = {"one":1, "mistake":2, "near":2, "twins":1, "extra":1}[case]
+                chk(tag + ": %d Edit button(s) in today's row" % want, n == want, n)
+                if case != "extra":
+                    ntop = await pg.locator("#todayCard .wkedit").count(); chk(tag + ": same in the top block", ntop == want, ntop)
+                chk(tag + ": nothing about deleting shows before Edit", await pg.locator(".wkdel").count() == 0)
+                k = {"one":0, "mistake":1, "near":0, "twins":0, "extra":0}[case]
+                before = await ids(); scope = "#todayCard" if case == "near" else row
+                act = pg.locator(scope + " .wkact").nth(k); ed = act.locator(".wkedit")
+                await ed.scroll_into_view_if_needed()
+                a = await act.locator(".wsfull").bounding_box(); b = await ed.bounding_box()
+                chk(tag + ": Edit sits next to its workout", b["y"] < a["y"] + a["height"] and b["y"] + b["height"] > a["y"] and (b["x"] >= a["x"] + a["width"] if lang == "en" else b["x"] + b["width"] <= a["x"]), (a, b))
+                chk(tag + ": Edit is 44 px or more", b["height"] >= 44 and b["width"] >= 44)
+                if want > 1: chk(tag + ": the row names the short record", ("under a minute" if lang == "en" else "أقل من دقيقة") in await act.text_content())
+                await ed.click(); chk(tag + ": Edit offers Delete workout only", await act.locator(".wkpanel .btn").count() == 1 and await ids() == before)
+                sel = scope + " .wkdel"; cr = await pg.evaluate(LUM, sel); chk(tag + ": Delete contrast", cr >= 4.5, round(cr, 2))
+                await pg.screenshot(path=os.path.join(SHOTS, "edit_%s_%d_%s.png" % (case, width, lang)))
+                await ed.click(); chk(tag + ": a second tap on Edit closes it", await pg.locator(".wkdel").count() == 0)
+                await ed.click(); await act.locator(".wkdel").click(); chk(tag + ": Delete workout asks first", await ids() == before)
+                await pg.screenshot(path=os.path.join(SHOTS, "ask_%s_%d_%s.png" % (case, width, lang)))
+                await act.locator(".wremb .btn").nth(1).click(); chk(tag + ": Keep it keeps it", await ids() == before and await pg.locator(".wkdel").count() == 0)
+                await ed.click(); await act.locator(".wkdel").click(); await act.locator(".wremb .btn").nth(0).click(); await pg.wait_for_timeout(900)
+                left = await ids(); exp = {"one":[], "mistake":[5001], "near":[5001], "twins":[], "extra":[]}[case]
                 chk(tag + ": the right records are gone", left == exp, left)
-                await pg.screenshot(path=os.path.join(SHOTS, "after_%s_%d_%s.png" % (case, width, lang)))
                 if exp:
                     await pg.eval_on_selector(row, "e => { e.open = true; }")
                     await pg.locator(row + " .wsfull").first.click(); await pg.wait_for_timeout(500)
-                    r2 = pg.locator(".wsheet .wrem .linkbtn"); chk(tag + ": the full page opened from My week can remove it", await r2.count() == 1)
-                    await r2.click(); await pg.locator(".wsheet .wremb .btn").nth(0).click(); await pg.wait_for_timeout(900)
-                    chk(tag + ": removed from the full page, back on My week", await ids() == [] and await pg.query_selector(".wsheet") is None)
+                    sh = pg.locator(".wsheet .wkact"); chk(tag + ": the full page has Edit", await sh.locator(".wkedit").count() == 1)
+                    await sh.locator(".wkedit").click(); await sh.locator(".wkdel").click(); await sh.locator(".wremb .btn").nth(0).click(); await pg.wait_for_timeout(900)
+                    chk(tag + ": deleted from the full page, back on My week", await ids() == [] and await pg.query_selector(".wsheet") is None)
                 ov = await pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
                 chk(tag + ": no sideways overflow", ov <= 1, ov)
                 chk(tag + ": no script error", not errs, "; ".join(errs)[:200])

@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-22",
-  build: "20261228a", // must match /version.json; a different published build shows the reload prompt
+  build: "20261228b", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -470,14 +470,14 @@ var WHATSNEW = /*WHATSNEW-START*/[
  {
   "id": "2026-12-28-remove",
   "date": "2026-12-28",
-  "title_en": "Remove a workout from My week",
+  "title_en": "Delete a workout from My week",
   "title_ar": "احذف تمرينا من صفحة أسبوعي",
   "en": [
-   "A workout your watch recorded by mistake can now be removed on My week. Open the session of that day and tap Remove this workout.",
+   "A workout your watch recorded by mistake can now be deleted on My week. Open the session of that day, tap Edit next to the workout, then Delete workout.",
    "If it was the only workout behind a Done mark that came from your watch, the mark goes with it."
   ],
   "ar": [
-   "يمكنك الآن حذف تمرين سجلته ساعتك بالخطأ من صفحة أسبوعي. افتح حصة ذلك اليوم واضغط حذف هذا التمرين.",
+   "يمكنك الآن حذف تمرين سجلته ساعتك بالخطأ من صفحة أسبوعي. افتح حصة ذلك اليوم، واضغط تعديل بجانب التمرين، ثم حذف التمرين.",
    "إذا كان هو التمرين الوحيد وراء علامة تم التي جاءت من ساعتك، تُزال العلامة معه."
   ]
  },
@@ -779,12 +779,12 @@ var WHATSNEW = /*WHATSNEW-START*/[
   "title_en": "You can remove a workout that should not count",
   "title_ar": "يمكنك حذف تمرين لا ينبغي احتسابه",
   "en": [
-   "Open a workout under Recent workouts on Progress, or a workout from your watch on My week, and choose Remove this workout.",
+   "Open a workout under Recent workouts on Progress, or a workout from your watch on My week, tap Edit, then Delete workout.",
    "A removed workout leaves your week, your charts and what your coach reads, and a later sync from your watch does not bring it back.",
    "Removal cannot be undone, so the page asks you to confirm first."
   ],
   "ar": [
-   "افتح تمرينا في آخر التمارين بصفحة التقدم، أو تمرينا من ساعتك في صفحة أسبوعي، واختر حذف هذا التمرين.",
+   "افتح تمرينا في آخر التمارين بصفحة التقدم، أو تمرينا من ساعتك في صفحة أسبوعي، واضغط تعديل ثم حذف التمرين.",
    "التمرين المحذوف يختفي من أسبوعك ومن الرسوم ومما يقرؤه مدربك، ولا تعيده مزامنة لاحقة من ساعتك.",
    "لا يمكن التراجع عن الحذف، لذلك تطلب الصفحة تأكيدك أولا."
   ]
@@ -1676,9 +1676,8 @@ function doneControl(s, onDark){
     if(WEEKCTX && !WEEKCTX.sample) WEEKCTX.workouts.filter(function(w){ return w.day === s.day && sportMatch(s.sport, w.sport); }).forEach(function(wx, i, all){
       var fb = el("button",{type:"button", cls:"btn ghost small wsfull", text:L("Open the full workout", "افتح التمرين كاملا") + (all.length > 1 ? sep() + wkWhat(wx) : "")});
       fb.addEventListener("click", function(){ openWorkout({ id:wx.id, sport:wx.sport, started_at:new Date(wx.t).toISOString(), duration_s:wx.secs, distance_m:wx.km ? wx.km * 1000 : 0 }, null, { ids:wx.ids || [wx.id], after:function(){ renderWeek(); } }); });
-      wrap.appendChild(fb);
-      // 28 December 2026, at Dr. Saqer's request: a workout recorded by mistake is removed from the session itself, on My week.
-      if(sb && STATE.user) wrap.appendChild(removeControl(wx.ids || [wx.id], function(){ renderWeek(); }, all.length > 1 ? wkWhat(wx) : ""));
+      // 28 December 2026, at Dr. Saqer's request: a workout recorded by mistake is deleted from the session itself, on My week.
+      wrap.appendChild(sb && STATE.user ? removeControl(wx.ids || [wx.id], function(){ renderWeek(); }, fb) : fb);
     });
     return wrap;
   }
@@ -1905,7 +1904,7 @@ function drawWeek(sessions, meta, view){
         }; })(w, raceBtn, rb, day, rEntry));
         raceBtn.appendChild(rb);
       }
-      rowX.appendChild(el("div",{cls:"wbody"},[el("p",{cls:"note", text: w === raceW ? L("Race done. Your race, recorded by your watch", "أُنجز السباق. سباقك كما سجلته ساعتك") + (rSaved.finish_time ? L(", finish time ", "، زمن الوصول ") + arD(rSaved.finish_time) : "") + L(". Your medal is on your Progress page.", ". ميداليتك في صفحة التقدم.") : L("From your watch, not in the plan.", "من ساعتك، خارج الخطة.")}), raceBtn, (function(wx){ var b = el("button",{type:"button", cls:"btn ghost small wsfull", text:L("Open the full workout", "افتح التمرين كاملا")}); b.addEventListener("click", function(){ openWorkout({ id:wx.id, sport:wx.sport, started_at:new Date(wx.t).toISOString(), duration_s:wx.secs, distance_m:wx.km ? wx.km * 1000 : 0 }, null, { ids:wx.ids || [wx.id], after:function(){ renderWeek(); } }); }); return b; })(w), hrX, removeControl(w.ids || [w.id], function(){ renderWeek(); })]));
+      rowX.appendChild(el("div",{cls:"wbody"},[el("p",{cls:"note", text: w === raceW ? L("Race done. Your race, recorded by your watch", "أُنجز السباق. سباقك كما سجلته ساعتك") + (rSaved.finish_time ? L(", finish time ", "، زمن الوصول ") + arD(rSaved.finish_time) : "") + L(". Your medal is on your Progress page.", ". ميداليتك في صفحة التقدم.") : L("From your watch, not in the plan.", "من ساعتك، خارج الخطة.")}), raceBtn, removeControl(w.ids || [w.id], function(){ renderWeek(); }, (function(wx){ var b = el("button",{type:"button", cls:"btn ghost small wsfull", text:L("Open the full workout", "افتح التمرين كاملا")}); b.addEventListener("click", function(){ openWorkout({ id:wx.id, sport:wx.sport, started_at:new Date(wx.t).toISOString(), duration_s:wx.secs, distance_m:wx.km ? wx.km * 1000 : 0 }, null, { ids:wx.ids || [wx.id], after:function(){ renderWeek(); } }); }); return b; })(w)), hrX]));
       dayBox.appendChild(rowX);
     });
     grid.appendChild(dayBox);
@@ -2364,24 +2363,36 @@ function sameEffort(a, b){
   if(Math.abs(x - y) >= 600) return false;
   return Math.min(x + dx, y + dy) - Math.max(x, y) > Math.min(dx, dy) / 2;
 }
-/* what: the words that name the workout ("Run, 08:31, 0 min"), shown when the page holds more than one workout to choose from. */
-function removeControl(ids, after, what){
-  var box = el("div",{cls:"wrem"}), ask = el("button",{type:"button", cls:"linkbtn", text:L("Remove this workout", "حذف هذا التمرين") + (what ? L(": ", ": ") + what : "")});
-  ask.addEventListener("click", function(ev){
-    ev.stopPropagation(); box.innerHTML = "";
-    box.appendChild(el("p",{cls:"note", text:L("Remove this workout? It leaves your week, your charts and what your coach reads, and it will not come back from your watch. This cannot be undone.", "هل تريد حذف هذا التمرين؟ سيختفي من أسبوعك ومن الرسوم ومما يقرؤه مدربك، ولن يعود من ساعتك. لا يمكن التراجع عن الحذف.")}));
-    var yes = el("button",{type:"button", cls:"btn ghost small", text:L("Yes, remove it", "نعم، احذفه")}), no = el("button",{type:"button", cls:"btn ghost small", text:L("Keep it", "أبقه")}), msg = el("p",{cls:"note", role:"status"});
-    box.appendChild(el("div",{cls:"wremb"},[yes, no])); box.appendChild(msg);
-    no.addEventListener("click", function(e){ e.stopPropagation(); box.innerHTML = ""; box.appendChild(ask); });
+/* 28 December 2026, at Dr. Saqer's request: deleting is not on show. A small Edit button sits next to the workout (opener is the
+   button it stands beside); a tap on Edit offers Delete workout, and that asks once more before anything goes. */
+function removeControl(ids, after, opener){
+  var box = el("div",{cls:"wkact"}), panel = el("div",{cls:"wkpanel", hidden:"hidden"});
+  var edit = el("button",{type:"button", cls:"btn ghost small wkedit", "aria-expanded":"false", text:L("Edit", "تعديل")});
+  if(opener){ box.appendChild(opener); edit.setAttribute("aria-label", L("Edit", "تعديل") + sep() + opener.textContent); }
+  box.appendChild(edit); box.appendChild(panel);
+  function close(){ panel.innerHTML = ""; panel.hidden = true; edit.setAttribute("aria-expanded", "false"); }
+  function offer(){
+    panel.innerHTML = ""; panel.hidden = false; edit.setAttribute("aria-expanded", "true");
+    var del = el("button",{type:"button", cls:"btn ghost small wkdel", text:L("Delete workout", "حذف التمرين")});
+    del.addEventListener("click", function(e){ e.stopPropagation(); confirmDel(); });
+    panel.appendChild(del);
+  }
+  function confirmDel(){
+    panel.innerHTML = "";
+    panel.appendChild(el("p",{cls:"note", text:L("Delete this workout? It leaves your week, your charts and what your coach reads, and it will not come back from your watch. This cannot be undone.", "هل تريد حذف هذا التمرين؟ سيختفي من أسبوعك ومن الرسوم ومما يقرؤه مدربك، ولن يعود من ساعتك. لا يمكن التراجع عن الحذف.")}));
+    var yes = el("button",{type:"button", cls:"btn ghost small wkdel", text:L("Yes, delete it", "نعم، احذفه")}), no = el("button",{type:"button", cls:"btn ghost small", text:L("Keep it", "أبقه")}), msg = el("p",{cls:"note", role:"status"});
+    panel.appendChild(el("div",{cls:"wremb"},[yes, no])); panel.appendChild(msg);
+    no.addEventListener("click", function(e){ e.stopPropagation(); close(); edit.focus(); });
     yes.addEventListener("click", async function(e){
       e.stopPropagation(); yes.disabled = no.disabled = true;
       var r = null, bad = false;
       for(var i = 0; i < ids.length; i++){ try{ r = await sb.rpc("workout_remove", { p_id:ids[i] }); }catch(x){ r = { error:x }; } if(!r || r.error || r.data !== true) bad = true; }
-      if(bad){ yes.disabled = no.disabled = false; msg.textContent = L("The workout could not be removed. Please try again.", "تعذر حذف التمرين. حاول مرة أخرى."); return; }
+      if(bad){ yes.disabled = no.disabled = false; msg.textContent = L("The workout could not be deleted. Please try again.", "تعذر حذف التمرين. حاول مرة أخرى."); return; }
       if(after) after();
     });
-  });
-  box.appendChild(ask); return box;
+  }
+  edit.addEventListener("click", function(ev){ ev.stopPropagation(); if(panel.hidden) offer(); else close(); });
+  return box;
 }
 /* Heart rate through a workout (18 December 2026). The record comes from the function workout-stream, which reads it from
    Intervals.icu when the member opens the workout; nothing is stored. Drag on the chart, or move the slider under it, to read the
