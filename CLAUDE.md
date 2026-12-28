@@ -672,3 +672,13 @@ Google Search Console wrote on 26 and 28 December 2026 that the event labels (Sp
 - race_events.organizer filled for the eight races without one: Bahrain Marathon (Bahrain Road Runners) and Desert Palm X-Country Run 2 and 3 (Super Sports UAE, from the registration page on premieronline.com). A race added to race_events should always carry its organizer.
 - tools/pages/build.mjs: the description of the event label now describes the race (name, distance, date, place, organizer) and never the training plan, because Google does not allow a product or service to be marked as an event. tests/pages/check.mjs refuses the old form. The visible page and its meta description are unchanged, apart from "an" before ultramarathon and Olympic (helper an).
 - performer and offers stay empty on purpose: a race has no performer, and the site holds no entry price or booking terms. Do not invent them to clear the notice.
+
+## Remove a workout from My week (28 December 2026, website build 20261228a, migration workout_remove_tick, changed outside the build)
+
+At Dr. Saqer AlKhalifa's request of 28 December 2026 (11:24 Bahrain), after his watch sent a 5 second run started by mistake and My week gave no way to remove it, because it matched the sport of a planned session.
+- Site: doneControl in coach.js shows "Remove this workout" under each watch workout of a session, in the top block and in the week list, with the time and length when the day has more than one. The full workout page opened from My week ends with it too (third argument of openWorkout: { ids, after }). Every removal still asks to confirm.
+- sameEffort is now the one rule for "the same effort from two devices" on My week and for removal: same sport, started within 10 minutes and overlapping for more than half of the shorter record. Before this, a false start a few minutes before the real run counted as the same run, and removing it would have removed the real run too. Do not go back to the start time alone.
+- A copy left out as a duplicate (duplicate_of) is removed together with the workout it copies on My week; otherwise the foreign key sets duplicate_of to null and the copy comes back.
+- Database (db-applied/workout_remove_tick.sql): workout_remove also deletes the session_done row with source device when no workout of that sport is left on the day. A mark the athlete tapped stays. This closes the point left open on 18 December 2026.
+- STILL OPEN: a recording of a few seconds still marks a planned session of that sport as done (deviceWorkout in coach.js and progress-marks have no shortest length).
+- Tests in tests/remove: e2e.py 168 of 168 (English and Arabic, 390 and 1280 px), dbtest.sh 9 of 9; tests/notice 124 of 124.
