@@ -1,8 +1,10 @@
-// welcome-email v1, 28 December 2026, AI Coach project, at Dr. Saqer AlKhalifa's request of 08:02 Bahrain.
+// welcome-email v2, 28 December 2026, AI Coach project, at Dr. Saqer AlKhalifa's request of 08:02 Bahrain.
 // RULE: every new athlete gets one welcome email, sent about ten minutes after the email address is confirmed. It says to
 // contact the team for help or for a customized training program, and how to see training on the watch and read the analysis.
 // Service role only, called every five minutes by the job coach-welcome-email. ?dry=1 lists who would get it;
 // ?preview=1&lang=en|ar (&done=1 for a finished setup) returns the email and sends nothing; a call with no parameter sends.
+// backlog=1 (v2, his yes of 08:11 Bahrain) covers athletes who joined before 27 December 2026, once each. An athlete who got the
+// setup invitation of 14 December was told it was the last email about setup, so the setup part is left out for them.
 // An unknown parameter is refused, so a mistyped test call never sends. The table welcome_emails holds one row per athlete,
 // written before the send and removed when the send fails, so nobody gets it twice. Replies go to contact@arabianmethod.com.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -110,7 +112,7 @@ ${body}
   return { subject, html, text };
 }
 
-async function run(db: any, only: string | null, send: boolean) {
+async function run(db: any, only: string | null, send: boolean, backlog = false) {
   const now = Date.now();
   const since = new Date(Math.max(Date.parse("2026-12-27T00:00:00Z"), now - 7 * 864e5)).toISOString();
   const [adm, done, co] = await Promise.all([
@@ -119,14 +121,15 @@ async function run(db: any, only: string | null, send: boolean) {
   if (adm.error || done.error || co.error) return { error: "lookup", sent: 0 };
   const set = (r: any) => new Set((r.data ?? []).map((x: any) => x.user_id));
   const admins = set(adm), already = set(done), coaches = set(co);
-  let q = db.from("profiles").select("user_id, lang, full_name, race_distance, years_training").eq("status", "active").gte("created_at", since);
+  let q = db.from("profiles").select("user_id, lang, full_name, race_distance, years_training, setup_invited_at").eq("status", "active");
+  q = backlog ? q.lt("created_at", "2026-12-27T00:00:00Z") : q.gte("created_at", since);
   if (only) q = q.eq("user_id", only);
   const { data, error } = await q;
   if (error) return { error: "profiles", sent: 0 };
   const users: any[] = [];
   let sent = 0, failed = 0;
   for (const p of data ?? []) {
-    const fin = !!p.race_distance && !!p.years_training;
+    const fin = (!!p.race_distance && !!p.years_training) || !!p.setup_invited_at;
     if (admins.has(p.user_id) || already.has(p.user_id) || (coaches.has(p.user_id) && !p.race_distance)) continue;
     const { data: u } = await db.auth.admin.getUserById(p.user_id);
     const user = u?.user;
@@ -149,11 +152,11 @@ async function run(db: any, only: string | null, send: boolean) {
 Deno.serve(async (req) => {
   if (!isServer(req)) return new Response("Forbidden", { status: 403 });
   const q = new URL(req.url).searchParams;
-  for (const k of q.keys()) if (!["preview", "lang", "done", "dry", "user"].includes(k)) return json({ error: `Unknown parameter ${k}` }, 400);
+  for (const k of q.keys()) if (!["preview", "lang", "done", "dry", "user", "backlog"].includes(k)) return json({ error: `Unknown parameter ${k}` }, 400);
   if (q.has("preview")) {
     const ar = q.get("lang") === "ar";
     const m = mail(ar, ar ? "سارة" : "Sara", q.get("done") === "1");
     return new Response(m.html, { headers: { "Content-Type": "text/html; charset=utf-8", "X-Subject": encodeURIComponent(m.subject) } });
   }
-  return json(await run(admin(), q.get("user"), !q.has("dry")));
+  return json(await run(admin(), q.get("user"), !q.has("dry"), q.get("backlog") === "1"));
 });
