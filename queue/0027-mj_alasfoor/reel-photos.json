@@ -1,0 +1,92 @@
+[
+ {
+  "file": "photo-1.jpg",
+  "kind": "action",
+  "face": "48% 13%",
+  "pos": "48% 13%",
+  "post": "DhK4gwiiLqK slide 4, DHL Cross Island, 18 Dec 2026",
+  "crops": [
+   {
+    "x": 0.46,
+    "y": 0.5,
+    "zoom": 1,
+    "label": "full"
+   }
+  ]
+ },
+ {
+  "file": "photo-2.jpg",
+  "kind": "action",
+  "face": "57% 18%",
+  "pos": "57% 18%",
+  "post": "DhK4gwiiLqK slide 5, DHL Cross Island, 18 Dec 2026",
+  "crops": [
+   {
+    "x": 0.62,
+    "y": 0.5,
+    "zoom": 1,
+    "label": "full"
+   }
+  ]
+ },
+ {
+  "file": "photo-3.jpg",
+  "kind": "action",
+  "face": "44% 12%",
+  "pos": "44% 12%",
+  "post": "DhK4gwiiLqK slide 2, DHL Cross Island, 18 Dec 2026",
+  "crops": [
+   {
+    "x": 0.5,
+    "y": 0.5,
+    "zoom": 1,
+    "label": "full"
+   }
+  ]
+ },
+ {
+  "file": "photo-4.jpg",
+  "kind": "action",
+  "face": "56% 43%",
+  "pos": "56% 43%",
+  "post": "DTnHMCPjIcc slide 4, AMEX Seef Half Marathon, Jan 2026",
+  "crops": [
+   {
+    "x": 0.6,
+    "y": 0.5,
+    "zoom": 1,
+    "label": "full"
+   }
+  ]
+ },
+ {
+  "file": "photo-4.jpg",
+  "kind": "action",
+  "face": "56% 43%",
+  "pos": "56% 43%",
+  "post": "DTnHMCPjIcc slide 4, AMEX Seef Half Marathon, Jan 2026",
+  "crops": [
+   {
+    "x": 0.57,
+    "y": 0.62,
+    "zoom": 1.45,
+    "label": "close up"
+   }
+  ]
+ },
+ {
+  "file": "photo-5.jpg",
+  "kind": "action",
+  "face": "65% 18%",
+  "pos": "65% 18%",
+  "post": "DhK4gwiiLqK slide 6, finish of DHL Cross Island, 18 Dec 2026",
+  "crops": [
+   {
+    "x": 0.66,
+    "y": 0.5,
+    "zoom": 1,
+    "label": "full"
+   }
+  ]
+ }
+]

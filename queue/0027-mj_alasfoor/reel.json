@@ -1,0 +1,154 @@
+{
+ "standard": "REEL STANDARD 2026-12-27",
+ "track": "mixkit-1183-karma.m4a",
+ "style": "mixkit-1183-karma (Mixkit Stock Music Free License)",
+ "bpm": 129.2,
+ "audio_offset": 3.215,
+ "drop_at": 0.5,
+ "seconds": 14.11,
+ "beats_per_cut": 4,
+ "hold_beats": 5,
+ "cuts": [
+  {
+   "t0": 0.0,
+   "t1": 2.822,
+   "file": "photo-1.jpg",
+   "post": "DhK4gwiiLqK slide 4, DHL Cross Island, 18 Dec 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    184,
+    0,
+    1258,
+    1568
+   ],
+   "motion": "push"
+  },
+  {
+   "t0": 2.822,
+   "t1": 4.68,
+   "file": "photo-2.jpg",
+   "post": "DhK4gwiiLqK slide 5, DHL Cross Island, 18 Dec 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    434,
+    0,
+    1509,
+    1568
+   ],
+   "motion": "punch"
+  },
+  {
+   "t0": 4.68,
+   "t1": 6.537,
+   "file": "photo-3.jpg",
+   "post": "DhK4gwiiLqK slide 2, DHL Cross Island, 18 Dec 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    246,
+    0,
+    1321,
+    1568
+   ],
+   "motion": "slide"
+  },
+  {
+   "t0": 6.537,
+   "t1": 8.395,
+   "file": "photo-4.jpg",
+   "post": "DTnHMCPjIcc slide 4, AMEX Seef Half Marathon, Jan 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    403,
+    0,
+    1478,
+    1568
+   ],
+   "motion": "whip"
+  },
+  {
+   "t0": 8.395,
+   "t1": 10.252,
+   "file": "photo-4.jpg",
+   "post": "DTnHMCPjIcc slide 4, AMEX Seef Half Marathon, Jan 2026",
+   "kind": "action",
+   "crop": "close up",
+   "box": [
+    523,
+    431,
+    1264,
+    1512
+   ],
+   "motion": "punch"
+  },
+  {
+   "t0": 10.252,
+   "t1": 12.11,
+   "file": "photo-5.jpg",
+   "post": "DhK4gwiiLqK slide 6, finish of DHL Cross Island, 18 Dec 2026",
+   "kind": "action",
+   "crop": "full",
+   "box": [
+    493,
+    0,
+    1568,
+    1568
+   ],
+   "motion": "slide"
+  }
+ ],
+ "texts": [
+  {
+   "t0": 0.0,
+   "t1": 2.822,
+   "what": "headline",
+   "en": "There is no finish line",
+   "ar": "لا يوجد خط نهاية"
+  },
+  {
+   "t0": 0.5,
+   "t1": 2.822,
+   "what": "name",
+   "en": "In the spotlight: Mohammed J. Al-Asfoor",
+   "ar": "محمد العصفور"
+  },
+  {
+   "t0": 2.822,
+   "t1": 6.537,
+   "what": "fact 1",
+   "en": "Years of Bahrain Road Runners races",
+   "ar": "سنوات من سباقات نادي البحرين للجري"
+  },
+  {
+   "t0": 6.537,
+   "t1": 10.252,
+   "what": "fact 2",
+   "en": "Finished the AMEX Seef Half Marathon",
+   "ar": "أنهى نصف ماراثون السيف"
+  },
+  {
+   "t0": 10.252,
+   "t1": 12.11,
+   "what": "fact 3",
+   "en": "Back at DHL Cross Island in December",
+   "ar": "عاد إلى كروس آيلاند في ديسمبر"
+  }
+ ],
+ "end_screen": {
+  "t0": 12.11,
+  "t1": 14.11,
+  "en": [
+   "Mohammed J. Al-Asfoor",
+   "Read the full story",
+   "arabianmethod.com/notables"
+  ],
+  "ar": [
+   "محمد العصفور",
+   "اقرأ القصة كاملة"
+  ]
+ },
+ "loop": "last 0.3 s fade into the first frame"
+}

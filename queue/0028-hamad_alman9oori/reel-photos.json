@@ -1,0 +1,92 @@
+[
+ {
+  "file": "photo-4.jpg",
+  "kind": "action",
+  "face": "55% 18%",
+  "pos": "55% 18%",
+  "post": "DhFasFBpeux slide 1, bike at IRONMAN 70.3 Bahrain, Dec 2026",
+  "crops": [
+   {
+    "x": 0.55,
+    "y": 0.5,
+    "zoom": 1,
+    "label": "full"
+   }
+  ]
+ },
+ {
+  "file": "photo-3.jpg",
+  "kind": "action",
+  "face": "45% 23%",
+  "pos": "45% 23%",
+  "post": "DhFasFBpeux slide 2, run at IRONMAN 70.3 Bahrain, Dec 2026",
+  "crops": [
+   {
+    "x": 0.5,
+    "y": 0.5,
+    "zoom": 1.05,
+    "label": "full"
+   }
+  ]
+ },
+ {
+  "file": "photo-1.jpg",
+  "kind": "action",
+  "face": "52% 24%",
+  "pos": "52% 24%",
+  "post": "DhFasFBpeux slide 3, bike at IRONMAN 70.3 Bahrain, Dec 2026",
+  "crops": [
+   {
+    "x": 0.55,
+    "y": 0.5,
+    "zoom": 1,
+    "label": "full"
+   }
+  ]
+ },
+ {
+  "file": "photo-2.jpg",
+  "kind": "action",
+  "face": "37% 26%",
+  "pos": "37% 26%",
+  "post": "DgTKiJLDgJ8 slide 3, swim exit, BTA League Race 2, Nov 2026",
+  "crops": [
+   {
+    "x": 0.4,
+    "y": 0.5,
+    "zoom": 1,
+    "label": "full"
+   }
+  ]
+ },
+ {
+  "file": "photo-5.jpg",
+  "kind": "action",
+  "face": "46% 45%",
+  "pos": "46% 45%",
+  "post": "DgTKiJLDgJ8 slide 2, medal, BTA League Race 2, Nov 2026",
+  "crops": [
+   {
+    "x": 0.47,
+    "y": 0.55,
+    "zoom": 1.05,
+    "label": "full"
+   }
+  ]
+ },
+ {
+  "file": "photo-1.jpg",
+  "kind": "action",
+  "face": "52% 24%",
+  "pos": "52% 24%",
+  "post": "DhFasFBpeux slide 3, bike at IRONMAN 70.3 Bahrain, Dec 2026",
+  "crops": [
+   {
+    "x": 0.55,
+    "y": 0.3,
+    "zoom": 1.5,
+    "label": "close up"
+   }
+  ]
+ }
+]
