@@ -64,3 +64,8 @@ sand card. The website and the WhatsApp message are unchanged.
 - Music: only the tracks in `APPROVED` in `tools/make_reel.py` (Rising Forest, Karma, Dirty Thinkin). He called the other tracks very bad. He does not like rock or heavy drums and wants something lighter. Never add a track to `APPROVED` until he has heard it and said yes. The rule asking for a fast track with a strong drop no longer decides the choice.
 - The headline must not cover the face in the opening picture. The builder prints a WARNING when it does: open with a picture whose face is higher in the frame, or shorten the headline to one line in each language.
 - When a package has fewer than eight usable photos, give each photo two or three different crops in photos.json so the reel still reaches 14 seconds.
+
+Music, 28 December 2026: Dr. Saqer listened to eleven more Mixkit tracks and picked five himself (Training, My Last Breath, PD,
+Trill Beat, Through The Struggle). They are `PREFERRED` in tools/make_reel.py and the builder now uses only these, a different one for
+neighbouring packages. He still wants famous, viral songs. Automatic posts can only attach royalty free music, so never copy a
+commercial song into a reel file.

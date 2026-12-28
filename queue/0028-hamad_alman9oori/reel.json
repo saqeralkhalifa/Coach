@@ -1,17 +1,17 @@
 {
  "standard": "REEL STANDARD 2026-12-27",
- "track": "mixkit-471-rising-forest.m4a",
- "style": "mixkit-471-rising-forest (Mixkit Stock Music Free License)",
- "bpm": 123.05,
- "audio_offset": 3.401,
+ "track": "mixkit-413-pd.m4a",
+ "style": "mixkit-413-pd (Mixkit Stock Music Free License)",
+ "bpm": 117.45,
+ "audio_offset": 3.587,
  "drop_at": 0.5,
- "seconds": 14.69,
+ "seconds": 15.271,
  "beats_per_cut": 4,
  "hold_beats": 5,
  "cuts": [
   {
    "t0": 0.0,
-   "t1": 2.938,
+   "t1": 3.054,
    "file": "photo-4.jpg",
    "post": "DhFasFBpeux slide 1, bike at IRONMAN 70.3 Bahrain, Dec 2026",
    "kind": "action",
@@ -25,8 +25,8 @@
    "motion": "push"
   },
   {
-   "t0": 2.938,
-   "t1": 4.888,
+   "t0": 3.054,
+   "t1": 5.098,
    "file": "photo-3.jpg",
    "post": "DhFasFBpeux slide 2, run at IRONMAN 70.3 Bahrain, Dec 2026",
    "kind": "action",
@@ -40,8 +40,8 @@
    "motion": "punch"
   },
   {
-   "t0": 4.888,
-   "t1": 6.839,
+   "t0": 5.098,
+   "t1": 7.141,
    "file": "photo-1.jpg",
    "post": "DhFasFBpeux slide 3, bike at IRONMAN 70.3 Bahrain, Dec 2026",
    "kind": "action",
@@ -55,8 +55,8 @@
    "motion": "slide"
   },
   {
-   "t0": 6.839,
-   "t1": 8.789,
+   "t0": 7.141,
+   "t1": 9.185,
    "file": "photo-2.jpg",
    "post": "DgTKiJLDgJ8 slide 3, swim exit, BTA League Race 2, Nov 2026",
    "kind": "action",
@@ -70,8 +70,8 @@
    "motion": "whip"
   },
   {
-   "t0": 8.789,
-   "t1": 10.74,
+   "t0": 9.185,
+   "t1": 11.228,
    "file": "photo-5.jpg",
    "post": "DgTKiJLDgJ8 slide 2, medal, BTA League Race 2, Nov 2026",
    "kind": "action",
@@ -85,8 +85,8 @@
    "motion": "punch"
   },
   {
-   "t0": 10.74,
-   "t1": 12.69,
+   "t0": 11.228,
+   "t1": 13.271,
    "file": "photo-1.jpg",
    "post": "DhFasFBpeux slide 3, bike at IRONMAN 70.3 Bahrain, Dec 2026",
    "kind": "action",
@@ -103,43 +103,43 @@
  "texts": [
   {
    "t0": 0.0,
-   "t1": 2.938,
+   "t1": 3.054,
    "what": "headline",
    "en": "First Bahraini finisher",
    "ar": "الأول على مستوى البحرين"
   },
   {
    "t0": 0.5,
-   "t1": 2.938,
+   "t1": 3.054,
    "what": "name",
    "en": "In the spotlight: Hamad AlMansoori",
    "ar": "حمد المنصوري"
   },
   {
-   "t0": 2.938,
-   "t1": 6.839,
+   "t0": 3.054,
+   "t1": 7.141,
    "what": "fact 1",
    "en": "Second in the Gulf at IRONMAN 70.3 Bahrain",
    "ar": "الثاني خليجيا في آيرون مان 70.3 البحرين"
   },
   {
-   "t0": 6.839,
-   "t1": 10.74,
+   "t0": 7.141,
+   "t1": 11.228,
    "what": "fact 2",
    "en": "Third overall in BTA League Race 2",
    "ar": "ثالث الترتيب العام في الجولة الثانية من الدوري"
   },
   {
-   "t0": 10.74,
-   "t1": 12.69,
+   "t0": 11.228,
+   "t1": 13.271,
    "what": "fact 3",
    "en": "Raced the 70.3 Worlds in Marbella",
    "ar": "شارك في بطولة العالم 70.3 في ماربيا"
   }
  ],
  "end_screen": {
-  "t0": 12.69,
-  "t1": 14.69,
+  "t0": 13.271,
+  "t1": 15.271,
   "en": [
    "Hamad AlMansoori",
    "Read the full story",

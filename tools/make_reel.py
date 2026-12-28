@@ -66,8 +66,10 @@ PH = H - PIC_TOP
 HEAD_LINE = 5                 # the gold line that closes the night header, the same as on the text bands
 BRAND_MID = 256               # vertical centre of both logos in the header
 WIPE = 0.27                   # the night panel with the gold edge that carries the last picture into the end screen
-# The only tracks Dr. Saqer accepted (27 December 2026). He dislikes rock and heavy drums, so add a track here only after he has heard it.
-APPROVED = ["mixkit-471-rising-forest.m4a", "mixkit-1183-karma.m4a", "mixkit-989-dirty-thinkin.m4a"]
+# The only tracks Dr. Saqer accepted (27 and 28 December 2026). The five he picked himself on 28 December come first and
+# are used for new reels; the first three stay so older reels can be rebuilt. Add a track only after he has heard it.
+PREFERRED = ["mixkit-53-training.m4a", "mixkit-969-my-last-breath.m4a", "mixkit-413-pd.m4a", "mixkit-306-trill-beat.m4a", "mixkit-455-through-the-struggle.m4a"]
+APPROVED = PREFERRED + ["mixkit-471-rising-forest.m4a", "mixkit-1183-karma.m4a", "mixkit-989-dirty-thinkin.m4a"]
 KIND_RANK = {"action": 0, "portrait": 1, "group": 2}
 MOTIONS = ["punch", "slide", "whip"]
 
@@ -298,8 +300,8 @@ def frame_of(big, motion, t, dur, first=False):
 def pick_track(pkg, tracks, forced=None):
     if forced:
         return next(t for t in tracks if t["file"] == forced)
-    ok = [t for t in tracks if t["file"] in APPROVED and t.get("bpm", 0) >= MIN_BPM and t["end"] - (t["drop"] - DROP_AT) >= 18.2]
-    assert ok, "none of the approved tracks is in tracks.json"
+    ok = [t for t in tracks if t["file"] in PREFERRED and t.get("bpm", 0) >= MIN_BPM and t["end"] - (t["drop"] - DROP_AT) >= 18.2]
+    assert ok, "none of the preferred tracks is in tracks.json"
     base = os.path.basename(os.path.normpath(pkg))
     num = int(re.match(r"(\d+)", base).group(1))
     parent = os.path.dirname(os.path.normpath(pkg))
