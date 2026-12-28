@@ -17,9 +17,9 @@
    "kind": "action",
    "crop": "full",
    "box": [
-    115,
+    217,
     0,
-    1344,
+    1287,
     1792
    ],
    "motion": "push"
@@ -32,7 +32,7 @@
    "kind": "action",
    "crop": "full",
    "box": [
-    115,
+    336,
     0,
     1344,
     1792
@@ -47,9 +47,9 @@
    "kind": "action",
    "crop": "close up",
    "box": [
-    404,
+    469,
     0,
-    1127,
+    1062,
     1054
    ],
    "motion": "slide"
@@ -62,10 +62,10 @@
    "kind": "action",
    "crop": "middle",
    "box": [
-    261,
-    35,
-    1243,
-    1469
+    349,
+    0,
+    1155,
+    1433
    ],
    "motion": "whip"
   },
@@ -77,9 +77,9 @@
    "kind": "action",
    "crop": "close up",
    "box": [
-    557,
+    625,
     85,
-    1324,
+    1255,
     1205
    ],
    "motion": "punch"
@@ -92,10 +92,10 @@
    "kind": "action",
    "crop": "on the bike",
    "box": [
-    70,
-    233,
-    1138,
-    1792
+    493,
+    59,
+    1333,
+    1553
    ],
    "motion": "slide"
   }

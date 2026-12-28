@@ -77,14 +77,14 @@
  {
   "file": "photo-5.jpg",
   "kind": "action",
-  "face": "68% 14%",
+  "face": "68% 8%",
   "pos": "68% 14%",
   "post": "DRAJxZWCO4r, Bahrain Road Runners podium, Nov 2025",
   "crops": [
    {
-    "x": 0.69,
+    "x": 0.68,
     "y": 0.3,
-    "zoom": 1.6,
+    "zoom": 1.35,
     "label": "her on the podium"
    }
   ]

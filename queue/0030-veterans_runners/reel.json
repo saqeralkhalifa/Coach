@@ -17,9 +17,9 @@
    "kind": "action",
    "crop": "full",
    "box": [
-    158,
+    201,
     0,
-    1309,
+    1266,
     1680
    ],
    "motion": "push"
@@ -32,9 +32,9 @@
    "kind": "action",
    "crop": "full",
    "box": [
+    92,
     0,
-    0,
-    1151,
+    1037,
     1680
    ],
    "motion": "punch"
@@ -47,9 +47,9 @@
    "kind": "action",
    "crop": "left side",
    "box": [
+    35,
     0,
-    0,
-    1151,
+    980,
     1680
    ],
    "motion": "slide"
@@ -62,9 +62,9 @@
    "kind": "action",
    "crop": "two runners",
    "box": [
-    212,
+    280,
     0,
-    979,
+    910,
     1120
    ],
    "motion": "whip"
@@ -77,9 +77,9 @@
    "kind": "action",
    "crop": "third runner",
    "box": [
-    732,
+    797,
     26,
-    1463,
+    1397,
     1093
    ],
    "motion": "punch"
@@ -92,9 +92,9 @@
    "kind": "action",
    "crop": "team and flag",
    "box": [
-    243,
+    297,
     0,
-    1010,
+    957,
     1120
    ],
    "motion": "slide"

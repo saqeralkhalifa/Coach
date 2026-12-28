@@ -17,9 +17,9 @@
    "kind": "action",
    "crop": "full",
    "box": [
-    254,
+    289,
     0,
-    1313,
+    1278,
     1546
    ],
    "motion": "push"
@@ -32,9 +32,9 @@
    "kind": "action",
    "crop": "full",
    "box": [
-    175,
+    203,
     0,
-    1236,
+    1207,
     1548
    ],
    "motion": "punch"
@@ -47,9 +47,9 @@
    "kind": "action",
    "crop": "close up",
    "box": [
-    418,
+    465,
     0,
-    1149,
+    1102,
     1066
    ],
    "motion": "slide"
@@ -62,9 +62,9 @@
    "kind": "action",
    "crop": "full",
    "box": [
-    325,
+    365,
     0,
-    1399,
+    1359,
     1568
    ],
    "motion": "whip"
@@ -77,9 +77,9 @@
    "kind": "action",
    "crop": "full",
    "box": [
-    199,
+    223,
     0,
-    1274,
+    1250,
     1568
    ],
    "motion": "punch"
@@ -92,9 +92,9 @@
    "kind": "action",
    "crop": "full",
    "box": [
-    246,
+    321,
     0,
-    1321,
+    1246,
     1568
    ],
    "motion": "slide"

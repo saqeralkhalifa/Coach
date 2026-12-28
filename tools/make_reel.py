@@ -43,7 +43,7 @@ Arabic is shaped with Pillow's raqm layout (tools/fonts/ReadexPro-700.ttf and -5
 Readex Pro woff2 files with fonttools: the Latin and Arabic subsets merged, so Western digits work in Arabic lines).
 """
 import json, math, os, re, subprocess, sys
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont, features
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps, features
 
 STANDARD = "REEL STANDARD 2026-12-27"
 W, H, FPS = 1080, 1920, 30
@@ -61,9 +61,9 @@ DROP_AT = 0.5
 END_LEN = 2.0
 LOOP_LEN = 0.3
 # Co-branding (Dr. Saqer, 27 December 2026): Team Bahrain with Arabian Method on every video.
-PIC_TOP = 344                 # pictures start here, under the brand header, so no logo ever covers a face
+PIC_TOP = 0                   # pictures fill the whole frame; no blue strip on top (Dr. Saqer, 28 December 2026)
 PH = H - PIC_TOP
-HEAD_LINE = 5                 # the gold line that closes the night header, the same as on the text bands
+FACE_MIN = 0.235              # a face higher than this is moved down, so it stays clear of the logos
 BRAND_MID = 256               # vertical centre of both logos in the header
 WIPE = 0.27                   # the night panel with the gold edge that carries the last picture into the end screen
 # The only tracks Dr. Saqer accepted (27 and 28 December 2026). The five he picked himself on 28 December come first and
@@ -106,12 +106,21 @@ def sized(im, w=None, h=None):
     return im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
 
 
-def brand_header(am, tb):
-    im = Image.new("RGBA", (W, PIC_TOP), NIGHT + (255,))
-    ImageDraw.Draw(im).rectangle((0, PIC_TOP - HEAD_LINE, W, PIC_TOP), fill=GOLD + (255,))
+def brand_header(am, tb, mid=BRAND_MID):
+    """Both logos straight on the picture, with a light shade from the top and a soft shadow so they read on any sky."""
+    hh = mid + 260
+    shade = Image.new("L", (1, hh))
+    for y in range(hh):
+        k = min(1.0, (hh - y) / 330)
+        shade.putpixel((0, y), int(70 * k * k * (3 - 2 * k)))
+    im = Image.new("RGBA", (W, hh), (0, 0, 0, 0)); im.putalpha(shade.resize((W, hh)))
     a, t = sized(am, w=400), sized(tb, h=158)  # Team Bahrain on the left and larger (Dr. Saqer, 27 December 2026)
-    im.alpha_composite(t, (LOGO_X, BRAND_MID - t.height // 2))
-    im.alpha_composite(a, (W - LOGO_X - a.width, BRAND_MID - a.height // 2))
+    marks = Image.new("RGBA", (W, hh), (0, 0, 0, 0))
+    marks.alpha_composite(t, (LOGO_X, mid - t.height // 2))
+    marks.alpha_composite(a, (W - LOGO_X - a.width, mid - a.height // 2))
+    glow = marks.getchannel("A").filter(ImageFilter.GaussianBlur(16)).point(lambda v: min(225, int(v * 2.1)))
+    sh = Image.new("RGBA", (W, hh), (0, 0, 0, 255)); sh.putalpha(glow)
+    im.alpha_composite(sh); im.alpha_composite(marks)
     return im
 
 
@@ -215,18 +224,21 @@ def end_screen(en, ar, am, tb):
     return im
 
 
-def brand_cover(cover, am, tb):
-    """Both logos on the night band of the vertical card. The Team Bahrain logo takes the place of the gold
-    "In the spotlight" pill, and those words move to the line below, opposite the same words in Arabic,
-    where "Team Bahrain Triathlon" was written."""
+def brand_cover(cover, am, tb, photo, face):
+    """The vertical card with the opening picture running to the top edge under both logos, and no blue band above it.
+    The logos sit lower than in the reel, because the profile grid cuts 240 px off the top."""
+    sand = (0xF6, 0xF2, 0xEB)
+    near = lambda c: max(abs(c[k] - sand[k]) for k in range(3)) < 6
+    end = next(y for y in range(900, 1300) if all(near(cover.getpixel((x, y + d))) for x in (300, 540, 800) for d in range(6)))
+    pic, _ = upright(photo, {"x": face[0], "y": face[1] - 0.02, "zoom": 1.0}, margin=1.0, fy=face[1], hh=end, face_min=0.52)
+    cover.paste(pic, (0, 0))
+    cover.paste(Image.alpha_composite(cover.crop((0, 0, W, 590)).convert("RGBA"), brand_header(am, tb, mid=330)).convert("RGB"), (0, 0))
     d = ImageDraw.Draw(cover)
-    d.rectangle((0, 200, W, 316), fill=cover.getpixel((W // 2, 150)))
-    a, t = sized(am, w=400), sized(tb, h=146)
-    cover.paste(t, (LOGO_X, 238 - t.height // 2), t)
-    cover.paste(a, (W - LOGO_X - a.width, 238 - a.height // 2), a)
-    sand = cover.getpixel((W // 2, 395))
-    d.rectangle((50, 360, 540, 432), fill=sand)
-    d.text((60, 395), "In the spotlight", font=font(FONT_B, 36), fill=(0x8A, 0x5A, 0x00), anchor="lm")
+    for txt, right, kw in (("In the spotlight", False, {}), ("في دائرة الضوء", True, {"direction": "rtl", "language": "ar"})):
+        f = font(FONT_B, 34); w = f.getlength(txt, **kw) + 52
+        x = W - 60 - w if right else 60
+        d.rounded_rectangle((x, end - 92, x + w, end - 28), 32, fill=GOLD)
+        d.text((x + w / 2, end - 61), txt, font=f, fill=NIGHT, anchor="mm", **kw)
 
 
 # ---------- pictures ----------
@@ -246,20 +258,45 @@ def auto_crops(im, p):
             {"x": fx, "y": fy, "zoom": 1.7, "label": "close up"}]
 
 
-def upright(im, c, margin=1.16):
-    """The upright 9:16 crop of im around c, resized to W*margin x H*margin, so motion never shows an edge."""
-    ch = im.height / c.get("zoom", 1.0)
-    cw = ch * W / PH
-    if cw > im.width:
-        cw = im.width; ch = cw * PH / W
-    cx = min(max(c["x"] * im.width, cw / 2), im.width - cw / 2)
-    cy = min(max(c["y"] * im.height, ch / 2), im.height - ch / 2)
+def geometry(im, c, fy, hh=H, face_min=FACE_MIN):
+    """The crop box, and how many frame pixels of soft extension go above the picture to bring a high face down."""
+    def box(ph):
+        ch = im.height / c.get("zoom", 1.0)
+        cw = ch * W / ph
+        if cw > im.width:
+            cw = im.width; ch = cw * ph / W
+        cx = min(max(c["x"] * im.width, cw / 2), im.width - cw / 2)
+        cy = min(max(c["y"] * im.height, ch / 2), im.height - ch / 2)
+        return cx, cy, cw, ch
+    top = 0
+    for _ in range(60):
+        cx, cy, cw, ch = box(hh - top)
+        y = top + (hh - top) * (fy * im.height - (cy - ch / 2)) / ch
+        if y >= face_min * hh or top >= 0.2 * hh:
+            break
+        if cy - ch / 2 > 1:      # there is picture above the crop: use it first
+            c = dict(c, y=max(0.0, c["y"] - 0.02))
+        else:
+            top += 8
+    return (cx, cy, cw, ch), top, y / hh
+
+
+def upright(im, c, margin=1.16, fy=0.35, hh=H, face_min=FACE_MIN):
+    """The upright crop of im around c, resized to W*margin x hh*margin, so motion never shows an edge."""
+    (cx, cy, cw, ch), top, _ = geometry(im, c, fy, hh, face_min)
     box = (int(cx - cw / 2), int(cy - ch / 2), int(cx + cw / 2), int(cy + ch / 2))
-    tw, th = int(W * margin), int(PH * margin)
-    # crop a little wider than the frame so the motions have room; fall back to scaling when at the edge
-    out = im.crop(box).resize((W, PH), Image.LANCZOS)
-    big = out.resize((tw, th), Image.LANCZOS)
-    return big, box
+    pic = im.crop(box).resize((W, hh - top), Image.LANCZOS)
+    if top:
+        # continue the background upward: the top edge of the picture mirrored and softened, blended over the join
+        out = Image.new("RGB", (W, hh)); out.paste(pic, (0, top))
+        n = top + 40
+        ext = ImageOps.flip(pic.crop((0, 0, W, max(24, top // 5)))).resize((W, n), Image.BICUBIC).filter(ImageFilter.GaussianBlur(70))
+        mask = Image.new("L", (1, n), 255)
+        for k in range(40):
+            mask.putpixel((0, n - 1 - k), int(255 * k / 40))
+        out.paste(ext, (0, 0), mask.resize((W, n)))
+        pic = out
+    return pic.resize((int(W * margin), int(hh * margin)), Image.LANCZOS), box
 
 
 def ease_out(k):
@@ -406,18 +443,12 @@ def main():
     head = headline_img(feat["hook_en"], feat["hook_ar"])
     name = name_img(en_name, ar_name)
     facts = [fact_img(f["en"], f["ar"]) for f in feat["facts"][:4]]
-    high_y = PIC_TOP + 30
+    high_y = 374
 
     def face_y(cut):  # where the main face sits in the frame for this cut, 0 top to 1 bottom
         p, c = cut[2]
-        im = ims[p]
         fx, fy = xy(photos[p].get("face"), xy(photos[p].get("pos"), (0.5, 0.35)))
-        ch = im.height / c.get("zoom", 1.0)
-        cw = ch * W / PH
-        if cw > im.width:
-            cw = im.width; ch = cw * PH / W
-        cy = min(max(c["y"] * im.height, ch / 2), im.height - ch / 2)
-        return (PIC_TOP + PH * (fy * im.height - (cy - ch / 2)) / ch) / H
+        return geometry(ims[p], c, fy)[2]
 
     # text keeps clear of the face: low bands when the face is in the upper part of the frame, high bands otherwise
     f0 = face_y(cuts[0])
@@ -458,7 +489,7 @@ def main():
 
     bigs = {}
     for ci, (t0, t1, (p, c)) in enumerate(cuts):
-        bigs[ci], c["box"] = upright(ims[p], c)
+        bigs[ci], c["box"] = upright(ims[p], c, fy=xy(photos[p].get("face"), xy(photos[p].get("pos"), (0.5, 0.35)))[1])
     end = end_screen(en_name, ar_name, am, tb)
 
     out = os.path.join(pkg, out_name)
@@ -516,7 +547,7 @@ def main():
         vpath = os.path.join(pkg, "card-vertical.jpg")
         if os.path.exists(vpath):
             cover = Image.open(vpath).convert("RGB").resize((W, H), Image.LANCZOS)
-            brand_cover(cover, am, tb)
+            brand_cover(cover, am, tb, ims[order[0]], xy(photos[order[0]].get("face"), (0.5, 0.35)))
         else:
             cover = first_frame
         cover.save(os.path.join(pkg, "cover.jpg"), "JPEG", quality=92, optimize=True)
