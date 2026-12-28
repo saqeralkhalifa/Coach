@@ -73,3 +73,6 @@ commercial song into a reel file.
 No blue strip on top, 28 December 2026 (Dr. Saqer): photos fill the whole 9:16 frame. Both logos sit straight on the picture with a soft
 shadow, Team Bahrain on the left and larger. tools/make_reel.py moves each picture so that the face stays below the logos, and softly
 continues the background above it when a head is close to the top edge. The cover's photo runs to the top edge too.
+
+NoCopyrightSounds, 28 December 2026: Dr. Saqer heard Heroes Tonight, Cradles and liar and called them bad. Do not use them. New reels stay
+on the five tracks in `PREFERRED`.
