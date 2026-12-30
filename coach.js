@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-22",
-  build: "20261230d", // must match /version.json; a different published build shows the reload prompt
+  build: "20261230e", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -114,7 +114,7 @@ en:{
   paySend:"Report payment", payOk:"Payment reported. You will see it confirmed here once it has been checked.", eRef:"Enter the payment reference from your receipt.",
   pReported:"Reported", pConfirmed:"Confirmed", pRejected:"Not found",
   memTerms:'Membership terms are in the <a href="#terms" data-go="terms">terms and medical disclaimer</a>.',
-  stPending:"Your account is being set up. Membership is free, and no payment is needed.", stTrialWait:"Your membership is free. It starts when your first plan is approved.", stTrial:function(d){return "Your membership is active until "+d+".";}, payLater:"Payment details will appear here before the free months end.", stActive:function(d){return "Your membership is active until "+d+".";}, stPaused:"Your plan is paused.", stClosed:"Your account is closed.",
+  stPending:"Your account is being set up. Membership is free, and no payment is needed.", stTrialWait:"Your membership is free. It starts when your first plan is approved.", stFree:"Your membership is active and free. No payment is needed.", stTrial:function(d){return "Your membership is active until "+d+".";}, payLater:"Membership is free, and no payment is needed.", stActive:function(d){return "Your membership is active until "+d+".";}, stPaused:"Your plan is paused.", stClosed:"Your account is closed.",
   signedOutMem:"Register or sign in to see your membership.",
   wkEyebrow:"My week", wkNone:"Your first plan is being prepared", wkNoneP:"Your plan arrives every Friday and covers Saturday to the following Saturday. Every plan is checked against the safety rules before it is sent, and a plan the checker cannot correct is reviewed by the Arabian Method team. Complete your profile, connect your watch and send your daily check-in.",
   wkPending:"Your account is being set up", wkPendingP:"Membership is free, and no payment is needed. Your first plan will follow once your account is ready.",
@@ -252,7 +252,7 @@ ar:{
   paySend:"إبلاغ عن الدفعة", payOk:"تم الإبلاغ عن الدفعة، وسترى تأكيدها هنا بعد التحقق منها.", eRef:"اكتب الرقم المرجعي من إيصال الدفع.",
   pReported:"مُبلغ عنها", pConfirmed:"مؤكدة", pRejected:"لم يُعثر عليها",
   memTerms:'شروط الاشتراك واردة في <a href="#terms" data-go="terms">الشروط وإخلاء المسؤولية الطبية</a>.',
-  stPending:"حسابك قيد الإعداد. الاشتراك مجاني، ولا يلزم أي دفع.", stTrialWait:"اشتراكك مجاني، ويبدأ عند اعتماد أول خطة لك.", stTrial:function(d){return "اشتراكك ساري حتى "+d+".";}, payLater:"ستظهر بيانات الدفع هنا قبل انتهاء الأشهر المجانية.", stActive:function(d){return "اشتراكك ساري حتى "+d+".";}, stPaused:"خطتك متوقفة.", stClosed:"حسابك مغلق.",
+  stPending:"حسابك قيد الإعداد. الاشتراك مجاني، ولا يلزم أي دفع.", stTrialWait:"اشتراكك مجاني، ويبدأ عند اعتماد أول خطة لك.", stFree:"اشتراكك ساري ومجاني، ولا يلزم أي دفع.", stTrial:function(d){return "اشتراكك ساري حتى "+d+".";}, payLater:"الاشتراك مجاني، ولا يلزم أي دفع.", stActive:function(d){return "اشتراكك ساري حتى "+d+".";}, stPaused:"خطتك متوقفة.", stClosed:"حسابك مغلق.",
   signedOutMem:"سجّل أو سجّل الدخول لترى اشتراكك.",
   wkEyebrow:"أسبوعي", wkNone:"يجري إعداد خطتك الأولى", wkNoneP:"تصل خطتك كل يوم جمعة وتغطي من السبت إلى السبت الذي يليه. ويُتحقق من كل خطة وفق قواعد السلامة قبل إرسالها، وإذا لم يستطع المدقق تصحيح خطة راجعها فريق المنهج العربي. أكمل ملفك واربط ساعتك وأرسل تسجيلك اليومي.",
   wkPending:"حسابك قيد الإعداد", wkPendingP:"الاشتراك مجاني، ولا يلزم أي دفع. وتصلك خطتك الأولى عندما يصبح حسابك جاهزا.",
@@ -3972,6 +3972,8 @@ $("delBtn").addEventListener("click", async function(){
 
 /* ---------- membership ---------- */
 function dl(id, rows){ var d = $(id); d.innerHTML = ""; rows.forEach(function(r){ d.appendChild(el("dt",{text:r[0]})); d.appendChild(el("dd",{text:r[1], dir:"ltr"})); }); }
+// free_until() in the database is 2099-12-31, which stands for free membership with no end date (30 December 2026).
+function noEnd(d){ return !!d && String(d) >= "2099"; }
 async function renderMembership(){
   var noDetails = /^\[/.test(CONFIG.benefitPay.number);
   $("bpDetails").hidden = noDetails; $("bankDetails").hidden = noDetails;
@@ -3983,11 +3985,11 @@ async function renderMembership(){
   if(!STATE.user){ ms.textContent = sb ? t("signedOutMem") : t("memLead"); form.hidden = !!sb; return; }
   form.hidden = false;
   var p = STATE.profile || {};
-  ms.textContent = p.trial && !p.trial_started_at && p.status === "active" ? t("stTrialWait") : p.trial && p.status === "active" && p.paid_until && p.trial_started_at && !STATE.hasPaid ? t("stTrial")(fmtDate(p.paid_until)) : p.status === "active" ? t("stActive")(fmtDate(p.paid_until)) : p.status === "pending_payment" ? t("stPending") : p.status === "closed" ? t("stClosed") : t("stPaused");
+  ms.textContent = p.trial && !p.trial_started_at && p.status === "active" ? t("stTrialWait") : p.status === "active" && noEnd(p.paid_until) ? t("stFree") : p.trial && p.status === "active" && p.paid_until && p.trial_started_at && !STATE.hasPaid ? t("stTrial")(fmtDate(p.paid_until)) : p.status === "active" ? t("stActive")(fmtDate(p.paid_until)) : p.status === "pending_payment" ? t("stPending") : p.status === "closed" ? t("stClosed") : t("stPaused");
   var list = $("payList"); list.innerHTML = "";
   var pays = (await sb.from("payments").select("*").eq("user_id", STATE.user.id).order("created_at",{ascending:false}).limit(12)).data || [];
   STATE.hasPaid = pays.some(function(x){ return x.status === "confirmed"; });
-  if(STATE.hasPaid && p.status === "active") ms.textContent = t("stActive")(fmtDate(p.paid_until));
+  if(STATE.hasPaid && p.status === "active" && !noEnd(p.paid_until)) ms.textContent = t("stActive")(fmtDate(p.paid_until));
   pays.forEach(function(x){
     var label = {reported:t("pReported"), confirmed:t("pConfirmed"), rejected:t("pRejected")}[x.status];
     list.appendChild(el("li",{},[el("span",{text:x.created_at.slice(0,10) + ", US$" + x.amount + ", " + x.reference, dir:"ltr"}), el("span",{cls:"badge" + (x.status === "confirmed" ? " ok" : x.status === "rejected" ? " no" : " wait"), text:label})]));
@@ -4083,8 +4085,8 @@ async function renderAdmin(){
     })];
   })) : null);
 
-  section("admAthletes", t("admAth") + " (" + people.length + ")", people.length ? table([L("Athlete", "الرياضي"), L("Status", "الحالة"), L("Free access until", "الوصول المجاني حتى"), L("Target race", "السباق المستهدف"), L("Watch connection", "ربط الساعة")], people.map(function(p){
-    return [p.full_name, p.status + (p.pause_reason ? " (" + p.pause_reason + ")" : ""), p.paid_until ? fmtDate(p.paid_until) : "", (p.race_distance || "") + " " + (p.race_date || ""), p.intervals_connected_at ? "Intervals.icu" : ""];
+  section("admAthletes", t("admAth") + " (" + people.length + ")", people.length ? table([L("Athlete", "الرياضي"), L("Status", "الحالة"), L("Free access", "الوصول المجاني"), L("Target race", "السباق المستهدف"), L("Watch connection", "ربط الساعة")], people.map(function(p){
+    return [p.full_name, p.status + (p.pause_reason ? " (" + p.pause_reason + ")" : ""), noEnd(p.paid_until) ? L("No end date", "بلا تاريخ انتهاء") : p.paid_until ? L("Until ", "حتى ") + fmtDate(p.paid_until) : L("Not started", "لم يبدأ"), (p.race_distance || "") + " " + (p.race_date || ""), p.intervals_connected_at ? "Intervals.icu" : ""];
   })) : null);
 }
 
