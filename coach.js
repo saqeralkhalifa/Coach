@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-22",
-  build: "20261228b", // must match /version.json; a different published build shows the reload prompt
+  build: "20261230a", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -1801,6 +1801,7 @@ function rowState(s, day, today){
 }
 // Tidy My week (17 December 2026): a duration never breaks across two lines, and a long race name shows up to its first comma or bracket.
 function durSpan(min){ return el("span",{cls:"nb", text:hm(min)}); }
+function durList(min){ return el("span",{cls:"nb", text:hm(min).replace(/ h 00$/, " h")}); } // in the week list a whole hour reads "1 h"
 function shortRace(n){ var s = String(n || "").split(/[,(،]/)[0].trim(); return s || n; }
 // Week calendar (17 December 2026): the day name over the date in each row, and a strip of seven day cells above the list.
 var WEEKSEL = null; // the day chosen in the week calendar: null is the whole week (19 December 2026: My week opens on the whole week again)
@@ -1828,7 +1829,8 @@ function drawWeek(sessions, meta, view){
     pv.addEventListener("click", function(){ goWeek(off - 1); }); nx.addEventListener("click", function(){ goWeek(off + 1); });
     var nm = off === 0 ? L("This week", "هذا الأسبوع") : off === 1 ? L("Next week", "الأسبوع القادم") : off === -1 ? L("Last week", "الأسبوع الماضي") : "";
     nav.appendChild(pv);
-    nav.appendChild(el("p",{cls:"wnl"},[nm ? el("strong",{text:nm}) : null, el("span",{text:dayMonth(ws) + L(" to ", " إلى ") + dayMonth(addDays(ws, 6))})]));
+    nav.appendChild(el("p",{cls:"wnl"},[el("strong",{text:dayMonth(ws) + L(" to ", " إلى ") + dayMonth(addDays(ws, 6))})]));
+    var wh = document.querySelector(".wkhd h3 [data-lang=\"" + (LANG === "ar" ? "ar" : "en") + "\"]"); if(wh) wh.textContent = nm || L("Earlier week", "أسبوع سابق"); // the heading names the week on screen, once
     nav.appendChild(nx);
     grid.insertBefore(nav, cal);
     if(off){ var bk = el("button",{type:"button", cls:"btn ghost small", text:L("Back to this week", "العودة إلى هذا الأسبوع")}); bk.addEventListener("click", function(){ goWeek(0); }); grid.insertBefore(el("p",{cls:"wall wback"},[bk]), cal); }
@@ -1838,7 +1840,7 @@ function drawWeek(sessions, meta, view){
     var day = addDays(ws, i), list = sessions.filter(function(s){ return s.day === day; });
     var notYet = !!view && !list.length && day > view.coveredTo; // days of next week's plan, which is written on Friday
     if(!list.length) list = [{sport:"rest", minutes:0, title_en:"Rest", title_ar:"راحة", intensity:"rest", steps:[], day:day}];
-    var dayBox = el("div",{cls:"wday" + (day === today ? " today" : ""), "data-day":day});
+    var dayBox = el("div",{cls:"wday" + (day === today ? " today" : day < today ? " past" : ""), "data-day":day});
     var extra = WEEKCTX && !WEEKCTX.sample ? WEEKCTX.workouts.filter(function(w){ return w.day === day && !list.some(function(s){ return isWork(s) && sportMatch(s.sport, w.sport); }); }) : [];
     var noRestRow = extra.length && !list.some(isWork) && (!raceOn(day) || (WEEKCTX && (WEEKCTX.races || []).some(function(x){ return x.race_day === day && x.finished; }))); // the workout rows speak for the day; on a race day only once the result is saved, when a workout row carries the race
     list.forEach(function(s, n){
@@ -1846,15 +1848,19 @@ function drawWeek(sessions, meta, view){
       if(rest && noRestRow) return;
       var line = el(rest ? "div" : "summary",{cls:"wline"});
       var raceDay = rest && raceOn(day); // a day with no training session shows the race the athlete entered on it, inside a plan week too (17 December 2026)
-      line.appendChild(sportDot(raceDay ? "other" : rest ? "rest" : s.sport));
       line.appendChild(n === 0 ? dayLabel(day) : el("span",{cls:"wdn"}));
-      line.appendChild(rest || notYet ? el("span",{cls:"wtt", text: raceDay ? L("Race: ", "سباق: ") + shortRace(raceDay) : notYet ? (todayStr() < "2026-12-31" ? L("Next week's plan arrives on Thursday 31 December", "تصل خطة الأسبوع القادم يوم الخميس 31 ديسمبر") : L("Next week's plan arrives on Friday", "تصل خطة الأسبوع القادم يوم الجمعة")) : t("rest")}) : el("span",{cls:"wtt"},[(LANG === "ar" ? s.title_ar : s.title_en) + sep(), durSpan(s.minutes)]));
+      line.appendChild(sportDot(raceDay ? "other" : rest ? "rest" : s.sport));
+      line.appendChild(rest || notYet ? el("span",{cls:"wtt", text: raceDay ? L("Race: ", "سباق: ") + shortRace(raceDay) : notYet ? (todayStr() < "2026-12-31" ? L("Next week's plan arrives on Thursday 31 December", "تصل خطة الأسبوع القادم يوم الخميس 31 ديسمبر") : L("Next week's plan arrives on Friday", "تصل خطة الأسبوع القادم يوم الجمعة")) : t("rest")}) : el("span",{cls:"wtt", text:LANG === "ar" ? s.title_ar : s.title_en}));
+      if(!rest) line.appendChild(el("span",{cls:"wdur"},[s.minutes ? durList(s.minutes) : null]));
       var stEl = el("span",{cls:"wst " + st.cls});
       var pf = !rest && st.cls === "done" ? planFit(s, day) : null;
-      if(st.cls === "done"){ stEl.innerHTML = TICK; }
-      if(pf) stEl.appendChild(el("span",{cls:"wfit", role:"img", "aria-label":pf.text, title:pf.text, style:fitMark(pf)}));
-      if((!rest || st.cls !== "rest") && !pf) stEl.appendChild(el("span",{text:st.text})); // with a plan mark the tick and the mark say it; the words are in the opened row
-      if(st.watch){ var wi = el("span",{cls:"wwatch", role:"img", "aria-label":L("from your watch", "من ساعتك"), title:L("From your watch", "من ساعتك")}); wi.innerHTML = WATCH; stEl.appendChild(wi); }
+      // One mark for the state (30 December 2026): a tick when done, an open circle when still to come, nothing for a past session not
+      // done (rule 9). The plan mark joins the tick only when the time differed from the plan. The words, and that the watch
+      // recorded it, are in the label and in the opened row.
+      if(st.cls === "done"){ stEl.innerHTML = TICK; if(pf && pf.key !== "Ok") stEl.insertBefore(el("span",{cls:"wfit", "aria-hidden":"true", style:fitMark(pf)}), stEl.firstChild); }
+      else if(!rest && st.text) stEl.appendChild(el("span",{cls:"wtodo", "aria-hidden":"true"}));
+      var said = pf ? pf.text : st.text; if(said && st.watch) said += sep() + L("from your watch", "من ساعتك");
+      if(said && !rest){ stEl.setAttribute("role", "img"); stEl.setAttribute("aria-label", said); stEl.title = said; }
       if(!rest) line.appendChild(stEl);
       if(rest){ dayBox.appendChild(el("div",{cls:"wrow rest" + (raceDay ? " race" : "")},[line])); return; }
       var row = el("details",{cls:"wrow"}); row.appendChild(line);
@@ -1876,12 +1882,13 @@ function drawWeek(sessions, meta, view){
     var raceW = rSaved ? (extra.filter(function(w){ return hmsFull(w.secs) === rSaved.finish_time; })[0] || extra.slice().sort(function(a, b){ return b.secs - a.secs; })[0]) : null;
     extra.forEach(function(w, xn){
       var lineX = el("summary",{cls:"wline"});
-      lineX.appendChild(sportDot(w.sport));
       lineX.appendChild(noRestRow && xn === 0 ? dayLabel(day) : el("span",{cls:"wdn"}));
+      lineX.appendChild(sportDot(w.sport));
       var dist = w.km >= 0.1 ? (LANG === "ar" ? arD(w.km.toFixed(1)).replace(".", "٫") + " كم" : w.km.toFixed(1) + " km") : "";
-      lineX.appendChild(el("span",{cls:"wtt"},[(w === raceW ? L("Race: ", "سباق: ") + shortRace(rSaved.race_name) : sportWord(w.sport)) + (dist ? sep() : ""), dist ? el("span",{cls:"nb", text:dist}) : null, w.minutes ? sep() : null, w.minutes ? durSpan(w.minutes) : null]));
-      var stX = el("span",{cls:"wst done" + (w === raceW ? " raced" : "")}); stX.innerHTML = TICK; stX.appendChild(el("span",{text: w === raceW ? L("Race done", "أُنجز السباق") : L("Done", "تم")}));
-      var wiX = el("span",{cls:"wwatch", role:"img", "aria-label":L("from your watch", "من ساعتك"), title:L("From your watch, not in the plan", "من ساعتك، خارج الخطة")}); wiX.innerHTML = WATCH; stX.appendChild(wiX);
+      lineX.appendChild(el("span",{cls:"wtt"},[(w === raceW ? L("Race: ", "سباق: ") + shortRace(rSaved.race_name) : w.sport === "other" ? L("Other activity", "نشاط آخر") : sportWord(w.sport)) + (dist ? sep() : ""), dist ? el("span",{cls:"nb", text:dist}) : null, w === raceW ? el("span",{cls:"wraced", text:L("Race done", "أُنجز السباق")}) : null]));
+      lineX.appendChild(el("span",{cls:"wdur"},[w.minutes ? durList(w.minutes) : null]));
+      var stX = el("span",{cls:"wst done" + (w === raceW ? " raced" : "")}); stX.innerHTML = TICK; var saidX = (w === raceW ? L("Race done", "أُنجز السباق") : L("Done", "تم")) + sep() + L("from your watch, not in the plan", "من ساعتك، خارج الخطة");
+      stX.setAttribute("role", "img"); stX.setAttribute("aria-label", saidX); stX.title = saidX;
       lineX.appendChild(stX);
       var rowX = el("details",{cls:"wrow extra"}); rowX.appendChild(lineX);
       var hrX = el("div",{cls:"hrbox"}); rowX.addEventListener("toggle", (function(r, hb, wid, sp, dy){ return function(){ if(r.open && sb) hrInto(hb, wid, sp, dy); }; })(rowX, hrX, w.id, w.sport, w.day));
