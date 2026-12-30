@@ -717,3 +717,6 @@ Dr. Saqer AlKhalifa asked on 30 December 2026 (13:53 Bahrain) what the date 2027
 ## The calendar page lists every event of the month (30 December 2026, changed outside the build)
 - Dr. Saqer could not find the Doha Marathon and Burj2Burj. Both were in the data, but the page opened on seven days filled with training. The page now opens on short rows for every event of the shown month, with a search box (names, cities and organizers in both languages), a button to the next month that has events, and the group training of the coming days folded under the events. Tapping a row opens the day with the place, the map and the training plan. The Training filter keeps the list by day.
 - Files: calendar/calendar.js, calendar/calendar.css (both at v=20261230g), tools/pages/calendar.mjs, tests/calendar/e2e.py.
+
+## The big races list of the calendar (30 December 2026)
+- Dr. Saqer asked that no big race is missed again. Private table public.calendar_big_races (40 races) and view public.calendar_big_races_missing (db-applied/calendar_big_races.sql). The weekly cloud task starts with that view, looks a full year ahead and reads the listing sites from top to bottom. The same day 44 events were added, among them the Abu Dhabi Marathon on 18 December 2027.
