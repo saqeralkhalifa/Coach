@@ -1,5 +1,7 @@
 /* Gulf sports calendar: draws the month and the list from the JSON in the page. It stores nothing; the choices are kept in the address so a filtered view can be shared. */
 (function(){
+  // A member who comes from the app sees My week in place of Start free, so the way back is in the bar (30 December 2026).
+  try{ for(var li = 0; li < localStorage.length; li++){ var lk = localStorage.key(li); if(/^sb-.*-auth-token$/.test(lk) && /access_token/.test(localStorage.getItem(lk) || "")){ var st = document.querySelector(".tnav .start"), isAr = document.documentElement.lang === "ar"; if(st){ st.textContent = isAr ? "أسبوعي" : "My week"; st.href = "/?lang=" + (isAr ? "ar" : "en") + "#week"; } break; } } }catch(e){}
   var el = document.getElementById("cal-data"); if(!el) return;
   var D = JSON.parse(el.textContent), ar = document.documentElement.lang === "ar";
   var MON = ar ? ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"] : ["January","February","March","April","May","June","July","August","September","October","November","December"];

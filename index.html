@@ -99,14 +99,14 @@ img,svg{max-width:100%;}
 .ck-tabs{display:flex;align-items:center;flex:1 1 auto;min-width:0;align-self:stretch;}
 .hnav{display:none;}
 @media (min-width:1024px){
-  .hnav{display:flex;align-items:stretch;gap:24px;margin-inline-start:28px;height:64px;}
+  .hnav{display:flex;align-items:stretch;gap:18px;margin-inline-start:24px;height:64px;}
   .hnav a{display:inline-flex;align-items:center;padding:0 2px;font-size:15px;font-weight:500;color:var(--on-night-muted);border-bottom:2px solid transparent;border-top:2px solid transparent;white-space:nowrap;}
   .hnav a:hover{color:var(--on-night);}
   .hnav a[aria-current="page"]{color:var(--on-night);border-bottom-color:var(--gold);}
   @media (max-width:1599px){.hnav{gap:16px;margin-inline-start:18px;}.hnav a{font-size:14px;}}
   @media (max-width:1399px){.hnav a.hwide{display:none !important;}}
   @media (max-width:1179px){.hnav a.hwide2{display:none !important;}}
-  @media (max-width:1099px){.hnav a.hwide3{display:none !important;}} /* the calendar stays in the menu and the footer */
+  @media (max-width:1099px){.hnav{gap:12px;margin-inline-start:14px;}.hnav a{font-size:13.5px;}} /* room for the calendar in the bar (30 December 2026) */
 }
 .pnav-r{margin-inline-start:auto;display:flex;align-items:center;gap:8px;flex:0 0 auto;}
 @media (max-width:359px){.pnav-r{gap:6px;}}
@@ -1488,7 +1488,7 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
   <div class="ck-tabs" id="tabs">
     <nav class="hnav" aria-label="Main" data-aria-ar="الصفحات الرئيسية">
       <a href="guide.html?lang=en#start" data-lang="en" data-when="new">Start here</a><a href="guide.html?lang=ar#start" data-lang="ar" data-when="new">ابدأ من هنا</a>
-      <a class="hwide3" href="/calendar/" data-lang="en" data-when="out">Calendar</a><a class="hwide3" href="/ar/calendar/" data-lang="ar" data-when="out">التقويم</a>
+      <a href="/calendar/" data-lang="en" data-when="out">Calendar</a><a href="/ar/calendar/" data-lang="ar" data-when="out">التقويم</a>
       <a class="hwide2" href="#overview" data-go="overview" data-t="tabOverview" data-when="out"></a>
       <a href="#membership" data-go="membership" data-t="tabMembership" data-when="out"></a>
       <a href="#coaches" data-go="coaches" data-when="out"><span data-lang="en">For coaches</span><span data-lang="ar">للمدربين</span></a>
@@ -1497,12 +1497,14 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
       <a href="#week" data-go="week" data-t="tabWeek" data-when="in"></a>
       <a href="#coach" data-go="coach" data-t="tabCoach" data-when="in"></a>
       <a href="#raceplan" data-go="raceplan" data-when="in" id="rpTab"><span data-lang="en">Progress</span><span data-lang="ar">التقدم</span></a>
+      <a href="/calendar/" data-lang="en" data-when="in">Calendar</a><a href="/ar/calendar/" data-lang="ar" data-when="in">التقويم</a>
       <a href="#training" data-go="training" data-when="in"><span data-lang="en">Training settings</span><span data-lang="ar">إعدادات التدريب</span></a>
         <a href="#profile" data-go="profile" data-t="tabProfile" data-when="in"></a>
     </nav>
     <div class="hpanel" id="hpanel" hidden>
       <nav aria-label="All pages" data-aria-ar="كل الصفحات">
         <a class="btn white" href="#register" data-go="register" data-when="out"><span data-lang="en">Start free</span><span data-lang="ar">ابدأ مجانا</span></a>
+        <a href="/calendar/" data-lang="en">Gulf sports calendar</a><a href="/ar/calendar/" data-lang="ar">تقويم الخليج الرياضي</a>
         <a href="guide.html?lang=en#start" data-lang="en" data-when="new">Start here</a><a href="guide.html?lang=ar#start" data-lang="ar" data-when="new">ابدأ من هنا</a>
         <a href="#week" data-go="week" data-t="tabWeek" data-when="in"></a>
         <a href="#coach" data-go="coach" data-t="tabCoach" data-when="in"></a>
@@ -1511,7 +1513,6 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
         <a href="#training" data-go="training" data-when="in"><span data-lang="en">Training settings</span><span data-lang="ar">إعدادات التدريب</span></a>
         <a href="#profile" data-go="profile" data-t="tabProfile" data-when="in"></a>
         <a href="#admin" data-go="admin" data-t="tabAdmin" data-when="admin"></a>
-        <a href="/calendar/" data-lang="en">Gulf sports calendar</a><a href="/ar/calendar/" data-lang="ar">تقويم الخليج الرياضي</a>
         <a href="#overview" data-go="overview" data-t="tabOverview"></a>
         <a href="#signin" data-go="signin" data-t="signin" data-when="out"></a>
         <a href="#membership" data-go="membership" data-t="tabMembership"></a>
@@ -1532,6 +1533,7 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
   <a href="#week" data-go="week" data-when="in"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span data-t="tabWeek"></span></a>
   <a href="#coach" data-go="coach" data-when="in"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 5h13A2.5 2.5 0 0 1 21 7.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17h-1A2.5 2.5 0 0 1 3 14.5v-7A2.5 2.5 0 0 1 5.5 5z"/></svg><span data-t="tabCoach"></span></a>
   <a href="#raceplan" data-go="raceplan" data-when="in"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20.5h16M7 17v-4.5M12 17V9M17 17V5"/></svg><span data-lang="en">Progress</span><span data-lang="ar">التقدم</span></a>
+  <a href="/calendar/" data-lang="en" data-when="in"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21V4M5.5 4.5c4.5-2.2 7.5 2.2 13 0v9.5c-5.5 2.2-8.5-2.2-13 0"/></svg><span>Calendar</span></a><a href="/ar/calendar/" data-lang="ar" data-when="in"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21V4M5.5 4.5c4.5-2.2 7.5 2.2 13 0v9.5c-5.5 2.2-8.5-2.2-13 0"/></svg><span>التقويم</span></a>
   <a href="#profile" data-go="profile" data-when="in"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.75"/><path d="M4.75 20.5c1.3-3.7 4.1-5.6 7.25-5.6s5.95 1.9 7.25 5.6"/></svg><span data-t="tabProfile"></span></a>
 </nav>
 <script>
@@ -2550,7 +2552,7 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach-agreement.js?v=20261230e"></script>
-<script src="coach.js?v=20261230e"></script>
+<script src="coach-agreement.js?v=20261230f"></script>
+<script src="coach.js?v=20261230f"></script>
 </body>
 </html>

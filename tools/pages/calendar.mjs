@@ -55,5 +55,5 @@ ${faqBlock(faq, lang)}
     title: T("Gulf sports calendar: races, events and group training | Arabian Method", "تقويم الخليج الرياضي: سباقات وفعاليات وتدريبات جماعية | المنهج العربي"),
     desc: T("Running, cycling, swimming and triathlon events with registration links, and group training open to the public, in Bahrain, Saudi Arabia, the UAE, Qatar, Kuwait and Oman.", "فعاليات الجري والدراجات والسباحة والترايثلون مع روابط التسجيل، وتدريبات جماعية مفتوحة للجمهور في البحرين والسعودية والإمارات وقطر والكويت وعُمان."),
     h1: T("Gulf sports calendar", "تقويم الخليج الرياضي"), lead: T("Events you can enter and group training you can join, in six Gulf countries.", "فعاليات يمكنك المشاركة فيها وتدريبات جماعية يمكنك الانضمام إليها في ست دول خليجية."),
-    css: `\n<link rel="stylesheet" href="/calendar/calendar.css?v=20261230">`, heroExtra: kinds, body: body + `\n<script type="application/json" id="cal-data">${json}</script>`, script: `\n<script src="/calendar/calendar.js?v=20261230"></script>` });
+    css: `\n<link rel="stylesheet" href="/calendar/calendar.css?v=20261230">`, heroExtra: kinds, body: body + `\n<script type="application/json" id="cal-data">${json}</script>`, script: `\n<script src="/calendar/calendar.js?v=20261230f"></script>` });
 }
