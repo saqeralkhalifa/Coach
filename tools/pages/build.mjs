@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { calendarPage } from "./calendar.mjs";
+import { calendarPage, calendarExtraPages, eventSlugs, countrySlug } from "./calendar.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const args = process.argv.slice(2);
@@ -410,15 +410,24 @@ raceSlugs(races);
 // The race folders belong to this script, so pages of races that have passed or left the table go with them.
 clean("races"); clean("ar/races");
 const items = await readCalendar();
-const pages = [];
+eventSlugs(items);
+// The public Supabase address and key, for the suggestion form on the calendar page.
+const SB = (() => { const js = fs.readFileSync(path.join(ROOT, "coach.js"), "utf8"); return { url: (js.match(/supabaseUrl:\s*"([^"]+)"/) || [])[1] || "", key: (js.match(/supabaseKey:\s*"([^"]+)"/) || [])[1] || "" }; })();
+// The generated calendar folders belong to this script: the Arabic calendar, the event pages and one folder for each country.
+if (items.length) { clean("ar/calendar"); clean("calendar/events"); for (const c of Object.keys(COUNTRY)) clean(`calendar/${countrySlug(c)}`); }
+const pages = [], calPaths = [];
 for (const lang of ["en", "ar"]) {
   const pre = lang === "ar" ? "ar/" : "";
-  if (items.length) write(`${pre}calendar/index.html`, calendarPage({ items, races, lang, today: TODAY, h: { esc, arD, pick, frame, faqBlock, faqLd, crumbsLd, serviceLd, urlOf, homeOf, dateText, SITE, COUNTRY } }));
+  const ch = { esc, arD, pick, frame, faqBlock, faqLd, crumbsLd, serviceLd, urlOf, homeOf, dateText, monthText, SITE, COUNTRY, SB };
+  if (items.length) {
+    write(`${pre}calendar/index.html`, calendarPage({ items, races, lang, today: TODAY, h: ch }));
+    for (const pg of calendarExtraPages({ items, races, lang, today: TODAY, h: ch })) { write(`${pre}${pg.pathEn.slice(1)}index.html`, pg.html); if (lang === "en") calPaths.push(pg.pathEn); }
+  }
   write(`${pre}plans/index.html`, hubPage(lang, races));
   for (const d of DIST) write(`${pre}plans/${d.slug}/index.html`, distPage(d, lang, races));
   for (const r of races) write(`${pre}races/${r.slug}/index.html`, racePage(r, lang, races));
 }
-pages.push(...(items.length ? ["/calendar/"] : []), "/plans/", ...DIST.map((d) => `/plans/${d.slug}/`), ...races.map((r) => `/races/${r.slug}/`));
+pages.push(...(items.length ? ["/calendar/", ...calPaths] : []), "/plans/", ...DIST.map((d) => `/plans/${d.slug}/`), ...races.map((r) => `/races/${r.slug}/`));
 
 // The sitemap: everything between the two markers is rewritten; the rest of the file is kept.
 const smPath = path.join(OUT, "sitemap.xml");

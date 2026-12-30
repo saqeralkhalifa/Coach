@@ -34,7 +34,8 @@ for (const f of files) {
   if (!types.includes("Service")) bad(rel, "no Service");
   const svc = lds.find((o) => o["@type"] === "Service"); if (svc && (!svc.provider || !svc.provider.name || !svc.name)) bad(rel, "Service incomplete");
   const faq = lds.find((o) => o["@type"] === "FAQPage");
-  if (!faq || !faq.mainEntity?.length || faq.mainEntity.some((q) => q["@type"] !== "Question" || !q.name || q.acceptedAnswer?.["@type"] !== "Answer" || !q.acceptedAnswer.text)) bad(rel, "FAQPage missing or incomplete"); else faqs++;
+  const calSub = pathEn.startsWith("/calendar/events/");
+  if (calSub && !faq) { /* an event page carries the event itself and no questions */ } else if (!faq || !faq.mainEntity?.length || faq.mainEntity.some((q) => q["@type"] !== "Question" || !q.name || q.acceptedAnswer?.["@type"] !== "Answer" || !q.acceptedAnswer.text)) bad(rel, "FAQPage missing or incomplete"); else faqs++;
   // every FAQ answer in the data is also on the page
   if (faq) for (const q of faq.mainEntity) if (!html.includes(q.name.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"))) bad(rel, "FAQ question not visible on the page");
   const bc = lds.find((o) => o["@type"] === "BreadcrumbList"); if (!bc || bc.itemListElement.some((x, i) => x.position !== i + 1 || !x.item || !x.name)) bad(rel, "BreadcrumbList missing or incomplete");
@@ -49,7 +50,10 @@ for (const f of files) {
     }
     const m = html.match(/[?&]pv=([^&"#]+)/); key = m && decodeURIComponent(m[1]);
     if (!key || !html.includes("pvdate=" + ev?.startDate)) bad(rel, "preview link without the race date");
-  } else if (pathEn !== "/plans/" && pathEn !== "/calendar/") {
+  } else if (pathEn.startsWith("/calendar/events/")) {
+    const ev = lds.find((o) => o["@type"] === "SportsEvent");
+    if (!ev || !ev.name || !/^\d{4}-\d{2}-\d{2}/.test(ev.startDate) || !ev.location?.address?.addressCountry || !ev.location?.name) bad(rel, "event page without a complete SportsEvent"); else events++;
+  } else if (pathEn !== "/plans/" && !pathEn.startsWith("/calendar/")) {
     const slug = pathEn.split("/")[2], want = SLUG2KEY[slug];
     const m = html.match(/[?&]pv=([^&"#]+)/); key = m && decodeURIComponent(m[1]);
     if (key !== PV[want]) bad(rel, `preview preset ${key}, expected ${PV[want]}`);
