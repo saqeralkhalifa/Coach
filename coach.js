@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-22",
-  build: "20261230b", // must match /version.json; a different published build shows the reload prompt
+  build: "20261230c", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -4045,7 +4045,7 @@ async function renderAdmin(){
   });
   section("admChats", t("admChats"), Object.keys(byUser).length ? cbox : null);
   var flags = (await sb.from("flags").select("*").is("resolved_at", null).order("urgent",{ascending:false}).order("created_at")).data || [];
-  section("admFlags", t("admFlags"), flags.length ? table(["", "", "", ""], flags.map(function(f){
+  section("admFlags", t("admFlags"), flags.length ? table([L("Reported", "تاريخ البلاغ"), L("Athlete", "الرياضي"), L("Reason", "السبب"), L("Action", "إجراء")], flags.map(function(f){
     return [f.created_at.slice(0,16).replace("T"," "), name[f.user_id] || "", (f.urgent ? "URGENT, " : "") + f.reason.replace(/_/g," ") + (f.detail ? ": " + f.detail : ""),
       btn(t("resolve"), function(){ return sb.from("flags").update({ resolved_at:new Date().toISOString() }).eq("id", f.id); }, "ghost")];
   })) : null);
@@ -4057,7 +4057,7 @@ async function renderAdmin(){
       var card = el("div",{cls:"card"},[el("p",{cls:"micro", text:(name[pl.user_id] || "") + ", " + pl.week_start + ", " + (pl.phase || "") + (pl.is_recovery ? ", recovery" : "") + (pl.is_taper ? ", taper" : "")}), el("p",{text:pl.coach_note_en || ""})]);
       pbox.appendChild(card);
       sb.from("sessions").select("*").eq("plan_id", pl.id).order("day").then(function(r){
-        card.appendChild(table(["", "", "", ""], (r.data || []).map(function(s){ return [s.day + " " + dowKey(s.day), s.title_en + (s.downgraded_reason ? " (" + s.downgraded_reason + ")" : ""), s.intensity, hm(s.minutes)]; })));
+        card.appendChild(table([L("Day", "اليوم"), L("Session", "الحصة"), L("Intensity", "الشدة"), L("Time", "المدة")], (r.data || []).map(function(s){ return [s.day + " " + dowKey(s.day), s.title_en + (s.downgraded_reason ? " (" + s.downgraded_reason + ")" : ""), s.intensity, hm(s.minutes)]; })));
         var v = pl.validation || [];
         if(v.length) card.appendChild(el("p",{cls:"note", text:t("ruleNotes") + ": " + v.map(function(x){ return x.message + " (" + (x.fixed ? t("fixed") : t("unresolved")) + ")"; }).join(" ")}));
         card.appendChild(el("div",{cls:"ck-cta"},[
@@ -4069,13 +4069,13 @@ async function renderAdmin(){
   section("admPlans", t("admPlans"), plans.length ? pbox : null);
 
   var pays = (await sb.from("payments").select("*").eq("status","reported").order("created_at")).data || [];
-  section("admPays", t("admPays"), pays.length ? table(["", "", "", "", ""], pays.map(function(x){
+  section("admPays", t("admPays"), pays.length ? table([L("Reported", "تاريخ البلاغ"), L("Athlete", "الرياضي"), L("Payment", "الدفعة"), L("Reference", "المرجع"), L("Action", "إجراء")], pays.map(function(x){
     return [x.created_at.slice(0,10), name[x.user_id] || "", "US$" + x.amount + ", " + x.months + " mo, " + (x.method === "benefitpay" ? "BenefitPay" : "bank"), x.reference,
       el("div",{cls:"ck-cta"},[btn(t("confirm"), function(){ return sb.from("payments").update({ status:"confirmed" }).eq("id", x.id); }), btn(t("notFound"), function(){ return sb.from("payments").update({ status:"rejected" }).eq("id", x.id); }, "ghost")])];
   })) : null);
 
   var cl = (await sb.from("clearances").select("*").is("reviewed_at", null).order("created_at")).data || [];
-  section("admClear", t("admClear"), cl.length ? table(["", "", ""], cl.map(function(c){
+  section("admClear", t("admClear"), cl.length ? table([L("Confirmed", "تاريخ التأكيد"), L("Athlete", "الرياضي"), L("Action", "إجراء")], cl.map(function(c){
     return [c.created_at.slice(0,10), name[c.user_id] || "", btn(t("reactivate"), async function(){
       await sb.from("clearances").update({ reviewed_at:new Date().toISOString() }).eq("id", c.id);
       await sb.from("profiles").update({ status:"active", pause_reason:null }).eq("user_id", c.user_id);
@@ -4083,8 +4083,8 @@ async function renderAdmin(){
     })];
   })) : null);
 
-  section("admAthletes", t("admAth") + " (" + people.length + ")", people.length ? table(["", "", "", "", ""], people.map(function(p){
-    return [p.full_name, p.status + (p.pause_reason ? " (" + p.pause_reason + ")" : ""), p.paid_until || "", (p.race_distance || "") + " " + (p.race_date || ""), p.intervals_connected_at ? "Intervals.icu" : ""];
+  section("admAthletes", t("admAth") + " (" + people.length + ")", people.length ? table([L("Athlete", "الرياضي"), L("Status", "الحالة"), L("Free access until", "الوصول المجاني حتى"), L("Target race", "السباق المستهدف"), L("Watch connection", "ربط الساعة")], people.map(function(p){
+    return [p.full_name, p.status + (p.pause_reason ? " (" + p.pause_reason + ")" : ""), p.paid_until ? fmtDate(p.paid_until) : "", (p.race_distance || "") + " " + (p.race_date || ""), p.intervals_connected_at ? "Intervals.icu" : ""];
   })) : null);
 }
 
