@@ -58,3 +58,6 @@ bdi{unicode-bidi:isolate}
 @media (min-width:900px){.hero h1{font-size:38px}}
 html[lang=ar] .hero h1{font-size:28px}
 @media (min-width:900px){html[lang=ar] .hero h1{font-size:34px}}
+/* Phones: the four header links stay on one row under the name (30 December 2026). */
+@media (max-width:480px){.tnav{gap:10px;width:100%;justify-content:space-between}.tnav a{font-size:14px}.tnav .lang{padding:0 11px}.tnav .start{padding:0 12px}}
+@media (max-width:374px){.tnav{gap:6px}.tnav a{font-size:13px}.tnav .lang{padding:0 9px}.tnav .start{padding:0 9px}}

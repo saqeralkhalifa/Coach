@@ -12,6 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { calendarPage } from "./calendar.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const args = process.argv.slice(2);
@@ -186,7 +187,7 @@ function crumbsLd(items) {
 }
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`;
 
-function frame({ lang, pathEn, title, desc, h1, lead, body, lds, crumbs, view }) {
+function frame({ lang, pathEn, title, desc, h1, lead, body, lds, crumbs, view, wide = false, css = "", heroExtra = "", script = "" }) {
   const T = pick(lang), ar = lang === "ar", self = urlOf(pathEn, lang);
   const other = ar ? urlOf(pathEn, "en") : urlOf(pathEn, "ar");
   const crumbHtml = crumbs.map(([n, u], i) => (i === crumbs.length - 1 ? `<span aria-current="page">${esc(n)}</span>` : `<a href="${esc(u.replace(SITE, ""))}">${esc(n)}</a>`)).join(`<span aria-hidden="true"> / </span>`);
@@ -211,27 +212,27 @@ function frame({ lang, pathEn, title, desc, h1, lead, body, lds, crumbs, view })
 <meta name="theme-color" content="#0F1B2D">
 ${ICONS}
 <link rel="stylesheet" href="/fonts/fonts.css?v=20261125">
-<link rel="stylesheet" href="/plans/pages.css?v=20261224">
+<link rel="stylesheet" href="/plans/pages.css?v=20261230">${css}
 ${lds.map(ld).join("\n")}
 </head>
-<body>
+<body${wide ? ` class="wide"` : ""}>
 <header class="top"><div class="in">
   <a class="brand" href="${homeOf(lang)}">${STAR}<span>${T("Arabian Method", "المنهج العربي")}</span></a>
-  <nav class="tnav" aria-label="${T("Site", "الموقع")}"><a href="${ar ? "/ar/plans/" : "/plans/"}">${T("Training plans", "خطط التدريب")}</a><a class="lang" href="${other.replace(SITE, "")}" hreflang="${ar ? "en" : "ar"}" lang="${ar ? "en" : "ar"}">${ar ? "English" : "العربية"}</a><a class="start" href="${homeOf(lang)}#register">${T("Start free", "ابدأ مجانا")}</a></nav>
+  <nav class="tnav" aria-label="${T("Site", "الموقع")}"><a href="${ar ? "/ar/calendar/" : "/calendar/"}">${T("Calendar", "التقويم")}</a><a href="${ar ? "/ar/plans/" : "/plans/"}">${T("Training plans", "خطط التدريب")}</a><a class="lang" href="${other.replace(SITE, "")}" hreflang="${ar ? "en" : "ar"}" lang="${ar ? "en" : "ar"}">${ar ? "English" : "العربية"}</a><a class="start" href="${homeOf(lang)}#register">${T("Start free", "ابدأ مجانا")}</a></nav>
 </div></header>
 <div class="hero"><div class="in">
   <nav class="crumbs" aria-label="${T("Breadcrumb", "مسار الصفحة")}">${crumbHtml}</nav>
   <h1>${esc(h1)}</h1>
-  <p class="lead">${esc(lead)}</p>
+  <p class="lead">${esc(lead)}</p>${heroExtra}
 </div></div>
 <main class="in">
 ${body}
 </main>
 <footer class="foot"><div class="in">
-  <p><a href="${homeOf(lang)}">${T("Arabian Method", "المنهج العربي")}</a> <a href="${ar ? "/ar/plans/" : "/plans/"}">${T("Training plans", "خطط التدريب")}</a> <a href="${homeOf(lang)}#rules">${T("Rules and sources", "القواعد ومصادرها")}</a> <a href="/guide.html?lang=${lang}#start">${T("Start here", "ابدأ من هنا")}</a> <a href="${homeOf(lang)}#privacy">${T("Privacy notice", "إشعار الخصوصية")}</a> <a href="${homeOf(lang)}#terms">${T("Terms and medical disclaimer", "الشروط وإخلاء المسؤولية الطبية")}</a></p>
+  <p><a href="${homeOf(lang)}">${T("Arabian Method", "المنهج العربي")}</a> <a href="${ar ? "/ar/plans/" : "/plans/"}">${T("Training plans", "خطط التدريب")}</a> <a href="${ar ? "/ar/calendar/" : "/calendar/"}">${T("Gulf sports calendar", "تقويم الخليج الرياضي")}</a> <a href="${homeOf(lang)}#rules">${T("Rules and sources", "القواعد ومصادرها")}</a> <a href="/guide.html?lang=${lang}#start">${T("Start here", "ابدأ من هنا")}</a> <a href="${homeOf(lang)}#privacy">${T("Privacy notice", "إشعار الخصوصية")}</a> <a href="${homeOf(lang)}#terms">${T("Terms and medical disclaimer", "الشروط وإخلاء المسؤولية الطبية")}</a></p>
   <p class="small">${T("These pages give general training guidance and are not medical advice. See a doctor before you start if you have a health condition.", "تقدم هذه الصفحات إرشادات تدريبية عامة وليست نصيحة طبية. راجع طبيبا قبل أن تبدأ إذا كانت لديك حالة صحية.")}</p>
 </div></footer>
-<script src="/plans/pages.js?v=20261224"></script>
+<script src="/plans/pages.js?v=20261224"></script>${script}
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210" data-view="${view}"></script>
 </body>
@@ -366,7 +367,8 @@ function hubPage(lang, races) {
   const list = { "@context": "https://schema.org", "@type": "ItemList", name: T("Arabian Method training plans", "خطط التدريب في المنهج العربي"), itemListElement: DIST.map((d, i) => ({ "@type": "ListItem", position: i + 1, url: urlOf(`/plans/${d.slug}/`, lang), name: T(d.en, d.ar) })) };
   const faq = [[T("Is the plan free?", "هل الخطة مجانية؟"), T("Yes. Membership is free, and no payment details are needed.", "نعم. العضوية مجانية، ولا حاجة إلى بيانات دفع.")],
     [T("Where do the rules come from?", "من أين تأتي القواعد؟"), T("From peer reviewed studies and the published methods of established coaches. Each rule on these pages names its source and how strong the evidence is.", "من دراسات محكّمة ومن المناهج المنشورة لمدربين معتمدين. تذكر كل قاعدة في هذه الصفحات مصدرها ومدى قوة الدليل عليها.")]];
-  const body = [dl, rl, faqBlock(faq, lang), previewBlock("half_marathon", "", lang, false)].join("\n");
+  const cal = `<section class="rel"><h2>${T("Gulf sports calendar", "تقويم الخليج الرياضي")}</h2><p>${T("Events with their registration links and group training open to the public, in six Gulf countries.", "فعاليات مع روابط التسجيل، وتدريبات جماعية مفتوحة للجمهور، في ست دول خليجية.")}</p><p><a href="${pre}/calendar/">${T("Open the calendar", "افتح التقويم")}</a></p></section>`;
+  const body = [dl, cal, rl, faqBlock(faq, lang), previewBlock("half_marathon", "", lang, false)].join("\n");
   return frame({ lang, pathEn: "/plans/", title: T("Free running and triathlon training plans | Arabian Method", "خطط تدريب مجانية للجري والترايثلون | المنهج العربي"),
     desc: T("Free training plans for 5 km to the full distance triathlon, and for upcoming races in the Gulf, built on published research and adjusted every day.", "خطط تدريب مجانية من ٥ كم حتى الترايثلون بالمسافة الكاملة، وللسباقات القادمة في الخليج، مبنية على الأبحاث المنشورة وتتعدل كل يوم."),
     h1: T("Training plans", "خطط التدريب"), lead: T("Choose a distance or a race to see what its plan looks like, with each rule and its source.", "اختر مسافة أو سباقا لترى كيف تبدو خطته، مع كل قاعدة ومصدرها."),
@@ -382,12 +384,23 @@ async function readRaces() {
     const js = fs.readFileSync(path.join(ROOT, "coach.js"), "utf8");
     const url = (js.match(/supabaseUrl:\s*"([^"]+)"/) || [])[1], key = (js.match(/supabaseKey:\s*"([^"]+)"/) || [])[1];
     if (!url || !key) throw new Error("public Supabase settings not found in coach.js");
-    const q = `${url}/rest/v1/race_events?select=id,name,name_ar,day,country,city,distance,km,organizer,source_url&active=eq.true&day=gte.${TODAY}&order=day.asc,id.asc`;
+    const q = `${url}/rest/v1/race_events?select=id,name,name_ar,day,country,city,distance,km,organizer,source_url,calendar_key&active=eq.true&day=gte.${TODAY}&order=day.asc,id.asc`;
     const r = await fetch(q, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
     if (!r.ok) throw new Error(`race_events ${r.status} ${await r.text()}`);
     rows = await r.json();
   }
   return rows.filter((r) => r && r.name && /^\d{4}-\d{2}-\d{2}$/.test(r.day) && r.day >= TODAY && RACE_DIST[r.distance]).sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.id - b.id));
+}
+async function readCalendar() {
+  const f = opt("--calendar");
+  if (f) return JSON.parse(fs.readFileSync(f, "utf8"));
+  if (opt("--races")) return [];
+  const js = fs.readFileSync(path.join(ROOT, "coach.js"), "utf8");
+  const url = (js.match(/supabaseUrl:\s*"([^"]+)"/) || [])[1], key = (js.match(/supabaseKey:\s*"([^"]+)"/) || [])[1];
+  const cols = "item_key,kind,name,name_ar,sport,details,details_ar,country,city,city_ar,venue,venue_ar,day,end_day,weekday,start_time,valid_from,valid_until,skip_days,map_url,link_url,link_type,sold_out,women_only,free,organizer,checked_at";
+  const r = await fetch(`${url}/rest/v1/calendar_items?select=${cols}&order=day.asc,start_time.asc,name.asc`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+  if (!r.ok) throw new Error(`calendar_items ${r.status} ${await r.text()}`);
+  return await r.json();
 }
 function write(rel, html) { const p = path.join(OUT, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, html); }
 function clean(dir) { const p = path.join(OUT, dir); if (fs.existsSync(p)) fs.rmSync(p, { recursive: true, force: true }); }
@@ -396,14 +409,16 @@ const races = await readRaces();
 raceSlugs(races);
 // The race folders belong to this script, so pages of races that have passed or left the table go with them.
 clean("races"); clean("ar/races");
+const items = await readCalendar();
 const pages = [];
 for (const lang of ["en", "ar"]) {
   const pre = lang === "ar" ? "ar/" : "";
+  if (items.length) write(`${pre}calendar/index.html`, calendarPage({ items, races, lang, today: TODAY, h: { esc, arD, pick, frame, faqBlock, faqLd, crumbsLd, serviceLd, urlOf, homeOf, dateText, SITE, COUNTRY } }));
   write(`${pre}plans/index.html`, hubPage(lang, races));
   for (const d of DIST) write(`${pre}plans/${d.slug}/index.html`, distPage(d, lang, races));
   for (const r of races) write(`${pre}races/${r.slug}/index.html`, racePage(r, lang, races));
 }
-pages.push("/plans/", ...DIST.map((d) => `/plans/${d.slug}/`), ...races.map((r) => `/races/${r.slug}/`));
+pages.push(...(items.length ? ["/calendar/"] : []), "/plans/", ...DIST.map((d) => `/plans/${d.slug}/`), ...races.map((r) => `/races/${r.slug}/`));
 
 // The sitemap: everything between the two markers is rewritten; the rest of the file is kept.
 const smPath = path.join(OUT, "sitemap.xml");
@@ -414,4 +429,4 @@ const block = `${START}\n${pages.map(entry).join("\n")}\n  ${END}`;
 if (sm.includes(START)) sm = sm.replace(new RegExp(`${START.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[\\s\\S]*?${END}`), block);
 else sm = sm.replace("</urlset>", `  ${block}\n</urlset>`);
 fs.writeFileSync(smPath, sm);
-console.log(JSON.stringify({ today: TODAY, races: races.length, distance_pages: DIST.length, pages: pages.length * 2 }));
+console.log(JSON.stringify({ today: TODAY, calendar: items.length, races: races.length, distance_pages: DIST.length, pages: pages.length * 2 }));

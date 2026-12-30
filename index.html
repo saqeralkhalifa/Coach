@@ -104,8 +104,9 @@ img,svg{max-width:100%;}
   .hnav a:hover{color:var(--on-night);}
   .hnav a[aria-current="page"]{color:var(--on-night);border-bottom-color:var(--gold);}
   @media (max-width:1599px){.hnav{gap:16px;margin-inline-start:18px;}.hnav a{font-size:14px;}}
-  @media (max-width:1279px){.hnav a.hwide{display:none !important;}}
+  @media (max-width:1399px){.hnav a.hwide{display:none !important;}}
   @media (max-width:1179px){.hnav a.hwide2{display:none !important;}}
+  @media (max-width:1099px){.hnav a.hwide3{display:none !important;}} /* the calendar stays in the menu and the footer */
 }
 .pnav-r{margin-inline-start:auto;display:flex;align-items:center;gap:8px;flex:0 0 auto;}
 @media (max-width:359px){.pnav-r{gap:6px;}}
@@ -1487,6 +1488,7 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
   <div class="ck-tabs" id="tabs">
     <nav class="hnav" aria-label="Main" data-aria-ar="الصفحات الرئيسية">
       <a href="guide.html?lang=en#start" data-lang="en" data-when="new">Start here</a><a href="guide.html?lang=ar#start" data-lang="ar" data-when="new">ابدأ من هنا</a>
+      <a class="hwide3" href="/calendar/" data-lang="en" data-when="out">Calendar</a><a class="hwide3" href="/ar/calendar/" data-lang="ar" data-when="out">التقويم</a>
       <a class="hwide2" href="#overview" data-go="overview" data-t="tabOverview" data-when="out"></a>
       <a href="#membership" data-go="membership" data-t="tabMembership" data-when="out"></a>
       <a href="#coaches" data-go="coaches" data-when="out"><span data-lang="en">For coaches</span><span data-lang="ar">للمدربين</span></a>
@@ -1509,6 +1511,7 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
         <a href="#training" data-go="training" data-when="in"><span data-lang="en">Training settings</span><span data-lang="ar">إعدادات التدريب</span></a>
         <a href="#profile" data-go="profile" data-t="tabProfile" data-when="in"></a>
         <a href="#admin" data-go="admin" data-t="tabAdmin" data-when="admin"></a>
+        <a href="/calendar/" data-lang="en">Gulf sports calendar</a><a href="/ar/calendar/" data-lang="ar">تقويم الخليج الرياضي</a>
         <a href="#overview" data-go="overview" data-t="tabOverview"></a>
         <a href="#signin" data-go="signin" data-t="signin" data-when="out"></a>
         <a href="#membership" data-go="membership" data-t="tabMembership"></a>
@@ -2531,6 +2534,7 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
       <a href="#about" data-go="about"><span data-lang="en">About and contact</span><span data-lang="ar">عن الخدمة والتواصل</span></a>
       <a href="/notables/" data-lang="en">Triathlon Notables</a><a href="/notables/ar" data-lang="ar">أعلام الترايثلون</a>
       <a href="guide.html?lang=en#start" data-lang="en">Start here</a><a href="guide.html?lang=ar#start" data-lang="ar">ابدأ من هنا</a>
+      <a href="/calendar/" data-lang="en">Gulf sports calendar</a><a href="/ar/calendar/" data-lang="ar">تقويم الخليج الرياضي</a>
       <a href="/plans/" data-lang="en">Training plans</a><a href="/ar/plans/" data-lang="ar">خطط التدريب</a>
       <a href="#new" data-go="new"><span data-lang="en">What is new</span><span data-lang="ar">ما الجديد</span></a>
       <a href="#rules" data-go="rules"><span data-lang="en">Rules and sources</span><span data-lang="ar">القواعد ومصادرها</span></a>
@@ -2546,7 +2550,7 @@ details.fold > summary .foldt{flex:1 1 auto;font-size:15px;font-weight:600;color
 <script defer src="https://cdn.jsdelivr.net/npm/posthog-js@1.200.0/dist/array.full.no-external.js" integrity="sha384-pNcc7DurjH2K/xGBRDZSi4xjOlKFFpbcUZF4PPrkQA7oa/m7laKSqy6fT6WSSYG9" crossorigin="anonymous"></script>
 <script defer src="/am-analytics.js?v=20261210"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-<script src="coach-agreement.js?v=20261230a"></script>
-<script src="coach.js?v=20261230a"></script>
+<script src="coach-agreement.js?v=20261230b"></script>
+<script src="coach.js?v=20261230b"></script>
 </body>
 </html>

@@ -9,7 +9,7 @@ const SITE = "https://arabianmethod.com";
 const fails = [];
 const bad = (p, m) => fails.push(`${p}: ${m}`);
 const walk = (d) => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name === "index.html" ? [path.join(d, e.name)] : [])) : []);
-const files = ["plans", "ar/plans", "races", "ar/races"].flatMap((d) => walk(path.join(ROOT, d)));
+const files = ["calendar", "ar/calendar", "plans", "ar/plans", "races", "ar/races"].flatMap((d) => walk(path.join(ROOT, d)));
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const titles = new Map(), descs = new Map();
 const BANNED = /\b(delve|leverage|robust|seamless|crucial|pivotal|landscape|journey|comprehensive|moreover|furthermore|harness|unlock|foster|elevate|showcase)\b/i;
@@ -49,7 +49,7 @@ for (const f of files) {
     }
     const m = html.match(/[?&]pv=([^&"#]+)/); key = m && decodeURIComponent(m[1]);
     if (!key || !html.includes("pvdate=" + ev?.startDate)) bad(rel, "preview link without the race date");
-  } else if (pathEn !== "/plans/") {
+  } else if (pathEn !== "/plans/" && pathEn !== "/calendar/") {
     const slug = pathEn.split("/")[2], want = SLUG2KEY[slug];
     const m = html.match(/[?&]pv=([^&"#]+)/); key = m && decodeURIComponent(m[1]);
     if (key !== PV[want]) bad(rel, `preview preset ${key}, expected ${PV[want]}`);

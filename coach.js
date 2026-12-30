@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-22",
-  build: "20261230a", // must match /version.json; a different published build shows the reload prompt
+  build: "20261230b", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -467,6 +467,20 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+ {
+  "id": "2026-12-30-calendar",
+  "date": "2026-12-30",
+  "title_en": "Gulf sports calendar",
+  "title_ar": "تقويم الخليج الرياضي",
+  "en": [
+   "The new calendar shows events with their registration links and group training open to the public in Bahrain, Saudi Arabia, the UAE, Qatar, Kuwait and Oman.",
+   "Choose a country, a sport or a day, and check the time with the organizer or the group before you go. It is in the menu and is updated every week."
+  ],
+  "ar": [
+   "يعرض التقويم الجديد فعاليات مع روابط التسجيل وتدريبات جماعية مفتوحة للجمهور في البحرين والسعودية والإمارات وقطر والكويت وعُمان.",
+   "اختر دولة أو رياضة أو يوما، وتأكد من الوقت مع المنظم أو المجموعة قبل أن تذهب. تجده في القائمة، ويُحدّث كل أسبوع."
+  ]
+ },
  {
   "id": "2026-12-28-remove",
   "date": "2026-12-28",
@@ -981,8 +995,8 @@ var WHATSNEW = /*WHATSNEW-START*/[
  }
 ]/*WHATSNEW-END*/;
 var WN_PLAN = {
-  now:{en:["Training plan pages for each distance and race","Your own invitation link","My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation","Your first plan from a short conversation with the coach","A preview of a first week before registration","Charts of fitness, fatigue and form, planned and done time, and intensity","A month view and the details of each workout","Choose how you are coached: the Arabian Method, a published method or your own coach"],
-       ar:["صفحات خطط تدريب لكل مسافة وسباق","رابط دعوة خاص بك","صفحة أسبوعي مع زر تم ونجمة الأسبوع","صفحة التقدم مع الأسابيع المتتالية والمستويات والشارات والميداليات","الطريق إلى سباقك","مدينتك لتوقعات الطقس","المجموعات بالدعوة","خطتك الأولى من محادثة قصيرة مع المدرب","معاينة الأسبوع الأول قبل التسجيل","رسوم اللياقة والتعب والجاهزية والوقت المخطط والمنجز والشدة","عرض شهري وتفاصيل كل تمرين","اختر طريقة تدريبك: المنهج العربي أو منهج منشور أو مدربك الخاص"]},
+  now:{en:["A calendar of Gulf events and public group training","Training plan pages for each distance and race","Your own invitation link","My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation","Your first plan from a short conversation with the coach","A preview of a first week before registration","Charts of fitness, fatigue and form, planned and done time, and intensity","A month view and the details of each workout","Choose how you are coached: the Arabian Method, a published method or your own coach"],
+       ar:["تقويم لفعاليات الخليج والتدريبات الجماعية المفتوحة","صفحات خطط تدريب لكل مسافة وسباق","رابط دعوة خاص بك","صفحة أسبوعي مع زر تم ونجمة الأسبوع","صفحة التقدم مع الأسابيع المتتالية والمستويات والشارات والميداليات","الطريق إلى سباقك","مدينتك لتوقعات الطقس","المجموعات بالدعوة","خطتك الأولى من محادثة قصيرة مع المدرب","معاينة الأسبوع الأول قبل التسجيل","رسوم اللياقة والتعب والجاهزية والوقت المخطط والمنجز والشدة","عرض شهري وتفاصيل كل تمرين","اختر طريقة تدريبك: المنهج العربي أو منهج منشور أو مدربك الخاص"]},
   next:{en:["Your sleep and resting heart rate filled in from your watch on My week","A shorter Profile page"],
         ar:["نومك ونبض راحتك من ساعتك مباشرة في صفحة أسبوعي","صفحة ملف شخصي أقصر"]},
   later:{en:["Creating your own group","Seasonal group challenges"],
