@@ -60,7 +60,7 @@ with sync_playwright() as p:
                 m = re.search(r"\S*[0-9]\S*", txt.replace("contact@arabianmethod.com", "")); chk(not m, t + f" Arabic digits {m and m.group(0)}")
             g.goto(B + path); g.wait_for_selector(".ev"); g.screenshot(path=f"/tmp/cal_{lang}_{w}.png", full_page=True)
             chk(g.evaluate("document.documentElement.scrollWidth<=innerWidth"), t + " still no sideways scroll")
-            cut = g.evaluate("""()=>[...document.querySelectorAll('.ev')].filter(e=>{const a=e.querySelector('.evt').getBoundingClientRect(),b=e.querySelector('.eva').getBoundingClientRect();return Math.min(a.right,b.right)-Math.max(a.left,b.left)>1||a.width<110}).length"""); chk(cut == 0, t + f" rows do not collide ({cut})")
+            cut = g.evaluate("""()=>[...document.querySelectorAll('.ev')].filter(e=>{const a=e.querySelector('.evt').getBoundingClientRect(),b=e.querySelector('.eva').getBoundingClientRect();return Math.min(a.right,b.right)-Math.max(a.left,b.left)>1||e.querySelector('.evd').getBoundingClientRect().width<170}).length"""); chk(cut == 0, t + f" rows do not collide ({cut})")
             txt = g.inner_text("body"); chk(not re.search("[\u2013\u2014]", txt), t + " no dashes")
             chk(not errs, t + f" no script errors {errs}")
             c.close()
