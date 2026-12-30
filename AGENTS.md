@@ -703,6 +703,6 @@ At Dr. Saqer AlKhalifa's request of 30 December 2026 (12:05 Bahrain: build it co
 - Two scheduled tasks keep it current every Saturday evening: one in the cloud for the web sources of the six countries, one on his Mac for Instagram and his WhatsApp groups. They change calendar_items and race_events only, never the files.
 - Tests: tests/calendar/e2e.py, tests/pages/check.mjs (now covers both calendar pages).
 
-## Column titles on the Admin page (30 December 2026, website build 20261230c, changed outside the build)
+## Column titles on the Admin page (30 December 2026, website build 20261230d, changed outside the build)
 
 Dr. Saqer AlKhalifa asked on 30 December 2026 (13:53 Bahrain) what the date 2027-12-31 beside every athlete was, because no table on the Admin page had column titles. Every Admin table now has them in both languages, and that date reads "Free access until" with the month in words. It is profiles.paid_until, set from the database function free_until() (2027-12-31). From the day after it, daily pauses an athlete with the reason payment_due and weekly-plans writes no plan, so free_until() and the stored dates must be moved together if membership stays free beyond 2027. No function or database row changed.
