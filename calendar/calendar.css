@@ -15,7 +15,7 @@
 .filters .more{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:15px}
 .filters label{display:inline-flex;align-items:center;gap:8px;min-height:44px}
 .filters select{min-height:44px;border:1px solid #D8CFBF;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:16px;padding:0 10px}
-.filters input{width:20px;height:20px;accent-color:var(--navy)}
+.filters .chk input{width:20px;height:20px;accent-color:var(--navy)}
 .cal{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
 .mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .mhead h2,.lhead h2{margin:0}
@@ -55,6 +55,29 @@ html[lang=ar] .grid .dow{font-size:11.5px}
 .it .go.r{background:var(--navy);border-color:var(--navy);color:#fff}
 .it .tp{font-size:15px;min-height:44px;display:inline-flex;align-items:center}
 .it .so{font-weight:600;color:#A32A1E;font-size:15px}
+.filters .find{position:relative;flex:1 1 230px}
+.filters .find svg{position:absolute;inset-inline-start:12px;width:19px;height:19px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.filters .find input{width:100%;min-height:44px;border:1px solid #8B8478;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:16px;padding:0 12px;padding-inline-start:40px}
+.ct{display:inline-block;min-width:30px;padding:0 9px;border-radius:999px;background:#E9E1D3;color:var(--navy);font-size:14px;line-height:26px;font-weight:600;text-align:center;vertical-align:middle}
+.mt{margin:18px 0 2px;font-size:16px;color:var(--navy)}
+.ev{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:9px 0}
+.evd{flex:1 1 0;min-width:0;min-height:58px;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.dt2{flex:0 0 52px;height:56px;border-radius:12px;background:#B84E14;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12.5px;line-height:1.25}
+.dt2 b{font-size:21px;line-height:1.15;font-weight:600}
+html[lang=ar] .dt2{font-size:11.5px}
+.evt{min-width:0}
+.evn{display:block;font-size:16px;font-weight:600;color:var(--navy);line-height:1.35;overflow-wrap:break-word}
+.evd:hover .evn{text-decoration:underline}
+.evp{display:block;font-size:14px;color:var(--muted);line-height:1.45;margin-top:1px}
+.eva{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px}
+.eva .go{white-space:nowrap;min-height:44px;min-width:92px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;padding:0 12px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid #BFB49F;color:var(--navy)}
+.eva .go.r{background:var(--navy);border-color:var(--navy);color:#fff}
+.eva .so{font-weight:600;color:#A32A1E}
+.tr{margin-top:22px;background:#fff;border-radius:16px;padding:4px 16px}
+.tr summary{cursor:pointer;min-height:48px;padding:11px 0;font-size:17px;font-weight:600;color:var(--navy)}
+.tr summary .mk.t{background:#1F5FA6;margin-inline-end:8px}
+.tr .plain.full{margin-bottom:14px}
+.wd{margin:12px 0 0;font-size:15px;color:var(--muted)}
 .none{padding:18px 0}
 .ask{margin-top:30px}
 .ask details{background:#fff;border-radius:16px;padding:6px 18px}

@@ -713,3 +713,7 @@ Dr. Saqer AlKhalifa asked on 30 December 2026 (13:53 Bahrain) what the date 2027
 - Dr. Saqer asked for the calendar at the top as a main item. It is now in the bar on computers for members (after Progress) and visitors (after Start here) at every width from 1024 px, and it is the fifth tab for members on phones, with a flag icon because My week already uses the calendar icon. On phones visitors find it right under Start free in the menu.
 - The links have no data-go, because the calendar is a page of its own. On that page calendar.js swaps Start free for My week when a member's sign-in is kept in the browser. Five tabs is the most the phone row holds; do not add a sixth.
 - Checked with tests/navbar/e2e.py (eleven widths, both languages, member and visitor).
+
+## The calendar page lists every event of the month (30 December 2026, changed outside the build)
+- Dr. Saqer could not find the Doha Marathon and Burj2Burj. Both were in the data, but the page opened on seven days filled with training. The page now opens on short rows for every event of the shown month, with a search box (names, cities and organizers in both languages), a button to the next month that has events, and the group training of the coming days folded under the events. Tapping a row opens the day with the place, the map and the training plan. The Training filter keeps the list by day.
+- Files: calendar/calendar.js, calendar/calendar.css (both at v=20261230g), tools/pages/calendar.mjs, tests/calendar/e2e.py.
