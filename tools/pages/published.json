@@ -236,5 +236,12 @@
   "tristar-half-2027": {"item_key":"tristar-half-2027","name":"Tristar Half Marathon","name_ar":"نصف ماراثون ترايستار","sport":"run","day":"2027-01-10","country":"United Arab Emirates","city":"Dubai","city_ar":"دبي","venue":"Expo City Dubai","venue_ar":"مدينة إكسبو دبي","organizer":"Super Sports UAE","slug":"tristar-half-marathon-2027"},
   "uaq-half-2027": {"item_key":"uaq-half-2027","name":"Umm Al Quwain Half Marathon","name_ar":"نصف ماراثون أم القيوين","sport":"run","day":"2027-01-10","country":"United Arab Emirates","city":"Umm Al Quwain","city_ar":"أم القيوين","slug":"umm-al-quwain-half-marathon-2027"}
  },
- "cities": ["Bahrain|Manama","Kuwait|Kuwait City","Oman|Muscat","Qatar|Doha","Qatar|Lusail","Saudi Arabia|Jeddah","Saudi Arabia|Riyadh","United Arab Emirates|Abu Dhabi","United Arab Emirates|Dubai","United Arab Emirates|Ras Al Khaimah"]
+ "cities": ["Bahrain|Manama","Kuwait|Kuwait City","Oman|Muscat","Qatar|Doha","Qatar|Lusail","Saudi Arabia|Jeddah","Saudi Arabia|Riyadh","United Arab Emirates|Abu Dhabi","United Arab Emirates|Dubai","United Arab Emirates|Ras Al Khaimah"],
+ "moved": {
+  "/races/challenge-sir-bani-yas-long-2027/": "/races/challenge-al-mugheirah-long-2027/",
+  "/races/challenge-sir-bani-yas-middle-2027/": "/races/challenge-al-mugheirah-middle-2027/",
+  "/races/challenge-sir-bani-yas-standard-2027/": "/races/challenge-al-mugheirah-olympic-2027/",
+  "/races/oman-triathlon-championship-series-5-al-azaiba-2027/": "/races/oman-triathlon-championship-series-5-al-mussanah-2027/",
+  "/races/oman-triathlon-championship-series-5-al-azaiba-sprint-2027/": "/races/oman-triathlon-championship-series-5-al-mussanah-sprint-2027/"
+ }
 }

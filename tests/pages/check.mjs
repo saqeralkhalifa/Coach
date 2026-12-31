@@ -19,6 +19,13 @@ let events = 0, faqs = 0;
 for (const f of files) {
   const rel = "/" + path.relative(ROOT, path.dirname(f)).split(path.sep).join("/") + "/";
   const html = fs.readFileSync(f, "utf8");
+  const fwd = html.match(/http-equiv="refresh" content="0; url=([^"]+)"/);
+  if (fwd) { // an old address that forwards: its target must exist, and it stays out of the sitemap
+    if (!fs.existsSync(path.join(ROOT, fwd[1].replace(SITE, ""), "index.html"))) bad(rel, `forwards to a missing page ${fwd[1]}`);
+    if (!html.includes(`rel="canonical" href="${fwd[1]}"`)) bad(rel, "forwards without the matching canonical link");
+    if (sitemap.includes(`<loc>${SITE}${rel}</loc>`)) bad(rel, "forwards but is in the sitemap");
+    continue;
+  }
   const ar = rel.startsWith("/ar/"), pathEn = ar ? rel.slice(3) : rel;
   const get = (re) => (html.match(re) || [])[1];
   const title = get(/<title>([^<]+)<\/title>/), desc = get(/<meta name="description" content="([^"]+)"/), canon = get(/<link rel="canonical" href="([^"]+)"/);
@@ -74,7 +81,8 @@ for (const f of files) {
 // An address that was published stays on the site (tools/pages/published.json), so Google never meets a missing page.
 const recFile = path.join(ROOT, "tools/pages/published.json");
 if (!fs.existsSync(recFile)) bad("published.json", "missing");
-else { const rec = JSON.parse(fs.readFileSync(recFile, "utf8")); for (const [k, d] of [["races", "races"], ["events", "calendar/events"]]) for (const x of Object.values(rec[k])) for (const l of ["", "ar/"]) if (!fs.existsSync(path.join(ROOT, l + d, x.slug, "index.html"))) bad(`/${l}${d}/${x.slug}/`, "published before and now missing"); }
+else { const rec = JSON.parse(fs.readFileSync(recFile, "utf8")); for (const [k, d] of [["races", "races"], ["events", "calendar/events"]]) for (const x of Object.values(rec[k])) for (const l of ["", "ar/"]) if (!fs.existsSync(path.join(ROOT, l + d, x.slug, "index.html"))) bad(`/${l}${d}/${x.slug}/`, "published before and now missing");
+  for (const from of Object.keys(rec.moved || {})) for (const l of ["", "ar"]) if (!fs.existsSync(path.join(ROOT, l + from, "index.html"))) bad(l + from, "moved address does not forward"); }
 for (const m of sitemap.matchAll(/<loc>https:\/\/arabianmethod\.com(\/(?:ar\/)?(?:calendar|plans|races)\/[^<]*)<\/loc>/g)) if (!fs.existsSync(path.join(ROOT, m[1], "index.html"))) bad(m[1], "in the sitemap with no page");
 const sm = (sitemap.match(/<url>/g) || []).length;
 console.log(JSON.stringify({ pages: files.length, sitemap_urls: sm, events, faqs, fails: fails.length }));

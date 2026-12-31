@@ -1,6 +1,7 @@
 // Pages of races and events that have taken place keep their address (31 December 2026). Before this, the daily run deleted
 // the page once the day had passed, and Google Search Console reported it as "Not found (404)".
 // The record tools/pages/published.json holds the public fields of every race and event whose page is on the site:
+//   moved  { "<old address>": "<current address>" }, addresses from before a race was renamed, which forward to its page now
 //   races  { "<race_events.id>": row with slug }     events { "<calendar_items.item_key>": row with slug }     cities [ "<country>|<city>" ]
 // Each run gives a known row the address it already has, so a changed name does not move a page, and turns a row that left the
 // public list because its day has passed into the short page below. A row that leaves the list before its day (removed or
@@ -13,13 +14,14 @@ export const lastDay = (x) => (x.end_day && x.end_day > x.day ? x.end_day : x.da
 export function readPublished(out, root) {
   const p = [path.join(out, REL), path.join(root, REL)].find((f) => fs.existsSync(f));
   const o = p ? JSON.parse(fs.readFileSync(p, "utf8")) : {};
-  return { races: o.races || {}, events: o.events || {}, cities: o.cities || [] };
+  return { races: o.races || {}, events: o.events || {}, cities: o.cities || [], moved: o.moved || {} };
 }
 export function writePublished(out, rec) {
   const sorted = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]]));
   const p = path.join(out, REL); fs.mkdirSync(path.dirname(p), { recursive: true });
   const lines = (o) => "{\n" + Object.entries(sorted(o)).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n") + "\n }";
-  fs.writeFileSync(p, `{\n "races": ${lines(rec.races)},\n "events": ${lines(rec.events)},\n "cities": ${JSON.stringify([...rec.cities].sort())}\n}\n`);
+  fs.writeFileSync(p, `{\n "races": ${lines(rec.races)},\n "events": ${lines(rec.events)},\n "cities": ${JSON.stringify([...rec.cities].sort())},
+ "moved": ${lines(rec.moved)}\n}\n`);
 }
 const pickKeys = (x, keys) => Object.fromEntries(keys.filter((k) => x[k] != null).map((k) => [k, x[k]]));
 const KEYS = ["id", "item_key", "name", "name_ar", "sport", "day", "end_day", "country", "city", "city_ar", "venue", "venue_ar", "distance", "km", "organizer", "slug"];
@@ -34,6 +36,24 @@ export function settle(known, rows, key, today) {
   for (const k of Object.keys(known)) if (!live.has(k) && lastDay(known[k]) >= today) delete known[k];
   for (const x of rows) known[x[key]] = pickKeys(x, KEYS);
   return passed.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
+}
+
+// An old address forwards at once to the page that replaced it. GitHub Pages has no server redirects, and Google reads an
+// instant refresh as a permanent one. The page is not in the sitemap.
+export function movedPage(to, lang, h) {
+  const u = h.urlOf(to, lang), T = h.pick(lang);
+  return `<!DOCTYPE html>
+<html lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${T("This page has moved | Arabian Method", "انتقلت هذه الصفحة | المنهج العربي")}</title>
+<meta http-equiv="refresh" content="0; url=${u}">
+<link rel="canonical" href="${u}">
+</head>
+<body><p><a href="${u}">${T("This page has moved. Open the new page.", "انتقلت هذه الصفحة. افتح الصفحة الجديدة.")}</a></p></body>
+</html>
+`;
 }
 
 // The page of a race (kind "races") or a calendar event (kind "events") that has taken place.

@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { calendarPage, calendarExtraPages, eventSlugs, countrySlug, bigCities, KEEP_CITIES } from "./calendar.mjs";
-import { readPublished, writePublished, settle, passedPage } from "./passed.mjs";
+import { readPublished, writePublished, settle, passedPage, movedPage } from "./passed.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const args = process.argv.slice(2);
@@ -437,6 +437,7 @@ for (const lang of ["en", "ar"]) {
   write(`${pre}plans/index.html`, hubPage(lang, races));
   for (const d of DIST) write(`${pre}plans/${d.slug}/index.html`, distPage(d, lang, races));
   for (const r of races) write(`${pre}races/${r.slug}/index.html`, racePage(r, lang, races));
+  for (const [from, to] of Object.entries(REC.moved)) write(`${pre}${from.slice(1)}index.html`, movedPage(to, lang, PH));
   for (const r of passedRaces) write(`${pre}races/${r.slug}/index.html`, passedPage(r, lang, "races", races.filter((x) => x.distance === r.distance).slice(0, 8), PH).html);
   for (const x of passedEvents) write(`${pre}calendar/events/${x.slug}/index.html`, passedPage(x, lang, "events", events.filter((y) => y.country === x.country).slice(0, 8), PH).html);
 }
