@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-22",
-  build: "20261230f", // must match /version.json; a different published build shows the reload prompt
+  build: "20261231a", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -5090,6 +5090,8 @@ css.textContent = [
 ".cmlist li{margin:4px 0}",
 ".cmlink{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:#F6F2EB;border-radius:8px;padding:12px;word-break:break-all}",
 ".cmok{color:#1E5A3A}",
+"#hpanel [data-go=admin][data-n]::after{content:attr(data-n);display:inline-block;min-width:24px;padding:0 7px;margin-inline-start:10px;border-radius:12px;background:#C2571A;color:#fff;font-size:14px;line-height:24px;text-align:center}",
+".gtc .cmsess{display:block;padding:14px 0}.gtc .cmsess p{margin:4px 0}.gtc .cmgrid{margin:10px 0}.gtc .in{width:100%;min-height:44px}.gtc summary{min-height:44px;padding:10px 0;cursor:pointer;color:#0F1B2D;font-weight:500}.gtb{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 10px}",
 ".cmh{font-size:18px;font-weight:600;margin:6px 0 8px;color:#0F1B2D}",
 ".cmnext li{color:#3B4351}",
 "#v-studio .field .in,#v-studio .field .sel,#cmMyCoach .in,#cmJoin .in,#cmJoin .sel{min-height:44px}"
@@ -5141,16 +5143,17 @@ var _render = render;
 render = function(v){
   _render(v);
   if(!on()) return;
+  if(STATE.admin && !CM.gt){ CM.gt = 1; gtCount(); }
   if(v === "studio") renderStudio();
   if(v === "coaches") renderJoin();
-  if(v === "admin") renderAdminCoaches();
+  if(v === "admin") { renderAdminCoaches(); renderAdminGroups(); }
   if(v === "profile") renderMyCoach();
   if(v === "week") setTimeout(markWeek, 900);
   if(v === "coach") setTimeout(coachNote, 600);
   if(v === "register") regChoice();
 };
 var _flip = flipLang;
-flipLang = function(e){ _flip(e); if(on() && STATE.view) { if(STATE.view === "studio") renderStudio(); if(STATE.view === "coaches") renderJoin(); if(STATE.view === "profile") renderMyCoach(); if(STATE.view === "admin") renderAdminCoaches(); if(STATE.view === "register") regChoice(); } };
+flipLang = function(e){ _flip(e); if(on() && STATE.view) { if(STATE.view === "studio") renderStudio(); if(STATE.view === "coaches") renderJoin(); if(STATE.view === "profile") renderMyCoach(); if(STATE.view === "admin") { renderAdminCoaches(); renderAdminGroups(); } if(STATE.view === "register") regChoice(); } };
 ["langToggle","langToggle2"].forEach(function(id){ var a = $(id); if(a){ a.removeEventListener("click", _flip); a.addEventListener("click", flipLang); } });
 
 /* An invitation link: ?coach=CODE is kept on the device until the athlete answers it. */
@@ -5857,6 +5860,69 @@ async function myFiles(body){
 }
 
 /* ---------- Admin: coach checks ---------- */
+/* Group training sent from /calendar/add/ (31 December 2026). Nothing reaches the calendar before Approve is pressed here. */
+var GDAYS = [["Sunday","الأحد"],["Monday","الاثنين"],["Tuesday","الثلاثاء"],["Wednesday","الأربعاء"],["Thursday","الخميس"],["Friday","الجمعة"],["Saturday","السبت"]];
+function gtWhen(x){ return x.repeat === "weekly" ? L("every ", "كل ") + x.days.map(function(d){ return L(GDAYS[d][0], GDAYS[d][1].replace(/^ال/, "")); }).join(L(", ", " و")).replace(/, ([^,]*)$/, " and $1") : dayName(x.day) + " " + x.day.slice(0,4); }
+async function renderAdminGroups(){
+  if(!STATE.admin) return;
+  var box = $("admGroups"), first = $("admFlags");
+  if(!box){ box = el("div",{id:"admGroups", cls:"adm"}); first.parentNode.insertBefore(box, first.parentNode.querySelector(".adm")); }
+  var r = await rpc("admin_group_trainings");
+  box.innerHTML = "";
+  var all = r.data || [], wait = all.filter(function(g){ return g.status === "waiting"; }), past = all.filter(function(g){ return g.status !== "waiting"; });
+  var h = el("h3",{text:L("Group training to approve", "تدريبات مجموعات بانتظار موافقتك")}); if(wait.length) h.appendChild(el("span",{cls:"cmchip wait", text:String(wait.length)})); box.appendChild(h);
+  if(r.error){ msg(box, errText(r.error), true); return; }
+  if(!wait.length) box.appendChild(el("p",{cls:"note", text:L("No group is waiting. Groups send their training from the page Add your group's training on the calendar.", "لا توجد مجموعة بانتظار الموافقة. ترسل المجموعات تدريباتها من صفحة أضف تدريب مجموعتك في التقويم.")}));
+  wait.forEach(function(g){ box.appendChild(gtCard(g)); });
+  if(past.length){
+    var d = el("details",{},[el("summary",{text:L("Last decisions", "آخر القرارات")})]);
+    past.forEach(function(g){ var p = el("div",{cls:"cmrow"}), n = el("div"); n.appendChild(iso(g.group_name)); n.appendChild(el("span",{cls:"cmchip" + (g.status === "approved" ? " ok" : ""), text:g.status === "approved" ? L("Approved", "تمت الموافقة") : L("Refused", "مرفوض")})); n.appendChild(el("div",{cls:"note", text:g.ref + sep() + dmy(g.decided_at)})); p.appendChild(n); d.appendChild(p); });
+    box.appendChild(d);
+  }
+}
+function gtCard(g){
+  var card = el("div",{cls:"cmcard gtc"}), inputs = [], id = "gt" + g.id;
+  function fld(label, val, key, o, at){ var i = el("input",Object.assign({cls:"in", id:id + key, value:val || "", dir:"auto"}, at || {})); i.value = val || ""; o[key.replace(/^\d+/, "")] = i; return el("div",{cls:"field"},[el("label",{"for":id + key, text:label}), i]); }
+  var top = {}, size = { s:L("up to 10 people", "حتى ١٠ أشخاص"), m:L("11 to 30 people", "من ١١ إلى ٣٠ شخصا"), l:L("31 to 100 people", "من ٣١ إلى ١٠٠ شخص"), xl:L("more than 100 people", "أكثر من ١٠٠ شخص") }[g.size];
+  var cn = { "Bahrain":"البحرين", "Saudi Arabia":"السعودية", "United Arab Emirates":"الإمارات", "Qatar":"قطر", "Kuwait":"الكويت", "Oman":"عُمان" }[g.country], years = +todayBH().slice(0,4) - g.since_year;
+  var t = el("div",{cls:"cmh"}); t.appendChild(iso(g.group_name)); card.appendChild(t);
+  card.appendChild(el("p",{cls:"note", text:[L(g.country, cn), L("training together since ", "يتدربون معا منذ عام ") + g.since_year + (years > 1 ? L(" (about " + years + " years)", " (نحو " + (years === 2 ? "سنتين" : years + (years < 11 ? " سنوات" : " سنة")) + ")") : ""), size, { all:L("open to everyone", "للجميع"), women:L("women only", "للسيدات فقط"), men:L("men only", "للرجال فقط") }[g.who]].filter(Boolean).join(sep())}));
+  card.appendChild(el("p",{},[el("a",{href:g.social_url, target:"_blank", rel:"noopener noreferrer nofollow", dir:"ltr", text:g.social_url.replace(/^https:\/\/(www\.)?instagram\.com\/([^/]+)\/$/, "Instagram @$2")})]));
+  card.appendChild(el("p",{cls:"note", text:L("Sent ", "أُرسل ") + dmy(g.created_at) + sep() + L("reference ", "رقم الطلب ") + g.ref + L(". The sender has this number, so you can ask for it in a message to the group's account.", ". هذا الرقم لدى المرسل، ويمكنك أن تسأل عنه في رسالة إلى حساب المجموعة.")}));
+  card.appendChild(el("div",{cls:"cmgrid"},[fld(L("Group name", "اسم المجموعة"), g.group_name, "group_name", top, { maxlength:"80" }), fld(L("Name in Arabic", "الاسم بالعربية"), g.group_name_ar, "group_name_ar", top, { maxlength:"80" })]));
+  (g.shown || []).forEach(function(x, i){
+    var o = {}, s = el("div",{cls:"cmsess"}), c = el("input",{type:"checkbox"}); c.checked = true; o.include = c;
+    var km = x.km == null ? L("Distance changes", "المسافة تتغير") : x.km + (x.km_to ? L(" to ", " إلى ") + x.km_to : "") + L(" km", " كم");
+    s.appendChild(el("label",{cls:"check"},[c, el("span",{},[el("b",{text:L(x.label.charAt(0).toUpperCase() + x.label.slice(1), x.label_ar) + sep() + gtWhen(x) + sep() + x.time})])]));
+    s.appendChild(el("p",{cls:"note", text:[km, { all:L("all levels", "لكل المستويات"), beginner:L("beginners", "للمبتدئين"), intermediate:L("intermediate", "المستوى المتوسط"), advanced:L("advanced", "المستوى المتقدم") }[x.level], x.free === false ? L("with a fee", "برسوم") : x.free ? L("free", "مجاني") : ""].filter(Boolean).join(sep())}));
+    var q = x.map || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([x.venue, x.city, g.country].join(", "));
+    var pl = el("p"); pl.appendChild(iso(x.venue + sep() + x.city)); pl.appendChild(document.createTextNode(" ")); pl.appendChild(el("a",{href:q, target:"_blank", rel:"noopener noreferrer nofollow", text:L("Open the map", "افتح الخريطة")})); s.appendChild(pl);
+    if(x.note) s.appendChild(el("div",{cls:"cmfrom", dir:"auto", text:x.note}));
+    var d = el("details",{},[el("summary",{text:L("Edit this session", "عدّل هذه الحصة")})]);
+    d.appendChild(el("div",{cls:"cmgrid"},[fld(L("Start time", "وقت البدء"), x.time, i + "time", o, { type:"time" }), fld(L("City", "المدينة"), x.city_en || x.city, i + "city", o, { maxlength:"60" }), fld(L("City in Arabic", "المدينة بالعربية"), x.city_ar, i + "city_ar", o, { maxlength:"60" }), fld(L("Meeting place", "مكان اللقاء"), x.venue, i + "venue", o, { maxlength:"120" }), fld(L("Meeting place in Arabic", "مكان اللقاء بالعربية"), g.lang === "ar" ? x.venue : "", i + "venue_ar", o, { maxlength:"120" }), fld(L("Note", "ملاحظة"), g.lang === "en" ? x.note : "", i + "note", o, { maxlength:"160" }), fld(L("Note in Arabic", "الملاحظة بالعربية"), g.lang === "ar" ? x.note : "", i + "note_ar", o, { maxlength:"160" })]));
+    s.appendChild(d); inputs.push(o); card.appendChild(s);
+  });
+  var rep = null;
+  if((g.listed || []).length){
+    var b = el("div",{cls:"cmtotal"}); b.appendChild(el("b",{text:L("This group is already on the calendar with:", "هذه المجموعة موجودة في التقويم بهذه الحصص:")}));
+    b.appendChild(el("ul",{cls:"cmlist"}, g.listed.map(function(x){ return el("li",{dir:"auto", text:x.name + sep() + (x.day || L(GDAYS[x.weekday][0], GDAYS[x.weekday][1])) + (x.time ? " " + x.time.slice(0,5) : "") + (x.venue ? sep() + x.venue : "")}); })));
+    rep = el("input",{type:"checkbox"}); rep.checked = true; b.appendChild(el("label",{cls:"check"},[rep, el("span",{text:L("Take these off when I approve, and show the new sessions in their place", "أزلها عند الموافقة، واعرض الحصص الجديدة بدلا منها")})])); card.appendChild(b);
+  }
+  var out = el("div"), ab = btn(L("Approve and publish", "وافق وانشر"), "btn small", async function(){
+    ab.disabled = true; out.innerHTML = "";
+    var e = await rpc("admin_group_training_decide", { p_id:g.id, p_approve:true, p_replace:!!(rep && rep.checked), p_edit:{ group_name:top.group_name.value, group_name_ar:top.group_name_ar.value, sessions:inputs.map(function(o){ var v = { include:o.include.checked }; ["time","city","city_ar","venue","venue_ar","note","note_ar"].forEach(function(k){ v[k] = o[k].value; }); return v; }) } });
+    if(e.error){ ab.disabled = false; return msg(out, /nothing_chosen/.test(e.error.message) ? L("Tick at least one session, or refuse the request.", "اختر حصة واحدة على الأقل، أو ارفض الطلب.") : /not_waiting/.test(e.error.message) ? L("This request has already been decided.", "تم اتخاذ قرار في هذا الطلب من قبل.") : errText(e.error), true); }
+    card.innerHTML = ""; var p = msg(card, L("Published. The sessions are on the calendar now, and the group's card follows overnight. ", "تم النشر. الحصص في التقويم الآن، وتظهر بطاقة المجموعة خلال الليل. ")); p.appendChild(el("a",{href:(LANG === "ar" ? "/ar" : "") + "/calendar/?show=t&country=" + encodeURIComponent(g.country), text:L("See the calendar", "افتح التقويم")})); gtCount();
+  });
+  var row = el("div",{cls:"edit gtb"},[ab, btn(L("Refuse", "ارفض"), "btn ghost small", function(){ confirmBox(out, L("Refuse this request? Nothing is published, and the group gets no message.", "هل ترفض هذا الطلب؟ لن يُنشر شيء، ولن تصل رسالة إلى المجموعة."), async function(){ var e = await rpc("admin_group_training_decide", { p_id:g.id, p_approve:false }); if(e.error) return msg(out, errText(e.error), true); renderAdminGroups(); gtCount(); }); })]);
+  card.appendChild(row); card.appendChild(out); return card;
+}
+// The number of waiting requests, beside Admin in the menu.
+async function gtCount(){
+  if(!STATE.admin) return; var r = await rpc("admin_group_trainings"); if(r.error) return;
+  var n = (r.data || []).filter(function(g){ return g.status === "waiting"; }).length;
+  document.querySelectorAll('#hpanel [data-go="admin"]').forEach(function(a){ if(n) a.setAttribute("data-n", n); else a.removeAttribute("data-n"); });
+}
 async function renderAdminCoaches(){
   if(!STATE.admin) return;
   var v = $("v-admin"), box = $("admCoaches");

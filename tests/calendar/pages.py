@@ -32,7 +32,7 @@ with sync_playwright() as p:
             # the event name on a country page opens its event page
             g.goto(B + pre + "/calendar/kuwait/"); g.locator("a.evd").first.click(); g.wait_for_selector(".facts"); chk("/calendar/events/" in g.url, f"{lang} {w} event row opens the event page")
             # link from a country page keeps the country on the full calendar
-            g.goto(B + pre + "/calendar/united-arab-emirates/dubai/"); g.click("a.btnn"); g.wait_for_selector(".ev")
+            g.goto(B + pre + "/calendar/united-arab-emirates/dubai/"); g.click(".cta2 a.btnn"); g.wait_for_selector(".ev")
             chk(g.input_value("#city") == "Dubai" and g.get_attribute('[data-c="United Arab Emirates"]', "aria-pressed") == "true", f"{lang} {w} city page opens the calendar on that city")
             # member tabs on phones
             chk(not g.is_visible(".mtabs"), f"{lang} {w} no member tabs for a visitor")

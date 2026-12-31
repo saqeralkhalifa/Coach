@@ -34,12 +34,12 @@ function groupName(x, all) {
 function groupCards(items) {
   const cards = [], byName = new Map();
   for (const x of items) {
-    if (x.kind === "group") cards.push({ name: x.name, name_ar: x.name_ar, sport: x.sport, country: x.country, city: x.city, city_ar: x.city_ar, women: !!x.women_only, link: x.link_url, lt: x.link_type, checked: x.checked_at, days: [], has: false });
+    if (x.kind === "group") cards.push({ name: x.name, name_ar: x.name_ar, sport: x.sport, country: x.country, city: x.city, city_ar: x.city_ar, women: !!x.women_only, link: x.link_url, lt: x.link_type, checked: x.checked_at, days: [], has: false, since: x.group_since });
     else if (x.kind === "training") {
       const [n, na] = groupName(x, items), k = x.country + "|" + n;
       let c = byName.get(k);
-      if (!c) { c = { name: n, name_ar: na, sport: x.sport, country: x.country, city: x.city, city_ar: x.city_ar, women: true, link: x.link_url, lt: x.link_type, checked: x.checked_at, days: [], has: true, cities: new Set() }; byName.set(k, c); cards.push(c); }
-      if (!x.women_only) c.women = false;
+      if (!c) { c = { name: n, name_ar: na, sport: x.sport, country: x.country, city: x.city, city_ar: x.city_ar, women: true, link: x.link_url, lt: x.link_type, checked: x.checked_at, days: [], has: true, since: x.group_since, cities: new Set() }; byName.set(k, c); cards.push(c); }
+      if (!x.women_only) c.women = false; if (x.group_since) c.since = x.group_since;
       if (x.city) c.cities.add(x.city);
       if (x.weekday != null && !c.days.some((d) => d[0] === x.weekday && d[1] === (x.start_time || "").slice(0, 5))) c.days.push([x.weekday, (x.start_time || "").slice(0, 5)]);
       if (x.link_url && !c.link) { c.link = x.link_url; c.lt = x.link_type; }
@@ -74,7 +74,7 @@ function kit({ lang, h }) {
     const days = c.days.map(([w, t]) => T(DOW[w][0], DOW[w][1]) + (t ? " " + time(t) : "")).join(sep);
     const lbl = c.lt === "instagram" ? "Instagram" : c.has ? T("How to join", "كيف تنضم") : T("Ask the group", "اسأل المجموعة");
     const where = [cityOf(c), country(c.country)].filter(Boolean).join(sep);
-    return `<li class="gc" data-c="${esc(c.country)}" data-cy="${esc(c.city || "")}" data-s="${c.sport}" data-wo="${c.women ? 1 : 0}" data-a="${esc([c.name, c.name_ar, c.city, c.city_ar, c.country, country(c.country), T(...SPORT[c.sport])].filter(Boolean).join(" "))}"><b class="gn">${nm(c.name, c.name_ar)}</b><span class="gm">${T(...SPORT[c.sport])}${sep}${esc(ar ? arD(where) : where)}${c.women ? sep + T("women only", "للسيدات فقط") : ""}</span>` +
+    return `<li class="gc" data-c="${esc(c.country)}" data-cy="${esc(c.city || "")}" data-s="${c.sport}" data-wo="${c.women ? 1 : 0}" data-a="${esc([c.name, c.name_ar, c.city, c.city_ar, c.country, country(c.country), T(...SPORT[c.sport])].filter(Boolean).join(" "))}"><b class="gn">${nm(c.name, c.name_ar)}</b><span class="gm">${T(...SPORT[c.sport])}${sep}${esc(ar ? arD(where) : where)}${c.women ? sep + T("women only", "للسيدات فقط") : ""}</span>` + (c.since ? `<span class="gm">${T(`Training together since ${c.since}`, arD(`تتدرب معا منذ عام ${c.since}`))}</span>` : "") +
       `<span class="gd${c.has ? " y" : ""}">${c.has ? (days ? T("Usually ", "عادة ") + esc(days) : T("Posts its sessions week by week", "تعلن حصصها أسبوعا بأسبوع")) : T("Ask the group for this week's time and place", "اسأل المجموعة عن وقت هذا الأسبوع ومكانه")}</span>` +
       `<span class="gk">${T(c.has ? "Times confirmed on " : "Group seen active on ", c.has ? "تأكدنا من الأوقات يوم " : "شوهدت المجموعة نشطة يوم ")}${esc(dateText(new Date(Date.parse(c.checked) + 3 * 3600e3).toISOString().slice(0, 10), lang))}</span>` +
       (c.link ? `<a class="go" href="${esc(c.link)}" target="_blank" rel="noopener nofollow">${lbl}</a>` : "") + `</li>`;
@@ -88,6 +88,8 @@ function kit({ lang, h }) {
 export const KEEP_CITIES = new Set();
 export const bigCities = (items) => { const n = new Map(); for (const x of items) if (x.city) { const k = x.country + "|" + x.city; n.set(k, (n.get(k) || 0) + 1); } return [...n].filter(([k, v]) => v >= CITY_MIN || KEEP_CITIES.has(k)).map(([k]) => k.split("|")); };
 
+// The way in to the page where a group adds its own training.
+const addBar = (T, pre, c) => `<div class="addbar"><p>${T("Do you run a group that trains with the public?", "هل تدير مجموعة تتدرب مع الجمهور؟")}</p><a class="btnn" href="${pre}/calendar/add/${c ? "?country=" + encodeURIComponent(c) : ""}">${T("Add your group's training", "أضف تدريب مجموعتك")}</a></div>`;
 export function calendarPage({ items, races, lang, today, h }) {
   const { esc, arD, frame, faqBlock, faqLd, crumbsLd, serviceLd, urlOf, homeOf, dateText, SITE, SB } = h;
   const K = kit({ lang, h }), { T, ar, pre, country, nm, plain, cityOf } = K, pathEn = "/calendar/";
@@ -98,7 +100,7 @@ export function calendarPage({ items, races, lang, today, h }) {
     const place = [ar ? x.venue_ar || x.venue : x.venue, cityOf(x)].filter(Boolean);
     return { k: x.kind[0], n: nm(x.name, x.name_ar), nt: plain(x.name, x.name_ar), s: x.sport, d: ar ? nm(x.details || "", x.details_ar || (x.details ? null : "")) : esc(x.details || ""), c: x.country,
       p: esc(ar ? arD(place.join("، ")) : place.join(", ")), m: K.mapOf(x),
-      day: x.day, end: x.end_day, w: x.weekday, t: x.start_time ? x.start_time.slice(0, 5) : "", f: x.valid_from, u: x.valid_until, x: x.skip_days || [], l: x.link_url || "", lt: x.link_type, so: !!x.sold_out, wo: !!x.women_only, cy: x.city || "", ct: esc(cityOf(x)), a: [x.name, x.name_ar, x.city, x.city_ar, x.venue, x.venue_ar, x.country, x.organizer].filter(Boolean).join(" "), fr: x.free === true,
+      day: x.day, end: x.end_day, w: x.weekday, t: x.start_time ? x.start_time.slice(0, 5) : "", f: x.valid_from, u: x.valid_until, x: x.skip_days || [], l: x.link_url || "", lt: x.link_type, so: !!x.sold_out, wo: !!x.women_only, cy: x.city || "", ct: esc(cityOf(x)), a: [x.name, x.name_ar, x.city, x.city_ar, x.venue, x.venue_ar, x.country, x.organizer].filter(Boolean).join(" "), fr: x.free === true, ...(x.item_key.startsWith("sub-") ? { sub: 1 } : {}),
       tz: OFFSET[x.country] ? 4 : 3, ep: x.slug ? K.evUrl(x) : "", tp: plan[x.item_key] ? `${pre}/races/${plan[x.item_key].slug}/` : "" };
   });
   const events = items.filter((x) => x.kind === "event"), cards = groupCards(items);
@@ -112,10 +114,11 @@ export function calendarPage({ items, races, lang, today, h }) {
 <div class="more"><label class="find"><span class="vh">${T("Find a race, a group or a city", "ابحث عن سباق أو مجموعة أو مدينة")}</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="q" autocomplete="off" placeholder="${T("Find a race, a group or a city", "ابحث عن سباق أو مجموعة أو مدينة")}"></label><label><span class="vh">${T("City", "المدينة")}</span><select id="city"><option value="">${T("All cities", "كل المدن")}</option></select></label><label><span class="vh">${T("Sport", "الرياضة")}</span><select id="sport"><option value="">${T("All sports", "كل الرياضات")}</option>${Object.entries(SPORT).filter(([k]) => items.some((x) => x.sport === k)).map(([k, v]) => `<option value="${k}">${T(...v)}</option>`).join("")}</select></label>
 <label class="chk"><input type="checkbox" id="women"> ${T("Women only", "للسيدات فقط")}</label></div>
 <div class="when" role="group" aria-label="${T("When", "متى")}"><button type="button" class="mv" data-mv aria-expanded="false">${T("Month", "الشهر")}</button><button type="button" data-when="today" aria-pressed="false">${T("Today", "اليوم")}</button><button type="button" data-when="weekend" aria-pressed="false">${T("This weekend", "نهاية هذا الأسبوع")}</button><button type="button" data-when="30" aria-pressed="false">${T("Next 30 days", "الثلاثون يوما القادمة")}</button></div></div>`;
-  const groups = `<section class="groups" id="groups" aria-label="${T("Groups", "مجموعات")}"><div class="lhead"><h2>${T("Groups that train with the public", "مجموعات تتدرب مع الجمهور")} <span class="ct" id="gcount">${ar ? arD(String(cards.length)) : cards.length}</span></h2></div><p class="small">${T("A group with usual days has sessions on this calendar. Ask the others for this week's time and place, because we have not confirmed them yet.", "المجموعة التي تظهر لها أيام معتادة لها حصص في هذا التقويم. اسأل بقية المجموعات عن وقت هذا الأسبوع ومكانه، لأننا لم نتحقق منهما بعد.")}</p>${K.cardsBy(cards)}<p class="none" id="gnone" hidden>${T("No group matches this choice yet. Try all countries or all sports, or suggest one below.", "لا توجد مجموعة تطابق هذا الاختيار بعد. جرب كل الدول أو كل الرياضات، أو اقترح مجموعة في الأسفل.")}</p></section>`;
+  const groups = `<section class="groups" id="groups" aria-label="${T("Groups", "مجموعات")}"><div class="lhead"><h2>${T("Groups that train with the public", "مجموعات تتدرب مع الجمهور")} <span class="ct" id="gcount">${ar ? arD(String(cards.length)) : cards.length}</span></h2></div><p class="small">${T("A group with usual days has sessions on this calendar. Ask the others for this week's time and place, because we have not confirmed them yet.", "المجموعة التي تظهر لها أيام معتادة لها حصص في هذا التقويم. اسأل بقية المجموعات عن وقت هذا الأسبوع ومكانه، لأننا لم نتحقق منهما بعد.")}</p>${addBar(T, pre)}${K.cardsBy(cards)}<p class="none" id="gnone" hidden>${T("No group matches this choice yet. Try all countries or all sports, or suggest one below.", "لا توجد مجموعة تطابق هذا الاختيار بعد. جرب كل الدول أو كل الرياضات، أو اقترح مجموعة في الأسفل.")}</p></section>`;
   const opt = (v, t) => `<option value="${v}">${t}</option>`;
   const suggest = `<section class="sug" id="suggest"><details><summary>${T("Suggest an event or a group, or correct a time", "اقترح فعالية أو مجموعة، أو صحح وقتا")}</summary>
 <p>${T("We check every suggestion on the organizer's or the group's own page before it appears. Please leave out personal details such as phone numbers.", "نتحقق من كل اقتراح في صفحة المنظم أو المجموعة نفسها قبل أن يظهر. لا تكتب بيانات شخصية مثل أرقام الهواتف.")}</p>
+<p>${T("If you run the group yourself,", "إذا كنت تدير المجموعة بنفسك،")} <a href="${pre}/calendar/add/">${T("add its training here", "أضف تدريبها هنا")}</a>.</p>
 <form id="sugform" data-url="${esc(SB.url)}" data-key="${esc(SB.key)}" novalidate>
 <label>${T("What is it?", "ما نوعه؟")}<select name="kind">${opt("event", T("An event or a race", "فعالية أو سباق"))}${opt("group", T("A group that trains with the public", "مجموعة تتدرب مع الجمهور"))}${opt("fix", T("A correction to something listed", "تصحيح لشيء منشور"))}</select></label>
 <label>${T("Name of the event or the group", "اسم الفعالية أو المجموعة")}<input name="name" maxlength="120" required></label>
@@ -130,7 +133,7 @@ export function calendarPage({ items, races, lang, today, h }) {
   const faq = [
     [T("How often is the calendar updated?", "كم مرة يُحدّث التقويم؟"), T("Every week. A training session that has not been confirmed for 30 days is taken off the page.", "كل أسبوع. والتدريب الذي لم نتحقق منه خلال 30 يوما يُزال من الصفحة.")],
     [T("Does Arabian Method run these events and training sessions?", "هل ينظم المنهج العربي هذه الفعاليات والتدريبات؟"), T("No. Each one is run by its organizer or group. Check the time and place with them before you go, because both can change.", "لا. ينظم كل فعالية أو تدريب الجهة أو المجموعة المذكورة. تأكد منها من الوقت والمكان قبل أن تذهب، لأنهما قد يتغيران.")],
-    [T("How do I add an event or a group, or correct a time?", "كيف أضيف فعالية أو مجموعة أو أصحح وقتا؟"), T("Use the suggestion form on this page, or write to contact@arabianmethod.com with the name, the day, the time, the place and a link.", "استخدم نموذج الاقتراح في هذه الصفحة، أو اكتب إلى contact@arabianmethod.com واذكر الاسم واليوم والوقت والمكان والرابط.")],
+    [T("How do I add an event or a group, or correct a time?", "كيف أضيف فعالية أو مجموعة أو أصحح وقتا؟"), T("A group can add its own training on the page Add your group's training. For everything else, use the suggestion form on this page, or write to contact@arabianmethod.com with the name, the day, the time, the place and a link.", "تستطيع المجموعة إضافة تدريبها من صفحة «أضف تدريب مجموعتك». ولغير ذلك استخدم نموذج الاقتراح في هذه الصفحة، أو اكتب إلى contact@arabianmethod.com واذكر الاسم واليوم والوقت والمكان والرابط.")],
   ];
   const places = `<nav class="places" aria-label="${T("Calendar by country", "التقويم حسب الدولة")}"><h2>${T("By country and city", "حسب الدولة والمدينة")}</h2><ul>${ORDER.filter((c) => items.some((x) => x.country === c)).map((c) => `<li><a href="${pre}/calendar/${countrySlug(c)}/">${country(c)}</a></li>`).join("")}${bigCities(items).map(([c, ci]) => `<li><a href="${pre}/calendar/${countrySlug(c)}/${slugify(ci)}/">${esc(cities[c][ci])}</a></li>`).join("")}</ul></nav>`;
   const body = `<h2 class="vh">${T("Calendar", "التقويم")}</h2>${filters}
@@ -151,7 +154,7 @@ ${faqBlock(faq, lang)}
     h1: T("Gulf sports calendar", "تقويم الخليج الرياضي"), lead: T("Events you can enter and group training you can join, in six Gulf countries.", "فعاليات يمكنك المشاركة فيها وتدريبات جماعية يمكنك الانضمام إليها في ست دول خليجية."),
     css: CSS, heroExtra: kinds, body: body + `\n<script type="application/json" id="cal-data">${json}</script>`, script: JS });
 }
-const VER = "20261230p";
+const VER = "20261231a";
 const CSS = `\n<link rel="stylesheet" href="/calendar/calendar.css?v=${VER}">`, JS = `\n<script src="/calendar/calendar.js?v=${VER}"></script>`;
 
 // Pages of their own: one for each country, one for each larger city and one for each event. Returns [{ pathEn, html }].
@@ -185,6 +188,7 @@ export function calendarExtraPages({ items, races, lang, today, h }) {
 <section class="list"><div class="lhead"><h2>${T("Coming events", "الفعاليات القادمة")} <span class="ct">${N(ev.length)}</span></h2></div>${ev.length ? K.monthRows(ev) : `<p class="none">${T("No event is listed here yet.", "لا توجد فعالية مدرجة هنا بعد.")}</p>`}</section>
 ${weekly(tr)}
 ${gs.length ? `<section class="groups"><div class="lhead"><h2>${T("Groups that train with the public", "مجموعات تتدرب مع الجمهور")} <span class="ct">${N(gs.length)}</span></h2></div><ul class="gcs">${gs.map(K.card).join("")}</ul></section>` : ""}
+${addBar(T, pre, c)}
 <p class="cta2"><a class="btnn" href="${pre}/calendar/?country=${encodeURIComponent(c)}${ci ? "&amp;city=" + encodeURIComponent(ci) : ""}">${T("Search and filter the full calendar", "ابحث وصف في التقويم الكامل")}</a> <a class="plainlink" href="${pre}/calendar/#suggest">${T("Suggest an event or a group", "اقترح فعالية أو مجموعة")}</a></p>
 <nav class="places"><h2>${T("Other countries", "دول أخرى")}</h2><ul>${ORDER.filter((x) => x !== c && items.some((y) => y.country === x)).map((x) => `<li><a href="${pre}/calendar/${countrySlug(x)}/">${country(x)}</a></li>`).join("")}</ul></nav>
 ${faqBlock(faq, lang)}

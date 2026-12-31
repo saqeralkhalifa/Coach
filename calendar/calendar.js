@@ -144,7 +144,7 @@
   function find(){
     var words = norm(S.q).split(/\s+/).filter(Boolean), hit = function(x){ var hay = norm(x.a + " " + D.country[x.c] + " " + D.sport[x.s]); return words.every(function(w){ return hay.indexOf(w) > -1; }); };
     var e = events().filter(hit), t = D.items.filter(function(x){ return x.k === "t" && ok(x) && hit(x) && (!x.day || x.day >= today); });
-    return rows(e) + (t.length ? '<h3 class="mt">' + T("Group training", "تدريبات جماعية") + "</h3>" + t.map(function(x){ return '<p class="wd">' + (x.day ? long(x.day) : T("Every ", "كل ") + DOW[x.w]) + "</p>" + item(x, x.day); }).join("") : "");
+    return rows(e) + (t.length ? '<h3 class="mt">' + T("Group training", "تدريبات جماعية") + "</h3>" + t.map(function(x){ return '<p class="wd">' + (x.day ? long(x.day) : T("Every ", "كل ") + DOW[x.w].replace(/^ال/, "")) + "</p>" + item(x, x.day); }).join("") : "");
   }
   var NONE = function(){ return '<p class="none">' + T("Nothing matches this choice yet. Try another day, all countries or all sports.", "لا يوجد ما يطابق هذا الاختيار بعد. جرب يوما آخر أو كل الدول أو كل الرياضات.") + "</p>"; };
   var whenName = function(){ return S.when === "today" ? T("today", "اليوم") : S.when === "weekend" ? T("this weekend", "نهاية هذا الأسبوع") : T("in the next 30 days", "في الثلاثين يوما القادمة"); };
@@ -157,7 +157,7 @@
       head = (w ? T("Group training ", "التدريبات الجماعية ") + whenName() : T("Group training, coming days", "التدريبات الجماعية في الأيام القادمة")) + ' <span class="ct">' + N(r.count) + "</span>";
       h = r.h || NONE();
       if(r.more) h += '<button type="button" class="plain full" data-more>' + T("Show more days", "اعرض أياما أخرى") + "</button>";
-      h += '<button type="button" class="plain full alt" data-kind="g">' + T("See every group, with or without a time", "اعرض كل المجموعات، بوقت أو من دونه") + "</button>";
+      h += '<button type="button" class="plain full alt" data-kind="g">' + T("See every group, with or without a time", "اعرض كل المجموعات، بوقت أو من دونه") + '</button><p class="cta2"><a class="plainlink" href="' + (ar ? "/ar" : "") + '/calendar/add/">' + T("Add your group's training", "أضف تدريب مجموعتك") + "</a></p>";
     }
     else {
       var all = events(), now, next = null;
@@ -220,4 +220,17 @@
   $("women").addEventListener("change", function(){ S.women = this.checked; reset(); draw(); });
   $("q").addEventListener("input", function(){ S.q = this.value; reset(); draw(); });
   draw();
+  // Sessions that groups sent and that were approved today: the page is built once a night, so they are read here at once.
+  if(sf) fetch(sf.getAttribute("data-url") + "/rest/v1/calendar_items?kind=eq.training&item_key=like.sub-*&select=name,name_ar,sport,details,details_ar,country,city,city_ar,venue,venue_ar,day,weekday,start_time,valid_from,valid_until,skip_days,map_url,link_url,link_type,women_only,free", { headers: { apikey: sf.getAttribute("data-key") } })
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(list){
+      var old = D.items.filter(function(x){ return x.sub; }).length; if(!list.length && !old) return;
+      var nm = function(en, a){ return !ar ? esc(en) : a ? a.split(/([A-Za-z][A-Za-z0-9.']*)/).map(function(p, i){ return i % 2 ? '<bdi dir="ltr">' + esc(p) + "</bdi>" : esc(N(p)); }).join("") : '<bdi dir="ltr">' + esc(en) + "</bdi>"; };
+      D.items = D.items.filter(function(x){ return !x.sub; }).concat(list.map(function(x){
+        var city = (ar ? x.city_ar || x.city : x.city) || "", place = [ar ? x.venue_ar || x.venue : x.venue, city].filter(Boolean);
+        if(x.city){ D.cities[x.country] = D.cities[x.country] || {}; if(!D.cities[x.country][x.city]) D.cities[x.country][x.city] = city; }
+        return { k: "t", sub: 1, n: nm(x.name, x.name_ar), nt: ar ? N(x.name_ar || x.name) : x.name, s: x.sport, d: ar ? nm(x.details || "", x.details_ar) : esc(x.details || ""), c: x.country, p: esc(ar ? N(place.join("، ")) : place.join(", ")), m: x.map_url || (x.venue ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([x.venue, x.city, x.country].filter(Boolean).join(", ")) : ""),
+          day: x.day, end: null, w: x.weekday, t: (x.start_time || "").slice(0, 5), f: x.valid_from, u: x.valid_until, x: x.skip_days || [], l: x.link_url || "", lt: x.link_type, so: false, wo: !!x.women_only, cy: x.city || "", ct: esc(city), a: [x.name, x.name_ar, x.city, x.city_ar, x.venue, x.venue_ar, x.country].filter(Boolean).join(" "), fr: x.free === true, tz: /Emirates|Oman/.test(x.country) ? 4 : 3, ep: "", tp: "" };
+      }));
+      draw();
+    }).catch(function(){});
 })();

@@ -12,6 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { calendarAddPage } from "./calendar-add.mjs";
 import { calendarPage, calendarExtraPages, eventSlugs, countrySlug, bigCities, KEEP_CITIES } from "./calendar.mjs";
 import { readPublished, writePublished, settle, passedPage, movedPage } from "./passed.mjs";
 
@@ -399,7 +400,7 @@ async function readCalendar() {
   if (opt("--races")) return [];
   const js = fs.readFileSync(path.join(ROOT, "coach.js"), "utf8");
   const url = (js.match(/supabaseUrl:\s*"([^"]+)"/) || [])[1], key = (js.match(/supabaseKey:\s*"([^"]+)"/) || [])[1];
-  const cols = "item_key,kind,name,name_ar,sport,details,details_ar,country,city,city_ar,venue,venue_ar,day,end_day,weekday,start_time,valid_from,valid_until,skip_days,map_url,link_url,link_type,sold_out,women_only,free,organizer,checked_at";
+  const cols = "item_key,kind,name,name_ar,sport,details,details_ar,country,city,city_ar,venue,venue_ar,day,end_day,weekday,start_time,valid_from,valid_until,skip_days,map_url,link_url,link_type,sold_out,women_only,free,organizer,group_since,checked_at";
   const r = await fetch(`${url}/rest/v1/calendar_items?select=${cols}&order=day.asc,start_time.asc,name.asc`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
   if (!r.ok) throw new Error(`calendar_items ${r.status} ${await r.text()}`);
   return await r.json();
@@ -432,6 +433,7 @@ for (const lang of ["en", "ar"]) {
   const ch = { esc, arD, pick, frame, faqBlock, faqLd, crumbsLd, serviceLd, urlOf, homeOf, dateText, monthText, SITE, COUNTRY, SB };
   if (items.length) {
     write(`${pre}calendar/index.html`, calendarPage({ items, races, lang, today: TODAY, h: ch }));
+    write(`${pre}calendar/add/index.html`, calendarAddPage({ items, lang, today: TODAY, h: ch }));
     for (const pg of calendarExtraPages({ items, races, lang, today: TODAY, h: ch })) { write(`${pre}${pg.pathEn.slice(1)}index.html`, pg.html); if (lang === "en") calPaths.push(pg.pathEn); }
   }
   write(`${pre}plans/index.html`, hubPage(lang, races));
@@ -441,7 +443,7 @@ for (const lang of ["en", "ar"]) {
   for (const r of passedRaces) write(`${pre}races/${r.slug}/index.html`, passedPage(r, lang, "races", races.filter((x) => x.distance === r.distance).slice(0, 8), PH).html);
   for (const x of passedEvents) write(`${pre}calendar/events/${x.slug}/index.html`, passedPage(x, lang, "events", events.filter((y) => y.country === x.country).slice(0, 8), PH).html);
 }
-pages.push(...(items.length ? ["/calendar/", ...calPaths] : []), "/plans/", ...DIST.map((d) => `/plans/${d.slug}/`), ...races.map((r) => `/races/${r.slug}/`), ...passedRaces.map((r) => `/races/${r.slug}/`), ...passedEvents.map((x) => `/calendar/events/${x.slug}/`));
+pages.push(...(items.length ? ["/calendar/", "/calendar/add/", ...calPaths] : []), "/plans/", ...DIST.map((d) => `/plans/${d.slug}/`), ...races.map((r) => `/races/${r.slug}/`), ...passedRaces.map((r) => `/races/${r.slug}/`), ...passedEvents.map((x) => `/calendar/events/${x.slug}/`));
 writePublished(OUT, REC);
 
 // The sitemap: everything between the two markers is rewritten; the rest of the file is kept.
