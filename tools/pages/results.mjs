@@ -6,14 +6,14 @@
 // On the Arabic page an event keeps the name its organizer wrote, in English, unless name_ar is filled (Dr. Saqer's decision of
 // 31 December 2026, so that no name is translated wrongly); places, sports, dates and every other text are in Arabic.
 // The form "Is your result missing?" (#missing) adds one row to public.result_requests (db-applied/result_requests.sql).
-export const RVER = "20261231d";
+export const RVER = "20261231e";
 export const PLATFORM = { sporthive: "MYLAPS Sporthive", raceresult: "RACE RESULT", mika: "Mika Timing", hopasports: "Hopasports", ironman: "IRONMAN", worldtriathlon: "World Triathlon", premieronline: "Premier Online", own: ["the organizer's website", "موقع المنظم"], other: ["the organizer's website", "موقع المنظم"] };
 const SPORTS = { run: ["Running", "جري"], trail: ["Trail running", "جري في الطبيعة"], triathlon: ["Triathlon", "ترايثلون"], duathlon: ["Duathlon", "دواثلون"], aquathlon: ["Aquathlon", "أكواثلون"] };
 const ORDER = ["Bahrain", "Saudi Arabia", "United Arab Emirates", "Qatar", "Kuwait", "Oman"];
 const SHORT_AR = { "United Arab Emirates": "الإمارات" }, SHORT_EN = { "United Arab Emirates": "UAE" };
 const DOW = [["Sun", "أحد"], ["Mon", "اثنين"], ["Tue", "ثلاثاء"], ["Wed", "أربعاء"], ["Thu", "خميس"], ["Fri", "جمعة"], ["Sat", "سبت"]];
 // The distance drop down: a label and the pattern that finds it in an event's distances and name.
-export const DISTS = [["5k", "5 km", "٥ كم", /\b5 ?k(m)?\b/i], ["10k", "10 km", "١٠ كم", /\b10 ?k(m)?\b/i], ["half", "Half marathon", "نصف ماراثون", /half|21(\.1)? ?k/i], ["marathon", "Marathon", "ماراثون", /(^|[^a-z])marathon(?! relay)|42(\.2)? ?k/i], ["ultra", "Ultramarathon", "ألترا ماراثون", /ultra|50 ?k|100 ?k|165/i], ["703", "70.3 triathlon", "ترايثلون ٧٠٫٣", /70\.3|113/], ["full", "Full distance triathlon", "ترايثلون بالمسافة الكاملة", /full distance|ironman (?!70)/i]];
+export const DISTS = [["5k", "5 km", "٥ كم", /\b5 ?k(m)?\b/i], ["10k", "10 km", "١٠ كم", /\b10 ?k(m)?\b/i], ["half", "Half marathon", "نصف ماراثون", /half|21(\.1)? ?k/i], ["marathon", "Marathon", "ماراثون", /(^|[^a-z])marathon(?! relay)|42(\.2)? ?k/i], ["ultra", "Ultramarathon", "ألترا ماراثون", /ultra|50 ?k|100 ?k|165/i], ["sprint", "Sprint triathlon", "ترايثلون سبرنت", /sprint/i], ["olympic", "Olympic triathlon", "ترايثلون أولمبي", /olympic|standard distance/i], ["703", "70.3 triathlon", "ترايثلون ٧٠٫٣", /70\.3|113/], ["full", "Full distance triathlon", "ترايثلون بالمسافة الكاملة", /full distance|ironman (?!70)/i]];
 const distKeys = (x) => { const t = `${x.distances || ""} ${x.name}`.replace(/half marathon/gi, "half"); const full = `${x.distances || ""} ${x.name}`;
   return DISTS.filter(([k, , , re]) => (k === "marathon" ? re.test(t) : re.test(full))).map(([k]) => k).join(" "); };
 
