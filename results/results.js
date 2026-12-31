@@ -81,5 +81,24 @@
   var rq = $("rq"); rq.value = S.q;
   rq.addEventListener("input", function () { S.q = rq.value; apply(); clearTimeout(timer); timer = setTimeout(function () { if (S.ev) eventView(); else people(); }, 350); });
   document.addEventListener("click", function (e) { var b = e.target.closest("[data-ev]"); if (!b) return; e.preventDefault(); S.ev = b.dataset.ev; address(); eventView(true); window.scrollTo({ top: $("rfil").offsetTop - 10 }); });
+  // "Is your result missing?": one row for the review list. It asks for the race only, never for a person.
+  var mf = $("missform");
+  if (mf) mf.addEventListener("submit", function (e) {
+    e.preventDefault(); var f = mf.elements, msg = $("missmsg"), btn = mf.querySelector("button");
+    var say = function (t, ok, html) { msg.className = "missmsg w2 " + (ok ? "ok" : "bad"); if (html) msg.innerHTML = t; else msg.textContent = t; };
+    if (f.website.value) return;
+    var ev = f.event.value.trim(), day = f.day.value, c = f.country.value, link = f.link.value.trim();
+    if (ev.length < 2 || !day || !c || day > D.today) { say(D.t.mneed); return; }
+    if (link && !/^https:\/\/\S+$/.test(link)) { say(D.t.mlink); return; }
+    // A race that is already in the list: point to it instead of adding a request.
+    var toks = norm(ev).split(" ").filter(function (w) { return w.length > 2 && !/^20\d\d$/.test(w); });
+    var hit = toks.length ? rows.filter(function (r) { if (r.dataset.c !== c || r.dataset.m !== day.slice(0, 7)) return false; var a = r._a || (r._a = norm(r.dataset.a)); return toks.every(function (w) { return a.indexOf(w) >= 0; }); })[0] : null;
+    if (hit) { say(esc(D.t.mhere) + " <a href='#" + hit.id + "'>" + hit.querySelector(".evn").innerHTML + "</a>", true, true); hit.hidden = false; return; }
+    btn.disabled = true;
+    fetch(D.url + "/rest/v1/result_requests", { method: "POST", headers: { apikey: D.key, Authorization: "Bearer " + D.key, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ event: ev.slice(0, 120), day: day, country: c, place: f.place.value.trim().slice(0, 80) || null, link: link || null, lang: ar ? "ar" : "en" }) })
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); mf.reset(); say(D.t.msent, true); })
+      .catch(function () { say(D.t.mfail); }).then(function () { btn.disabled = false; });
+  });
   cityList(); $("rcy").value = S.cy; apply(); if (S.ev) eventView(true); else people();
 })();

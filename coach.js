@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-22",
-  build: "20261231c", // must match /version.json; a different published build shows the reload prompt
+  build: "20261231d", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -475,12 +475,14 @@ var WHATSNEW = /*WHATSNEW-START*/[
   "en": [
    "The new Results page lists the running races and triathlons held in Bahrain, Saudi Arabia, the UAE, Qatar, Kuwait and Oman since January 2026, each with a button to its official results.",
    "You can search by race or city and narrow the list by country, sport, distance, month and city.",
-   "After each race on the calendar is held, its results are looked up and added. Races whose organizers share their full list can be searched by name on the page itself."
+   "After each race on the calendar is held, its results are looked up and added. Races whose organizers share their full list can be searched by name on the page itself.",
+   "If a race you took part in is not listed, fill in \"Is your result missing?\" on that page with the race, its date and its place, and we look for its results."
   ],
   "ar": [
    "صفحة النتائج الجديدة تعرض سباقات الجري والترايثلون التي أقيمت في البحرين والسعودية والإمارات وقطر والكويت وعُمان منذ يناير 2026، ومع كل سباق زر يفتح نتائجه الرسمية.",
    "يمكنك البحث باسم السباق أو المدينة، وتحديد القائمة بحسب الدولة والرياضة والمسافة والشهر والمدينة.",
-   "بعد إقامة كل سباق في التقويم نبحث عن نتائجه ونضيفها. والسباقات التي يشاركنا منظموها قائمتها الكاملة يمكن البحث فيها بالاسم داخل الصفحة نفسها."
+   "بعد إقامة كل سباق في التقويم نبحث عن نتائجه ونضيفها. والسباقات التي يشاركنا منظموها قائمتها الكاملة يمكن البحث فيها بالاسم داخل الصفحة نفسها.",
+   "إذا لم تجد سباقا شاركت فيه، املأ نموذج «هل نتيجتك ناقصة؟» في تلك الصفحة باسم السباق وتاريخه ومكانه، وسنبحث عن نتائجه."
   ]
  },
  {

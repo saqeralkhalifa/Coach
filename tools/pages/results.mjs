@@ -3,7 +3,10 @@
 // official results. A full list of names is shown on this page only for an event whose organizer or timing company agreed
 // (permission granted), from public.results through the function search_results. results/results.css and results/results.js
 // are written by hand. The weekly scheduled tasks fill result_events; this file never writes to the database.
-export const RVER = "20261231c";
+// On the Arabic page an event keeps the name its organizer wrote, in English, unless name_ar is filled (Dr. Saqer's decision of
+// 31 December 2026, so that no name is translated wrongly); places, sports, dates and every other text are in Arabic.
+// The form "Is your result missing?" (#missing) adds one row to public.result_requests (db-applied/result_requests.sql).
+export const RVER = "20261231d";
 export const PLATFORM = { sporthive: "MYLAPS Sporthive", raceresult: "RACE RESULT", mika: "Mika Timing", hopasports: "Hopasports", ironman: "IRONMAN", worldtriathlon: "World Triathlon", premieronline: "Premier Online", own: ["the organizer's website", "موقع المنظم"], other: ["the organizer's website", "موقع المنظم"] };
 const SPORTS = { run: ["Running", "جري"], trail: ["Trail running", "جري في الطبيعة"], triathlon: ["Triathlon", "ترايثلون"], duathlon: ["Duathlon", "دواثلون"], aquathlon: ["Aquathlon", "أكواثلون"] };
 const ORDER = ["Bahrain", "Saudi Arabia", "United Arab Emirates", "Qatar", "Kuwait", "Oman"];
@@ -44,13 +47,16 @@ export function resultsPage({ rows, lang, today, h }) {
       nofound: T("No one with that name is in the full lists on this page yet. Most races keep their results with their timing company: open the race below with Official results and search your name there.", "لا يوجد هذا الاسم في القوائم الكاملة في هذه الصفحة حتى الآن. معظم السباقات تحفظ نتائجها لدى شركة التوقيت: افتح السباق أدناه من زر النتائج الرسمية وابحث عن اسمك هناك."),
       fail: T("The search could not be reached. Please try again.", "تعذر الوصول إلى البحث. حاول مرة أخرى."), more: T("Show more", "اعرض المزيد"), back: T("Back to all events", "العودة إلى كل الفعاليات"),
       th: [T("Place", "المركز"), T("Name", "الاسم"), T("Race", "السباق"), T("Category", "الفئة"), T("Time", "الزمن"), T("Event", "الفعالية")], allr: T("All races", "كل السباقات"), allc: T("All categories", "كل الفئات"), allg: T("Men and women", "رجال وسيدات"), men: T("Men", "رجال"), women: T("Women", "سيدات"),
+      msent: T("Thank you. We will look for the official results of this race and add it to this page when we find them.", "شكرا لك. سنبحث عن النتائج الرسمية لهذا السباق ونضيفه إلى هذه الصفحة عندما نجدها."),
+      mneed: T("Please write the name of the race, its date and its country.", "اكتب اسم السباق وتاريخه ودولته."), mlink: T("The link must start with https://", "يجب أن يبدأ الرابط بـ https://"),
+      mfail: T("This could not be sent. Please try again later.", "تعذر الإرسال. حاول مرة أخرى لاحقا."), mhere: T("This race looks like one already listed here:", "يبدو أن هذا السباق مدرج هنا:"),
       dnf: T("Did not finish", "لم يكمل"), dns: T("Did not start", "لم يبدأ"), dq: T("Disqualified", "مستبعد"), bib: T("Bib", "رقم الصدر") } };
   const faq = [
     [T("Why do some races open another website?", "لماذا تفتح بعض السباقات موقعا آخر؟"), T("Each organizer publishes its results with its own timing company. We list every race here with the official results, and we copy a full list of names onto this page only when the organizer or the timing company has agreed.", "ينشر كل منظم نتائجه لدى شركة التوقيت التي يتعامل معها. نُدرج هنا كل سباق مع نتائجه الرسمية، ولا ننقل قائمة الأسماء الكاملة إلى هذه الصفحة إلا بموافقة المنظم أو شركة التوقيت.")],
     [T("How soon do results appear after a race?", "متى تظهر النتائج بعد السباق؟"), T("We look for the results of every listed race in the week after it is held, and again each week until they are found.", "نبحث عن نتائج كل سباق مدرج في الأسبوع الذي يلي إقامته، ثم كل أسبوع حتى نجدها.")],
     [T("I organize or time a race. Can the full results be searched here?", "أنظم سباقا أو أتولى توقيته. هل يمكن البحث في نتائجه الكاملة هنا؟"), T("Yes, free of charge. Write to contact@arabianmethod.com with the results file or a results link from your timing software, and your race becomes searchable by name, category and distance.", "نعم، ومجانا. اكتب إلى contact@arabianmethod.com وأرفق ملف النتائج أو رابط النتائج من برنامج التوقيت، ليصبح سباقك قابلا للبحث بالاسم والفئة والمسافة.")],
     [T("How do I have my name taken off this page?", "كيف أطلب حذف اسمي من هذه الصفحة؟"), T("Write to contact@arabianmethod.com with the race and your name, and we remove it from the lists kept on this page. For a list on a timing company's website, ask the race organizer.", "اكتب إلى contact@arabianmethod.com واذكر السباق واسمك، وسنحذفه من القوائم المحفوظة في هذه الصفحة. أما القائمة الموجودة في موقع شركة التوقيت فاطلب حذفها من منظم السباق.")],
-    [T("A race is missing. What can I do?", "هناك سباق ناقص. ماذا أفعل؟"), T("Send it through the suggestion form on the calendar page, with a link to its results if you have one.", "أرسله من نموذج الاقتراح في صفحة التقويم، مع رابط نتائجه إن وجد.")],
+    [T("A race is missing. What can I do?", "هناك سباق ناقص. ماذا أفعل؟"), T("Fill in the form \"Is your result missing?\" on this page with the race, its date and its place. We look for the official results and add the race here when we find them.", "املأ نموذج «هل نتيجتك ناقصة؟» في هذه الصفحة باسم السباق وتاريخه ومكانه. نبحث عن النتائج الرسمية ونضيف السباق هنا عندما نجدها.")],
   ];
   const body = `<div class="filters rfil" id="rfil">
 <div class="find big"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="rq" type="search" autocomplete="off" enterkeyhint="search" placeholder="${T("Your name, a race or a city", "اسمك أو اسم سباق أو مدينة")}" aria-label="${T("Search by first name, last name, race or city", "ابحث بالاسم الأول أو اسم العائلة أو السباق أو المدينة")}"></div>
@@ -63,7 +69,19 @@ export function resultsPage({ rows, lang, today, h }) {
 <section id="evfull" class="people" hidden></section>
 <section id="evs" aria-labelledby="evh"><div class="lhead"><h2 id="evh">${T("Races and their results", "السباقات ونتائجها")}</h2><span id="rcount" class="small"></span></div>
 <p class="small">${T(`${past.length} running and triathlon events since January ${months.length ? months[months.length - 1].slice(0, 4) : today.slice(0, 4)}, ${nLinked} with their results.`, `${past.length} فعالية جري وترايثلون منذ يناير ${months.length ? months[months.length - 1].slice(0, 4) : today.slice(0, 4)}، منها ${nLinked} مع نتائجها.`)}</p>
+<p class="small"><a class="plainlink" href="#missing">${T("Is your result missing? Tell us which race.", "هل نتيجتك ناقصة؟ أخبرنا أي سباق.")}</a></p>
 <div id="rlist">${list}</div><p id="rnone" class="none" hidden></p></section>
+<section class="miss" id="missing" aria-labelledby="missh"><h2 id="missh">${T("Is your result missing?", "هل نتيجتك ناقصة؟")}</h2>
+<p>${T("If you cannot find a race you took part in, tell us which race it was. We look for its official results, and when we find them the race appears on this page.", "إذا لم تجد سباقا شاركت فيه، أخبرنا أي سباق كان. نبحث عن نتائجه الرسمية، وعندما نجدها يظهر السباق في هذه الصفحة.")}</p>
+<form id="missform" novalidate>
+<label class="w2">${T("Name of the race or event", "اسم السباق أو الفعالية")}<input name="event" maxlength="120" required autocomplete="off"></label>
+<label>${T("Date of the race", "تاريخ السباق")}<input name="day" type="date" min="2015-01-01" max="${today}" required></label>
+<label>${T("Country", "الدولة")}<select name="country" required><option value="">${T("Choose", "اختر")}</option>${ORDER.map((c) => o(c, country(c))).join("")}</select></label>
+<label>${T("City or place (optional)", "المدينة أو المكان (اختياري)")}<input name="place" maxlength="80" autocomplete="off"></label>
+<label>${T("Link to the results, if you have one (optional)", "رابط النتائج إن وجد (اختياري)")}<input name="link" type="url" maxlength="300" inputmode="url" placeholder="https://" dir="ltr" autocomplete="off"></label>
+<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<p class="small w2">${T("The form asks for the race only. Please do not write your name or any personal details.", "النموذج يسأل عن السباق فقط. لا تكتب اسمك أو أي بيانات شخصية.")}</p>
+<button type="submit" class="go r">${T("Send", "أرسل")}</button><p id="missmsg" class="missmsg w2" role="status" aria-live="polite"></p></form></section>
 ${coming.length ? `<section class="soon" aria-labelledby="soonh"><h2 id="soonh">${T("Next races", "السباقات القادمة")}</h2><p class="small">${T("Once a race is over we look for its results and add them here.", "بعد انتهاء السباق نبحث عن نتائجه ونضيفها هنا.")}</p>${coming.map((x) => `<article class="ev"><div class="evd">${badge(x.day)}<span class="evt"><span class="evn">${nm(x.name, x.name_ar)}</span><span class="evp">${esc(monthText(x.day, lang))}${sep}${where(x)}</span>${x.expected_platform && plat(x.expected_platform) ? `<span class="rp">${T("Results expected on ", "النتائج متوقعة على ")}${plat(x.expected_platform)}</span>` : ""}</span></div>${x.calendar_slug ? `<div class="eva"><a class="go" href="${pre}/calendar/events/${esc(x.calendar_slug)}/">${T("Event page", "صفحة الفعالية")}</a></div>` : ""}</article>`).join("")}<p class="cta2"><a class="plainlink" href="${pre}/calendar/">${T("See the whole calendar", "اعرض التقويم كاملا")}</a></p></section>` : ""}
 ${faqBlock(faq, lang)}`;
   const crumbs = [[T("Arabian Method", "المنهج العربي"), SITE + homeOf(lang)], [T("Results", "النتائج"), urlOf(pathEn, lang)]];
