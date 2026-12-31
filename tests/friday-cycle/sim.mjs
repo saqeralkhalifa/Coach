@@ -19,7 +19,7 @@ const ATH = [
   { ...base, user_id: U(6), tag: "athlete with no watch, Olympic triathlon on 26 Mar, race on Sat 9 Jan", birth_year: 1993, years_training: "1to2", weekly_hours: 7, race_distance: "olympic", race_date: "2027-03-26", other_races: [{ day: "2027-01-09", name: "Club 10 km", distance: "10k", role: "B" }], train_days: ["Sat", "Sun", "Mon", "Wed", "Thu", "Fri"], swim_days: ["Sun", "Wed"], long_day: "Fri", watch: null },
 ];
 function seed(oldCycle) {
-  const t = { profiles: ATH.map((a) => ({ ...a })), plans: [], sessions: [], workouts: [], checkins: [], plan_batches: [], flags: [], admins: [], intervals_tokens: [], session_feedback: [], busy_blocks: [], fitness_results: [], clearances: [], ramadan_dates: [{ country: "Bahrain", starts: "2027-02-08", ends: "2027-03-09" }], session_conditions: [], race_events: [], coach_links: [] };
+  const t = { profiles: ATH.map((a) => ({ ...a })), plans: [], sessions: [], workouts: [], checkins: [], plan_batches: [], flags: [], admins: [], intervals_tokens: [], session_feedback: [], session_done: [], busy_blocks: [], fitness_results: [], clearances: [], ramadan_dates: [{ country: "Bahrain", starts: "2027-02-08", ends: "2027-03-09" }], session_conditions: [], race_events: [], coach_links: [] };
   // Eight weeks of history: plans on Fridays from 6 Nov to 25 Dec 2026, and watch workouts for the athletes who have a watch.
   let pid = 1, sid = 1;
   for (const a of ATH) for (let w = 0; w < 8; w++) {
