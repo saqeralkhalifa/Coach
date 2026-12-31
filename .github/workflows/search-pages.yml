@@ -1,7 +1,7 @@
 # Search pages for distances and races (step T3, 24 December 2026). Once a day, and on demand, this rebuilds /plans/, /races/
 # and their Arabic copies from public.race_events with the public key (which reads only active races from today on), and
 # commits the result when anything changed. The Gulf sports calendar (/calendar/, from public.calendar_items) is built in the same run. A race added to the table appears as a page after the next run; a race that has
-# passed is removed. The generator is tools/pages/build.mjs and the check is tests/pages/check.mjs.
+# passed keeps a short page at the same address (tools/pages/passed.mjs). The generator is tools/pages/build.mjs and the check is tests/pages/check.mjs.
 name: Search pages
 on:
   schedule:
@@ -26,7 +26,7 @@ jobs:
         run: node tests/pages/check.mjs .
       - name: Commit when changed
         run: |
-          git add -A calendar plans ar races sitemap.xml
+          git add -A calendar plans ar races sitemap.xml tools/pages/published.json
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
           git config user.name "Arabian Method pages"
           git config user.email "contact@arabianmethod.com"

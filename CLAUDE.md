@@ -734,3 +734,12 @@ At Dr. Saqer AlKhalifa's request of 30 December 2026 (18:05 Bahrain, "yes and ye
 - Members on phones (under 1024 px) get the app's five tabs at the bottom of every calendar page (nav.mtabs, made by calendar.js when a sign-in is kept in the browser).
 - Not built, and why: a map (too few entries have coordinates), and Remind me for members (needs a notification job of its own).
 - Tests: tests/calendar/e2e.py 444 of 444, tests/calendar/pages.py 394 of 394, tests/pages/check.mjs 510 pages with no fails, tests/navbar/e2e.py 472 passed. Files at v=20261230p.
+
+## Published pages keep their address (31 December 2026, no build number, changed outside the build)
+
+Google Search Console wrote on 30 December 2026 "Not found (404)" for /races/ajman-half-marathon-2026/, because the daily run deleted the page of a race once its day had passed. The calendar event pages would have done the same from 2 January 2027.
+- tools/pages/published.json records the public fields and the address of every race page and calendar event page, and the city pages. tools/pages/build.mjs reads and writes it, and search-pages.yml commits it. Do not delete it or edit it by hand.
+- A race or event whose day has passed keeps a short page at the same address (tools/pages/passed.mjs): date, place, distance, recovery under rule 17.1 for a race, and the next races or events. It has no event label and stays in the sitemap. The page says "listed for" the date, because the site does not check that a race was held.
+- An address stays as first published, also when the name changes in race_events or calendar_items. A row removed before its day loses its page. A city page stays while the city has at least one entry.
+- tests/pages/check.mjs fails when a published address has no page or the sitemap names a missing page. build.mjs takes --today YYYY-MM-DD for a test of a later date.
+- The four pages already deleted (the Ajman half marathon, its 10 km and 5 km, and the Walking and Running Marathon 3 km) are back.

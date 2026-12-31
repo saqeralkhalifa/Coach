@@ -84,7 +84,9 @@ function kit({ lang, h }) {
     location: { "@type": "Place", name: placeText(x), address: { "@type": "PostalAddress", ...(x.city ? { addressLocality: x.city } : {}), addressCountry: COUNTRY[x.country][0] } }, url: h.SITE + evUrl(x), ...(x.organizer ? { organizer: { "@type": "Organization", name: x.organizer } } : {}) });
   return { T, ar, pre, sep, country, inCountry, nm, plain, cityOf, time, placeText, mapOf, evUrl, span, dayBadge, go, evRow, monthRows, card, cardsBy, eventLd };
 }
-const bigCities = (items) => { const n = new Map(); for (const x of items) if (x.city) { const k = x.country + "|" + x.city; n.set(k, (n.get(k) || 0) + 1); } return [...n].filter(([, v]) => v >= CITY_MIN).map(([k]) => k.split("|")); };
+// A city page that is on the site stays while the city has at least one entry (tools/pages/passed.mjs).
+export const KEEP_CITIES = new Set();
+export const bigCities = (items) => { const n = new Map(); for (const x of items) if (x.city) { const k = x.country + "|" + x.city; n.set(k, (n.get(k) || 0) + 1); } return [...n].filter(([k, v]) => v >= CITY_MIN || KEEP_CITIES.has(k)).map(([k]) => k.split("|")); };
 
 export function calendarPage({ items, races, lang, today, h }) {
   const { esc, arD, frame, faqBlock, faqLd, crumbsLd, serviceLd, urlOf, homeOf, dateText, SITE, SB } = h;

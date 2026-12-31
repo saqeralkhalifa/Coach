@@ -4,7 +4,7 @@
 // of sitemap.xml between its two markers. Every training statement comes from the Arabian Method rule set (the rules record in
 // weekly-plans and the rules view at /#rules) and names its source and standing. Race data is read with the public key, which
 // sees only active races from today on (row level security of race_events), so a race added to the table appears as a page at
-// the next run and a race that has passed is removed. The GitHub workflow .github/workflows/search-pages.yml runs this daily.
+// the next run, and the page of a race that has passed becomes a short page at the same address. The GitHub workflow .github/workflows/search-pages.yml runs this daily.
 //
 // Usage: node tools/pages/build.mjs            read race_events from Supabase
 //        node tools/pages/build.mjs --races f  read the races from a JSON file instead (tests)
@@ -12,14 +12,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { calendarPage, calendarExtraPages, eventSlugs, countrySlug } from "./calendar.mjs";
+import { calendarPage, calendarExtraPages, eventSlugs, countrySlug, bigCities, KEEP_CITIES } from "./calendar.mjs";
+import { readPublished, writePublished, settle, passedPage } from "./passed.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); return i > -1 ? args[i + 1] : null; };
 const OUT = path.resolve(opt("--out") || ROOT);
 const SITE = "https://arabianmethod.com";
-const TODAY = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); // Bahrain date
+const TODAY = opt("--today") || new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); // Bahrain date
 
 // ---------- text helpers ----------
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -310,7 +311,7 @@ ${same.map((x) => `<li><a href="${ar ? "/ar" : ""}/races/${x.slug}/">${esc(raceN
   const faq = [
     [T(`When is ${r.name}?`, `متى يقام ${nm}؟`), T(`${when}, in ${place}${host ? `, according to the announcement on ${host}` : ""}. Check the details with the organizer.`, `يوم ${when} في ${place}${host ? `، بحسب الإعلان المنشور في ${host}` : ""}. تحقق من التفاصيل مع المنظم.`)],
     [T(`How many weeks do I need to prepare for ${r.name}?`, `كم أسبوعا أحتاج للاستعداد لـ${nm}؟`), T(`An Arabian Method plan builds ${an(RACE_DIST[r.distance][0])} over at least ${minW} weeks (coach practice from published plans). With less time, the plan aims to bring you to the finish safely.`, `تبني خطة المنهج العربي الاستعداد لـ${RACE_DIST[r.distance][1]} على مدى ${weeksAr(minW)} على الأقل (ممارسة تدريبية مأخوذة من خطط منشورة). وإذا كان الوقت أقل، تهدف الخطة إلى إيصالك إلى خط النهاية بأمان.`)],
-    [T(`When can I train hard again after ${r.name}?`, `متى أستطيع التدريب بقوة بعد ${nm}؟`), T(`Under rule 17.1, sessions stay easy for the first ${rr.easy} days after ${an(RACE_DIST[r.distance][0])}, and the first hard session comes after day ${rr.noHard}.${rr.noRun ? ` There is no running for the first ${rr.noRun} days.` : ""}`, `وفق القاعدة 17.1، تبقى الحصص سهلة في أول ${daysAr(rr.easy)} بعد ${RACE_DIST[r.distance][1]}، ولا تأتي أول حصة شاقة إلا بعد اليوم ${rr.noHard}.${rr.noRun ? ` ولا جري في أول ${daysAr(rr.noRun)}.` : ""}`)],
+    [T(`When can I train hard again after ${r.name}?`, `متى أستطيع التدريب بقوة بعد ${nm}؟`), recoveryText(T, r, rr)],
     [T(`Can Arabian Method write my plan for ${r.name}?`, `هل يكتب المنهج العربي خطتي لـ${nm}؟`), T("Yes. Choose the race from the list when you set up your plan. Membership is free, and no payment details are needed.", "نعم. اختر السباق من القائمة عند إعداد خطتك. العضوية مجانية، ولا حاجة إلى بيانات دفع.")],
   ];
   const crumbs = [[T("Arabian Method", "المنهج العربي"), SITE + homeOf(lang)], [T("Training plans", "خطط التدريب"), urlOf("/plans/", lang)], [nm, urlOf(pathEn, lang)]];
@@ -327,6 +328,7 @@ ${same.map((x) => `<li><a href="${ar ? "/ar" : ""}/races/${x.slug}/">${esc(raceN
     lead: T(`${when}, ${place}. ${An(dn)}. What a plan for this race looks like, with each rule and its source.`, `${when}، ${place}. ${dn}. كيف تبدو خطة التدريب لهذا السباق، مع كل قاعدة ومصدرها.`),
     body, lds: [ev, faqLd(faq), crumbsLd(crumbs), serviceLd(lang)], crumbs, view: "race_page" });
 }
+const recoveryText = (T, r, rr) => T(`Under rule 17.1, sessions stay easy for the first ${rr.easy} days after ${an(RACE_DIST[r.distance][0])}, and the first hard session comes after day ${rr.noHard}.${rr.noRun ? ` There is no running for the first ${rr.noRun} days.` : ""}`, `وفق القاعدة 17.1، تبقى الحصص سهلة في أول ${daysAr(rr.easy)} بعد ${RACE_DIST[r.distance][1]}، ولا تأتي أول حصة شاقة إلا بعد اليوم ${rr.noHard}.${rr.noRun ? ` ولا جري في أول ${daysAr(rr.noRun)}.` : ""}`);
 const an = (w) => (/^(8|11|18|[aeiou])/i.test(w) ? "an " : "a ") + w;
 const An = (w) => an(w).replace(/^a/, "A");
 function addDays(d, n) { const t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
@@ -407,10 +409,19 @@ function clean(dir) { const p = path.join(OUT, dir); if (fs.existsSync(p)) fs.rm
 
 const races = await readRaces();
 raceSlugs(races);
-// The race folders belong to this script, so pages of races that have passed or left the table go with them.
+// The race folders belong to this script and are written again below, the pages of passed races included.
 clean("races"); clean("ar/races");
 const items = await readCalendar();
 eventSlugs(items);
+// Addresses stay as published, and a race or an event that has taken place keeps a short page (tools/pages/passed.mjs).
+const REC = readPublished(OUT, ROOT);
+const events = items.filter((x) => x.kind === "event" && x.slug);
+const passedRaces = settle(REC.races, races, "id", TODAY);
+const passedEvents = items.length ? settle(REC.events, events, "item_key", TODAY) : [];
+for (const k of REC.cities) KEEP_CITIES.add(k);
+if (items.length) REC.cities = [...new Set([...REC.cities, ...bigCities(items).map((x) => x.join("|"))])];
+const PH = { esc, arD, pick, frame, faqBlock, faqLd, crumbsLd, serviceLd, urlOf, homeOf, dateText, SITE, COUNTRY, previewBlock, PREVIEW_OF, nameOf: raceName, distOf: distName, cityAr: (c) => CITY_AR[c] || c, planOf: (r) => DIST_BY_KEY[r.distance],
+  recoveryOf: (r, lang) => { const T = pick(lang), rr = raceRecovery(r.distance, r.km); return [T("When can I train hard again after this race?", "متى أستطيع التدريب بقوة بعد هذا السباق؟"), recoveryText(T, r, rr)]; } };
 // The public Supabase address and key, for the suggestion form on the calendar page.
 const SB = (() => { const js = fs.readFileSync(path.join(ROOT, "coach.js"), "utf8"); return { url: (js.match(/supabaseUrl:\s*"([^"]+)"/) || [])[1] || "", key: (js.match(/supabaseKey:\s*"([^"]+)"/) || [])[1] || "" }; })();
 // The generated calendar folders belong to this script: the Arabic calendar, the event pages and one folder for each country.
@@ -426,8 +437,11 @@ for (const lang of ["en", "ar"]) {
   write(`${pre}plans/index.html`, hubPage(lang, races));
   for (const d of DIST) write(`${pre}plans/${d.slug}/index.html`, distPage(d, lang, races));
   for (const r of races) write(`${pre}races/${r.slug}/index.html`, racePage(r, lang, races));
+  for (const r of passedRaces) write(`${pre}races/${r.slug}/index.html`, passedPage(r, lang, "races", races.filter((x) => x.distance === r.distance).slice(0, 8), PH).html);
+  for (const x of passedEvents) write(`${pre}calendar/events/${x.slug}/index.html`, passedPage(x, lang, "events", events.filter((y) => y.country === x.country).slice(0, 8), PH).html);
 }
-pages.push(...(items.length ? ["/calendar/", ...calPaths] : []), "/plans/", ...DIST.map((d) => `/plans/${d.slug}/`), ...races.map((r) => `/races/${r.slug}/`));
+pages.push(...(items.length ? ["/calendar/", ...calPaths] : []), "/plans/", ...DIST.map((d) => `/plans/${d.slug}/`), ...races.map((r) => `/races/${r.slug}/`), ...passedRaces.map((r) => `/races/${r.slug}/`), ...passedEvents.map((x) => `/calendar/events/${x.slug}/`));
+writePublished(OUT, REC);
 
 // The sitemap: everything between the two markers is rewritten; the rest of the file is kept.
 const smPath = path.join(OUT, "sitemap.xml");
@@ -438,4 +452,4 @@ const block = `${START}\n${pages.map(entry).join("\n")}\n  ${END}`;
 if (sm.includes(START)) sm = sm.replace(new RegExp(`${START.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[\\s\\S]*?${END}`), block);
 else sm = sm.replace("</urlset>", `  ${block}\n</urlset>`);
 fs.writeFileSync(smPath, sm);
-console.log(JSON.stringify({ today: TODAY, calendar: items.length, races: races.length, distance_pages: DIST.length, pages: pages.length * 2 }));
+console.log(JSON.stringify({ today: TODAY, calendar: items.length, races: races.length, passed_races: passedRaces.length, passed_events: passedEvents.length, distance_pages: DIST.length, pages: pages.length * 2 }));

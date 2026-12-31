@@ -34,13 +34,15 @@ for (const f of files) {
   if (!types.includes("Service")) bad(rel, "no Service");
   const svc = lds.find((o) => o["@type"] === "Service"); if (svc && (!svc.provider || !svc.provider.name || !svc.name)) bad(rel, "Service incomplete");
   const faq = lds.find((o) => o["@type"] === "FAQPage");
-  const calSub = pathEn.startsWith("/calendar/events/");
+  const calSub = pathEn.startsWith("/calendar/events/"), passed = html.includes("data-passed");
   if (calSub && !faq) { /* an event page carries the event itself and no questions */ } else if (!faq || !faq.mainEntity?.length || faq.mainEntity.some((q) => q["@type"] !== "Question" || !q.name || q.acceptedAnswer?.["@type"] !== "Answer" || !q.acceptedAnswer.text)) bad(rel, "FAQPage missing or incomplete"); else faqs++;
   // every FAQ answer in the data is also on the page
   if (faq) for (const q of faq.mainEntity) if (!html.includes(q.name.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"))) bad(rel, "FAQ question not visible on the page");
   const bc = lds.find((o) => o["@type"] === "BreadcrumbList"); if (!bc || bc.itemListElement.some((x, i) => x.position !== i + 1 || !x.item || !x.name)) bad(rel, "BreadcrumbList missing or incomplete");
   let key = null;
-  if (pathEn.startsWith("/races/")) {
+  if (passed) {
+    if (types.includes("SportsEvent")) bad(rel, "a page of a past date still announces the event");
+  } else if (pathEn.startsWith("/races/")) {
     const ev = lds.find((o) => o["@type"] === "SportsEvent");
     if (!ev) bad(rel, "no SportsEvent");
     else {
@@ -69,6 +71,11 @@ for (const f of files) {
     const w = vis.match(/[^\s]*[0-9][^\s]*/); if (w) bad(rel, `Western digit in Arabic text: ${w[0]}`);
   }
 }
+// An address that was published stays on the site (tools/pages/published.json), so Google never meets a missing page.
+const recFile = path.join(ROOT, "tools/pages/published.json");
+if (!fs.existsSync(recFile)) bad("published.json", "missing");
+else { const rec = JSON.parse(fs.readFileSync(recFile, "utf8")); for (const [k, d] of [["races", "races"], ["events", "calendar/events"]]) for (const x of Object.values(rec[k])) for (const l of ["", "ar/"]) if (!fs.existsSync(path.join(ROOT, l + d, x.slug, "index.html"))) bad(`/${l}${d}/${x.slug}/`, "published before and now missing"); }
+for (const m of sitemap.matchAll(/<loc>https:\/\/arabianmethod\.com(\/(?:ar\/)?(?:calendar|plans|races)\/[^<]*)<\/loc>/g)) if (!fs.existsSync(path.join(ROOT, m[1], "index.html"))) bad(m[1], "in the sitemap with no page");
 const sm = (sitemap.match(/<url>/g) || []).length;
 console.log(JSON.stringify({ pages: files.length, sitemap_urls: sm, events, faqs, fails: fails.length }));
 if (fails.length) { console.log(fails.slice(0, 40).join("\n")); process.exit(1); }
