@@ -26,7 +26,7 @@ jobs:
         run: node tests/pages/check.mjs .
       - name: Commit when changed
         run: |
-          git add -A calendar plans ar races sitemap.xml tools/pages/published.json
+          git add -A calendar results plans ar races sitemap.xml tools/pages/published.json
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
           git config user.name "Arabian Method pages"
           git config user.email "contact@arabianmethod.com"

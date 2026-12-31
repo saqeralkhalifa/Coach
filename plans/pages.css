@@ -61,3 +61,7 @@ html[lang=ar] .hero h1{font-size:28px}
 /* Phones: the four header links stay on one row under the name (30 December 2026). */
 @media (max-width:480px){.tnav{gap:10px;width:100%;justify-content:space-between}.tnav a{font-size:14px}.tnav .lang{padding:0 11px}.tnav .start{padding:0 12px}}
 @media (max-width:374px){.tnav{gap:6px}.tnav a{font-size:13px}.tnav .lang{padding:0 9px}.tnav .start{padding:0 9px}}
+
+/* Results joined the top links on 31 December 2026; on phones Training plans stays in the footer so the row fits. */
+@media (max-width:520px){.tnav .tp{display:none}}
+.tnav .res{font-weight:600}

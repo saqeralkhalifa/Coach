@@ -14,6 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { calendarAddPage } from "./calendar-add.mjs";
 import { calendarPage, calendarExtraPages, eventSlugs, countrySlug, bigCities, KEEP_CITIES } from "./calendar.mjs";
+import { resultsPage } from "./results.mjs";
 import { readPublished, writePublished, settle, passedPage, movedPage } from "./passed.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -214,13 +215,13 @@ function frame({ lang, pathEn, title, desc, h1, lead, body, lds, crumbs, view, w
 <meta name="theme-color" content="#0F1B2D">
 ${ICONS}
 <link rel="stylesheet" href="/fonts/fonts.css?v=20261125">
-<link rel="stylesheet" href="/plans/pages.css?v=20261230">${css}
+<link rel="stylesheet" href="/plans/pages.css?v=20261231c">${css}
 ${lds.map(ld).join("\n")}
 </head>
 <body${wide ? ` class="wide"` : ""}>
 <header class="top"><div class="in">
   <a class="brand" href="${homeOf(lang)}">${STAR}<span>${T("Arabian Method", "المنهج العربي")}</span></a>
-  <nav class="tnav" aria-label="${T("Site", "الموقع")}"><a href="${ar ? "/ar/calendar/" : "/calendar/"}">${T("Calendar", "التقويم")}</a><a href="${ar ? "/ar/plans/" : "/plans/"}">${T("Training plans", "خطط التدريب")}</a><a class="lang" href="${other.replace(SITE, "")}" hreflang="${ar ? "en" : "ar"}" lang="${ar ? "en" : "ar"}">${ar ? "English" : "العربية"}</a><a class="start" href="${homeOf(lang)}#register">${T("Start free", "ابدأ مجانا")}</a></nav>
+  <nav class="tnav" aria-label="${T("Site", "الموقع")}"><a href="${ar ? "/ar/calendar/" : "/calendar/"}">${T("Calendar", "التقويم")}</a><a class="res" href="${ar ? "/ar/results/" : "/results/"}">${T("Results", "النتائج")}</a><a class="tp" href="${ar ? "/ar/plans/" : "/plans/"}">${T("Training plans", "خطط التدريب")}</a><a class="lang" href="${other.replace(SITE, "")}" hreflang="${ar ? "en" : "ar"}" lang="${ar ? "en" : "ar"}">${ar ? "English" : "العربية"}</a><a class="start" href="${homeOf(lang)}#register">${T("Start free", "ابدأ مجانا")}</a></nav>
 </div></header>
 <div class="hero"><div class="in">
   <nav class="crumbs" aria-label="${T("Breadcrumb", "مسار الصفحة")}">${crumbHtml}</nav>
@@ -231,7 +232,7 @@ ${lds.map(ld).join("\n")}
 ${body}
 </main>
 <footer class="foot"><div class="in">
-  <p><a href="${homeOf(lang)}">${T("Arabian Method", "المنهج العربي")}</a> <a href="${ar ? "/ar/plans/" : "/plans/"}">${T("Training plans", "خطط التدريب")}</a> <a href="${ar ? "/ar/calendar/" : "/calendar/"}">${T("Gulf sports calendar", "تقويم الخليج الرياضي")}</a> <a href="${homeOf(lang)}#rules">${T("Rules and sources", "القواعد ومصادرها")}</a> <a href="/guide.html?lang=${lang}#start">${T("Start here", "ابدأ من هنا")}</a> <a href="${homeOf(lang)}#privacy">${T("Privacy notice", "إشعار الخصوصية")}</a> <a href="${homeOf(lang)}#terms">${T("Terms and medical disclaimer", "الشروط وإخلاء المسؤولية الطبية")}</a></p>
+  <p><a href="${homeOf(lang)}">${T("Arabian Method", "المنهج العربي")}</a> <a href="${ar ? "/ar/results/" : "/results/"}">${T("Race results", "نتائج السباقات")}</a> <a href="${ar ? "/ar/plans/" : "/plans/"}">${T("Training plans", "خطط التدريب")}</a> <a href="${ar ? "/ar/calendar/" : "/calendar/"}">${T("Gulf sports calendar", "تقويم الخليج الرياضي")}</a> <a href="${homeOf(lang)}#rules">${T("Rules and sources", "القواعد ومصادرها")}</a> <a href="/guide.html?lang=${lang}#start">${T("Start here", "ابدأ من هنا")}</a> <a href="${homeOf(lang)}#privacy">${T("Privacy notice", "إشعار الخصوصية")}</a> <a href="${homeOf(lang)}#terms">${T("Terms and medical disclaimer", "الشروط وإخلاء المسؤولية الطبية")}</a></p>
   <p class="small">${T("These pages give general training guidance and are not medical advice. See a doctor before you start if you have a health condition.", "تقدم هذه الصفحات إرشادات تدريبية عامة وليست نصيحة طبية. راجع طبيبا قبل أن تبدأ إذا كانت لديك حالة صحية.")}</p>
 </div></footer>
 <script src="/plans/pages.js?v=20261224"></script>${script}
@@ -405,6 +406,22 @@ async function readCalendar() {
   if (!r.ok) throw new Error(`calendar_items ${r.status} ${await r.text()}`);
   return await r.json();
 }
+// The results section: every active row of public.result_events (tools/pages/results.mjs).
+async function readResults() {
+  const f = opt("--results");
+  if (f) return JSON.parse(fs.readFileSync(f, "utf8"));
+  if (opt("--races") || opt("--calendar")) return [];
+  const js = fs.readFileSync(path.join(ROOT, "coach.js"), "utf8");
+  const url = (js.match(/supabaseUrl:\s*"([^"]+)"/) || [])[1], key = (js.match(/supabaseKey:\s*"([^"]+)"/) || [])[1];
+  const cols = "id,slug,calendar_key,name,name_ar,day,country,city,city_ar,sport,distances,organizer,platform,results_url,expected_platform,status,finishers";
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const r = await fetch(`${url}/rest/v1/result_events?select=${cols}&active=eq.true&order=day.desc,id.asc`, { headers: { apikey: key, Authorization: `Bearer ${key}`, Range: `${from}-${from + 999}` } });
+    if (!r.ok) throw new Error(`result_events ${r.status} ${await r.text()}`);
+    const part = await r.json(); out.push(...part); if (part.length < 1000) break;
+  }
+  return out;
+}
 function write(rel, html) { const p = path.join(OUT, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, html); }
 function clean(dir) { const p = path.join(OUT, dir); if (fs.existsSync(p)) fs.rmSync(p, { recursive: true, force: true }); }
 
@@ -427,10 +444,14 @@ const PH = { esc, arD, pick, frame, faqBlock, faqLd, crumbsLd, serviceLd, urlOf,
 const SB = (() => { const js = fs.readFileSync(path.join(ROOT, "coach.js"), "utf8"); return { url: (js.match(/supabaseUrl:\s*"([^"]+)"/) || [])[1] || "", key: (js.match(/supabaseKey:\s*"([^"]+)"/) || [])[1] || "" }; })();
 // The generated calendar folders belong to this script: the Arabic calendar, the event pages and one folder for each country.
 if (items.length) { clean("ar/calendar"); clean("calendar/events"); for (const c of Object.keys(COUNTRY)) clean(`calendar/${countrySlug(c)}`); }
+const resultRows = await readResults();
+const calSlug = Object.fromEntries(events.map((x) => [x.item_key, x.slug]));
+for (const x of resultRows) x.calendar_slug = calSlug[x.calendar_key] || null;
 const pages = [], calPaths = [];
 for (const lang of ["en", "ar"]) {
   const pre = lang === "ar" ? "ar/" : "";
   const ch = { esc, arD, pick, frame, faqBlock, faqLd, crumbsLd, serviceLd, urlOf, homeOf, dateText, monthText, SITE, COUNTRY, SB };
+  if (resultRows.length) write(`${pre}results/index.html`, resultsPage({ rows: resultRows, lang, today: TODAY, h: ch }));
   if (items.length) {
     write(`${pre}calendar/index.html`, calendarPage({ items, races, lang, today: TODAY, h: ch }));
     write(`${pre}calendar/add/index.html`, calendarAddPage({ items, lang, today: TODAY, h: ch }));
@@ -443,7 +464,7 @@ for (const lang of ["en", "ar"]) {
   for (const r of passedRaces) write(`${pre}races/${r.slug}/index.html`, passedPage(r, lang, "races", races.filter((x) => x.distance === r.distance).slice(0, 8), PH).html);
   for (const x of passedEvents) write(`${pre}calendar/events/${x.slug}/index.html`, passedPage(x, lang, "events", events.filter((y) => y.country === x.country).slice(0, 8), PH).html);
 }
-pages.push(...(items.length ? ["/calendar/", "/calendar/add/", ...calPaths] : []), "/plans/", ...DIST.map((d) => `/plans/${d.slug}/`), ...races.map((r) => `/races/${r.slug}/`), ...passedRaces.map((r) => `/races/${r.slug}/`), ...passedEvents.map((x) => `/calendar/events/${x.slug}/`));
+pages.push(...(resultRows.length ? ["/results/"] : []), ...(items.length ? ["/calendar/", "/calendar/add/", ...calPaths] : []), "/plans/", ...DIST.map((d) => `/plans/${d.slug}/`), ...races.map((r) => `/races/${r.slug}/`), ...passedRaces.map((r) => `/races/${r.slug}/`), ...passedEvents.map((x) => `/calendar/events/${x.slug}/`));
 writePublished(OUT, REC);
 
 // The sitemap: everything between the two markers is rewritten; the rest of the file is kept.
