@@ -6,7 +6,8 @@
   function Q(name){ this.name = name; this.f = []; this.op = "select"; this.joins = []; }
   var P = Q.prototype;
   P.select = function(cols){ var m, re = /(\w+)!inner\(/g; while((m = re.exec(cols || ""))) this.joins.push(m[1]); return this; };
-  P.insert = P.upsert = function(v){ this.op = "insert"; this.v = v; return this; };
+  P.insert = function(v){ this.op = "insert"; this.v = v; return this; };
+  P.upsert = function(v, o){ this.op = "insert"; this.v = v; this.conf = o && o.onConflict ? o.onConflict.split(",") : null; return this; };
   P.update = function(v){ this.op = "update"; this.v = v; return this; };
   P.delete = function(){ this.op = "delete"; return this; };
   [["eq", function(a, b){ return a === b; }], ["neq", function(a, b){ return a !== b; }], ["gt", function(a, b){ return a > b; }], ["gte", function(a, b){ return a >= b; }], ["lt", function(a, b){ return a < b; }], ["lte", function(a, b){ return a <= b; }]].forEach(function(o){
@@ -20,7 +21,9 @@
   P.single = P.maybeSingle = function(){ this.one = true; return this; };
   P.run = function(){
     var self = this;
-    if(this.op === "insert"){ var rows = (Array.isArray(this.v) ? this.v : [this.v]).map(function(r){ return Object.assign({ id: ++seq, created_at: new Date().toISOString() }, r); }); rows.forEach(function(r){ T(self.name).push(r); }); return { data: this.one ? rows[0] : rows, error: null }; }
+    if(this.op === "insert"){ var rows = (Array.isArray(this.v) ? this.v : [this.v]).map(function(r){ return Object.assign({ id: ++seq, created_at: new Date().toISOString() }, r); }); rows = rows.map(function(r){ var old = self.conf && T(self.name).filter(function(x){ return self.conf.every(function(k){ return x[k] === r[k]; }); })[0];
+      if(old){ var id = old.id; Object.assign(old, r, { id:id }); return old; } T(self.name).push(r); return r; });
+      if(window.__AFTER) rows.forEach(function(r){ window.__AFTER(self.name, r, tables); }); return { data: this.one ? rows[0] : rows, error: null }; }
     var rows = T(this.name).map(function(r){ if(!self.joins.length) return r; var o = Object.assign({}, r); self.joins.forEach(function(j){ o[j] = T(j).filter(function(x){ return x.id === r[j === "plans" ? "plan_id" : j + "_id"]; })[0]; }); o.__src = r; return o; })
       .filter(function(r){ return self.joins.every(function(j){ return r[j]; }) && self.f.every(function(fn){ return fn(r); }); });
     if(this.op === "update"){ rows.forEach(function(r){ Object.assign(r.__src || r, self.v); }); return { data: null, error: null }; }

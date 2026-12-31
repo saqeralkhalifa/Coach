@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-22",
-  build: "20261231a", // must match /version.json; a different published build shows the reload prompt
+  build: "20261231b", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -52,7 +52,7 @@ var T = {
 en:{
   previewBar:"<b>Preview</b>This page is not yet connected to its database. The forms check what you enter, but nothing is saved or sent.",
   register:"Register", signin:"Sign in", signout:"Sign out", save:"Save",
-  tabOverview:"Overview", tabWeek:"My week", tabCoach:"Coach", tabConnect:"Check-in and watch", tabProfile:"Profile", tabMembership:"Membership", tabAdmin:"Admin",
+  tabOverview:"Overview", tabWeek:"My week", tabCoach:"Coach", tabConnect:"Watch and devices", tabProfile:"Profile", tabMembership:"Membership", tabAdmin:"Admin",
   regH:"Create your account", regLead:"You will receive an email to confirm your address before your account opens.",
   fName:"Full name", fEmail:"Email", fPass:"Password", fPassH:"At least 10 characters", fPass2:"Repeat password", fPass2H:"Must match", fPassNew:"New password",
   fCountry:"Country of residence", fYear:"Year of birth", fYearH:"Used to set recovery rules for athletes aged 45 and over",
@@ -69,7 +69,7 @@ en:{
   signinH:"Sign in to your account", forgot:"Forgot password", resetH:"Choose a new password",
   eSignin:"The email or password is not correct, or the email address has not been confirmed yet.",
   forgotSent:"If an account exists for that address, an email with a link to set a new password has been sent.", resetDone:"Your password has been changed.", eLinkOld:"This reset link has expired or was already used. Go back, choose Forgot password, and open the newest email in this same browser.", eSamePass:"Choose a password that is different from your old one.",
-  connH:"Connect your watch", connLead:"Connect once, and your workouts, sleep and resting heart rate come in by themselves. Without a watch, send the check-in each morning.",
+  connH:"Connect your watch", connLead:"Connect once, and your workouts, sleep and resting heart rate come in by themselves. The daily check-in is on My week.",
   ciH:"Today's check-in", ciNot:"Not sent", ciSent:"Sent", ciPausedBadge:"Plan paused",
   ciSleep:"Hours slept last night", ciRhr:"Resting heart rate this morning", ciFeel:"How you feel",
   ciPain:"I have pain or an injury", ciIll:"I feel unwell or have cold or flu symptoms", ciFever:"I have a fever",
@@ -190,7 +190,7 @@ en:{
 ar:{
   previewBar:"<b>معاينة</b>هذه الصفحة غير متصلة بقاعدة بياناتها بعد. تتحقق النماذج مما تدخله، لكن لا يُحفظ شيء ولا يُرسل.",
   register:"التسجيل", signin:"تسجيل الدخول", signout:"تسجيل الخروج", save:"حفظ",
-  tabOverview:"نظرة عامة", tabWeek:"أسبوعي", tabCoach:"المدرب", tabConnect:"التسجيل اليومي والساعة", tabProfile:"الملف", tabMembership:"الاشتراك", tabAdmin:"الإدارة",
+  tabOverview:"نظرة عامة", tabWeek:"أسبوعي", tabCoach:"المدرب", tabConnect:"الساعة والأجهزة", tabProfile:"الملف", tabMembership:"الاشتراك", tabAdmin:"الإدارة",
   regH:"أنشئ حسابك", regLead:"ستصلك رسالة بالبريد الإلكتروني لتأكيد عنوانك قبل تفعيل حسابك.",
   fName:"الاسم الكامل", fEmail:"البريد الإلكتروني", fPass:"كلمة المرور", fPassH:"10 أحرف على الأقل", fPass2:"أعد كتابة كلمة المرور", fPass2H:"يجب أن تتطابق", fPassNew:"كلمة المرور الجديدة",
   fCountry:"بلد الإقامة", fYear:"سنة الميلاد", fYearH:"تُستخدم لتطبيق قواعد الاستشفاء الخاصة بمن أتموا 45 عاما",
@@ -207,7 +207,7 @@ ar:{
   signinH:"سجّل الدخول إلى حسابك", forgot:"نسيت كلمة المرور", resetH:"اختر كلمة مرور جديدة",
   eSignin:"البريد الإلكتروني أو كلمة المرور غير صحيحة، أو لم يُؤكد البريد الإلكتروني بعد.",
   forgotSent:"إذا كان هناك حساب بهذا العنوان، فقد أُرسل إليه بريد يتضمن رابطا لتعيين كلمة مرور جديدة.", resetDone:"تم تغيير كلمة المرور.", eLinkOld:"انتهت صلاحية رابط إعادة التعيين أو استُخدم من قبل. ارجع واختر نسيت كلمة المرور، ثم افتح أحدث رسالة في المتصفح نفسه.", eSamePass:"اختر كلمة مرور مختلفة عن كلمة المرور القديمة.",
-  connH:"اربط ساعتك", connLead:"اربطها مرة واحدة، فتصل تمارينك ونومك ونبضك في الراحة من تلقاء نفسها. ومن دون ساعة، أرسل التسجيل اليومي كل صباح.",
+  connH:"اربط ساعتك", connLead:"اربطها مرة واحدة، فتصل تمارينك ونومك ونبضك في الراحة من تلقاء نفسها. والتسجيل اليومي في صفحة أسبوعي.",
   ciH:"تسجيل اليوم", ciNot:"لم يُرسل", ciSent:"أُرسل", ciPausedBadge:"الخطة متوقفة",
   ciSleep:"عدد ساعات النوم الليلة الماضية", ciRhr:"نبض الراحة هذا الصباح", ciFeel:"كيف تشعر",
   ciPain:"أشعر بألم أو لدي إصابة", ciIll:"أشعر بتوعك أو لدي أعراض زكام أو إنفلونزا", ciFever:"لدي حمى",
@@ -467,6 +467,22 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+ {
+  "id": "2026-12-31-checkin",
+  "date": "2026-12-31",
+  "title_en": "Your check-in on My week, filled in from your watch",
+  "title_ar": "تسجيلك اليومي في صفحة أسبوعي، مكتوب مسبقا من ساعتك",
+  "en": [
+   "You can now send the daily check-in from the card at the top of My week. With a watch connected, last night's sleep and this morning's resting heart rate are already filled in, so you only choose how you feel.",
+   "You can change a value that looks wrong, and your own value then counts in place of the watch value.",
+   "The boxes for pain, illness, fever and worrying symptoms sit behind Something is wrong, and they pause your plan as before. The page for connecting your watch is now called Watch and devices."
+  ],
+  "ar": [
+   "يمكنك الآن إرسال التسجيل اليومي من البطاقة في أعلى صفحة أسبوعي. وإذا كانت ساعتك مربوطة، يكون نوم الليلة الماضية ونبض الراحة هذا الصباح مكتوبين مسبقا، فلا تختار إلا شعورك.",
+   "يمكنك تغيير قيمة تبدو غير صحيحة، فتُحتسب قيمتك أنت بدلا من قيمة الساعة.",
+   "خانات الألم والمرض والحمى والأعراض المقلقة موجودة تحت «هناك ما يقلقني»، وتوقف خطتك مؤقتا كما كانت. وصار اسم صفحة ربط الساعة: الساعة والأجهزة."
+  ]
+ },
  {
   "id": "2026-12-30-calendar",
   "date": "2026-12-30",
@@ -995,10 +1011,10 @@ var WHATSNEW = /*WHATSNEW-START*/[
  }
 ]/*WHATSNEW-END*/;
 var WN_PLAN = {
-  now:{en:["A calendar of Gulf events and public group training","Training plan pages for each distance and race","Your own invitation link","My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation","Your first plan from a short conversation with the coach","A preview of a first week before registration","Charts of fitness, fatigue and form, planned and done time, and intensity","A month view and the details of each workout","Choose how you are coached: the Arabian Method, a published method or your own coach"],
-       ar:["تقويم لفعاليات الخليج والتدريبات الجماعية المفتوحة","صفحات خطط تدريب لكل مسافة وسباق","رابط دعوة خاص بك","صفحة أسبوعي مع زر تم ونجمة الأسبوع","صفحة التقدم مع الأسابيع المتتالية والمستويات والشارات والميداليات","الطريق إلى سباقك","مدينتك لتوقعات الطقس","المجموعات بالدعوة","خطتك الأولى من محادثة قصيرة مع المدرب","معاينة الأسبوع الأول قبل التسجيل","رسوم اللياقة والتعب والجاهزية والوقت المخطط والمنجز والشدة","عرض شهري وتفاصيل كل تمرين","اختر طريقة تدريبك: المنهج العربي أو منهج منشور أو مدربك الخاص"]},
-  next:{en:["Your sleep and resting heart rate filled in from your watch on My week","A shorter Profile page"],
-        ar:["نومك ونبض راحتك من ساعتك مباشرة في صفحة أسبوعي","صفحة ملف شخصي أقصر"]},
+  now:{en:["Your daily check-in on My week, filled in from your watch","A calendar of Gulf events and public group training","Training plan pages for each distance and race","Your own invitation link","My week with Done and the week star","Progress with weeks in a row, levels, badges and medals","The road to your race","Your city for the forecast","Groups by invitation","Your first plan from a short conversation with the coach","A preview of a first week before registration","Charts of fitness, fatigue and form, planned and done time, and intensity","A month view and the details of each workout","Choose how you are coached: the Arabian Method, a published method or your own coach"],
+       ar:["تسجيلك اليومي في صفحة أسبوعي، مكتوبا مسبقا من ساعتك","تقويم لفعاليات الخليج والتدريبات الجماعية المفتوحة","صفحات خطط تدريب لكل مسافة وسباق","رابط دعوة خاص بك","صفحة أسبوعي مع زر تم ونجمة الأسبوع","صفحة التقدم مع الأسابيع المتتالية والمستويات والشارات والميداليات","الطريق إلى سباقك","مدينتك لتوقعات الطقس","المجموعات بالدعوة","خطتك الأولى من محادثة قصيرة مع المدرب","معاينة الأسبوع الأول قبل التسجيل","رسوم اللياقة والتعب والجاهزية والوقت المخطط والمنجز والشدة","عرض شهري وتفاصيل كل تمرين","اختر طريقة تدريبك: المنهج العربي أو منهج منشور أو مدربك الخاص"]},
+  next:{en:["A shorter Profile page","The first day of the week set by your country"],
+        ar:["صفحة ملف شخصي أقصر","أول يوم في الأسبوع بحسب بلدك"]},
   later:{en:["Creating your own group","Seasonal group challenges"],
          ar:["إنشاء مجموعتك الخاصة","تحديات موسمية للمجموعات"]}
 };
@@ -2028,14 +2044,14 @@ async function renderWeek(){
     WEEKCTX = { sample:true, sessions:ss, workouts:[{id:1, day:ws0, sport:"bike"}], notes:{}, ws:ws0, today:today, meta:SAMPLE };
     WEEKCTX.sessions.forEach(function(s){ if(SAMPLE_LINES[s.id]) s._line = SAMPLE_LINES[s.id]; });
     drawWeek(ss, SAMPLE); drawStar(null);
-    if($("unwellBox")) $("unwellBox").hidden = false;
+    drawCheckin();
     drawRaceDoneCard(); drawTestCard(); drawNewCard(); loadProg().then(function(){ drawStar(null); drawPushAsk(); });
     return;
   }
   var p = STATE.profile || {};
   // The notice slot shows at most one notice (CSS shows the first visible one): updated terms, finish setup, race plan ready, install.
   if($("startCard")) $("startCard").hidden = !isBasicProfile(p) || !!SLOT_DISMISSED.startCard;
-  if($("unwellBox")) $("unwellBox").hidden = p.status !== "active";
+  drawCheckin(); // Step T5: the check-in card, and the clearance form while the plan is paused for health
   // Updated terms notice (3 December 2026): shown when the latest terms consent is older than CONFIG.consentVersion, or missing. It never blocks the page.
   (async function(){
     var card = $("termsCard"); if(!card) return;
@@ -2661,7 +2677,7 @@ async function hrInto(box, id, sport, day){
   var d = await loadHr(id);
   if(d.none){
     box.innerHTML = ""; if(d.none === "unavailable" || d.none === "busy") box.removeAttribute("data-done");
-    box.appendChild(el("p",{cls:"note", text: d.none === "no_heart_rate" || d.none === "no_record" ? L("This workout has no heart rate record.", "لا يوجد سجل نبض لهذا التمرين.") : d.none === "not_connected" ? L("The heart rate chart needs your Intervals.icu connection. Connect it on the Check-in and watch page.", "رسم النبض يحتاج إلى اتصال Intervals.icu. فعّل الاتصال من صفحة التسجيل اليومي والساعة.") : L("The heart rate record could not be loaded just now. Close this workout and open it again to retry.", "تعذر تحميل سجل النبض الآن. أغلق هذا التمرين وافتحه مجددا للمحاولة.")}));
+    box.appendChild(el("p",{cls:"note", text: d.none === "no_heart_rate" || d.none === "no_record" ? L("This workout has no heart rate record.", "لا يوجد سجل نبض لهذا التمرين.") : d.none === "not_connected" ? L("The heart rate chart needs your Intervals.icu connection. Connect it on the Watch and devices page.", "رسم النبض يحتاج إلى اتصال Intervals.icu. فعّل الاتصال من صفحة الساعة والأجهزة.") : L("The heart rate record could not be loaded just now. Close this workout and open it again to retry.", "تعذر تحميل سجل النبض الآن. أغلق هذا التمرين وافتحه مجددا للمحاولة.")}));
     return;
   }
   d._day = day || todayStr();
@@ -2756,7 +2772,7 @@ async function openWorkout(w, raw, rem){ // rem {ids, after}: the way to remove 
   chart.appendChild(el("p",{cls:"note", text:L("Loading the workout record.", "جار تحميل سجل التمرين.")}));
   var d = await loadHr(w.id);
   if(WSHEET !== sh) return;
-  if(d.none){ chart.innerHTML = ""; chart.appendChild(el("p",{cls:"note", text: d.none === "not_connected" ? L("The chart needs your Intervals.icu connection. Connect it on the Check-in and watch page.", "الرسم يحتاج إلى اتصال Intervals.icu. فعّله من صفحة التسجيل اليومي والساعة.") : d.none === "no_record" || d.none === "no_heart_rate" ? L("This workout has no second by second record, for example because it was uploaded as a file.", "لا يوجد سجل ثانية بثانية لهذا التمرين، مثلا لأنه رُفع كملف.") : L("The record could not be loaded just now. Close this page and open the workout again.", "تعذر تحميل السجل الآن. أغلق الصفحة وافتح التمرين مجددا.")})); return; }
+  if(d.none){ chart.innerHTML = ""; chart.appendChild(el("p",{cls:"note", text: d.none === "not_connected" ? L("The chart needs your Intervals.icu connection. Connect it on the Watch and devices page.", "الرسم يحتاج إلى اتصال Intervals.icu. فعّله من صفحة الساعة والأجهزة.") : d.none === "no_record" || d.none === "no_heart_rate" ? L("This workout has no second by second record, for example because it was uploaded as a file.", "لا يوجد سجل ثانية بثانية لهذا التمرين، مثلا لأنه رُفع كملف.") : L("The record could not be loaded just now. Close this page and open the workout again.", "تعذر تحميل السجل الآن. أغلق الصفحة وافتح التمرين مجددا.")})); return; }
   if(d.sum){ drawTiles(d.sum); if(d.sum.name && !/^(Indoor |Outdoor )?(Running|Cycling|Swimming|Pool Swim|Run|Ride|Swim)$/i.test(d.sum.name)) $q(head, ".wsname").textContent = d.sum.name; }
   d._day = bahrainDay(w.started_at);
   // A treadmill run is corrected at the end (the runner enters the real distance), and the watch then saves that distance while the
@@ -3210,7 +3226,7 @@ setupMic();
    short points and bold facts shown as such, automatic notes (weather and plan changes) as small cards apart from the talk,
    replies from the team marked with a badge, a speaker button in place of the Listen link, quick buttons to start, today's
    session at the top, search, and a typing bar that stays at the bottom of the screen. */
-var WATCH_TALK = /Intervals\.icu|Check-in and watch page|connect (your |a )?(watch|Garmin|Apple Watch)|صفحة التسجيل اليومي والساعة|ربط (ساعتك|الساعة)|اربط ساعتك/i;
+var WATCH_TALK = /Intervals\.icu|Check-in and watch page|Watch and devices page|صفحة الساعة والأجهزة|connect (your |a )?(watch|Garmin|Apple Watch)|صفحة التسجيل اليومي والساعة|ربط (ساعتك|الساعة)|اربط ساعتك/i;
 var CHAT = { msgs:[], find:"", open:false };
 var SPK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
 function escH(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -3597,13 +3613,11 @@ $("setupForm").addEventListener("submit", async function(e){
 document.addEventListener("click", async function(e){
   var b = e.target.closest("[data-unwell]"); if(!b) return;
   e.preventDefault();
-  if(b.dataset.unwell === "open"){ var pn = $("unwellPanel"); pn.hidden = !pn.hidden; b.setAttribute("aria-expanded", pn.hidden ? "false" : "true"); return; }
   var kind = b.dataset.unwell, msg = kind === "tired"
     ? L("I am not feeling 100% today. I am tired and my legs feel heavy. Please make today's and tomorrow's sessions easier.", "لست في أفضل حالاتي اليوم. أشعر بالتعب وبثقل في ساقيّ. أرجو أن تجعل حصص اليوم والغد أسهل.")
     : kind === "ill"
     ? L("I am not feeling 100% today because I am ill.", "لست في أفضل حالاتي اليوم لأنني مريض.")
-    : L("I am not feeling 100% today because I have pain or an injury.", "لست في أفضل حالاتي اليوم لأنني أشعر بألم أو لدي إصابة.");
-  $("unwellPanel").hidden = true;
+    : L("I am not feeling 100% today because I have a mild ache.", "لست في أفضل حالاتي اليوم لأن لدي وجعا خفيفا.");
   go("coach"); window.scrollTo(0, 0);
   track("unwell_" + kind, "week");
   await sendCoach(msg, "chat", { unwell:kind });
@@ -3673,28 +3687,118 @@ async function renderConnect(){
     hs.appendChild(hb); hs.appendChild(hm2); hs.appendChild(hn); rs.parentNode.appendChild(hs);
   }
   if(hs) hs.hidden = !p.intervals_connected_at;
-  $("clearCard").hidden = !(p.status === "paused" && /pain|illness|warning|resting_hr/.test(p.pause_reason || ""));
-  var c = (await sb.from("checkins").select("*").eq("user_id", STATE.user.id).eq("day", todayStr()).eq("source","checkin").maybeSingle()).data;
-  if(c){ var cs = $("c-status"); cs.textContent = t("ciSent"); cs.className = "badge ok"; }
 }
+/* Step T5 (31 December 2026): the daily check-in is a card at the top of My week. Last night's sleep and this morning's resting
+   heart rate come filled in from the device (checkins rows with source intervals); the athlete only chooses how they feel, and
+   types a value only when no device value arrived or to correct one. A value left as the device gave it is sent empty, so the
+   device stays the source; a typed value is saved on the check-in row, and the migration t5_device_first keeps it ahead of
+   the device value. The four safety boxes sit behind "Something is wrong" and pause the plan exactly as before (on_checkin). */
+var CK = { open:false, hand:null, devS:null, devR:null, connected:false };
+var FEELS = ["fresh","normal","tired","very_tired"];
+function feelWord(v){ var o = (t("opts").feel || []).filter(function(x){ return x[0] === v; })[0]; return o ? o[1] : v; }
+function ckNum(v){ return v === null || v === undefined || v === "" ? null : Number(v); }
+function ckSrc(){
+  var sv = ckNum($("c-sleep").value), rv = ckNum($("c-rhr").value);
+  var tag = function(id, v, dev){ var e = $(id); if(!e) return; e.className = "cksrc";
+    if(v === null){ e.textContent = ""; return; }
+    if(dev !== null && v === dev){ e.textContent = L("from your watch", "من ساعتك"); return; }
+    e.textContent = L("your own value", "قيمتك أنت"); e.className = "cksrc own"; };
+  tag("ckSrcS", sv, CK.devS); tag("ckSrcR", rv, CK.devR);
+}
+function ckFeelSet(v){
+  $("c-feel").value = v || "";
+  $("ckFeel").querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-checked", b.dataset.feel === v ? "true" : "false"); b.tabIndex = (b.dataset.feel === v || (!v && b.dataset.feel === FEELS[0])) ? 0 : -1; });
+}
+function ckFeelDraw(){
+  var box = $("ckFeel"); if(!box) return;
+  box.querySelectorAll("button").forEach(function(b){ b.remove(); });
+  FEELS.forEach(function(f){
+    var b = el("button",{type:"button", role:"radio", "data-feel":f, "aria-checked":"false", text:feelWord(f)});
+    b.addEventListener("click", function(){ ckFeelSet(f); err("ciErr"); });
+    b.addEventListener("keydown", function(e){
+      var i = FEELS.indexOf(f), n = /Right|Down/.test(e.key) ? 1 : /Left|Up/.test(e.key) ? -1 : 0; if(!n) return;
+      if(LANG === "ar" && /Left|Right/.test(e.key)) n = -n; e.preventDefault();
+      var nf = FEELS[(i + n + FEELS.length) % FEELS.length]; ckFeelSet(nf); box.querySelector('[data-feel="' + nf + '"]').focus(); });
+    box.appendChild(b);
+  });
+  ckFeelSet($("c-feel").value);
+}
+function ckSafeOpen(on){ var sf = $("ckSafe"), b = $("ckWrong"); if(!sf) return; sf.hidden = !on; b.setAttribute("aria-expanded", on ? "true" : "false"); }
+function ckSummary(h){
+  var parts = [], sl = h.sleep_hours !== null && h.sleep_hours !== undefined ? Number(h.sleep_hours) : CK.devS, rh = h.resting_hr !== null && h.resting_hr !== undefined ? Number(h.resting_hr) : CK.devR;
+  if(h.feel) parts.push(L("feeling " + feelWord(h.feel).toLowerCase(), "تشعر بأنك " + feelWord(h.feel)));
+  if(sl !== null) parts.push(L("slept " + hm(sl * 60), "نمت " + hm(sl * 60)));
+  if(rh !== null) parts.push(L("resting heart rate " + rh, "نبض الراحة " + arD(rh)));
+  return L("Sent today: " + parts.join(", ") + ".", "أُرسل اليوم: " + parts.join("، ") + ".");
+}
+async function drawCheckin(){
+  var card = $("ckCard"), clr = $("clearCard"); if(!card) return;
+  var p = STATE.profile || {}, today = todayStr(), live = !!sb;
+  var healthPause = live && p.status === "paused" && /pain|illness|warning|resting_hr/.test(p.pause_reason || "");
+  if(clr) clr.hidden = !healthPause;
+  CK.hand = null; CK.devS = null; CK.devR = null; CK.connected = live ? !!p.intervals_connected_at : true;
+  if(live){
+    var rows = (await sb.from("checkins").select("*").eq("user_id", STATE.user.id).eq("day", today)).data || [];
+    var dev = rows.filter(function(r){ return r.source === "intervals"; })[0], hand = rows.filter(function(r){ return r.source === "checkin"; })[0];
+    if(dev){ CK.devS = ckNum(dev.device_sleep_hours !== undefined && dev.device_sleep_hours !== null ? dev.device_sleep_hours : dev.sleep_hours); CK.devR = ckNum(dev.device_resting_hr !== undefined && dev.device_resting_hr !== null ? dev.device_resting_hr : dev.resting_hr); }
+    CK.hand = hand || null;
+  } else { CK.devS = 7.3; CK.devR = 48; CK.hand = SAMPLE_CK; }
+  var stopToday = CK.hand && (CK.hand.pain || CK.hand.ill || CK.hand.fever || CK.hand.warning_symptom);
+  // Shown while the plan is active, and on the day a safety box paused it so the message stays in view.
+  card.hidden = live && !(p.status === "active" || stopToday);
+  if(card.hidden) return;
+  ckFeelDraw();
+  var cs = $("c-status");
+  if(CK.hand){ cs.textContent = stopToday ? t("ciPausedBadge") : t("ciSent"); cs.className = "badge " + (stopToday ? "no" : "ok"); }
+  else { cs.textContent = t("ciNot"); cs.className = "badge"; }
+  var showForm = !CK.hand || CK.open;
+  $("ckDone").hidden = showForm; $("ciForm").hidden = !showForm;
+  ok("ciPaused", !!stopToday && !CK.hand.warning_symptom); ok("ciUrgent", !!(CK.hand && CK.hand.warning_symptom));
+  if(CK.hand && !showForm){ $("ckSum").textContent = ckSummary(CK.hand); $("ckEdit").hidden = !!stopToday; }
+  if(showForm){
+    var h = CK.hand || {};
+    $("c-sleep").value = h.sleep_hours !== null && h.sleep_hours !== undefined ? Number(h.sleep_hours) : (CK.devS !== null ? CK.devS : "");
+    $("c-rhr").value = h.resting_hr !== null && h.resting_hr !== undefined ? Number(h.resting_hr) : (CK.devR !== null ? CK.devR : "");
+    ckFeelSet(h.feel || "");
+    $("c-pain").checked = !!h.pain; $("c-ill").checked = !!h.ill; $("c-fever").checked = !!h.fever; $("c-warn").checked = !!h.warning_symptom; $("c-note").value = h.note || "";
+    ckSafeOpen(!!stopToday);
+    $("ckDev").textContent = CK.devS !== null || CK.devR !== null
+      ? L("Last night's figures came from your watch. Change one only if it looks wrong.", "وصلت أرقام الليلة الماضية من ساعتك. غيّر أيا منها فقط إذا بدا غير صحيح.")
+      : CK.connected ? L("Your watch has not sent last night's sleep yet. Type it if you know it, or send only how you feel.", "لم تُرسل ساعتك نوم الليلة الماضية بعد. اكتبه إن كنت تعرفه، أو أرسل شعورك فقط.")
+      : L("Without a watch, type last night's sleep, and this morning's resting heart rate if you know it.", "من دون ساعة، اكتب ساعات نومك الليلة الماضية، ونبض الراحة هذا الصباح إن كنت تعرفه.");
+    ckSrc();
+  }
+}
+var SAMPLE_CK = null;
+$("c-sleep").addEventListener("input", ckSrc); $("c-rhr").addEventListener("input", ckSrc);
+$("ckWrong").addEventListener("click", function(){ ckSafeOpen($("ckSafe").hidden); });
+$("ckEdit").addEventListener("click", function(){ CK.open = true; drawCheckin().then(function(){ var b = $("ckFeel").querySelector('[aria-checked="true"]') || $("ckFeel").querySelector("button"); if(b) b.focus(); }); });
 $("ciForm").addEventListener("submit", async function(e){
   e.preventDefault(); err("ciErr"); ok("ciPaused", false); ok("ciUrgent", false);
-  var s = $("c-sleep").value, f = $("c-feel").value;
-  if(s === "") return err("ciErr", t("eSleep"));
+  var f = $("c-feel").value, sv = ckNum($("c-sleep").value), rv = ckNum($("c-rhr").value);
   if(!f) return err("ciErr", t("eFeel"));
-  var row = { day:todayStr(), source:"checkin", sleep_hours:Number(s), resting_hr:$("c-rhr").value ? Number($("c-rhr").value) : null, feel:f,
+  if(sv === null && CK.devS === null && CK.connected === false) return err("ciErr", t("eSleep"));
+  if(sv !== null && (isNaN(sv) || sv < 0 || sv > 16)) return err("ciErr", t("eSleep"));
+  if(rv !== null && (isNaN(rv) || rv < 25 || rv > 140)) return err("ciErr", L("Enter a resting heart rate between 25 and 140, or leave it empty.", "اكتب نبض راحة بين ٢٥ و١٤٠، أو اتركه فارغا."));
+  // A value the athlete left as the device gave it is sent empty, so the device reading stays the source.
+  var row = { day:todayStr(), source:"checkin", sleep_hours: sv !== null && sv === CK.devS ? null : (sv !== null ? Math.round(sv * 10) / 10 : null),
+    resting_hr: rv !== null && rv === CK.devR ? null : (rv !== null ? Math.round(rv) : null), feel:f,
     pain:$("c-pain").checked, ill:$("c-ill").checked, fever:$("c-fever").checked, warning_symptom:$("c-warn").checked, note:$("c-note").value.trim() || null };
   var stop = row.pain || row.ill || row.fever || row.warning_symptom;
-  if(sb){
-    row.user_id = STATE.user.id;
-    var r = await sb.from("checkins").upsert(row, { onConflict:"user_id,day,source" });
-    if(r.error) return err("ciErr", t("eNet"));
-    track("checkin_sent", "connect");
-    await loadUser();
-  }
-  var cs = $("c-status"); cs.textContent = stop ? t("ciPausedBadge") : t("ciSent"); cs.className = "badge " + (stop ? "no" : "ok");
-  if(row.warning_symptom) ok("ciUrgent"); else if(stop) ok("ciPaused");
-  if(!sb) banner(t("ePreview"));
+  var btn = $("ciForm").querySelector('button[type="submit"]'); btn.disabled = true;
+  try{
+    if(sb){
+      row.user_id = STATE.user.id;
+      var r = await sb.from("checkins").upsert(row, { onConflict:"user_id,day,source" });
+      if(r.error) return err("ciErr", t("eNet"));
+      track("checkin_sent", "week");
+      await loadUser();
+    } else { SAMPLE_CK = row; banner(t("ePreview")); }
+    CK.open = false;
+    if(stop){ await renderWeek(); } else await drawCheckin();
+    if(row.warning_symptom) ok("ciUrgent"); else if(stop) ok("ciPaused");
+    var c = $("ckCard"); if(c && c.scrollIntoView) c.scrollIntoView({ block:"nearest" });
+  } finally { btn.disabled = false; }
 });
 $("g-btn").addEventListener("click", async function(){
   if(!sb || !CONFIG.intervalsClientId){ banner(t("ePreview")); return; }
@@ -4221,7 +4325,7 @@ async function loadProg(){
 var BADGE = {
   first_session:["First session kept", "أول حصة مكتملة", "Tap Done after your next session, or let your watch send it.", "اضغط تم بعد حصتك القادمة، أو دع ساعتك ترسلها."],
   first_week:["First week kept", "أول أسبوع مكتمل", "Keep four in five of the planned sessions in one week.", "أكمل أربعا من كل خمس حصص مخطط لها في أسبوع واحد."],
-  watch:["Watch connected", "ربط الساعة", "Connect your watch on the Check-in and watch page, so your sessions count on their own.", "اربط ساعتك من صفحة التسجيل اليومي والساعة، فتُحسب حصصك تلقائيا."],
+  watch:["Watch connected", "ربط الساعة", "Connect your watch on the Watch and devices page, so your sessions count on their own.", "اربط ساعتك من صفحة الساعة والأجهزة، فتُحسب حصصك تلقائيا."],
   first_test:["First fitness test", "أول اختبار لياقة", "Record a fitness test in Training settings to get personal zones and a race estimate.", "سجّل اختبار لياقة في إعدادات التدريب لتحصل على مناطق تدريب شخصية وتقدير لزمن سباقك."],
   heat_block:["Heat block completed", "إتمام فترة التأقلم مع الحر", "Keep at least half of the sessions in your 14 days of heat acclimation.", "أكمل نصف الحصص على الأقل في أيام التأقلم مع الحر الأربعة عشر."],
   ramadan_block:["Ramadan block kept", "فترة رمضان مكتملة", "Keep every week of your training in Ramadan.", "أكمل كل أسابيع تدريبك في رمضان."]
