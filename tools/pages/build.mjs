@@ -216,10 +216,11 @@ function frame({ lang, pathEn, title, desc, h1, lead, body, lds, crumbs, view, w
 <meta name="theme-color" content="#0F1B2D">
 ${ICONS}
 <link rel="stylesheet" href="/fonts/fonts.css?v=20261125">
-<link rel="stylesheet" href="/plans/pages.css?v=20270101a">${css}
+<link rel="stylesheet" href="/plans/pages.css?v=20270101b">${css}
 ${lds.map(ld).join("\n")}
 </head>
 <body${wide ? ` class="wide"` : ""}>
+<a class="skip" href="#main">${T("Skip to the content", "انتقل إلى المحتوى")}</a>
 <header class="top"><div class="in">
   <a class="brand" href="${homeOf(lang)}">${STAR}<span>${T("Arabian Method", "المنهج العربي")}</span></a>
   <nav class="tnav" aria-label="${T("Site", "الموقع")}"><a href="${ar ? "/ar/calendar/" : "/calendar/"}">${T("Calendar", "التقويم")}</a><a class="res" href="${ar ? "/ar/results/" : "/results/"}">${T("Results", "النتائج")}</a><a class="tp" href="${ar ? "/ar/plans/" : "/plans/"}">${T("Training plans", "خطط التدريب")}</a><a class="lang" href="${other.replace(SITE, "")}" hreflang="${ar ? "en" : "ar"}" lang="${ar ? "en" : "ar"}">${ar ? "English" : "العربية"}</a><a class="start" href="${homeOf(lang)}#register">${T("Start free", "ابدأ مجانا")}</a></nav>
@@ -229,7 +230,7 @@ ${lds.map(ld).join("\n")}
   <h1 id="pgh1">${esc(h1)}</h1>
   <p class="lead">${esc(lead)}</p>${heroExtra}
 </div></section>
-<main class="in">
+<main class="in" id="main" tabindex="-1">
 ${body}
 </main>
 <footer class="foot"><div class="in">

@@ -70,3 +70,6 @@ html[lang=ar] .hero h1{font-size:28px}
 .foot .small{color:#AEB7C4}
 .crumbs a{display:inline-block;padding:5px 0}
 .tnav a{min-width:40px;justify-content:center}
+.skip{position:absolute;inset-inline-start:12px;top:-60px;z-index:50;background:#fff;color:#0F1B2D;padding:10px 14px;border-radius:10px;font-weight:600;text-decoration:none}
+.skip:focus{top:10px}
+main:focus{outline:none}

@@ -19,7 +19,7 @@ const CITIES = {
   Kuwait: [["Kuwait City", "مدينة الكويت"], ["Salmiya", "السالمية"], ["Hawalli", "حولي"], ["Jahra", "الجهراء"]],
   Oman: [["Muscat", "مسقط"], ["Salalah", "صلالة"], ["Sohar", "صحار"], ["Nizwa", "نزوى"]],
 };
-const VER = "20261231a";
+const VER = "20270101a";
 export function calendarAddPage({ items, lang, today, h }) {
   const { esc, arD, pick, frame, faqBlock, faqLd, crumbsLd, serviceLd, urlOf, homeOf, COUNTRY, SITE, SB } = h;
   const T = pick(lang), ar = lang === "ar", pre = ar ? "/ar" : "", N = (v) => (ar ? arD(String(v)) : String(v)), pathEn = "/calendar/add/";

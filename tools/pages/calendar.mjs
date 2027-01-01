@@ -154,7 +154,7 @@ ${faqBlock(faq, lang)}
     h1: T("Gulf sports calendar", "تقويم الخليج الرياضي"), lead: T("Events you can enter and group training you can join, in six Gulf countries.", "فعاليات يمكنك المشاركة فيها وتدريبات جماعية يمكنك الانضمام إليها في ست دول خليجية."),
     css: CSS, heroExtra: kinds, body: body + `\n<script type="application/json" id="cal-data">${json}</script>`, script: JS });
 }
-const VER = "20261231a";
+const VER = "20270101a";
 const CSS = `\n<link rel="stylesheet" href="/calendar/calendar.css?v=${VER}">`, JS = `\n<script src="/calendar/calendar.js?v=${VER}"></script>`;
 
 // Pages of their own: one for each country, one for each larger city and one for each event. Returns [{ pathEn, html }].
@@ -183,7 +183,7 @@ export function calendarExtraPages({ items, races, lang, today, h }) {
       [T(`How often is the ${ci || c} list updated?`, `كم مرة تُحدّث قائمة ${nameAr}؟`), T("Every week. A training session that has not been confirmed for 30 days is taken off the page.", "كل أسبوع. والتدريب الذي لم نتحقق منه خلال 30 يوما يُزال من الصفحة.")],
       [T(`How do I add an event or a group in ${nameEn}?`, `كيف أضيف فعالية أو مجموعة في ${nameAr}؟`), T("Use the suggestion form on the Gulf sports calendar page. We check each suggestion on the organizer's or the group's own page before it appears.", "استخدم نموذج الاقتراح في صفحة تقويم الخليج الرياضي. نتحقق من كل اقتراح في صفحة المنظم أو المجموعة نفسها قبل أن يظهر.")],
     ];
-    const crumbs = [home, calc, ...(ci ? [[country(c), urlOf(`/calendar/${countrySlug(c)}/`, lang)]] : []), [name, urlOf(pathEn, lang)]];
+    const crumbs = [home, calc, ...(ci ? [[country(c), urlOf(`/calendar/${countrySlug(c)}/`, lang)]] : []), [ci ? name : country(c), urlOf(pathEn, lang)]];
     const body = `${others.length ? `<nav class="places" aria-label="${T("Cities", "المدن")}"><ul>${others.map(([cc, x]) => `<li><a href="${pre}/calendar/${countrySlug(cc)}/${slugify(x)}/">${esc(cityMap[cc][x])}</a></li>`).join("")}</ul></nav>` : ""}
 <section class="list"><div class="lhead"><h2>${T("Coming events", "الفعاليات القادمة")} <span class="ct">${N(ev.length)}</span></h2></div>${ev.length ? K.monthRows(ev) : `<p class="none">${T("No event is listed here yet.", "لا توجد فعالية مدرجة هنا بعد.")}</p>`}</section>
 ${weekly(tr)}

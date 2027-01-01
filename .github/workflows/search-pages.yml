@@ -6,6 +6,7 @@ name: Search pages
 on:
   schedule:
     - cron: "41 23 * * *"   # 02:41 Bahrain
+    - cron: "41 2 * * *"    # 05:41 Bahrain, a second try because GitHub often starts scheduled runs hours late
   workflow_dispatch:
 permissions:
   contents: write
