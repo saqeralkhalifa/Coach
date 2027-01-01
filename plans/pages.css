@@ -65,3 +65,8 @@ html[lang=ar] .hero h1{font-size:28px}
 /* Results joined the top links on 31 December 2026; on phones Training plans stays in the footer so the row fits. */
 @media (max-width:520px){.tnav .tp{display:none}}
 .tnav .res{font-weight:600}
+
+/* 1 January 2027, calendar audit: readable footer note, larger tap areas */
+.foot .small{color:#AEB7C4}
+.crumbs a{display:inline-block;padding:5px 0}
+.tnav a{min-width:40px;justify-content:center}

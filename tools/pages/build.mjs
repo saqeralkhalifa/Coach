@@ -212,10 +212,11 @@ function frame({ lang, pathEn, title, desc, h1, lead, body, lds, crumbs, view, w
 <meta property="og:url" content="${self}">
 <meta property="og:image" content="${SITE}/og-arabian-method.jpg">
 <meta property="og:locale" content="${ar ? "ar_BH" : "en_US"}">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0F1B2D">
 ${ICONS}
 <link rel="stylesheet" href="/fonts/fonts.css?v=20261125">
-<link rel="stylesheet" href="/plans/pages.css?v=20261231c">${css}
+<link rel="stylesheet" href="/plans/pages.css?v=20270101a">${css}
 ${lds.map(ld).join("\n")}
 </head>
 <body${wide ? ` class="wide"` : ""}>
@@ -223,11 +224,11 @@ ${lds.map(ld).join("\n")}
   <a class="brand" href="${homeOf(lang)}">${STAR}<span>${T("Arabian Method", "المنهج العربي")}</span></a>
   <nav class="tnav" aria-label="${T("Site", "الموقع")}"><a href="${ar ? "/ar/calendar/" : "/calendar/"}">${T("Calendar", "التقويم")}</a><a class="res" href="${ar ? "/ar/results/" : "/results/"}">${T("Results", "النتائج")}</a><a class="tp" href="${ar ? "/ar/plans/" : "/plans/"}">${T("Training plans", "خطط التدريب")}</a><a class="lang" href="${other.replace(SITE, "")}" hreflang="${ar ? "en" : "ar"}" lang="${ar ? "en" : "ar"}">${ar ? "English" : "العربية"}</a><a class="start" href="${homeOf(lang)}#register">${T("Start free", "ابدأ مجانا")}</a></nav>
 </div></header>
-<div class="hero"><div class="in">
+<section class="hero" aria-labelledby="pgh1"><div class="in">
   <nav class="crumbs" aria-label="${T("Breadcrumb", "مسار الصفحة")}">${crumbHtml}</nav>
-  <h1>${esc(h1)}</h1>
+  <h1 id="pgh1">${esc(h1)}</h1>
   <p class="lead">${esc(lead)}</p>${heroExtra}
-</div></div>
+</div></section>
 <main class="in">
 ${body}
 </main>

@@ -184,19 +184,19 @@ export function calendarExtraPages({ items, races, lang, today, h }) {
       [T(`How do I add an event or a group in ${nameEn}?`, `كيف أضيف فعالية أو مجموعة في ${nameAr}؟`), T("Use the suggestion form on the Gulf sports calendar page. We check each suggestion on the organizer's or the group's own page before it appears.", "استخدم نموذج الاقتراح في صفحة تقويم الخليج الرياضي. نتحقق من كل اقتراح في صفحة المنظم أو المجموعة نفسها قبل أن يظهر.")],
     ];
     const crumbs = [home, calc, ...(ci ? [[country(c), urlOf(`/calendar/${countrySlug(c)}/`, lang)]] : []), [name, urlOf(pathEn, lang)]];
-    const body = `${others.length ? `<nav class="places"><ul>${others.map(([cc, x]) => `<li><a href="${pre}/calendar/${countrySlug(cc)}/${slugify(x)}/">${esc(cityMap[cc][x])}</a></li>`).join("")}</ul></nav>` : ""}
+    const body = `${others.length ? `<nav class="places" aria-label="${T("Cities", "المدن")}"><ul>${others.map(([cc, x]) => `<li><a href="${pre}/calendar/${countrySlug(cc)}/${slugify(x)}/">${esc(cityMap[cc][x])}</a></li>`).join("")}</ul></nav>` : ""}
 <section class="list"><div class="lhead"><h2>${T("Coming events", "الفعاليات القادمة")} <span class="ct">${N(ev.length)}</span></h2></div>${ev.length ? K.monthRows(ev) : `<p class="none">${T("No event is listed here yet.", "لا توجد فعالية مدرجة هنا بعد.")}</p>`}</section>
 ${weekly(tr)}
 ${gs.length ? `<section class="groups"><div class="lhead"><h2>${T("Groups that train with the public", "مجموعات تتدرب مع الجمهور")} <span class="ct">${N(gs.length)}</span></h2></div><ul class="gcs">${gs.map(K.card).join("")}</ul></section>` : ""}
 ${addBar(T, pre, c)}
 <p class="cta2"><a class="btnn" href="${pre}/calendar/?country=${encodeURIComponent(c)}${ci ? "&amp;city=" + encodeURIComponent(ci) : ""}">${T("Search and filter the full calendar", "ابحث وصف في التقويم الكامل")}</a> <a class="plainlink" href="${pre}/calendar/#suggest">${T("Suggest an event or a group", "اقترح فعالية أو مجموعة")}</a></p>
-<nav class="places"><h2>${T("Other countries", "دول أخرى")}</h2><ul>${ORDER.filter((x) => x !== c && items.some((y) => y.country === x)).map((x) => `<li><a href="${pre}/calendar/${countrySlug(x)}/">${country(x)}</a></li>`).join("")}</ul></nav>
+<nav class="places" aria-label="${T("Other countries", "دول أخرى")}"><h2>${T("Other countries", "دول أخرى")}</h2><ul>${ORDER.filter((x) => x !== c && items.some((y) => y.country === x)).map((x) => `<li><a href="${pre}/calendar/${countrySlug(x)}/">${country(x)}</a></li>`).join("")}</ul></nav>
 ${faqBlock(faq, lang)}
 ${closeBlock}`;
     const list = { "@context": "https://schema.org", "@type": "ItemList", name: T(`Sports events in ${nameEn}`, `الفعاليات الرياضية في ${nameAr}`), itemListElement: ev.map((x, i) => ({ "@type": "ListItem", position: i + 1, item: K.eventLd(x) })) };
     out.push({ pathEn, html: frame({ lang, pathEn, wide: true, view: ci ? "calendar_city" : "calendar_country", crumbs, lds: [serviceLd(lang), list, faqLd(faq), crumbsLd(crumbs)],
-      title: T(`Sports events and training groups in ${nameEn}: races, rides and run clubs | Arabian Method`, `الفعاليات الرياضية ومجموعات التدريب في ${nameAr}: سباقات ودراجات وأندية جري | المنهج العربي`),
-      desc: T(`Coming running, cycling, swimming and triathlon events in ${nameEn} with registration links, weekly group training with times, and ${gs.length} groups that train with the public.`, `الفعاليات القادمة للجري والدراجات والسباحة والترايثلون في ${nameAr} مع روابط التسجيل، والتدريبات الجماعية الأسبوعية بأوقاتها، و${N(gs.length)} من المجموعات التي تتدرب مع الجمهور.`),
+      title: T(`Sports events and training groups in ${nameEn} | Arabian Method`, `الفعاليات الرياضية ومجموعات التدريب في ${nameAr} | المنهج العربي`),
+      desc: T(`Coming running, cycling, swimming and triathlon events in ${nameEn} with registration links, and weekly training with groups that are open to the public.`, `الفعاليات القادمة للجري والدراجات والسباحة والترايثلون في ${nameAr} مع روابط التسجيل، والتدريبات الأسبوعية مع مجموعات مفتوحة للجمهور.`),
       h1: T(`Sports events and training groups in ${nameEn}`, `الفعاليات الرياضية ومجموعات التدريب في ${nameAr}`), lead: T(`Events you can enter and groups you can train with in ${nameEn}, checked every week.`, `فعاليات يمكنك المشاركة فيها ومجموعات يمكنك التدرب معها في ${nameAr}، نتحقق منها كل أسبوع.`),
       css: CSS, body, script: JS }) });
   };
@@ -222,8 +222,8 @@ ${more.length ? `<section class="list"><div class="lhead"><h2>${T(`More events i
 ${closeBlock}`;
     const crumbs = [home, calc, [country(x.country), urlOf(`/calendar/${countrySlug(x.country)}/`, lang)], [name, urlOf(pathEn, lang)]];
     out.push({ pathEn, html: frame({ lang, pathEn, wide: true, view: "calendar_event", crumbs, lds: [serviceLd(lang), { "@context": "https://schema.org", ...K.eventLd(x), description: T(`${sport} event in ${placeEn}.`, `فعالية ${sport} في ${K.placeText(x)}.`) }, crumbsLd(crumbs)],
-      title: T(`${x.name}, ${dateText(x.day, "en")}: date, place and entry | Arabian Method`, `${name}، ${dateText(x.day, "ar")}: التاريخ والمكان والتسجيل | المنهج العربي`),
-      desc: T(`${x.name} is on ${when} in ${K.placeText(x)}. See the start time, the place on the map and the organizer's page, and add the event to your calendar.`, `${name} يوم ${when} في ${K.placeText(x)}. اعرف وقت البداية والمكان على الخريطة وصفحة المنظم، وأضف الفعالية إلى تقويمك.`),
+      title: T(`${x.name}, ${dateText(x.day, "en")} | Arabian Method`, `${name}، ${dateText(x.day, "ar")} | المنهج العربي`),
+      desc: T(`${x.name} is on ${when} in ${K.placeText(x)}. See the start time, the place and the organizer's page.`, `${name} يوم ${when} في ${K.placeText(x)}. اعرف وقت البداية والمكان وصفحة المنظم.`),
       h1: name, lead: `${when}${sep}${where}`, css: CSS, body, script: JS }) });
   }
   return out;

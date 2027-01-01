@@ -88,7 +88,7 @@ with sync_playwright() as p:
             small = g.evaluate("""()=>[...document.querySelectorAll('main button,.kinds button,.it .go,.eva .go,.evd,#q,.tnav a')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.height<43.5||r.width<38)}).length""")
             chk(small == 0, t + f" touch targets ({small} small)")
             wrap = g.evaluate("""()=>[...document.querySelectorAll('.it .go,.eva .go')].filter(e=>e.getBoundingClientRect().height>50).length"""); chk(wrap == 0, t + " buttons on one line")
-            head = g.evaluate("""()=>new Set([...document.querySelectorAll('.tnav a')].map(a=>Math.round(a.getBoundingClientRect().top+a.getBoundingClientRect().height/2))).size"""); chk(head == 1, t + " header links on one row")
+            head = g.evaluate("""()=>new Set([...document.querySelectorAll('.tnav a')].filter(a=>a.getBoundingClientRect().width).map(a=>Math.round(a.getBoundingClientRect().top+a.getBoundingClientRect().height/2))).size"""); chk(head == 1, t + " header links on one row")
             if lang == "ar":
                 g.goto(B + path); g.wait_for_selector(".ev")
                 txt = g.evaluate("""()=>{const c=document.querySelector('main').cloneNode(true);c.querySelectorAll('bdi,script').forEach(e=>e.remove());return c.textContent}""")
