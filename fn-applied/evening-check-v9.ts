@@ -1,4 +1,4 @@
-// 1 Jan 2027 (v8): audit of what reaches the watch. Intervals alternate with their recoveries, a pace named in a step is its target, strides are 20 seconds, labels carry no units, and a bike and run session made easy is shared between its two parts.
+// 1 Jan 2027 (v9): audit of what reaches the watch. Intervals alternate with their recoveries, a pace named in a step is its target, strides are 20 seconds, units in labels are written so that Intervals.icu leaves them alone, and a bike and run session made easy is shared between its two parts.
 // 1 Jan 2027 (v7): a session with distance_km reaches the watch in kilometers and every other session in minutes (amKm, amLabel, amLen). A session shortened for heat goes out by time. Holds the v6 wording fix too.
 // Build in progress until 1 April 2027: change this function only from the Training project (see CLAUDE.md in the Coach repository).
 // Version 4, 10 December 2026 (audit 2, point 2): the forecast is read for the athlete's own city when the profile holds its coordinates
@@ -119,8 +119,19 @@ function amKm(s) {
 }
 function amLabel(x) {
   let t = String(x ?? "").replace(/[\n\r]/g, " ").replace(/\s*\([^)]*\btimes?\b[^)]*\)?|,?\s*repeat(?:ed)? \d+ times\b[^,]*/gi, "").replace(AM_PACE, "").replace(/(\d{1,2}):(\d{2})/g, "$1 min $2");
-  const word = { km: "kilometers", m: "meters", mtr: "meters", mi: "miles", s: "seconds", sec: "seconds", secs: "seconds", min: "minutes", mins: "minutes", h: "hours", hr: "hours", w: "watts", "%": "percent" };
-  t = t.replace(/(\d)\s*(km|mtr|mins?|secs?|hr|mi|m|s|h|w)\b/gi, (_, n, u) => `${n} ${word[u.toLowerCase()]}`).replace(/(\d)\s*%/g, "$1 percent");
+  // Checked against Intervals.icu on 1 January 2027: in a label it reads "50 meters", "3 miles", "200 watts", "90 rpm", "1%" and "50m" as part
+  // of the step. "50 m", "5 kilometers", "15 seconds", "5 minutes", "1 percent", "200-watt" and "3-mile" stay plain words.
+  const unit = (n, u) => {
+    u = u.toLowerCase();
+    if (/^(km|kms|kilomet(er|re)s?)$/.test(u)) return `${n} kilometers`;
+    if (/^(m|mtr|met(er|re)s?)$/.test(u)) return `${n} m`;
+    if (/^(mi|miles?)$/.test(u)) return `${n}-mile`;
+    if (/^(yd|yds|yards?)$/.test(u)) return `${n}-yard`;
+    if (/^(w|watts?)$/.test(u)) return `${n}-watt`;
+    if (u === "rpm") return `${n}-rpm`;
+    return `${n} ${/^s/.test(u) ? "seconds" : /^h/.test(u) ? "hours" : "minutes"}`;
+  };
+  t = t.replace(/(\d)[\s-]*(kms?|kilomet(?:er|re)s?|mtr|met(?:er|re)s?|miles?|mins?|minutes?|mi|yds?|yards?|watts?|rpm|secs?|hrs?|m|s|h|w)\b/gi, (_, n, u) => unit(n, u)).replace(/(\d)\s*%/g, "$1 percent");
   t = t.replace(/\bZ([1-5])\b/g, "zone $1").replace(/\s{2,}/g, " ").replace(/,\s*pace(?=,|$)/i, "").replace(/^[\s,.:;-]+|[\s,:;-]+$/g, "");
   if (t.length > 48) {
     const cut = t.slice(0, 49), comma = Math.max(cut.lastIndexOf(","), cut.lastIndexOf(". "));
