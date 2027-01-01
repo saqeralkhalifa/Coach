@@ -1,30 +1,46 @@
 {
- "kind": "team",
- "handle": "bahrain.volunteer",
- "photo": "2026/12/bahrain-volunteer-brr-2026.jpg",
- "pos": "50% 20%",
+ "kind": "person",
+ "handle": "mj_alasfoor",
+ "photo": "2026/12/mohammed-al-asfoor-cross-island-2026.jpg",
+ "pos": "55% 25%",
  "date": {
-  "en": "31 December 2026",
-  "ar": "31 ديسمبر 2026"
+  "en": "1 January 2027",
+  "ar": "1 يناير 2027"
  },
  "en": {
-  "name": "Bahrain Volunteer",
-  "role": "Race volunteer team",
+  "name": "Mohammed J. Al-Asfoor",
+  "role": "Road runner",
   "body": [
-   "Bahrain Volunteer is the team in the yellow vests at Bahrain's road races. Its members hand out race numbers, stand along the course with their flags and support the runners until the event is over. The team describes its work as bringing people together for community events, and it is led by Ali Isa Aoun, head of volunteers and marshals.",
-   "Its season follows the race calendar of the Bahrain Road Runners. The team closed last season at the Al Areen run in June 2026, and it opened the new one with the 3 km summer run in September and the 3 km pre-season run at Water Garden City in October. Its volunteers then worked at the CrediMax Grand Prix in October and at the NBK Bahrain Marathon Relay in November, and they helped hand out race numbers for the third charity marathon, Steps That Change a Life.",
-   "In October 2026 the team was on stage at the evening that marked 52 years since the Bahrain Road Runners were founded. On International Volunteer Day, 5 December, it wrote that every step on the course carries the mark of a volunteer who makes the difference. Two weeks later its members were at the DHL Cross Island race, from the organization to the support in the field."
+   "Mohammed J. Al-Asfoor is a Bahraini road runner who has raced the Bahrain Road Runners season for years, from the 5 km and 10 km races of the Grand Prix to the full marathon. His captions often open with a line of classical Arabic poetry, and one line he has used more than once says that a person grows old only when their resolve grows old.",
+   "In February 2024 he completed the Bahrain Full Marathon, organized by the Bahrain Road Runners and sponsored by Amex, and thanked his friends in the Veterans team. In December 2024 he ran the Cross Island race across Bahrain from east to west, and in January 2026 he crossed the finish line of the AMEX Seef Half Marathon. He wrote then that the journey does not end at that line, because for him there is no finish line, only the next challenge.",
+   "He ran the 5 km and 10 km Grand Prix races in October 2025 and again in October 2026, and in May 2026 he joined a run at Bab Al Bahrain in Manama organized by Run4All. On 18 December 2026 he was back at the DHL Cross Island race, which he called Bahrain's greatest race."
   ],
-  "caption": "At the 52nd anniversary evening of the Bahrain Road Runners, from the team's post of October 2026"
+  "caption": "Finishing the DHL Cross Island race, from his post of December 2026"
  },
  "ar": {
-  "name": "بحرين فولنتير",
-  "role": "فريق متطوعين في السباقات",
+  "name": "محمد العصفور",
+  "role": "عدّاء طرق",
   "body": [
-   "بحرين فولنتير هو الفريق الذي يرتدي السترات الصفراء في سباقات الطرق في البحرين. يوزع أعضاؤه أرقام المتسابقين، ويقفون على امتداد المسار حاملين الأعلام، ويساندون العدائين حتى نهاية الفعالية. ويصف الفريق عمله بأنه جمع الناس في الفعاليات المجتمعية، ويقوده علي عيسى عون رئيس المتطوعين والمارشال.",
-   "ويسير موسم الفريق مع جدول سباقات بحرين رود رنرز. فقد اختتم الموسم الماضي في سباق العرين في يونيو 2026، وبدأ الموسم الجديد بالسباق الصيفي لمسافة 3 كيلومترات في سبتمبر، ثم السباق التنشيطي لمسافة 3 كيلومترات في ووتر جاردن سيتي في أكتوبر. وبعد ذلك عمل متطوعوه في سباق الجائزة الكبرى في أكتوبر وفي ماراثون البحرين للتتابع NBK Bahrain Marathon Relay في نوفمبر، وشاركوا في توزيع أرقام المتسابقين للماراثون الخيري الثالث «خطوات تغيّر حياة».",
-   "وفي أكتوبر 2026 صعد الفريق إلى المسرح في حفل مرور 52 عاما على تأسيس بحرين رود رنرز. وفي اليوم العالمي للتطوع، 5 ديسمبر، كتب الفريق أن في كل خطوة على المسار بصمة متطوع تصنع الفرق. وبعد أسبوعين تقريبا كان أعضاؤه في سباق كروس آيلاند، من التنظيم إلى الدعم الميداني."
+   "محمد العصفور عدّاء طرق بحريني يشارك منذ سنوات في موسم نادي البحرين للجري، من سباقي 5 و10 كيلومترات في الجائزة الكبرى إلى الماراثون الكامل. وكثيرا ما يفتتح منشوراته ببيت من الشعر العربي، ومنه شطر كرره أكثر من مرة: ويهرم المرء إن شاخت عزيمته.",
+   "وفي فبراير 2024 أكمل ماراثون البحرين الكامل الذي نظمه نادي البحرين للجري برعاية أمريكان إكسبريس، وشكر أصدقاءه في فريق المخضرمين. وفي ديسمبر 2024 شارك في سباق كروس آيلاند عبر البحرين من الشرق إلى الغرب، وفي يناير 2026 عبر خط النهاية في نصف ماراثون السيف. وكتب يومها أن المشوار لا ينتهي عند هذا الخط، لأنه يؤمن بأنه لا يوجد خط نهاية، بل تحدٍّ جديد دائما.",
+   "وشارك في سباقي 5 و10 كيلومترات من الجائزة الكبرى في أكتوبر 2025 ثم في أكتوبر 2026، وانضم في مايو 2026 إلى جري في باب البحرين بالمنامة نظمته مجموعة رن فور أول. وفي 18 ديسمبر 2026 عاد إلى سباق دي إتش إل كروس آيلاند، الذي وصفه بأنه أعظم سباق في البحرين."
   ],
-  "caption": "في حفل مرور 52 عاما على تأسيس بحرين رود رنرز، من منشور الفريق في أكتوبر 2026"
- }
+  "caption": "عند خط النهاية في سباق دي إتش إل كروس آيلاند، من منشوره في ديسمبر 2026"
+ },
+ "hook_en": "There is no finish line",
+ "hook_ar": "لا يوجد خط نهاية",
+ "facts": [
+  {
+   "en": "Years of Bahrain Road Runners races",
+   "ar": "سنوات من سباقات نادي البحرين للجري"
+  },
+  {
+   "en": "Finished the AMEX Seef Half Marathon",
+   "ar": "أنهى نصف ماراثون السيف"
+  },
+  {
+   "en": "Back at DHL Cross Island in December",
+   "ar": "عاد إلى كروس آيلاند في ديسمبر"
+  }
+ ]
 }
