@@ -1,29 +1,22 @@
 import fs from 'fs';
-const cut=(f,names)=>{const t=fs.readFileSync(f,'utf8');let o='';for(const n of names){let m=t.search(new RegExp('(^|\\n)(var|const|function) '+n+'\\b'));if(m<0)throw n+f;if(t[m]=='\n')m++;let e;if(t.startsWith('function',m)){e=t.indexOf('\n}',m)+2}else{e=t.indexOf(';\n',m)+1}o+=t.slice(m,e)+'\n'}return o};
-const mk=(f,names,ret)=>new Function(cut(f,names)+'return '+ret)();
-const A=['amKm','amLabel','amLen','workoutText'];
-const daily=mk('/tmp/daily-v21.js',['mmssT','stepTarget',...A],'workoutText'), res=mk('/tmp/resend-week-v2.js',['mmssT','stepTarget',...A],'workoutText');
-const oldD=mk('live-daily.ts',['mmssT','stepTarget','workoutText'],'workoutText'), oldC=mk('live-chat.ts',['workoutText'],'workoutText');
-const S=['chat','nudge','evening'].map((n,i)=>mk(['/tmp/coach-chat-v23.js','/tmp/coach-nudge-v18.js','/tmp/evening-check-v7.js'][i],A,'workoutText'));
-const src=fs.readFileSync('coach-chat-v23.ts','utf8');const ex=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b));
-const {byTime,byDistance}=new Function('var EASY_TITLE={run:["Easy run","جري سهل"],bike:["Easy ride","ركوب"],swim:["Easy swim","سباحة"]};'+ex('function byTime','async function updateProfile')+'return {byTime,byDistance}')();
+// Checks of the watch text. Run: node t.mjs <folder with the five built .js files> [sessions.json]
+const dir=process.argv[2]||'/tmp', names=['daily-v22','resend-week-v3','evening-check-v8','coach-chat-v24','coach-nudge-v19'];
+const load=(n)=>{const t=fs.readFileSync(`${dir}/o_${n}.ts.js`,'utf8');const a=t.search(/var mmssT\b/),e=t.indexOf('function amEvents(');const end=t.indexOf('\n}\n',e)+3;return new Function('var TYPE={run:"Run",bike:"Ride",swim:"Swim",strength:"WeightTraining"};'+t.slice(a,end)+'return {workoutText,amEvents,amLabel,amBlocks,amStride,amPace}')()};
+const fns=names.map(load), F=fns[0];
+let bad=0,n=0;const ok=(name,c,x)=>{n++;if(!c){bad++;console.log('FAIL',name,x??'')}};
 const z={run:{hr:[[0,138],[139,146],[148,162],[164,167],[169,null]],pace:[[319,null],[282,319],[250,280],[223,247],[null,223]]}};
-const w1={sport:'run',intensity:'easy',distance_km:9,minutes:52,title_en:'Workout 1: 9 km very easy, around home',title_ar:'التمرين 1: 9 كم خفيف',steps:[{min:52,zone:1,label_en:'Very easy jog for 9 km, heart rate under 138'}]};
-const w2={sport:'run',distance_km:21.1,minutes:99,steps:[{min:25,zone:2,label_en:'First 5 km at about 4:55 per km, settle in'},{min:51,zone:3,label_en:'Next 11 km at about 4:40 per km'},{min:23,zone:3,label_en:'Last 5.1 km at about 4:30 per km'}]};
-const l={sport:'run',distance_km:35,minutes:190,title_en:'Long run, 35 km easy',title_ar:'جري طويل، 35 كم بجهد خفيف',intensity:'easy',steps:[{min:190,zone:2,label_en:'Long run at effort 3 to 4 out of 10, full sentences, until you reach 35 km'}]};
-const tm={sport:'run',distance_km:null,minutes:50,steps:[{min:15,zone:2,label_en:'Easy warm up'},{min:1,zone:4,repeat:6,label_en:'Stride: about 20 seconds quick'},{min:10,zone:3,label_en:'Marathon pace 5:00 per km'}]};
-const int={sport:'run',intensity:'hard',distance_km:null,minutes:45,title_en:'Intervals',title_ar:'فترات',steps:[{min:10,zone:1,label_en:'Warm up'},{min:3,zone:4,repeat:5,label_en:'Fast'},{min:10,zone:1,label_en:'Cool down'}]};
-let f=0;const ok=(n,c)=>{console.log(c?'ok  ':'FAIL',n);if(!c)f++};
-for(const s of [w1,w2,l]) console.log(daily(s,z)+'\n');
-for(const g of [daily,res]){ok('9km',/ 9km Z1 HR$/.test(g(w1,z))&&!/\d+m /.test(g(w1,z)));ok('35km',/ 35km Z2 HR$/.test(g(l,z)));ok('half',['5km','11km','5.1km'].every(k=>g(w2,z).includes(' '+k+' ')))}
-for(const g of S){ok('s9',/ 9km Z1/.test(g(w1)));ok('time same',g(tm)===oldC(tm));ok('int same',g(int)===oldC(int))}
-ok('time same d',daily(tm,z)===oldD(tm,z)&&res(tm,z)===oldD(tm,z));
-ok('label km in time session stays time',/ 30m Z2/.test(daily({sport:'run',minutes:30,steps:[{min:30,zone:2,label_en:'Loop of 5 km easy'}]},z))&&!/5 km/.test(daily({sport:'run',minutes:30,steps:[{min:30,zone:2,label_en:'Loop of 5 km easy'}]},z)));
-ok('mismatch goes by time',/ 25m /.test(daily({...w2,distance_km:15},z)));
-ok('strength',/ 30m/.test(daily({sport:'strength',distance_km:5,minutes:30,steps:[{min:30,zone:2,label_en:'x'}]},z)));
-ok('no steps km',S[0]({sport:'run',distance_km:8,minutes:40,steps:[]})==='- 8km Z2 HR');
-const d12=byDistance({...l},12,z);console.log(d12.title_en,'|',d12.title_ar,d12.minutes);ok('set 12',/ 12km /.test(daily(d12,z))&&d12.title_en==='Long run easy, 12 km');
-const di=byDistance(int,10,z);console.log(daily(di,z),di.minutes);ok('intervals sum',Math.abs(di.steps.reduce((p,x)=>p+x.km*(x.repeat||1),0)-10)<.1);ok('int km text',/5x/.test(daily(di,z))&&!/ \d+m /.test(daily(di,z)));
-const bt=byTime({...l,minutes:60,steps:[{...l.steps[0],min:60}]});console.log(bt.title_en,bt.steps[0].label_en);ok('back to time',/ 60m /.test(daily(bt,z))&&bt.distance_km===null&&bt.title_en==='Easy run');
-ok('time leaves others',JSON.stringify(byTime(tm))===JSON.stringify(tm));
-console.log('fails',f)
+const LINE=/^- (?:(.*) )?(\d+(?:\.\d+)?)(m|s|km)(?: (Z\d HR|\d+:\d\d(?:-\d+:\d\d)?\/(?:km|100m) Pace|\d+(?:-\d+)?w))?$/;
+const total=(txt)=>{let rep=1,sec=0,km=0;for(const l of txt.split('\n')){if(!l){rep=1;continue}const r=l.match(/^(\d+)x$/);if(r){rep=+r[1];continue}const m=l.match(LINE);if(!m)return{err:l};if(m[1]&&/\d\s*(km|m|s|min|mins|h|w|%)(\b|$)|\d:\d\d/.test(m[1].replace(/\(.*bpm.*\)/,'')))return{err:'unit in label: '+l};if(m[3]==='km')km+=rep*m[2];else sec+=rep*m[2]*(m[3]==='m'?60:1)}return{sec,km}};
+if(process.argv[3]){const all=JSON.parse(fs.readFileSync(process.argv[3]));
+ for(const s of all){if(s.sport==='rest'||!s.minutes)continue;const q={...s,downgraded_reason:s.dr};
+  for(const zz of [z,null]){const ev=F.amEvents(q,zz);let sec=0,km=0;for(const e of ev){const t=total(e.description);ok('line',!t.err,`${s.id} ${t.err}`);sec+=t.sec||0;km+=t.km||0}
+   if(s.distance_km)ok('km',Math.abs(km-s.distance_km)<.2&&!sec,`${s.id} ${km} ${s.distance_km}`);else{const plan=(s.steps||[]).reduce((p,x)=>p+x.min*(x.repeat||1),0)||s.minutes;ok('time',Math.abs(sec/60-plan)<.6,`${s.id} ${sec/60} ${plan}`)}
+   for(const g of fns)ok('same in all five',JSON.stringify(g.amEvents(q,zz))===JSON.stringify(ev),s.id)}}
+ for(const id of [1276,1278,1314,1291,1387,1072,1341,1385,1109,1386,1213]){const s=all.find(x=>x.id===id);console.log(`\n#${id} ${s.title_en}`);for(const e of F.amEvents({...s,downgraded_reason:s.dr},z))console.log(e.type+'\n'+e.description)}}
+const easyBrick={id:1,day:'2027-01-02',sport:'brick',minutes:265,title_en:'Easy session',steps:[{min:265,zone:2,label_en:'Easy, conversational effort'}]};
+const eb=F.amEvents(easyBrick,null).map(e=>total(e.description).sec/60);ok('easy brick',eb[0]+eb[1]===265&&eb[1]===66,eb);
+ok('pace range',F.workoutText({sport:'run',minutes:10,steps:[{min:10,zone:3,label_en:'Marathon pace 5:00 to 5:05 per km, even'}]},z)==='- Marathon pace, even 10m 5:05-5:00/km Pace',F.workoutText({sport:'run',minutes:10,steps:[{min:10,zone:3,label_en:'Marathon pace 5:00 to 5:05 per km, even'}]},z));
+ok('slower than is no target',F.amPace('Easy jog, slower than 6:34 per km')===null);
+ok('heat uses heart rate',/Z3 HR/.test(F.workoutText({sport:'run',minutes:10,downgraded_reason:'heat',steps:[{min:10,zone:3,label_en:'at 5:00 per km'}]},z)));
+for(const [a,b] of [['6 x 50m drills, 15s rest','6 x 50 meters drills, 15 seconds rest'],['Loop of 5 km','Loop of 5 kilometers'],['Jog at 1% incline','Jog at 1 percent incline'],['5min easy','5 minutes easy'],['Hold 200w','Hold 200 watts']])ok('label',F.amLabel(a)===b,F.amLabel(a));
+console.log(`\n${n-bad} of ${n} passed`);process.exit(bad?1:0)

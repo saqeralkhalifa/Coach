@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-22",
-  build: "20261231d", // must match /version.json; a different published build shows the reload prompt
+  build: "20270101a", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -467,6 +467,24 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+ {
+  "id": "2027-01-01-watch",
+  "date": "2027-01-01",
+  "title_en": "Your watch follows each session as it is written",
+  "title_ar": "ساعتك تتبع كل حصة كما كُتبت",
+  "en": [
+   "Ask your coach for a distance, such as \"make Monday's run 9 km\", and the session goes to a connected watch in kilometers. Ask for minutes and it goes by time.",
+   "Intervals and their recoveries now alternate on the watch, round by round, and so do the running and walking parts of a run-walk. My week, the emails and the calendar show them the same way.",
+   "A pace written in a step, such as marathon pace, is now the target the watch holds you to.",
+   "The guide shows how to set kilometers in place of miles and an alert at every kilometer."
+  ],
+  "ar": [
+   "اطلب من مدربك مسافة، مثل «اجعل جري الاثنين ٩ كم»، فتصل الحصة إلى ساعتك المربوطة بالكيلومترات. واطلب دقائق فتصل بالزمن.",
+   "تتناوب الآن الفترات واستراحاتها على الساعة جولة بعد جولة، وكذلك الجري والمشي في حصص الجري والمشي. وتعرضها صفحة أسبوعي والرسائل والتقويم بالطريقة نفسها.",
+   "الإيقاع المكتوب في خطوة من الحصة، مثل إيقاع الماراثون، هو الآن الهدف الذي تتبعه الساعة.",
+   "يشرح الدليل كيف تضبط الكيلومتر بدلا من الميل وتنبيها عند كل كيلومتر."
+  ]
+ },
  {
   "id": "2026-12-31-results",
   "date": "2026-12-31",
@@ -1591,9 +1609,46 @@ function sampleSessions(){
     {id:9007, day:addDays(ws,6), sport:"run", intensity:"easy", title_en:"Easy run", title_ar:"جري سهل", minutes:45, steps:[{min:45,zone:2,label_en:"easy",label_ar:"سهل"}]}
   ];
 }
-function stepText(s){
+function stepText(s, km, inRound){
   // Arabic minutes follow the same number agreement as hm() (audit of 10 December 2026): ١٠ دقائق, not ١٠ دقيقة.
-  return (s.repeat && s.repeat > 1 ? s.repeat + " × " : "") + (LANG === "ar" ? hm(s.min) : s.min + " " + t("min")) + sep() + t("zone") + " " + s.zone + ": " + (LANG === "ar" ? s.label_ar : s.label_en);
+  // A step of a distance session shows its kilometers (1 January 2027).
+  return (!inRound && s.repeat && s.repeat > 1 ? s.repeat + " × " : "") + (km ? km + L(" km", " كم") : LANG === "ar" ? hm(s.min) : s.min + " " + t("min")) + sep() + t("zone") + " " + s.zone + ": " + (LANG === "ar" ? s.label_ar : s.label_en);
+}
+// The kilometers of each step of a distance session, and the steps that alternate in rounds (1 January 2027). The same rules as amKm and
+// amBlocks in daily, resend-week, evening-check, coach-chat, coach-nudge and calendar-feed, so the page and the watch say the same.
+function stepKms(s){
+  var total = Number(s.distance_km), st = s.steps || []; if(!(total > 0) || ["run", "bike", "swim"].indexOf(s.sport) < 0 || !st.length) return null;
+  function rep(x){ return x.repeat > 1 ? x.repeat : 1; } function r2(x){ return Math.round(x * 100) / 100; }
+  if(st.length === 1) return [r2(total / rep(st[0]))];
+  var own = st.every(function(x){ return Number(x.km) > 0; });
+  var km = st.map(function(x){ return own ? Number(x.km) : Number((String(x.label_en || "").match(/(\d+(?:\.\d+)?)\s*km\b/i) || [])[1] || 0); });
+  if(km.some(function(x){ return !(x > 0); })) return null;
+  var sum = km.reduce(function(p, x, i){ return p + x * rep(st[i]); }, 0);
+  if(own) return km.map(function(x){ return r2(x * total / sum); });
+  return Math.abs(sum - total) <= total * .03 ? km : null;
+}
+function stepBlocks(st){
+  function rep(x){ return x.repeat > 1 ? x.repeat : 1; }
+  var out = [], i = 0;
+  while(i < st.length){
+    var j = i + 1, idx = [], n; while(rep(st[i]) > 1 && j < st.length && rep(st[j]) === rep(st[i])) j++;
+    for(n = i; n < j; n++) idx.push(n);
+    var pairs = idx.length >= 4 && idx.length % 2 === 0 && idx.every(function(k, m){ return m % 2 || st[k].zone > st[k + 1].zone; });
+    if(pairs) for(n = 0; n < idx.length; n += 2) out.push({ rep:rep(st[i]), idx:[idx[n], idx[n + 1]] }); else out.push({ rep:rep(st[i]), idx:idx });
+    i = j;
+  }
+  return out;
+}
+function stepList(s){
+  var st = s.steps || [], kms = stepKms(s), ol = el("ol");
+  // A pace named in the step is its target, so the pace of the zone is not shown beside it.
+  function one(i, inRound){ return el("li",{text:stepText(st[i], kms && kms[i], inRound) + zoneHint(s.sport, st[i].zone, /\d:\d\d/.test(st[i].label_en || ""))}); }
+  stepBlocks(st).forEach(function(b){
+    if(b.idx.length === 1){ ol.appendChild(one(b.idx[0])); return; }
+    var sub = el("ul",{cls:"rounds"}); b.idx.forEach(function(i){ sub.appendChild(one(i, true)); });
+    ol.appendChild(el("li",{},[el("span",{text:L(b.rep + " rounds of:", (b.rep === 2 ? "جولتان" : b.rep > 10 ? b.rep + " جولة" : b.rep + " جولات") + "، في كل جولة:")}), sub]));
+  });
+  return ol;
 }
 function sessionBlurb(s){
   if(s.sport === "rest" || !s.minutes) return t("rest");
@@ -1645,7 +1700,14 @@ function sportDot(sp){ return el("span",{cls:"dot " + sportKey(sp), "aria-hidden
 function sportWord(sp){ var w = {swim:L("Swim","سباحة"), bike:L("Bike","دراجة"), run:L("Run","جري"), brick:L("Bike and run","دراجة وجري"), strength:L("Strength","قوة"), rest:t("rest")}; return w[sp] || L("Other","رياضة أخرى"); }
 function sportMatch(ss, ws){ return ss === "brick" ? (ws === "bike" || ws === "run") : ss === ws; }
 function isWork(s){ return s.sport !== "rest" && (s.minutes || 0) > 0; }
-function deviceWorkout(s){ return WEEKCTX ? WEEKCTX.workouts.filter(function(w){ return w.day === s.day && sportMatch(s.sport, w.sport); })[0] : null; }
+// The workout from the watch that keeps a session (the same rule as sessionDone in progress-marks, 1 January 2027): at least five minutes,
+// or a quarter of a shorter session, and with two sessions of one sport on a day the second one needs a second workout.
+function dayPeers(s){ return ((WEEKCTX && (WEEKCTX.view ? WEEKCTX.view.sessions : WEEKCTX.sessions)) || []).filter(function(x){ return x.day === s.day && isWork(x) && x.sport === s.sport; }).sort(function(a, b){ return a.id - b.id; }); }
+function deviceWorkout(s){
+  if(!WEEKCTX) return null;
+  var need = Math.min(300, (s.minutes || 0) * 15), ws = WEEKCTX.workouts.filter(function(w){ return w.day === s.day && sportMatch(s.sport, w.sport) && (WEEKCTX.sample || w.secs == null || w.secs >= need); }).sort(function(a, b){ return (a.t || 0) - (b.t || 0); });
+  return ws[Math.max(0, dayPeers(s).map(function(x){ return x.id; }).indexOf(s.id))] || null;
+}
 function isKept(s){ return !!DONE[s.id] || !!deviceWorkout(s); }
 function weekTally(sessions){
   var work = sessions.filter(isWork), kept = work.filter(isKept).length, need = Math.max(1, Math.floor(work.length * 4 / 5));
@@ -1826,9 +1888,17 @@ function dotKey(){
 function planFit(s, day){
   if(!WEEKCTX || WEEKCTX.sample || !s.minutes) return null;
   var ws = (WEEKCTX.workouts || []).filter(function(w){ return w.day === day && sportMatch(s.sport, w.sport); }); if(!ws.length) return null;
+  // Two planned sessions of one sport on a day: each is compared with its own workout, in the order they were planned and recorded.
+  var peers = dayPeers(s);
+  if(peers.length > 1){
+    if(peers.length !== ws.length) return null;
+    ws = ws.slice().sort(function(a, b){ return (a.t || 0) - (b.t || 0); }); ws = [ws[Math.max(0, peers.map(function(x){ return x.id; }).indexOf(s.id))]];
+  }
   var done = ws.reduce(function(a, w){ return a + (w.minutes || 0); }, 0); if(!done) return null;
-  var r = done / s.minutes, k = r >= .8 && r <= 1.2 ? "Ok" : r >= .5 && r <= 1.5 ? "Near" : "Far";
-  return { key:k, color:{Ok:"#2E6B47", Near:"#A67C00", Far:"#B5532F"}[k], text:t("fit" + k), done:done };
+  // A session planned by distance is compared by distance (1 January 2027).
+  var km = s.distance_km ? ws.reduce(function(a, w){ return a + (w.km || 0); }, 0) : 0;
+  var r = km > 0 ? km / Number(s.distance_km) : done / s.minutes, k = r >= .8 && r <= 1.2 ? "Ok" : r >= .5 && r <= 1.5 ? "Near" : "Far";
+  return { key:k, color:{Ok:"#2E6B47", Near:"#A67C00", Far:"#B5532F"}[k], text:t("fit" + k), done:done, km:km };
 }
 // The mark differs in shape as well as color: a filled square (as planned), an open square (somewhat different), a diamond (very different).
 function fitMark(pf){
@@ -1916,7 +1986,7 @@ function drawWeek(sessions, meta, view){
       body.appendChild(el("p",{cls:"wsport", text:sportWord(s.sport)})); // the sport in words as well as by its dot
       var pur = LANG === "ar" ? s.purpose_ar : s.purpose_en; if(pur) body.appendChild(el("p",{cls:"note", text:pur}));
       if(s.intensity && s.intensity !== "rest") body.appendChild(el("span",{cls:"badge z" + (s.downgraded_reason ? " wait" : ""), text: s.downgraded_reason ? t("made_easier") : t(s.intensity)}));
-      if(pf) body.appendChild(el("p",{cls:"note"},[el("span",{"aria-hidden":"true", style:fitMark(pf) + ";margin-inline-end:8px"}), document.createTextNode(pf.text + ". " + t("fitPl") + " " + hm(s.minutes) + sep() + t("fitDn") + " " + hm(pf.done) + ".")]));
+      if(pf) body.appendChild(el("p",{cls:"note"},[el("span",{"aria-hidden":"true", style:fitMark(pf) + ";margin-inline-end:8px"}), document.createTextNode(pf.text + ". " + t("fitPl") + " " + (pf.km ? Number(s.distance_km) + L(" km", " كم") : hm(s.minutes)) + sep() + t("fitDn") + " " + (pf.km ? pf.km.toFixed(1) + L(" km", " كم") : hm(pf.done)) + ".")]));
       if(s.id) body.appendChild(el("div",{"data-sid":String(s.id)}));
       if(s.id) body.appendChild(doneControl(s, false));
       if(s.id && !isKept(s)) body.appendChild(sessionActions(s, day, today));
@@ -1989,9 +2059,9 @@ function drawWeek(sessions, meta, view){
     if(day === today && work0.length){
       tc.appendChild(el("p",{cls:"eyebrow", text:t("todayL")}));
       work0.forEach(function(s0, n){
-        tc.appendChild(el("h3",{},[sportDot(s0.sport), document.createTextNode(" " + (LANG === "ar" ? s0.title_ar : s0.title_en) + sep()), durSpan(s0.minutes)]));
+        tc.appendChild(el("h3",{},[sportDot(s0.sport), document.createTextNode(" " + (LANG === "ar" ? s0.title_ar : s0.title_en) + sep() + (s0.distance_km ? L("about ", "نحو ") : "")), durSpan(s0.minutes)]));
         var pur0 = LANG === "ar" ? s0.purpose_ar : s0.purpose_en; if(pur0) tc.appendChild(el("p",{text:pur0}));
-        var ol = el("ol"); (s0.steps || []).forEach(function(st){ ol.appendChild(el("li",{text:stepText(st) + zoneHint(s0.sport, st.zone)})); });
+        var ol = stepList(s0);
         var kept0 = isKept(s0); // once the session is done its steps fold away and the line about the watch is left out
         if(kept0 && ol.children.length) tc.appendChild(el("details",{cls:"tsteps"},[el("summary",{text:L("Show the steps of this session", "عرض خطوات هذه الحصة")}), ol])); else tc.appendChild(ol);
         if(n === 0 && !kept0) tc.appendChild(el("p",{cls:"sent", text: s0.sent_at ? t("sentGarmin") : t("notSent")}));
@@ -4228,12 +4298,12 @@ loadFlags().then(loadUser).then(function(){
 /* ---------- zones, estimates, race plans, fitness results and sweat rate (added 11 November 2026) ---------- */
 function L(en, ar){ return LANG === "ar" ? ar : en; }
 function mmss(sec){ sec = Math.round(sec); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return (h ? h + ":" + String(m).padStart(2, "0") : String(m)) + ":" + String(x).padStart(2, "0"); }
-function rangeTxt(r, fmt){ if(!r) return ""; var a = r[0], b = r[1]; fmt = fmt || String; if(a == null) return L("under ", "أقل من ") + fmt(b); if(b == null) return fmt(a) + "+"; return fmt(a) + L(" to ", " إلى ") + fmt(b); }
+function rangeTxt(r, fmt){ if(!r) return ""; var a = r[0], b = r[1]; fmt = fmt || String; if(!a) return L("under ", "أقل من ") + fmt(b); if(b == null) return fmt(a) + "+"; return fmt(a) + L(" to ", " إلى ") + fmt(b); }
 function paceTxt(r){ if(!r) return ""; var f = r[0], w = r[1]; if(w == null) return L("slower than ", "أبطأ من ") + mmss(f); if(f == null) return L("faster than ", "أسرع من ") + mmss(w); return mmss(f) + L(" to ", " إلى ") + mmss(w); }
-function zoneHint(sport, zone){
+function zoneHint(sport, zone, ownPace){
   var z = (STATE.profile || {}).zones; if(!z || !zone) return "";
   var i = zone - 1, out = [];
-  if(sport === "run" && z.run){ if(z.run.hr) out.push(rangeTxt(z.run.hr[i]) + L(" bpm", " نبضة")); if(z.run.pace) out.push(paceTxt(z.run.pace[i]) + L(" per km", " لكل كم")); }
+  if(sport === "run" && z.run){ if(z.run.hr) out.push(rangeTxt(z.run.hr[i]) + L(" bpm", " نبضة")); if(z.run.pace && !ownPace) out.push(paceTxt(z.run.pace[i]) + L(" per km", " لكل كم")); }
   if(sport === "bike" && z.bike){ if(z.bike.power) out.push(rangeTxt(z.bike.power[i]) + " W"); else if(z.bike.hr) out.push(rangeTxt(z.bike.hr[i]) + L(" bpm", " نبضة")); }
   if(sport === "swim" && z.swim && z.swim.pace) out.push(paceTxt(z.swim.pace[i]) + L(" per 100 m", " لكل 100 م"));
   return out.length ? " (" + out.join(sep()) + ")" : "";
