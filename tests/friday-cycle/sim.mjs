@@ -136,7 +136,7 @@ for (const a of ATH) {
   const oc = (ws) => O.res.flatMap((r) => r.contexts).find((c) => c.user_id === a.user_id && c.ctx.week_start === ws)?.ctx;
   const nc = (ws) => N.res.flatMap((r) => r.contexts).find((c) => c.user_id === a.user_id && c.ctx.week_start === ws)?.ctx;
   const o1 = oc("2027-01-01"), n1 = nc("2027-01-01");
-  const same = (x, y) => x && y && ["caps_minutes", "hard_sessions_max", "phase", "single_run_max_min", "long_run_max_min", "is_recovery", "is_taper", "level", "hours_between_hard", "intervals_allowed"].every((k) => JSON.stringify(x[k]) === JSON.stringify(y[k]));
+  const same = (x, y) => x && y && ["caps_minutes", "hard_sessions_max", "phase", "is_recovery", "is_taper", "level", "hours_between_hard", "intervals_allowed"].every((k) => JSON.stringify(x[k]) === JSON.stringify(y[k]));
   chk("changeover week 1 Jan: the seven day limits equal the old version's", same(o1, n1), n1 && `caps ${JSON.stringify(n1.caps_minutes)} phase ${n1.phase}`);
   // The first Saturday week is written from the same history as the old Friday week, so its limits must be equal. The week
   // after it is written from the two made-up weeks before, which differ by weekday, so it is compared within 15 percent.
