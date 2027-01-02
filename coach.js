@@ -8,7 +8,7 @@ var CONFIG = {
   supabaseKey: "sb_publishable_NqCGnIBcjy5WXwI77eKdFg_JvnwPT4o",          // publishable (anon) key from Settings > API
   intervalsClientId: "1650",    // from the Intervals.icu app page
   consentVersion: "2026-12-22",
-  build: "20270101a", // must match /version.json; a different published build shows the reload prompt
+  build: "20270102a", // must match /version.json; a different published build shows the reload prompt
   g2: true, // step G2 (10 December 2026): code ready; it shows only while the database row feature_flags g2 is on, so the switch is in the database.
   g4: true,              // kill switch for step G4; the live switch is the database row feature_flags g4 (off until the privacy wording is approved)
   g3: true,              // kill switch for step G3; the live switch is the database row feature_flags g3
@@ -467,6 +467,20 @@ function pageView(hash){
    Keep the part between the two markers strict JSON (double quotes, no trailing commas): the coach functions read the two newest
    entries from this file at https://arabianmethod.com/coach.js, so a broken list only leaves the coach without them. */
 var WHATSNEW = /*WHATSNEW-START*/[
+ {
+  "id": "2027-01-02-notice",
+  "date": "2027-01-02",
+  "title_en": "Read the whole notification in the app",
+  "title_ar": "اقرأ الإشعار كاملا في التطبيق",
+  "en": [
+   "A phone shows only the first lines of a long notification. When you tap one, the app now opens with its whole text on the screen.",
+   "If you open the app without tapping, a notification about a session you finished shows there once within 12 hours."
+  ],
+  "ar": [
+   "يعرض الهاتف الأسطر الأولى فقط من الإشعار الطويل. عندما تضغط عليه يفتح التطبيق الآن ونص الإشعار كاملا على الشاشة.",
+   "وإذا فتحت التطبيق دون الضغط على الإشعار، يظهر لك فيه مرة واحدة خلال 12 ساعة إشعار الحصة التي أنهيتها."
+  ]
+ },
  {
   "id": "2027-01-01-watch",
   "date": "2027-01-01",
@@ -1443,7 +1457,7 @@ $("resetForm").addEventListener("submit", async function(e){
   }
   RECOVERY = false; $("resetForm").hidden = true; $("signForm").hidden = false; banner(t("resetDone")); go("week");
 });
-$("outBtn").addEventListener("click", async function(){ if(sb) await sb.auth.signOut(); STATE.user = null; setTabs(); go("overview"); });
+$("outBtn").addEventListener("click", async function(){ if(sb) await sb.auth.signOut(); forgetNotices(); STATE.user = null; setTabs(); go("overview"); });
 
 /* ---------- the plan preview of the landing page (step T2, 17 December 2026) ----------
    Four answers go to the function plan-preview, which builds a first week from the first week rules in code and returns it. Nothing is
@@ -1864,12 +1878,52 @@ async function undoDone(s){
 /* A tapped notification about a session kept today (24 December 2026): the service worker opens My week with ?open=today, and
    today's kept sessions are opened and brought into view, so the coach's line from the notification is on the screen. */
 function openFromNotice(){
-  if(!/[?&]open=today/.test(location.hash)) return;
-  try{ history.replaceState(history.state, "", location.pathname + location.search + "#week"); }catch(e){}
+  // When the app comes back to the front it renews the sign-in and draws My week a second time, which closed the row again (found on
+  // 2 January 2027). So the request holds for 15 seconds, and every redraw in that time opens the row again.
+  if(/[?&]open=today/.test(location.hash)){ NOTICE.row = Date.now() + 15000; try{ history.replaceState(history.state, "", location.pathname + location.search + "#week"); }catch(e){} }
+  if(!(NOTICE.row > Date.now())) return;
   var rows = document.querySelectorAll("#weekGrid .wday.today details.wrow"), first = null;
   rows.forEach(function(r){ if(r.querySelector(".donetick")){ r.open = true; first = first || r; } });
   if(first) setTimeout(function(){ try{ first.scrollIntoView({ block:"center" }); }catch(e){} }, 60);
 }
+/* The whole text of a notification (2 January 2027). A phone cuts a long notification, and the Home Screen app does not always open at
+   the address in it, so the service worker keeps the text on the device and it is shown here whatever page opens. A tapped one
+   always shows. One that was not tapped shows once when the app is opened within 12 hours, except a coach message, which is in the chat. */
+var NOTICE = { busy:false, shown:0, row:0 };
+async function readNotice(){
+  if(!window.caches || !STATE.user || NOTICE.busy || document.visibilityState === "hidden") return;
+  NOTICE.busy = true;
+  try{
+    var c = await caches.open("am-notice"), get = async function(k){ var r = await c.match("/am-notice/" + k); return r ? await r.json() : null; };
+    var tap = await get("tapped"), last = await get("last"), n = null;
+    if(tap){ await c.delete("/am-notice/tapped"); if(last && last.id === tap.id) await c.delete("/am-notice/last"); if(tap.id !== NOTICE.shown) n = tap; }
+    else if(last && Date.now() - last.id > 12 * 3600000) await c.delete("/am-notice/last");
+    else if(last && !/#coach/.test(last.url)){ await c.delete("/am-notice/last"); if(last.id !== NOTICE.shown) n = last; }
+    if(n && n.body){ NOTICE.shown = n.id; showNotice(n); }
+  }catch(e){}
+  NOTICE.busy = false;
+}
+function showNotice(n){
+  var old = $("noticeBox"); if(old) old.remove();
+  var when = new Intl.DateTimeFormat(LANG === "ar" ? "ar-BH-u-nu-arab" : "en-US",{weekday:"long", hour:"numeric", minute:"2-digit"}).format(new Date(n.id));
+  var close = el("button",{cls:"btn", type:"button", text:L("Close", "إغلاق")});
+  var box = el("dialog",{id:"noticeBox", "aria-labelledby":"noticeH"},[el("h3",{id:"noticeH", dir:"auto", text:n.title}), el("p",{cls:"note", text:when}), el("p",{cls:"nbody", dir:"auto", text:n.body}), close]);
+  box.style.cssText = "margin:auto;border:0;border-radius:16px;padding:24px 22px;width:min(440px,calc(100vw - 40px));max-height:80vh;overflow:auto;background:#fff;color:#1B2430;box-shadow:0 18px 50px rgba(15,27,45,.35)";
+  box.querySelector(".nbody").style.cssText = "font-size:18px;line-height:1.6;margin:10px 0 20px;white-space:pre-wrap";
+  box.querySelector("h3").style.margin = "0 0 4px";
+  close.addEventListener("click", function(){ if(box.close) box.close(); box.remove(); });
+  box.addEventListener("click", function(e){ if(e.target === box){ if(box.close) box.close(); box.remove(); } });
+  document.body.appendChild(box);
+  if(box.showModal) box.showModal(); else { box.setAttribute("open", ""); box.style.cssText += ";position:fixed;inset:20% 0 auto;margin:auto;z-index:999"; }
+  close.focus();
+}
+function forgetNotices(){ try{ if(window.caches) caches.delete("am-notice"); }catch(e){} }
+// The text can arrive a moment after the page opens, and the sign-in takes a moment too, so the check is repeated.
+function watchNotice(){ [200, 1500, 4000, 9000, 20000].forEach(function(ms){ setTimeout(readNotice, ms); }); }
+watchNotice();
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") watchNotice(); });
+window.addEventListener("pageshow", function(e){ if(e.persisted) watchNotice(); });
+if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", function(e){ if(e.data && e.data.amNotice) readNotice(); });
 if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", function(e){
   var u = e.data && e.data.amOpen, h = u ? String(u).split("#")[1] : ""; if(!h) return;
   if(location.hash.slice(1) === h) go(h, false); else location.hash = h;
@@ -4159,7 +4213,7 @@ $("delBtn").addEventListener("click", async function(){
   if(!sb){ banner(t("ePreview")); return; }
   var res = await sb.functions.invoke("account", { body:{ action:"delete" } });
   if(res.error) return err("delErr", t("eNet"));
-  await sb.auth.signOut(); STATE.user = null; setTabs(); go("overview"); banner(t("delDone"));
+  await sb.auth.signOut(); forgetNotices(); STATE.user = null; setTabs(); go("overview"); banner(t("delDone"));
 });
 
 /* ---------- membership ---------- */

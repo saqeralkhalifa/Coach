@@ -855,3 +855,14 @@ At Dr. Saqer AlKhalifa's instruction of 1 January 2027 (11:08 Bahrain): a fault 
 - STANDING STEP: before a change to the planner goes to members, ask for a trial week for every finished profile (weekly-plans?dry=1&sample=1&user=<full id>&week=<week>; a shortened id matches nobody) and score them with tests/watch-rules/week_audit.py. After each Friday run, score the real plans. The data file holds member data and never goes into this repository.
 - Tests: tests/level-rule/test.mjs 8 of 8 (build.py and coach.py make the files), tests/level-rule/dbtest.sh 11 of 11, tests/friday-cycle/sim.mjs 94 of 94 (its comparison no longer covers the two long run limits, which change on purpose), tests/gap-rule 11 of 11.
 - NOT YET SEEN: a real week written by v34. The next run is Friday 8 January 2027 at 10:00 Bahrain. STILL OPEN: the break cut and a recovery week multiplied together; swimming uses running heart rate zones; rule set section 23.
+
+## The whole text of a notification shows in the app (2 January 2027, website build 20270102a, changed outside the build)
+
+Dr. Saqer tapped a session notification on his iPhone again and could not read the rest of it on My week. The fix of 24 December 2026 relied on the address ?open=today reaching the page, and it only opened today's row, where the coach's line sits. When the Home Screen app opens at its start address, or the open page is not moved, the row stays closed.
+- sw.js keeps the last notification received and the one tapped in the cache "am-notice" on the device (not one of the am-shell caches, so an update does not clear it). Both are removed once shown, and on sign-out.
+- coach.js readNotice shows the full title and text in a box (#noticeBox) over whatever page opens. A tapped one always shows. One that was not tapped shows once within 12 hours, except a coach message, which is in the chat.
+- ?open=today and the opened row of today still work as before. No edge function and nothing in the database changed.
+- Tests: tests/notice/text.py 30 of 30 (real service worker in Chrome, push and tap), tests/notice/sw_test.mjs 7 of 7. Not yet seen on a real iPhone.
+- Cause, reproduced on build 20270101a: when the app comes back to the front, supabase-js sends SIGNED_IN, and onAuthStateChange draws the page again. The second drawing closed the session that the notification had just opened. His iPhone renewed its sign-in 11 seconds after the notification was sent. openFromNotice now opens the row again on every drawing for 15 seconds.
+- Rule for tests of member pages: after the page has loaded, send SIGNED_IN once more and check again (tests/notice/signin.py). The stand-in fakesb.js sends INITIAL_SESSION only.
+- Rule for phone features: when a change could not be tried on a real phone, keep it as an open item with a date, and check it with him after the next real case. The 24 December note said so and nobody followed it up.
